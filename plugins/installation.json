@@ -1,0 +1,113 @@
+{
+  "runtimeVersion": "0.2.1-alpha.4",
+  "plugins": [
+    {
+      "name": "ecommerce-agent-router",
+      "version": "0.4.2+dsh.0.2.1-alpha.4",
+      "archive": "compatible/ecommerce-agent-router-0.4.2-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "e4d88b836a2733741e4900b4c079c0e0e090065c363df1767978da3ee951ba20"
+    },
+    {
+      "name": "@local/dsh-amazon-ads-workbench",
+      "version": "0.1.0+dsh.0.2.1-alpha.4",
+      "archive": "compatible/local-dsh-amazon-ads-workbench-0.1.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "2df81652e2e84ca397545bf6b641dc9bc6d202b2f1d01292a448c3bcff65c8f6"
+    },
+    {
+      "name": "@local/dsh-case-center",
+      "version": "0.1.1+dsh.0.2.1-alpha.4",
+      "archive": "compatible/local-dsh-case-center-0.1.1-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "91f16062b1475384b9104a6e808e04e33352f9825a752b7da7002e89663ebd57"
+    },
+    {
+      "name": "@local/dsh-free-research",
+      "version": "0.1.0+dsh.0.2.1-alpha.4",
+      "archive": "compatible/local-dsh-free-research-0.1.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "285bf1e45a806d7dc6080422aee4e4790a3bfbcf62fdf6ab2906bdc0d14b3977"
+    },
+    {
+      "name": "@local/dsh-global-instructions",
+      "version": "0.2.0+dsh.0.2.1-alpha.4",
+      "archive": "compatible/local-dsh-global-instructions-0.2.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "4c9df33f800f5e85ac1f5bd4566f33d1a904cd076f838b76b40d21c326c868c8"
+    },
+    {
+      "name": "@local/dsh-listing-agent",
+      "version": "0.1.1+dsh.0.2.1-alpha.4",
+      "archive": "compatible/local-dsh-listing-agent-0.1.1-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "ba982df49ce888652afa180da0959d9f09a03072ca06430fe2f6e4f38490de1d"
+    },
+    {
+      "name": "@local/dsh-market-analysis",
+      "version": "0.4.0",
+      "archive": "local-dsh-market-analysis-0.4.0.tgz",
+      "sha256": "82a3c22776ac4c9fb16e09e99d71c9c9e9956955c4b96467409979c24a69ae89"
+    },
+    {
+      "name": "@local/dsh-product-library",
+      "version": "0.1.0+dsh.0.2.1-alpha.4",
+      "archive": "compatible/local-dsh-product-library-0.1.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "a394808595aa99dca8671a84430db830b98cb2c703990a79da2c71ceb9f34f41"
+    },
+    {
+      "name": "@local/dsh-project-center",
+      "version": "0.1.3",
+      "archive": "local-dsh-project-center-0.1.3.tgz",
+      "sha256": "9d0d2d86d5110c41c7438d6accea49fcf19f629ea4f2dd482ac8dbccec097d94"
+    },
+    {
+      "name": "@local/dsh-prompt-optimizer",
+      "version": "1.0.0+dsh.0.2.1-alpha.4",
+      "archive": "compatible/local-dsh-prompt-optimizer-1.0.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "dba4e91d7be405d8f5d19473a5698eaf86576a217b3bfaafd3782521ea821070"
+    },
+    {
+      "name": "@local/dsh-selection-agent",
+      "version": "1.1.2",
+      "archive": "local-dsh-selection-agent-1.1.2.tgz",
+      "sha256": "5a9f8d9cabd942534aa605873ef1c662019dea19d5f48e487c1d76291950cecd"
+    },
+    {
+      "name": "@local/dsh-skill-manager",
+      "version": "1.0.0+dsh.0.2.1-alpha.4",
+      "archive": "compatible/local-dsh-skill-manager-1.0.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "007cf15c4cecc13a43f1a5de328f88f23f4306ec1350c231a992e5bd39babc43"
+    },
+    {
+      "name": "@nanmicoder/dsh-agent-teams",
+      "version": "0.1.23+dsh.0.2.1-alpha.4",
+      "archive": "compatible/nanmicoder-dsh-agent-teams-0.1.23-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "74bd416e645bddde72e6056f4c4e0950b6e77d73e3fc5adc43c35470a5cef97c"
+    },
+    {
+      "name": "@olda/dsh-skin",
+      "version": "1.0.0+dsh.0.2.1-alpha.4",
+      "archive": "compatible/olda-dsh-skin-1.0.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "95d9281ba051bc21ab7a0ebf3d78e6547a857259ec8afe8ec0cdb17597490606"
+    },
+    {
+      "name": "@oldaai/dsh-content-studio",
+      "version": "0.1.4+dsh.0.2.1-alpha.4",
+      "archive": "compatible/oldaai-dsh-content-studio-0.1.4-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "1fb58a1a08f0a894a8ab524731643713cc484e21ae953ceb9c755916a2565248"
+    },
+    {
+      "name": "@orld/dsh-agent-team",
+      "version": "1.0.0+dsh.0.2.1-alpha.4",
+      "archive": "compatible/orld-dsh-agent-team-1.0.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "f7fbe4df43a48826ec748a63b02864d2df135cd6369a82ca07020579f3532c52"
+    },
+    {
+      "name": "@orld/dsh-automation",
+      "version": "1.0.0+dsh.0.2.1-alpha.4",
+      "archive": "compatible/orld-dsh-automation-1.0.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "307c53e1f04bdbb45c6f28560c7ab78d6098b96f64a976d2e01674cb10ab6fcd"
+    },
+    {
+      "name": "@orld/dsh-mcp-manager",
+      "version": "1.1.1+dsh.0.2.1-alpha.4",
+      "archive": "compatible/orld-dsh-mcp-manager-1.1.1-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "e69f957170786dd7b89dd50d4140e4ed314ae3fd0d3f340de998ffb749e51f87"
+    }
+  ]
+}
