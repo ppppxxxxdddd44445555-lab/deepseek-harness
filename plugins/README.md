@@ -14,6 +14,7 @@ English | [中文](README.zh.md)
 ## Table of Contents
 
 - [Install and launch](#install-and-launch)
+- [Managing the development instance](#managing-the-development-instance)
 - [Verification and limitations](#verification-and-limitations)
 
 <a id="install-and-launch"></a>
@@ -29,6 +30,29 @@ From the repository root in PowerShell, after installing dependencies and buildi
 The installer verifies archive SHA256 values and the checkout version, then uses `dsh plugin --profile web add` to install and select the catalog. A nonzero exit stops installation. Launch uses `dsh web` and prints the local browser address.
 
 Both scripts select the repository's `.dsh-local` as `DSH_HOME` and restore the caller's environment on exit. This independent Web profile contains local sessions, credentials and runtime data; its `.gitignore` excludes the entire home from commits. A normal `pnpm start:web` uses the caller's home instead. Remove individual plugins from this profile's Plugins page; retain the home when preserving its data.
+
+<a id="managing-the-development-instance"></a>
+## Managing the development instance
+
+[dev.ps1](dev.ps1) starts, stops, and reports on the isolated instance in the background:
+
+```powershell
+.\plugins\dev.ps1 Start
+.\plugins\dev.ps1 Status
+.\plugins\dev.ps1 Stop
+```
+
+Start launches the instance in the background, or reports the already-running one instead of starting a second (port 3210 by default). Status shows the recorded PID, port, and URL. Stop terminates only this instance's process tree.
+
+Start refuses to launch when the recorded instance is already running or when another process owns the port; pass `-Port <n>` for a different port. The script records the PID, port, and URL in `.dsh-local\dev-server.json` and writes process output to `.dsh-local\dev-server.log`. The printed URL carries a per-launch process token; every Start issues a new one and expires the old one. Besides `DSH_HOME`, Start overrides `OLDAAI_DATA_DIR` to `.dsh-local\oldaai-data` so `@oldaai/dsh-content-studio` never inherits the machine-wide directory owned by the installed instance.
+
+Plugin code reaches the instance through the archives installed into the profile. After rebuilding a plugin archive, reinstall the catalog and restart:
+
+```powershell
+.\plugins\dev.ps1 Stop
+.\plugins\install.ps1
+.\plugins\dev.ps1 Start
+```
 
 <a id="verification-and-limitations"></a>
 ## Verification and limitations

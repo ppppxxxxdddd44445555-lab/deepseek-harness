@@ -14,6 +14,7 @@ kind: "reference"
 ## 目录
 
 - [安装和启动](#install-and-launch)
+- [管理开发实例](#managing-the-development-instance)
 - [验证和限制](#verification-and-limitations)
 
 <a id="install-and-launch"></a>
@@ -29,6 +30,29 @@ kind: "reference"
 安装脚本核对安装包的 SHA256 和源码版本，再通过 `dsh plugin --profile web add` 安装并选用清单中的插件。非零退出码会中止安装。启动脚本使用 `dsh web`，并输出本地浏览器地址。
 
 两个脚本均使用仓库中的 `.dsh-local` 作为 `DSH_HOME`，退出时恢复调用者的环境。这个独立 Web 配置存放本机会话、凭据和运行数据，其 `.gitignore` 将整个运行目录排除在提交之外。普通 `pnpm start:web` 使用调用者的 home。可在此配置的插件页面移除单个插件；需要保留数据时保留该运行目录。
+
+<a id="managing-the-development-instance"></a>
+## 管理开发实例
+
+[dev.ps1](dev.ps1) 在后台启动、停止和查询隔离实例：
+
+```powershell
+.\plugins\dev.ps1 Start
+.\plugins\dev.ps1 Status
+.\plugins\dev.ps1 Stop
+```
+
+Start 在后台启动实例；实例已在运行时直接报告，不会启动第二个实例（默认端口 3210）。Status 显示记录的 PID、端口和 URL。Stop 只停止本实例的进程树。
+
+Start 在记录的实例已运行、或端口被其他进程占用时拒绝启动；可用 `-Port <n>` 指定其他端口。脚本把 PID、端口和 URL 记录到 `.dsh-local\dev-server.json`，进程输出写入 `.dsh-local\dev-server.log`。输出的 URL 携带本次启动的进程令牌；每次 Start 都会签发新令牌并使旧令牌失效。除 `DSH_HOME` 外，Start 还会把 `OLDAAI_DATA_DIR` 覆盖为 `.dsh-local\oldaai-data`，避免 `@oldaai/dsh-content-studio` 继承属于已安装实例的机器级目录。
+
+插件代码通过安装到配置中的安装包进入实例。重新构建插件安装包后，重新安装清单并重启：
+
+```powershell
+.\plugins\dev.ps1 Stop
+.\plugins\install.ps1
+.\plugins\dev.ps1 Start
+```
 
 <a id="verification-and-limitations"></a>
 ## 验证和限制
