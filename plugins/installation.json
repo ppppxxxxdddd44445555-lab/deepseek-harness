@@ -41,7 +41,7 @@
    "name": "@local/dsh-market-analysis",
    "version": "0.4.0",
    "archive": "local-dsh-market-analysis-0.4.0.tgz",
-   "sha256": "82a3c22776ac4c9fb16e09e99d71c9c9e9956955c4b96467409979c24a69ae89"
+   "sha256": "e8af417f401eeabfce8330a7e8d9f26e976aa2de02815f8cd134100bfe039385"
   },
   {
    "name": "@local/dsh-product-library",
