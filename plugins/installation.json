@@ -33,9 +33,9 @@
   },
   {
    "name": "@local/dsh-listing-agent",
-   "version": "0.2.0+dsh.0.2.1-alpha.4",
-   "archive": "compatible/local-dsh-listing-agent-0.2.0-dsh-0.2.1-alpha.4.tgz",
-   "sha256": "8f5c9b9f40d131bba3e2359517b6634cc079d8bea438684dcd3002b62fb6cd3e"
+   "version": "0.2.1+dsh.0.2.1-alpha.4",
+   "archive": "compatible/local-dsh-listing-agent-0.2.1-dsh-0.2.1-alpha.4.tgz",
+   "sha256": "6861e373142ed8fb34f319531108b2fd7bf3ea5221a491c9279951c8c007d2dd"
   },
   {
    "name": "@local/dsh-market-analysis",
