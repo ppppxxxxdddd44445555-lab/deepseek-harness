@@ -62,6 +62,8 @@ AccountDetails.balance projects recharge wallets in value and promotional wallet
 
 Bonus notification queries return an AccountBonusBatch with the current Platform account id and eligible orders in server order. AccountBonusNotification retains the server message and expiry without projecting credentials. Acknowledgment carries the expected account id and order id; the Host refuses it after an account change. Both notification operations use the initiating UI language through x-client-locale, without a language query parameter.
 
+The Desktop profile and the CLI profiles assemble the account provider, its `deepseek-account` model route, the account Remote controller, and the account client UI; the `web` profile disables all four rows, so a Web deployment stores no account credential and reaches DeepSeek models through the `deepseek-official` API-key route alone.
+
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
 <a id="cordis-surface"></a>

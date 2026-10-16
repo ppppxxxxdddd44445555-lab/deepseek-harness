@@ -167,6 +167,18 @@ describe.skipIf(!existsSync(join(root, 'apps/cli/lib/bin.js')))('Official option
     .flatMap(message => message.role === 'tool' && message.toolCallId === callId ? message.content : [])
     .flatMap(block => block.type === 'text' ? [block.text] : []).join('\n')
 
+  it('mounts no DeepSeek account sign-in: the Web profile runs on API keys alone', async () => {
+    const rows = [...ctx.loader.entries()]
+    for (const id of ['deepseek-account', 'llm-deepseek-account', 'ui-settings-account', 'account-controller']) {
+      const entry = rows.find(candidate => candidate.options.id === id)
+      expect(entry, id).toBeDefined()
+      expect(entry?.disabled, id).toBe(true)
+    }
+    expect(ctx.get('deepseekAccount')).toBeUndefined()
+    expect(ctx.llm.listProviders().map(provider => provider.id)).not.toContain('deepseek-account')
+    expect(ctx.llm.listProviders().map(provider => provider.id)).toContain('deepseek-official')
+  })
+
   it('keeps the default host and minimal tool catalogs while every optional bundle is off', async () => {
     const minimal = await agent('minimal')
     const standard = await agent()

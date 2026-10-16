@@ -185,4 +185,4 @@ None.
 
 </details>
 
-The Web composition includes the account Remote controller and Account settings section.
+The Web composition mounts no account sign-in: the account Remote controller and Account settings section rows, like the account provider and route rows in `dsh-base`, are disabled here and stay Desktop-only occupants of these bundles.

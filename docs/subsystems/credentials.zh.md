@@ -62,6 +62,8 @@ AccountDetails.balance 将充值钱包投影为 value、赠送钱包投影为 bo
 
 赠金通知查询返回 AccountBonusBatch，包含当前 Platform 账号 id 和按服务端顺序排列的可通知订单。AccountBonusNotification 保留服务端消息与到期时间，不投影凭证。确认请求携带预期账号 id 和订单 id；账号变化后 Host 拒绝该请求。两项通知操作都通过 x-client-locale 传递发起界面的语言，不使用语言查询参数。
 
+Desktop profile 与各 CLI profile 会装配账号提供者、其 `deepseek-account` 模型路由、账号 Remote 控制器和账号客户端 UI；`web` profile 禁用这四行，因此 Web 部署不存储账号凭证，只通过 `deepseek-official` API Key 路由访问 DeepSeek 模型。
+
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
 <a id="cordis-surface"></a>

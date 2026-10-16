@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for 2026-10-17-web-account-sign-in-removed.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-17-web-account-sign-in-removed.md
+/agent-note-web-profile-account-sign-in-removed:
+  en: 4eee8b9b5f6bfaea
+  zh: 597a5fe83893788c
+/agent-note-web-profile-account-sign-in-removed/problem:
+  en: f2d2ea4351f49e85
+  zh: 01b02a0fb4c17289
+/agent-note-web-profile-account-sign-in-removed/decision:
+  en: 8ffe5cba54fbde43
+  zh: dbc84ac75ad58fc8
+/agent-note-web-profile-account-sign-in-removed/alternatives-considered:
+  en: a88a89fc1959664d
+  zh: 318ddfc9d52d6ab8
+/agent-note-web-profile-account-sign-in-removed/consequences:
+  en: af15bb4a7493726d
+  zh: 2b8514d64221751e
+/agent-note-web-profile-account-sign-in-removed/verification:
+  en: a9af8fce196b185c
+  zh: 950a139b2a453c75
+/agent-note-web-profile-account-sign-in-removed/related:
+  en: d28650608e2973e8
+  zh: 2f3e34134c380f26
