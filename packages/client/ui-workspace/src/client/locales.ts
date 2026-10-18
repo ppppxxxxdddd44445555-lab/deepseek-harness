@@ -9,6 +9,8 @@ export const zh = {
   'defaultWorkspace.failed': '无法创建默认工作区，请通过“选择工作区”选择文件夹',
   'draft.workspaceRequired': '请先选择工作区',
   'draft.initializationFailed': '暂时无法填入草稿，请稍后重试',
+  'conversation.panelUnavailable': '此会话所属插件未启用，请启用插件后重试',
+  'conversation.routingInvalid': '本地会话归属数据无效，请恢复浏览器数据备份后重试',
   'group.ungrouped': '未分组',
   'session.new': '新会话',
   'session.untitled': '未命名',
@@ -132,6 +134,8 @@ export type WorkspaceKey = keyof typeof zh
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
+  'conversation.panelUnavailable': 'Enable this conversation’s plugin before opening it.',
+  'conversation.routingInvalid': 'Local conversation routing data is invalid. Restore a browser data backup and retry.',
   'defaultWorkspace.failed': 'Unable to create default workspace. Use Choose workspace to select a folder.',
   'draft.workspaceRequired': 'Choose a workspace first.',
   'draft.initializationFailed': 'Could not fill the draft. Please try again shortly.',

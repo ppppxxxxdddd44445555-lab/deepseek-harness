@@ -1,0 +1,4 @@
+- insert:
+    - id: local-dsh-erp
+      name: '@local/dsh-erp'
+      config: {}

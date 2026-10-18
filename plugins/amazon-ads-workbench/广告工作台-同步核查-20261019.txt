@@ -1,0 +1,157 @@
+广告工作台同步核查（2026-10-19，Asia/Shanghai）
+
+核查结论
+当前3211加载的广告插件为0.1.11+dsh.0.2.1-alpha.4。它包含后续下载中心与临时AI更新，但没有合入完整原型的广告管理模块。不是只缺少竞价按钮，创建、设置、批量操作、图片表格与真实接入后端都有遗漏。
+本次仅检查及记录，没有修改插件运行代码、安装包、配置或广告账户。下文“完整工程已有”表示核对了源代码，不代表真实Amazon账户联调通过。
+
+核查对象
+1. 已确认HTML：E:/codex项目/广告/output/amazon-ads-prototype/广告工作台-可交互原型.html。
+2. 完整工程：E:/codex项目/广告/dsh-amazon-ads，包版本0.2.0，声明目标DSH为0.2.1-rc.2。
+3. 当前源码：E:/deepseek-harness/plugins/amazon-ads-workbench，版本0.1.11，目标DSH为0.2.1-alpha.4。
+4. 已安装副本：E:/deepseek-harness/.dsh-local/profiles/web/node_modules/@local/dsh-amazon-ads-workbench。
+当前源码与已安装client.js的SHA256相同：C9510407AC647D6901C2704A550312B43E69584D1485F87D6A261942E0D95643。
+
+一、已在HTML/完整工程中存在、当前插件没有同步的界面与交互
+
+01. 关键词和商品投放竞价
+完整工程：表格内输入、金额单位、保存/取消、Enter保存/Escape取消、示例建议竞价和应用建议。
+当前：显示竞价值，不能编辑；后端draft仅允许活动预算和状态，不接受关键词或商品投放bid。
+证据：完整ui/inline-edit.jsx、ui/entity-data-table.jsx:22；当前ui/entry.jsx:143、lib/service.mjs:23。
+
+02. 广告组默认竞价
+完整工程：广告组defaultBid独立编辑，提示不覆盖投放对象独立出价。
+当前：没有默认竞价输入与保存逻辑。
+证据：完整core/table-model.mjs、lib/service.mjs:46；当前lib/service.mjs:26。
+
+03. 广告位加价与活动竞价策略
+完整工程：广告位百分比调整；SP固定竞价、动态只降低、动态提高和降低选择。
+当前：广告位仅展示效果数据；没有adjustment与biddingStrategy修改接口或控件。
+证据：完整ui/inline-edit.jsx、core/table-model.mjs、lib/service.mjs:46。
+
+04. 活动预算的表内编辑体验（部分同步）
+完整工程：预算行内编辑、保存/取消、建议预算等对照字段。
+当前：已有“调整预算”弹窗、草案和确认模拟，不能称为完全缺失；表内编辑、建议预算与预算耗尽时长展示未同步。
+证据：当前ui/entry.jsx:77、146、164；完整core/table-model.mjs。
+
+05. 多层级投放状态（部分同步）
+完整工程：活动、广告组、推广商品、关键词、商品投放的启停开关；归档对象不可继续编辑。
+当前：只可修改活动启停，子对象状态只有展示。
+证据：完整ui/inline-edit.jsx:39、lib/service.mjs:46；当前ui/entry.jsx:146、lib/service.mjs:26。
+
+06. 新建广告活动向导
+完整工程：SP手动/自动活动；活动名称、日期、预算、广告组、默认竞价、推广商品、关键词/ASIN、匹配方式、竞价策略和广告位；预览、浏览器草稿保存恢复。
+当前：没有向导、入口或manage接口。
+证据：完整ui/manage-dialogs.jsx的CampaignWizard、lib/prototype-management.mjs:101；当前ui/entry.jsx:135。
+
+07. 在已有活动下新增对象
+完整工程：新建广告组、添加推广商品、添加关键词、添加商品投放、添加否定投放；校验父级范围和重复对象。
+当前：只有查询表，没有相应新增窗口与处理接口。
+证据：完整ui/manage-dialogs.jsx的ManageDialog、lib/prototype-management.mjs:114；当前lib/service.mjs。
+
+08. 活动和广告组设置
+完整工程：活动名称、开始/结束日期、所属广告组合；广告组名称；检查与预览窗口。
+当前：没有设置窗口，只有通用明细。
+证据：完整ui/review-dialogs.jsx、lib/prototype-management.mjs:69。
+
+09. 批量修改和归档
+完整工程：预算/竞价设定值、加减金额、按百分比提高降低；批量启停和归档；版本/当前值校验与重复提交处理。
+当前：勾选后主要只显示数量和“清除选择”，没有批量修改或归档。
+证据：完整ui/manage-dialogs.jsx、ui/entry.jsx:194、lib/prototype-management.mjs:139；当前ui/entry.jsx:137。
+
+10. 否定投放管理
+完整工程：活动级/广告组级否定关键词与ASIN；选择多个活动或组批量添加；归档。
+当前：有否定记录的查询与范围区分，没有新增、跨目标批量添加和归档。
+证据：完整ui/review-dialogs.jsx的multiNegatives、lib/prototype-management.mjs:95；当前ui/entry.jsx。
+
+11. 类目投放和目标类型筛选
+完整工程：ASIN/类目/自动/受众等示例筛选页签；类目选择、竞价、价格区间、最低评分窗口。
+当前：没有对应筛选页签和类目编辑窗口。
+证据：完整ui/entry.jsx:189、ui/review-dialogs.jsx的category、lib/prototype-management.mjs:89。
+注意：示例筛选不代表SB/SD或所有投放类型已完成真实接入。
+
+12. 搜索词转关键词/否定词
+完整工程：单行与多选搜索词可带入新增关键词/否定窗口，并选择目标活动/广告组。
+当前：有高花费无转化等筛选和建议标签，不能直接转建投放。
+证据：完整ui/entity-data-table.jsx、ui/entry.jsx:194；当前ui/entry.jsx:134、137。
+
+13. 广告组合
+完整工程：组合列表、关联活动数、组合预算、创建和编辑、活动关联。
+当前：结构树是“广告组合(0)”，点击显示暂无组合；没有对应数据集合与设置窗口。
+证据：完整ui/entity-data-table.jsx:8、ui/review-dialogs.jsx；当前ui/entry.jsx中的portfolio明细分支。
+
+14. 商品图片及商品详情
+完整工程：ASIN定投目标图片、我的推广商品图片、ASIN/SKU，商品查看窗口及示例售价/评分；图片素材在assets/demo-products.png。
+当前：只有名称、SKU、ASIN等文字，没有图片栏和商品图详情。
+证据：完整ui/product-images.jsx、ui/entity-data-table.jsx；当前ui/entry.jsx:138。
+
+15. 按参考截图组织的完整业务表格
+完整工程：各页面独立列、表内汇总行、点击/花费/销售占比、直接销售额/直接订单、关联活动/组/组合、建议竞价、预算耗尽时长等。
+当前：使用较早的通用表格，仅有部分基础指标；汇总计算也没有directSales/directOrders。
+证据：完整core/table-model.mjs、core/index.mjs:42；当前ui/entry.jsx:138、core/index.mjs。
+
+16. 业务页面的自定义表头（与下载中心不同）
+完整工程：按页面勾选和排序列、固定名称列、恢复默认、本浏览器保存；本表导出沿用可见列。
+当前：下载中心的字段选择、排序和模板已实现；业务列表中的独立表头配置没有同步。
+证据：完整ui/review-dialogs.jsx的ColumnsDialog、ui/entry.jsx:58、96；当前ui/downloads.jsx与ui/entry.jsx:135。
+
+17. 分时策略设置（部分同步）
+完整工程：新建和编辑策略、目标活动、星期、时区、跨天时段、竞价/预算调整百分比、开关、预览。
+当前：只有两个固定策略示例和说明，不能新建、编辑或保存策略；没有strategies数据集合。
+证据：完整ui/entry.jsx:198、ui/review-dialogs.jsx、lib/prototype-management.mjs:81；当前ui/entry.jsx:149。
+
+18. 操作日志回退（部分同步）
+完整工程：适用修改的回退入口，恢复前值、检查后续修改和归档，生成新日志；不可恢复的记录给出原因。
+当前：合并日志、原始证据、来源/操作人筛选已保留，但没有回退入口或处理接口。
+证据：完整ui/review-dialogs.jsx的rollbackReason、lib/prototype-management.mjs:60；当前ui/entry.jsx的Logs。
+
+19. 未保存编辑与层级状态处理
+完整工程：表内有未保存值时切换页面提示放弃；设置窗口有未保存内容提示；广告位/搜索词状态筛选按父活动解析；表格显示父活动/组暂停等投放状态。
+当前：缺少相应编辑保护；仍按row.status通用筛选，广告位/搜索词没有自身状态时可能被状态筛选清空。
+证据：完整ui/entry.jsx:78、ui/entity-data-table.jsx、core/table-model.mjs；当前ui/entry.jsx:54。
+
+20. 导航去重（部分同步）
+完整HTML/工程：通过结构树、层级链接和数据范围进入下级页面，不再通用堆叠活动组/广告/关键词/投放等第二排切换。
+当前：关键词等页仍渲染广告组、广告、关键词、商品投放、否定投放、搜索词、广告位的第二排页签。
+证据：当前ui/entry.jsx:133；完整ui/entry.jsx的EntityTable。
+
+二、仅完整0.2.0工程具有、当前插件未接入的后端
+
+21. 连接与数据窗口及SP读取适配：区域/环境变量配置、LWA令牌刷新、账户发现、SP设置分页读取、类目加载、同步状态。当前“授权与同步”是未连接说明页，connection接口不存在。
+22. 真实执行计划：服务端准备、界面确认、写前重读、并发冲突检查、结果回执、部分成功/未知结果、写入开关。当前只有示例活动预算/状态草案与模拟。
+23. 异步效果报表：任务创建、状态查询、下载/解压/导入、不同实体归因指标及未知值处理。当前下载中心仅导出本地已加载示例数据，不会从Amazon拉报表。
+24. 外部变更历史与真实回退：当前没有远端历史拉取，日志中的平台回流是示例证据。
+25. 分时执行器：完整工程中有时区与时段判断、基线保存、恢复检查、冲突停止逻辑；当前既无策略保存，也没有执行器。
+26. 宿主Agent计划/同步工具：当前只有query与draft两个工具；完整工程增加plan与sync。临时侧聊仍应保留纯问答设计，不因合并而授予广告执行权限。
+证据：完整index.js、lib/amazon-api.mjs、api-resources.mjs、live-service.mjs、live-plan.mjs、live-reports.mjs、live-scheduler.mjs、bridge.mjs、ui/live-panels.jsx；当前index.js与lib目录缺少这些模块。
+上述是代码同步差异，不是对现行Amazon API能力的重新认证。完整工程README也说明尚无真实应用和店铺授权联调，不应以源码存在声称真实广告操作已验收。
+
+三、数据与兼容性也需合并
+
+27. 当前运行快照没有catalog、portfolios、strategies。完整工程另外增加竞价策略、默认竞价、日期、组合关联、直接销售/订单、建议字段与图片字段。
+28. 完整工程index.js有upgradeDemo，用新示例字段补齐已有数据并保留旧修改；当前没有。只复制界面文件会遇到缺少字段或集合，不能作为完整同步。
+29. 两个工程声明的DSH目标不同：rc.2与alpha.4。不能用包版本更高就认定可直接覆盖；需核对alpha.4服务和注册方式，保留当前安装配置与示例数据。
+
+四、完整工程本身仍未完成或需单独确认的项目
+
+A. 复制广告活动：有ManageDialog分支、管理处理及单元测试，但在完整工程UI中未找到打开copy窗口的调用入口。属于已有逻辑但界面未接通，不能列为只需恢复即可点击使用。
+B. SB/SD真实实体、创意及写入：完整工程明确尚未实现；不能作为丢失功能恢复。
+C. OAuth网页授权/回调：完整工程依赖事先取得的Refresh Token环境变量，没有内置完整网页授权流程。
+D. 真实商品目录、图片、库存、售价、全店销售额等：完整工程仍需要独立资料来源或卖家接口；示例图片和数据不代表已接入。
+
+五、当前已同步、合并时必须保留的更新
+
+1. 广告结构树、基础看板、筛选、分页、活动预算及启停的示例修改。
+2. 日志合并、证据保留、来源/操作人/日期筛选。
+3. 独立下载中心：范围选择、字段顺序、中英文表头、命名模板、预览、CSV/ZIP。这比完整旧工程的简单导出更新，不能被旧entry覆盖。
+4. 右上角唯一AI入口、范围摘要隐藏、临时侧聊关闭清空、不保存Session、DSH原装模型与推理等级菜单。完整旧工程仍有多处问AI入口和持久Session聊天，不能随广告模块合并而恢复这些旧行为。
+
+六、实际核查证据
+
+1. 当前3211的snapshot返回mode=demo、connected=false；catalog/portfolios/strategies均不存在。
+2. 当前connection返回UNKNOWN_ACTION；manage使用无效审计操作名时返回UNKNOWN_ACTION，全程未写入数据。
+3. 运行.dsh-local/audit-ads-sync.mjs，在独立内存实例对照10组请求：活动预算/状态两组双方均接受；关键词bid、商品投放bid、广告组defaultBid、广告位adjustment、竞价策略、广告组status六组当前拒绝但完整工程接受；新建活动与活动设置两组当前UNKNOWN_ACTION、完整工程接受。
+4. HTML包含CampaignWizard、ManageDialog、InlineEdit、StatusSwitch、ColumnsDialog、ReviewDialog、ProductImages、PortfolioDetails、EntityDataTable；不包含后加的AccountPanel/LiveConfirmation，后者属于完整0.2.0接入工程。
+5. 本次没有真实账户测试、真实广告写入，也没有把完整工程的全部UI和后端重新验收；以上依据已安装代码、源代码、HTML及明确列出的只读/内存探针。
+
+后续合并顺序
+先补回竞价/广告位/多层级状态、图片表格与独立表头，再合入创建与批量管理、组合/策略/回退、数据补齐，最后适配真实接入后端。每组均保留现有下载中心和临时AI行为，核对当前版与完整工程的测试及实际界面后再交付，避免直接整包覆盖。

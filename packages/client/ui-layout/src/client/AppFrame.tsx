@@ -39,6 +39,8 @@ function CenterColumn(props: { children?: ReactNode }) {
 /** Subscribe to the main key without subscribing the column frame to each panel id. */
 function MainPanel({ usePanelInfo, renderSlot }: Pick<PropsRuntime<'root'>, 'usePanelInfo'> & PropsRenderSlots<'main'>) {
   const panelId = usePanelInfo(info => info.activePanelId)
+  const navigating = usePanelInfo(info => info.navigating)
+  if (navigating) return <div aria-busy="true" />
   return renderSlot('main', {}, { entryKey: panelId ?? 'conversation' })
 }
 

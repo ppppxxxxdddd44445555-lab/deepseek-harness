@@ -9,7 +9,9 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-[installation.json](installation.json) selects 18 plugin archives for DSH `0.2.1-alpha.4`. Original archives remain in this directory; [compatible](compatible/) contains 15 copies with exact runtime and DSH peer declarations. Their only changed file is `package.json`; no version exemptions are granted. Archive documentation describes its original release.
+[installation.json](installation.json) selects 18 plugin archives for DSH `0.2.1-alpha.4`. Original archives remain in this directory; [compatible](compatible/) contains 15 copies with exact runtime and DSH peer declarations. Compatibility declarations live in `package.json`; the Amazon Ads 0.1.11 update adds scoped exports, configurable columns, templates, CSV/ZIP previews and a single top-right AI entry. No version exemptions are granted. Archive documentation describes its original release.
+
+The [OLDA AI homepage skin](olda-skin/README.md) supplies the warm conversation home and brand artwork. Run [build.ps1](build.ps1) to build this checkout with the OLDA AI browser title.
 
 ## Table of Contents
 
@@ -30,6 +32,10 @@ From the repository root in PowerShell, after installing dependencies and buildi
 The installer verifies archive SHA256 values and the checkout version, then uses `dsh plugin --profile web add` to install and select the catalog. A nonzero exit stops installation. Launch uses `dsh web` and prints the local browser address.
 
 Both scripts select the repository's `.dsh-local` as `DSH_HOME` and restore the caller's environment on exit. This independent Web profile contains local sessions, credentials and runtime data; its `.gitignore` excludes the entire home from commits. A normal `pnpm start:web` uses the caller's home instead. Remove individual plugins from this profile's Plugins page; retain the home when preserving its data.
+
+The optional [platform workbench](platform-workbench/README.md) adds Amazon/TikTok Shop navigation while preserving existing plugin pages. Install it separately into the same profile; it is not part of `installation.json`. For browser automation, `dev.ps1 Start -Patch apps/web/tests/pin-browse-picker.overlay.yml` selects the in-page directory picker without changing the saved profile.
+
+For new Amazon, TikTok Shop or shared business plugins, read the [platform plugin development reference](platform-workbench/development/README.md) before defining navigation, conversation owners, business data scope or store operations.
 
 <a id="managing-the-development-instance"></a>
 ## Managing the development instance

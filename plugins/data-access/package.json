@@ -1,0 +1,81 @@
+{
+  "name": "@local/dsh-data-access",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "description": "Task-scoped, read-only access to authorized stored plugin data",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types.js"
+    },
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/en.json": "./locale/en.json",
+    "./locale/zh.json": "./locale/zh.json",
+    "./icon": "./icon.svg",
+    "./bridge": "./bridge.mjs",
+    "./client": "./client.js",
+    "./views": {
+      "types": "./lib/types/views.d.ts",
+      "default": "./lib/views.js"
+    },
+    "./adapters": {
+      "types": "./lib/types/native-results.d.ts",
+      "default": "./lib/native-results.js"
+    }
+  },
+  "files": [
+    "lib/**/*",
+    "src/**/*.ts",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "README.i18n.yaml",
+    "bridge.mjs",
+    "client.js"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "test": "node --import tsx/esm --test test/*.test.mjs",
+    "test:built": "node --test test/package.built.mjs"
+  },
+  "dependencies": {
+    "zod": "4.4.3"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.0.5-alpha.2",
+    "@deepseek-ai/schemastery": "3.18.5-alpha.2",
+    "@deepseek-ai/dsh-brand": "0.2.1-alpha.4",
+    "@deepseek-ai/dsh-tools": "0.2.1-alpha.4",
+    "@deepseek-ai/dsh-util-values": "0.2.1-alpha.4",
+    "@deepseek-ai/dsh-workspace": "0.2.1-alpha.4"
+  },
+  "engines": {
+    "dsh": "0.2.1-alpha.4",
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for 2026-10-18-local-plugin-query-protocol.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-10-18-local-plugin-query-protocol.md
+/agent-note-task-scoped-queries-for-local-plugin-data:
+  en: 6aa998ca3e5736b8
+  zh: 0c76290a9bafadf2
+/agent-note-task-scoped-queries-for-local-plugin-data/problem:
+  en: 8b415f2e36f89849
+  zh: cc800fa337f3e58c
+/agent-note-task-scoped-queries-for-local-plugin-data/proposal:
+  en: 57a9c28deeffb910
+  zh: dd4cbd2e41bba1c5
+/agent-note-task-scoped-queries-for-local-plugin-data/proposal/dataset-registration-and-ownership:
+  en: ef9523901e3dea69
+  zh: 697e0dd88608136b
+/agent-note-task-scoped-queries-for-local-plugin-data/proposal/requests-and-effective-scope:
+  en: 2821af248e89f3f4
+  zh: 037d2ad1408864fe
+/agent-note-task-scoped-queries-for-local-plugin-data/proposal/results-evidence-and-field-states:
+  en: a77adc898f2ec658
+  zh: 4e47dd85d8482372
+/agent-note-task-scoped-queries-for-local-plugin-data/proposal/failures-and-separate-acquisition:
+  en: 96b018fe59556403
+  zh: de727e4bc60ef678
+/agent-note-task-scoped-queries-for-local-plugin-data/proposal/skill-examples-and-implementation-order:
+  en: c31dfe4af2b5be46
+  zh: 44305c921301c5ee
+/agent-note-task-scoped-queries-for-local-plugin-data/alternatives-considered:
+  en: 3db78b4709ce9f16
+  zh: 1c617d44b483134d
+/agent-note-task-scoped-queries-for-local-plugin-data/acceptance-criteria:
+  en: 833ae343952ffca1
+  zh: 3683221d4992851b
+/agent-note-task-scoped-queries-for-local-plugin-data/risks:
+  en: 770888a14bd15055
+  zh: a53bb8bd7c99e6af

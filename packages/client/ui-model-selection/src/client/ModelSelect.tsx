@@ -37,7 +37,7 @@ import {
   IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconCloseFillRegular,
   IconDataOutlineRegular, IconWarningOutlineRegular, Input, rankByName, StateDot, Toast,
 } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
+import type { FactoryComponentPropsOf, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ModelSelectInjected } from './slots.ts'
 import css from './ModelSelect.module.css'
 import { orderModelProviders } from './provider-order.ts'
@@ -69,6 +69,16 @@ export function ModelSelect(
     fn => directory.subscribe(fn),
     () => directory.getSnapshot(),
   )
+  return <ModelSelectionControl state={state} locked={locked} available={available} load={load} select={select} t={t} />
+}
+
+/**
+ * Render the native menu over caller-owned catalog and selection state.
+ * @param props - catalog, pending operation, selection callbacks, lock, availability, and locale.
+ * @returns the trigger and its portaled model or effort menu; creates no Session.
+ */
+export function ModelSelectionControl({ state, locked, available, load, select, t }:
+Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available' | 'load' | 'select' | 't'>) {
   const [open, setOpen] = useState(false)
   const [pane, setPane] = useState<Pane>('root')
   const [query, setQuery] = useState('')

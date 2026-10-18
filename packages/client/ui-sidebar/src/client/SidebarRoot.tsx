@@ -255,6 +255,8 @@ export function SidebarRoot({
         {!darwinDesktop && toggle}
       </div>
 
+      {renderSlot('sidebar.header', { wide })}
+
       {/* The label fades before the hover/focus shortcut, including on translucent backgrounds. */}
       <Tooltip label={t('session.new.label')} shortcutKeys={newShortcut?.keys} delayMs={500} side={captionTooltipSide} disabled={wide}>
         <button
@@ -276,7 +278,7 @@ export function SidebarRoot({
         </button>
       </Tooltip>
 
-      {panels.length > 0 && (
+      {renderSlot('sidebar.navigation', { wide }, { fallback: panels.length > 0 && (
         <nav className={css.panelList} aria-label={t('panels.label')}>
           {panels.map(({ id, label }) => (
             <PanelRow
@@ -290,7 +292,7 @@ export function SidebarRoot({
             />
           ))}
         </nav>
-      )}
+      ) })}
 
       {/* The browsing region fills the column between the controls and the
           foot in both states; its rail icon column rides the same slot. */}

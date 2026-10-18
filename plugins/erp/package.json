@@ -1,0 +1,92 @@
+{
+  "name": "@local/dsh-erp",
+  "version": "1.0.1-data-dev.0",
+  "private": true,
+  "type": "module",
+  "description": "原生跨境ERP：本地业务管理、紫鸟美国站只读同步和物流测算",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": "0.2.1-alpha.4"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "INSTALL.md",
+    "API.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "verification/REPORT.md",
+    "verification/PRODUCT-CHANGES-1.0.1.md",
+    "verification/PURCHASE-CHANGES-1.0.2.md",
+    "verification/REFERENCE-CHANGES-1.0.3.md",
+    "verification/本次修改方案.md",
+    "verification/REVISION-1.0.4.md",
+    "verification/本轮问题与解决方案-1.0.5.md",
+    "verification/REVISION-1.0.5.md",
+    "verification/REVISION-1.0.6.md",
+    "verification/REVISION-1.0.0.md",
+    "src",
+    "scripts/build.mjs",
+    "scripts/dependencies.mjs"
+  ],
+  "icon": "./icon.svg",
+  "meta": {
+    "title": "跨境 ERP",
+    "description": "产品、采购、订单、实体仓库、物流与美国站缓存"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "slots",
+        "locale",
+        "connection",
+        "layout"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": "0.2.1-alpha.4",
+    "@deepseek-ai/schemastery": "3.18.5-alpha.2",
+    "@deepseek-ai/dsh-storage-domain": "0.2.1-alpha.4"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-storage-domain": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "node scripts/revision-ui-v100-verify.mjs",
+    "test:ui:revision": "node scripts/revision-ui-v100-verify.mjs"
+  },
+  "dependencies": {
+    "jsbarcode": "3.12.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "playwright": "1.55.1",
+    "zod": "4.4.3"
+  }
+}

@@ -90,7 +90,7 @@ describe('main panel selection', () => {
     for (const activePanelId of [panelA, panelB, null]) {
       const previousPanelInfo = store.getSnapshot().panelInfo
       actions.selectPanel(activePanelId)
-      expect(store.getSnapshot().panelInfo).toEqual({ activePanelId })
+      expect(store.getSnapshot().panelInfo).toEqual({ activePanelId, navigating: false })
       expect(store.getSnapshot().panelInfo).not.toBe(previousPanelInfo)
       expect(store.getSnapshot().layoutInfo).toBe(layoutInfo)
     }
@@ -115,7 +115,7 @@ describe('main panel selection', () => {
     actions.retainMainPanels(['conversation', panelA, panelB])
     expect(store.getSnapshot()).toBe(selected)
     actions.retainMainPanels(['conversation', panelB])
-    expect(store.getSnapshot().panelInfo).toEqual({ activePanelId: null })
+    expect(store.getSnapshot().panelInfo).toEqual({ activePanelId: null, navigating: false })
     expect(store.getSnapshot().layoutInfo).toBe(selected.layoutInfo)
   })
 

@@ -281,12 +281,22 @@ describe('AppFrame', () => {
       act(() => { instance.actions.selectPanel(panelId) })
       expect(slotCalls).toEqual([{ key: 'main', props: {}, options: { entryKey: panelId ?? 'conversation' } }])
       expect(getByTestId('main-content').getAttribute('data-entry-key')).toBe(panelId ?? 'conversation')
-      expect(instance.getSnapshot().panelInfo).toEqual({ activePanelId: panelId })
+      expect(instance.getSnapshot().panelInfo).toEqual({ activePanelId: panelId, navigating: false })
       expect(instance.getSnapshot().layoutInfo).toBe(layoutInfo)
       expect(tracks(frame)).toEqual([280, 0])
       expect(selectedSession).toBe(sessionId)
       expect(document.title).toBe(panelId === null ? 'Session title — DSH Local Build' : 'DSH Local Build')
     }
+  })
+
+  it('hides the old conversation until Session preparation settles', () => {
+    const { instance, frame, queryByTestId } = mountFrame()
+    expect(queryByTestId('main-content')).not.toBeNull()
+    act(() => { instance.actions.setNavigating(true) })
+    expect(queryByTestId('main-content')).toBeNull()
+    expect(frame.querySelector('[aria-busy="true"]')).not.toBeNull()
+    act(() => { instance.actions.selectPanel('listing' as MainPanelId) })
+    expect(queryByTestId('main-content')?.getAttribute('data-entry-key')).toBe('listing')
   })
 })
 

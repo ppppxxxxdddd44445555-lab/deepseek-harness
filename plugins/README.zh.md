@@ -9,7 +9,9 @@ kind: "reference"
 
 ## 概要
 
-[installation.json](installation.json) 为 DSH `0.2.1-alpha.4` 选择了 18 个插件安装包。原始安装包保留在当前目录；[compatible](compatible/) 包含 15 个声明精确运行版本和 DSH peer 版本的副本。副本仅修改 `package.json`，不授予版本豁免。包内文档描述其原始发布版本。
+[installation.json](installation.json) 为 DSH `0.2.1-alpha.4` 选择了 18 个插件安装包。原始安装包保留在当前目录；[compatible](compatible/) 包含 15 个声明精确运行版本和 DSH peer 版本的副本。兼容声明位于 `package.json` 中，不授予版本豁免。包内文档描述其原始发布版本。
+
+[OLDA AI 首页皮肤](olda-skin/README.zh.md) 提供暖色对话首页与品牌图形。执行 [build.ps1](build.ps1) 可以构建浏览器标题为 OLDA AI 的本地版本。
 
 ## 目录
 
@@ -30,6 +32,10 @@ kind: "reference"
 安装脚本核对安装包的 SHA256 和源码版本，再通过 `dsh plugin --profile web add` 安装并选用清单中的插件。非零退出码会中止安装。启动脚本使用 `dsh web`，并输出本地浏览器地址。
 
 两个脚本均使用仓库中的 `.dsh-local` 作为 `DSH_HOME`，退出时恢复调用者的环境。这个独立 Web 配置存放本机会话、凭据和运行数据，其 `.gitignore` 将整个运行目录排除在提交之外。普通 `pnpm start:web` 使用调用者的 home。可在此配置的插件页面移除单个插件；需要保留数据时保留该运行目录。
+
+可选的[平台工作台](platform-workbench/README.zh.md)提供 Amazon/TikTok Shop 导航，同时保留现有插件页面。它不属于 `installation.json`，需要单独安装到同一配置。浏览器自动化可用 `dev.ps1 Start -Patch apps/web/tests/pin-browse-picker.overlay.yml` 选择页内目录选择器，不修改保存的配置。
+
+新增 Amazon、TikTok Shop 或共享业务插件时，先阅读[平台插件开发说明](platform-workbench/development/README.zh.md)，再确定导航、会话归属、业务数据范围和店铺操作。
 
 <a id="managing-the-development-instance"></a>
 ## 管理开发实例
@@ -66,3 +72,5 @@ node --test plugins/compatibility.test.mjs
 检查覆盖 18 个已安装版本、安装包哈希、bundle 选用、无需豁免的兼容性，以及使用构建产物包解析器的 Host 导入。检查要求本地 Web 配置已安装，不会修改其配置。
 
 安装、Host 加载和页面导航不能验证模型任务、第三方 API 或全部插件业务流程。请在运行中的应用里配置模型凭据和外部连接器。不要将凭据和 `.dsh-local` 提交到 Git。
+
+广告工作台 0.1.11 兼容包另包含范围设置、表头配置、模板、预览与CSV/ZIP导出，并保留右上角唯一AI入口。

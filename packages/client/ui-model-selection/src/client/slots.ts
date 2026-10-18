@@ -24,3 +24,22 @@ export interface ModelSelectInjected {
    */
   select: (selection: ModelSelection) => Promise<RemoteResult<void> | undefined>
 }
+
+/** Caller-owned input for the native model menu, independent of Session persistence. */
+export interface ModelSelectionControlProps extends Pick<ModelSelectInjected, 'available' | 'load' | 'select'> {
+  /** Disable opening the menu while the caller cannot change its selection. */
+  locked: boolean
+  /** Current catalog and operation state; the caller owns loading and selection. */
+  state: ModelDirectoryState
+}
+
+declare module '@deepseek-ai/dsh-client-ui-slots' {
+  interface SlotFactoryMap {
+    /** Native model and effort menu with caller-owned state and callbacks. */
+    'model.selection': {
+      scope: 'root'
+      props: ModelSelectionControlProps
+      locale: 'model'
+    }
+  }
+}

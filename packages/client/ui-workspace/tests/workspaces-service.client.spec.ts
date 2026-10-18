@@ -287,12 +287,14 @@ function bench(options: BenchOptions = {}) {
   ctx.provide('locale', locale)
   const requestDraftInitialization = vi.fn<SessionInputResolver['requestDraftInitialization']>(() => 'applied')
   if (options.conversation !== false) ctx.provide('conversation', { input: { requestDraftInitialization } })
+  const panelInfo = createSnapshotStore<{ activePanelId: MainPanelId | null; navigating?: boolean }>({ activePanelId: null })
+  const selectPanel = vi.fn((activePanelId: MainPanelId | null) => { panelInfo.set({ activePanelId }) })
   const layout = new LayoutController({
-    selectPanel: vi.fn(), retainMainPanels: vi.fn(),
+    selectPanel, retainMainPanels: vi.fn(),
+    setNavigating: vi.fn((navigating: boolean) => { panelInfo.set({ ...panelInfo.getSnapshot(), navigating }) }),
     setSidebar: vi.fn(), toggleSidebar: vi.fn(), setViewportWidth: vi.fn(),
     setRightbar: vi.fn(), openRightbar: vi.fn(), closeRightbar: vi.fn(),
-  }, () => true, createSnapshotStore({ activePanelId: null }))
-  const selectPanel = vi.spyOn(layout, 'selectPanel')
+  }, () => true, panelInfo)
   ctx.provide('layout', layout)
   ctx.effect(() => () => { layout.dispose() })
   const directoryPicker = new FakeDirectoryPicker()
@@ -320,6 +322,176 @@ function lastOpening(open: MockInstance<UiWorkspaceService['openWorkspace']>): P
 }
 
 describe('UiWorkspaceService', () => {
+  it('does not let late startup catalogs supersede a plugin selected while they loaded', async () => {
+    persistSelection({ sessionId: sid('ordinary') })
+    const created = Promise.withResolvers<SessionId>()
+    const b = bench({ workspaces: workspaceState([workspace('one', [sid('ordinary')])]),
+      configureSessions: (sessions) => { sessions.create.mockReturnValueOnce(created.promise) } })
+    b.uiWorkspace.registerConversationPanel('listing' as MainPanelId)
+    b.layout.selectPanel('listing' as MainPanelId)
+    b.sessions.list.set(sessionState([summary('ordinary', { blank: true, cwd: '/w/one' })]))
+    await setImmediate()
+    created.resolve(sid('listing'))
+    await vi.waitFor(() => { expect(b.layout.panelInfo.getSnapshot().navigating).toBe(false) })
+    expect(b.layout.panelInfo.getSnapshot().activePanelId).toBe('listing')
+    expect(b.sessions.retained.map(item => item.reference.sessionId)).toEqual([sid('listing')])
+  })
+
+  it('preserves the saved chat while its plugin unloads during a connection restart', async () => {
+    const storage = persistSelection({ sessionId: sid('listing') })
+    storage.set('dsh.workspace.conversation-routes.v1', JSON.stringify({
+      owners: { listing: 'listing' }, recent: { '["one","listing"]': 'listing' },
+    }))
+    const b = bench()
+    const unload = b.uiWorkspace.registerConversationPanel('listing' as MainPanelId)
+    b.workspaces.list.set(workspaceState([workspace('one', [sid('listing')])]))
+    b.sessions.list.set(sessionState([summary('listing')]))
+    await vi.waitFor(() => { expect(b.sessions.retain).toHaveBeenCalled() })
+    unload()
+    expect(JSON.parse(storage.get('dsh.sessions.current')!)).toEqual({ sessionId: 'listing' })
+    expect(b.sessions.retained.at(-1)?.release).toHaveBeenCalledOnce()
+    b.uiWorkspace.openSession(sid('listing'))
+    expect(b.notify).toHaveBeenCalledWith({ kind: 'createFailed', message: en['conversation.panelUnavailable'] })
+  })
+
+  it('keeps the plugin and Workspace when a restart has reclaimed its unsent blank', async () => {
+    const storage = persistSelection({ sessionId: sid('reclaimed') })
+    storage.set('dsh.workspace.conversation-routes.v1', JSON.stringify({
+      owners: { reclaimed: 'listing' }, recent: { '["one","listing"]': 'reclaimed' },
+    }))
+    const b = bench()
+    b.uiWorkspace.registerConversationPanel('listing' as MainPanelId)
+    b.workspaces.list.set(workspaceState([workspace('one'), workspace('two', [], '2026-02-01T00:00:00.000Z')]))
+    b.sessions.list.set(sessionState())
+    await vi.waitFor(() => { expect(b.sessions.retain).toHaveBeenCalled() })
+    expect(b.sessions.create).toHaveBeenCalledWith({ workspaceId: wid('one') })
+    expect(b.layout.panelInfo.getSnapshot().activePanelId).toBe('listing')
+    expect(JSON.parse(storage.get('dsh.workspace.conversation-routes.v1')!)).toMatchObject({ owners: { 'created-one': 'listing' } })
+  })
+
+  it('restores panel history and the last chat after reload without reclassifying existing chats', async () => {
+    const storage = persistSelection({ sessionId: sid('ordinary') })
+    storage.set('dsh.workspace.conversation-routes.v1', JSON.stringify({
+      owners: { listing: 'listing', market: 'market' },
+      recent: {
+        '["one","listing"]': 'listing', '["one","market"]': 'market', '["one",null]': 'ordinary',
+      },
+    }))
+    const listing = 'listing' as MainPanelId
+    const market = 'market' as MainPanelId
+    const items = [workspace('one', [sid('ordinary'), sid('listing'), sid('market')])]
+    const summaries = ['ordinary', 'listing', 'market'].map(id => summary(id))
+    const b = bench()
+    b.uiWorkspace.registerConversationPanel(listing)
+    b.uiWorkspace.registerConversationPanel(market)
+    b.workspaces.list.set(workspaceState(items))
+    b.sessions.list.set(sessionState(summaries))
+    await vi.waitFor(() => { expect(b.sessions.retain).toHaveBeenCalled() })
+    const seen = []
+    for (const panel of [listing, market, listing, null]) {
+      b.layout.selectPanel(panel)
+      await vi.waitFor(() => { expect(b.layout.panelInfo.getSnapshot().navigating).toBe(false) })
+      seen.push([b.layout.panelInfo.getSnapshot().activePanelId, b.sessions.retained.at(-1)?.reference.sessionId])
+    }
+    expect(seen).toMatchInlineSnapshot(`
+      [
+        [
+          "listing",
+          "listing",
+        ],
+        [
+          "market",
+          "market",
+        ],
+        [
+          "listing",
+          "listing",
+        ],
+        [
+          null,
+          "ordinary",
+        ],
+      ]
+    `)
+    expect(b.sessions.create).not.toHaveBeenCalled()
+    b.uiWorkspace.openSession(sid('market'))
+    await b.ctx.fiber.dispose()
+    const restored = bench()
+    restored.uiWorkspace.registerConversationPanel(market)
+    restored.workspaces.list.set(workspaceState(items))
+    restored.sessions.list.set(sessionState(summaries))
+    await vi.waitFor(() => { expect(restored.sessions.retain).toHaveBeenCalled() })
+    expect(restored.layout.panelInfo.getSnapshot().activePanelId).toBe(market)
+    expect(restored.sessions.retained.at(-1)?.reference.sessionId).toBe(sid('market'))
+  })
+
+  it('refuses history whose owner is disabled and never reuses another panel’s blank', async () => {
+    const storage = persistSelection({ sessionId: sid('ordinary') })
+    storage.set('dsh.workspace.conversation-routes.v1', JSON.stringify({ owners: { blank: 'listing' }, recent: {} }))
+    const b = bench({ workspaces: workspaceState([workspace('one', [sid('ordinary'), sid('blank')])]),
+      sessions: sessionState([summary('ordinary'), summary('blank', { blank: true, cwd: '/w/one' })]) })
+    await vi.waitFor(() => { expect(b.sessions.retain).toHaveBeenCalled() })
+    b.uiWorkspace.openSession(sid('blank'))
+    expect(b.sessions.retained.at(-1)?.reference.sessionId).toBe(sid('ordinary'))
+    expect(b.notify).toHaveBeenCalledWith({ kind: 'createFailed', message: en['conversation.panelUnavailable'] })
+    await b.uiWorkspace.connectWorkspace(wid('one'))
+    expect(b.sessions.create).toHaveBeenLastCalledWith({ workspaceId: wid('one') })
+    b.uiWorkspace.registerConversationPanel('listing' as MainPanelId)
+    b.layout.selectPanel('listing' as MainPanelId)
+    await vi.waitFor(() => { expect(b.layout.panelInfo.getSnapshot().navigating).toBe(false) })
+    expect(b.sessions.create).toHaveBeenLastCalledWith({ workspaceId: wid('one'), sessionId: sid('blank') })
+  })
+
+  it('isolates plugin Sessions, restores them from history, and keeps new chats in their panel', async () => {
+    const b = bench({ workspaces: workspaceState([workspace('one', [sid('ordinary')])]),
+      sessions: sessionState([summary('ordinary')]) })
+    await vi.waitFor(() => { expect(b.sessions.retain).toHaveBeenCalled() })
+    let next = 0
+    b.sessions.create.mockImplementation(async () => sid(`new-${++next}`))
+    const listing = 'listing' as MainPanelId
+    const market = 'market' as MainPanelId
+    b.uiWorkspace.registerConversationPanel(listing)
+    b.uiWorkspace.registerConversationPanel(market)
+    b.uiWorkspace.openSession(sid('ordinary'))
+    b.layout.selectPanel(listing)
+    await vi.waitFor(() => { expect(b.layout.panelInfo.getSnapshot().activePanelId).toBe(listing) })
+    expect(b.sessions.retained.at(-1)?.reference.sessionId).toBe(sid('new-1'))
+    b.layout.selectPanel(market)
+    await vi.waitFor(() => { expect(b.layout.panelInfo.getSnapshot().activePanelId).toBe(market) })
+    expect(b.sessions.retained.at(-1)?.reference.sessionId).toBe(sid('new-2'))
+    b.uiWorkspace.openSession(sid('new-1'))
+    expect(b.layout.panelInfo.getSnapshot().activePanelId).toBe(listing)
+    b.uiWorkspace.startSession(wid('one'))
+    await vi.waitFor(() => { expect(b.sessions.retained.at(-1)?.reference.sessionId).toBe(sid('new-3')) })
+    expect(b.layout.panelInfo.getSnapshot().activePanelId).toBe(listing)
+    b.uiWorkspace.openSession(sid('new-2'))
+    expect(b.layout.panelInfo.getSnapshot().activePanelId).toBe(market)
+    b.uiWorkspace.openSession(sid('ordinary'))
+    expect(b.layout.panelInfo.getSnapshot().activePanelId).toBeNull()
+    expect(b.sessions.fork).not.toHaveBeenCalled()
+  })
+
+  it('ignores a superseded plugin creation and preserves the old chat on failure', async () => {
+    const b = bench({ workspaces: workspaceState([workspace('one', [sid('ordinary')])]),
+      sessions: sessionState([summary('ordinary')]) })
+    await vi.waitFor(() => { expect(b.sessions.retain).toHaveBeenCalled() })
+    b.uiWorkspace.openSession(sid('ordinary'))
+    const pending = Promise.withResolvers<SessionId>()
+    b.sessions.create.mockReturnValueOnce(pending.promise)
+    b.uiWorkspace.registerConversationPanel('listing' as MainPanelId)
+    b.layout.selectPanel('listing' as MainPanelId)
+    b.uiWorkspace.openSession(sid('ordinary'))
+    pending.resolve(sid('late'))
+    await setImmediate()
+    expect(b.sessions.retained.at(-1)?.reference.sessionId).toBe(sid('ordinary'))
+    expect(b.layout.panelInfo.getSnapshot().activePanelId).toBeNull()
+    b.sessions.create.mockRejectedValueOnce(new Error('creation refused'))
+    b.layout.selectPanel('listing' as MainPanelId)
+    await vi.waitFor(() => { expect(b.notify).toHaveBeenCalledWith({ kind: 'createFailed', message: 'creation refused' }) })
+    expect(b.layout.panelInfo.getSnapshot().navigating).toBe(false)
+    expect(b.sessions.retained.at(-1)?.reference.sessionId).toBe(sid('ordinary'))
+  })
+
   it('prepares and selects the default Workspace after both startup baselines', async () => {
     const b = bench({ configureWorkspaces: (workspaces) => {
       workspaces.initializeDefault.mockImplementation(async () => {

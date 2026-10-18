@@ -1,0 +1,10 @@
+// Extend static system labels only. Never learns strings from business data.
+import {readFile,readdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {importDependency} from './dependencies.mjs';
+import {localeDictionaries,localeKeyFor} from '../src/locale.mjs';
+const {transform}=await importDependency('esbuild'),zh={...localeDictionaries.zh},en={...localeDictionaries.en},phrases={};
+for(const [key,text]of Object.entries(zh))phrases[text]=localeKeyFor(text)||key;
+for(const file of await readdir('src/client'))if(file.endsWith('.jsx')){const {code}=await transform(await readFile('src/client/'+file,'utf8'),{loader:'jsx',charset:'utf8'});for(const m of code.matchAll(/"(?:\\.|[^"\\])*"/g)){let text;try{text=JSON.parse(m[0]);}catch{continue;}if(!/[\u4e00-\u9fff]/.test(text)||phrases[text])continue;const key='ui_'+createHash('sha256').update(text).digest('hex').slice(0,8);phrases[text]=key;zh[key]=text;en[key]=text;}}
+for(const text of ['外箱尺寸长 (cm)','外箱尺寸宽 (cm)','外箱尺寸高 (cm)',...Array.from({length:3},(_,i)=>`规格属性名 ${i+1}`),...Array.from({length:3},(_,i)=>`规格属性值 ${i+1}`)])if(!phrases[text]){const key='ui_'+createHash('sha256').update(text).digest('hex').slice(0,8);phrases[text]=key;zh[key]=text;en[key]=text;}
+await writeFile('src/locale.mjs',`// Static UI labels; Chinese first with English core and Chinese fallback.\nconst phraseKeys=Object.freeze(${JSON.stringify(phrases,null,2)});\nexport const localeDictionaries=Object.freeze({zh:Object.freeze(${JSON.stringify(zh,null,2)}),en:Object.freeze(${JSON.stringify(en,null,2)})});\nexport const localeKeyFor=label=>typeof label==='string'?phraseKeys[label]:undefined;\nexport function createTranslator(bound){return label=>{if(typeof label!=='string')return label;const key=localeKeyFor(label);if(!key)return label;const translated=bound(key);return typeof translated==='string'&&translated!==key?translated:localeDictionaries.zh[key]||label;};}\nexport function localeFace(service){return {subscribe:listener=>service.subscribe(listener),getSnapshot:()=>service.getSnapshot()};}\n`);console.log('Static locale labels:',Object.keys(phrases).length);

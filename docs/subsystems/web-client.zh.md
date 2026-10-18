@@ -53,6 +53,8 @@ Connection 拥有请求 URL 解析、request correlation、`/api` carrier、trus
 
 这种配对不会产生第二份业务真相。Host controller 决定持久状态与 mutation outcome；Client model 维护最新可用的本地 projection，在有利于渲染时保持 object identity，并明确 delayed response 与 replacement baseline 的合并规则。
 
+`ui-workspace` 为调用 `registerConversationPanel` 的插件管理浏览器本地的会话与面板导航。`ui-layout` 在显示面板前执行已注册的准备流程，并在准备期间隐藏之前的会话。共享历史列表会打开各会话所属的面板；恢复、插件卸载及浏览器存储限制见[工作区导航](../../packages/client/ui-workspace/README.zh.md)。
+
 ## Conversation 与 presentation
 
 Web 和桌面端共享[代码工作工具偏好](../../packages/client/ui-settings/README.zh.md#use-this-package)。它控制诊断 View、[可用的预设选项](../../packages/client/ui-agent-preset/README.zh.md)、改动文件卡片和内置 HTML 预览策略，不改变 Session 记录。

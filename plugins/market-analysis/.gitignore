@@ -1,0 +1,6 @@
+/client.js
+/data/
+/docs/
+/dist/
+/node_modules/
+*.tgz

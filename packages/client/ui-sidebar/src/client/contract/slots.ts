@@ -33,6 +33,10 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
      * the sidebar owns the button and resolves its label from list metadata.
      */
     'sidebar.panellist': { kind: 'list'; scope: 'root'; owner: SidebarPanelIconOwnerProps }
+    /** Optional controls between the brand and New Session, such as deployment navigation. */
+    'sidebar.header': { kind: 'single'; scope: 'root'; owner: SidebarSettingsOwnerProps }
+    /** Optional panel navigation; absence renders the shell's registered panel rows. */
+    'sidebar.navigation': { kind: 'single'; scope: 'root'; owner: SidebarSettingsOwnerProps }
     /**
      * The workspace/session browsing region: section header, search, the
      * grouped/flat session list, and every workspace dialog. Declared by this
@@ -141,6 +145,8 @@ export type SidebarRootComponentProps =
     | 'sidebar.brand.name'
     | 'sidebar.toggle.badge'
     | 'sidebar.panellist'
+    | 'sidebar.header'
+    | 'sidebar.navigation'
     | 'sidebar.workspaces'
     | 'sidebar.settings'
     | 'sidebar.footer.action'

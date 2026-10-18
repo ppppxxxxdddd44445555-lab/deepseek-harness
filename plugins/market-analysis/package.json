@@ -1,0 +1,90 @@
+{
+  "name": "@local/dsh-market-analysis",
+  "version": "0.4.6",
+  "private": true,
+  "type": "module",
+  "description": "Amazon 市场分析工作台，复用 DSH 会话、模型和已连接工具。",
+  "meta": {
+    "title": "市场分析 Agent",
+    "description": "市场洞察、竞品、评论、合规与关键词分析；关注市场与任务历史。"
+  },
+  "icon": "./icon.svg",
+  "engines": {
+    "dsh": ">=0.2.0-rc.2 <0.3.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./category-multiselect": "./src/category-multiselect.cjs",
+    "./category-data": "./src/amazon-category-data.cjs",
+    "./category-selection": "./src/category-selection.cjs",
+    "./category-snapshot": "./data/category-snapshot.json",
+    "./category-multiselect.css": "./src/category-multiselect.css",
+    "./styles.css": "./src/styles.css"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "locale",
+    "data/category-snapshot.json",
+    "src/category-multiselect.cjs",
+    "src/category-multiselect.css",
+    "src/amazon-category-data.cjs",
+    "src/category-selection.cjs",
+    "src/styles.css",
+    "docs/category-multiselect.md",
+    "src/report-projection.cjs",
+    "docs/install.md",
+    "src/workbench.css",
+    "README.zh.md",
+    "src/",
+    "scripts/build.mjs",
+    "tests/",
+    "TEST_PLAN.md",
+    "TEST_PLAN.zh.md",
+    "qa-fixtures/"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.cjs",
+    "prepack": "npm run build"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-file-upload",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "peerDependencies": {
+    "@local/dsh-data-access": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@local/dsh-data-access": {
+      "optional": true
+    }
+  }
+}

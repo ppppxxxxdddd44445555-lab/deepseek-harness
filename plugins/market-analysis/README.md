@@ -1,0 +1,43 @@
+# Market analysis plugin
+
+English | [中文](README.zh.md)
+
+Each plugin uses its own native Sessions. The shared sidebar keeps ordinary chat titles, and opening history restores this plugin. New chats stay in the current plugin. Routing is saved in this browser; previous unowned chats remain ordinary conversations.
+
+Version `0.4.6` targets DSH `0.2.1-alpha.4`. The plugin uses the native conversation editor for analysis requests, with market, competitor, review, compliance and keyword templates.
+
+## Source and build
+
+Edit `src/client.cjs` for client components and `src/workbench.css` for workbench styling. The prompt-generator title, text-only template buttons and native editor share the same horizontal inset. The editor has a 200 px minimum height and a 17 px radius; narrow windows retain wrapping template buttons. Blank research conversations have no centered welcome illustration or instructions. Model, permissions, attachments, send and stop remain native DSH controls. Focus is indicated on the outer composer border; the internal editable text has no separate outline.
+
+`npm run build` generates `client.js` from the sources and reads category data and the original distribution documentation from the tracked `../local-dsh-market-analysis-0.4.0.tgz` archive. Keep that archive: generated client code, data and distribution docs are ignored by Git. No network is required for the build.
+
+```powershell
+npm run build
+npm test
+npm pack --pack-destination ..
+```
+
+Tests require the package's React development dependencies. The current repository can also supply them through `NODE_PATH` pointing to `packages/client/ui-renderer/node_modules`.
+
+## Installation and verification
+
+Install `plugins/local-dsh-market-analysis-0.4.6.tgz` through `dsh plugin --profile web add` with `DSH_HOME` set to this repository's `.dsh-local`. Confirm the bundle remains selected, restart the Web profile, and reload using the new login URL. Use `plugins/start.ps1 --port 4183 --no-open` from the repository root to launch this instance. Reinstall the retained `0.4.0` archive to roll back.
+
+Verify the prompt-generator title and button / editor left edges, editor height, narrow windows, template-dialog opening and preservation of native drafts. Layout verification does not exercise a model or an external data provider. Verify report selection after a stopped task and the parameter / evidence notices; original distribution references are included in the generated `docs/` directory.
+
+The [English test plan](TEST_PLAN.md) / [Chinese test plan](TEST_PLAN.zh.md) covers templates, native draft protection, reports, followed markets and data alignment.
+
+## Reports and evidence
+
+The report picker and each completed task's **View results** action select a report by Session and request ID. A new failed or stopped task does not delete previous reports; choose one to review and follow its candidates. The latest-task failure remains visible while viewing a historical result. Report selection cannot expose another Session's candidates. Native task history merges against the latest saved index and deduplicates by Session and request ID, including repeated mounts; the original reports are retained.
+
+New prompts require a requested / actual / missing-reason table, distinguish result positions from unique products, and use the requested leading-listing count. Missing listing dates leave the new-product filter unverified. Optional `audit` metadata accompanies completed structured results: `verification` is `verified`, `partial` or `unverified`; each `coverage` row contains `key`, `actual`, `status` and `reason`. Request values come from the original task, not the model's copy. The workbench compares actual values against those requests and marks deviations and omissions. Verification labels are model declarations and parameter comparisons, not independent validation of external facts.
+
+Optional `audit.sales` contains `nonOverlapping`, a source URL, the request's `period`, `unit: "units"`, and `observations` with sales-group `groupId` and integer `lowerBound`; custom periods also carry matching `startDate` and `endDate`. A displayed total requires declared nonoverlap, unique group IDs, a source, matching dates/period and valid counts. Otherwise the workbench withholds the aggregate and preserves supplied observations. Grouping and sources still require review. Repeated variants or unknown overlap must never be described as an aggregate sales lower bound in the report, summary or candidate reasons.
+
+Reports without audit metadata remain readable and followable with an unverified-data notice. Invalid metadata produces a notice without discarding the original report. This optional projection field uses existing Session events and needs no Session migration or model rerun. Historical report text is not rewritten. `tests/fixtures/report-audit.expected.json` owns the keyless persisted-result output snapshot; interaction tests cover historical selection, following and Session isolation.
+
+## Selected saved results
+
+When the optional shared data service is present, the Host registers `market_report` for selected completed-report conclusions, candidates, original request, coverage limits or completion times. Host workspace membership authorizes the read, which remains within the calling Session until explicit cross-task platform association exists. It returns neither active drafts nor chat messages, regenerates no report and writes no product facts. Native analysis Sessions use the existing `data_query` field selection; see the [plugin inventory](../data-access/development/inventory/README.md).

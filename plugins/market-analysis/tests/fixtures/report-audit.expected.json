@@ -1,0 +1,142 @@
+{
+  "report": {
+    "status": "completed",
+    "sessionId": "s1",
+    "completedAt": "2023-11-14T22:13:20.003Z",
+    "title": "",
+    "summary": "Evidence limits",
+    "items": [
+      {
+        "id": "one",
+        "brief": {
+          "type": "market",
+          "query": "cup with handle",
+          "asins": [],
+          "region": "US",
+          "period": "30d",
+          "brand": "",
+          "seller": "",
+          "checkTypes": [],
+          "subtype": "overview",
+          "notes": "",
+          "startDate": "",
+          "endDate": ""
+        },
+        "reason": "Needs research"
+      }
+    ],
+    "audit": {
+      "requested": {
+        "query": "cup",
+        "region": "US",
+        "period": "30d",
+        "subtype": "overview",
+        "listingSample": 100,
+        "headListings": 10,
+        "newProductAge": "180d"
+      },
+      "verification": "partial",
+      "coverage": [
+        {
+          "key": "listingSample",
+          "actual": 94,
+          "status": "partial",
+          "reason": "Only 94 unique products"
+        },
+        {
+          "key": "headListings",
+          "actual": 12,
+          "status": "verified",
+          "reason": "12 positions were used"
+        }
+      ],
+      "sales": {
+        "nonOverlapping": false,
+        "source": "https://example.com/observations",
+        "period": "30d",
+        "unit": "units",
+        "observations": [
+          {
+            "groupId": "same-parent",
+            "lowerBound": 100
+          },
+          {
+            "groupId": "same-parent",
+            "lowerBound": 100
+          }
+        ]
+      }
+    },
+    "requestId": "rpc1"
+  },
+  "assessment": {
+    "verification": "partial",
+    "coverage": [
+      {
+        "key": "query",
+        "requested": "cup",
+        "actual": null,
+        "status": "unverified",
+        "reason": ""
+      },
+      {
+        "key": "region",
+        "requested": "US",
+        "actual": null,
+        "status": "unverified",
+        "reason": ""
+      },
+      {
+        "key": "period",
+        "requested": "30d",
+        "actual": null,
+        "status": "unverified",
+        "reason": ""
+      },
+      {
+        "key": "subtype",
+        "requested": "overview",
+        "actual": null,
+        "status": "unverified",
+        "reason": ""
+      },
+      {
+        "key": "listingSample",
+        "requested": 100,
+        "actual": 94,
+        "status": "partial",
+        "reason": "Only 94 unique products"
+      },
+      {
+        "key": "headListings",
+        "requested": 10,
+        "actual": 12,
+        "status": "partial",
+        "reason": "12 positions were used"
+      },
+      {
+        "key": "newProductAge",
+        "requested": "180d",
+        "actual": null,
+        "status": "unverified",
+        "reason": ""
+      }
+    ],
+    "sales": {
+      "total": null,
+      "reason": "overlap",
+      "source": "https://example.com/observations",
+      "period": "30d",
+      "observations": [
+        {
+          "groupId": "same-parent",
+          "lowerBound": 100
+        },
+        {
+          "groupId": "same-parent",
+          "lowerBound": 100
+        }
+      ]
+    }
+  }
+}

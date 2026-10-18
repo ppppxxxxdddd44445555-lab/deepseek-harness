@@ -1,0 +1,6 @@
+- insert:
+    - id: '@local/dsh-data-access'
+      name: '@local/dsh-data-access'
+      config: {}
+    - id: local-data-client-bridge
+      name: '@local/dsh-data-access/bridge'

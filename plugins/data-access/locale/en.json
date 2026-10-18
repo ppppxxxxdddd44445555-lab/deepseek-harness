@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Stored Data Access",
+    "description": "Read authorized plugin data with task-specific fields and source evidence. Does not collect fresh data or write business records."
+  }
+}

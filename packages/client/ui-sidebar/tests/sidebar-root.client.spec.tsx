@@ -60,6 +60,7 @@ function mountShell({ collapsed = false, width = 300, shortcuts = [] }: {
         key: string,
         owner: SidebarFooterActionOwnerProps | SidebarSectionOwnerProps | SidebarSettingsOwnerProps,
       ) => {
+        if (key === 'sidebar.header' || key === 'sidebar.navigation') return null
         if (key === 'sidebar.brand.mark') return brandMark
         if (key === 'sidebar.brand.name') return brandName
         if (key === 'sidebar.toggle.badge') return null

@@ -1,0 +1,934 @@
+{
+  "status": "proposed",
+  "synthetic": true,
+  "description": "Proposed read protocol examples. hostContext is scenario setup supplied outside model JSON; only request is sent to data_query. Expected responses describe the design, not an executed service.",
+  "invariants": {
+    "externalAcquisitionCalls": 0,
+    "businessWrites": 0,
+    "taskStarts": 0,
+    "memoryActivations": 0,
+    "installations": 0,
+    "aiResultsInSharedFactStore": false
+  },
+  "cases": [
+    {
+      "id": "discover-product-fields",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed"
+      },
+      "request": {
+        "action": "discover",
+        "dataset": "product"
+      },
+      "expected": {
+        "status": "complete",
+        "readAt": "2026-10-18T02:00:00Z",
+        "datasets": [
+          {
+            "id": "product",
+            "owner": "example_product_domain",
+            "storageCategory": "shared_facts",
+            "availability": "ready",
+            "scopeDimensions": [],
+            "fields": {
+              "name": {
+                "type": "string",
+                "description": "Product name."
+              },
+              "material": {
+                "type": "string",
+                "description": "Verified product material."
+              },
+              "productDimensions": {
+                "type": "dimensions",
+                "description": "Product dimensions with an explicit supported unit."
+              },
+              "cost": {
+                "type": "money",
+                "description": "Product cost with currency; field access may be restricted."
+              }
+            },
+            "filters": {
+              "id": {
+                "type": "string",
+                "operator": "eq"
+              },
+              "sku": {
+                "type": "string",
+                "operator": "eq"
+              }
+            },
+            "freshnessModes": [
+              "stored"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "selection-search-name",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed"
+      },
+      "request": {
+        "action": "search",
+        "dataset": "product",
+        "purpose": "Locate the known flask in stored product basics.",
+        "query": "sample flask",
+        "fields": [
+          "name"
+        ],
+        "page": {
+          "limit": 10
+        },
+        "freshness": {
+          "mode": "stored"
+        }
+      },
+      "expected": {
+        "status": "complete",
+        "readAt": "2026-10-18T02:00:00Z",
+        "resolvedScope": {},
+        "records": [
+          {
+            "ref": {
+              "dataset": "product",
+              "id": "example-product-1",
+              "revision": "example-r1"
+            },
+            "fields": {
+              "name": {
+                "state": "present",
+                "value": "Sample flask",
+                "evidence": [
+                  "example-e1"
+                ]
+              }
+            }
+          }
+        ],
+        "evidence": [
+          {
+            "id": "example-e1",
+            "origin": "manual",
+            "source": {
+              "provider": "example_product_domain",
+              "recordId": "example-product-1"
+            },
+            "scope": {},
+            "contentModifiedAt": "2026-10-15T03:00:00Z",
+            "retrievedAt": null
+          }
+        ],
+        "page": {
+          "nextCursor": null
+        }
+      }
+    },
+    {
+      "id": "listing-manual-product-partial",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed",
+        "activeSkill": "amazon-tiktok-shop-growth-ops",
+        "skillSubtask": "listing: material and size information only",
+        "productHasPlatformId": false
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Read name, material, and size for the Listing material/size explanation.",
+        "target": {
+          "id": "example-product-1",
+          "revision": "example-r2"
+        },
+        "fields": [
+          "name",
+          "material",
+          "productDimensions"
+        ],
+        "freshness": {
+          "mode": "stored"
+        }
+      },
+      "expected": {
+        "status": "partial",
+        "readAt": "2026-10-18T02:00:00Z",
+        "resolvedScope": {},
+        "records": [
+          {
+            "ref": {
+              "dataset": "product",
+              "id": "example-product-1",
+              "revision": "example-r2"
+            },
+            "fields": {
+              "name": {
+                "state": "present",
+                "value": "Sample flask",
+                "evidence": [
+                  "example-e1"
+                ]
+              },
+              "material": {
+                "state": "present",
+                "value": "Stainless steel",
+                "evidence": [
+                  "example-e2"
+                ]
+              },
+              "productDimensions": {
+                "state": "missing",
+                "reason": "not_provided",
+                "evidence": []
+              }
+            }
+          }
+        ],
+        "evidence": [
+          {
+            "id": "example-e1",
+            "origin": "manual",
+            "source": {
+              "provider": "example_product_domain",
+              "recordId": "example-product-1"
+            },
+            "scope": {},
+            "contentModifiedAt": "2026-10-15T03:00:00Z",
+            "retrievedAt": null
+          },
+          {
+            "id": "example-e2",
+            "origin": "manual",
+            "source": {
+              "provider": "example_product_domain",
+              "recordId": "example-product-1"
+            },
+            "scope": {},
+            "contentModifiedAt": "2026-10-16T03:00:00Z",
+            "retrievedAt": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "amazon-metric-stale-and-missing",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed",
+        "activeSkill": "tiktok-amazon-research2-1",
+        "skillSubtask": "Amazon US validation: selected competitor metrics only",
+        "metricRead": "allowed"
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product_metric",
+        "purpose": "Check Amazon US competitor sales and rating required by the research step.",
+        "target": {
+          "id": "example-amazon-metric-1"
+        },
+        "scope": {
+          "platform": "amazon",
+          "site": "US"
+        },
+        "period": {
+          "start": "2026-10-01T00:00:00Z",
+          "end": "2026-10-08T00:00:00Z",
+          "granularity": "day"
+        },
+        "fields": [
+          "salesUnits",
+          "rating"
+        ],
+        "freshness": {
+          "mode": "verified_since",
+          "after": "2026-10-17T00:00:00Z"
+        }
+      },
+      "expected": {
+        "status": "partial",
+        "readAt": "2026-10-18T02:00:00Z",
+        "resolvedScope": {
+          "platform": "amazon",
+          "site": "US"
+        },
+        "records": [
+          {
+            "ref": {
+              "dataset": "product_metric",
+              "id": "example-amazon-metric-1",
+              "revision": "example-m1"
+            },
+            "fields": {
+              "salesUnits": {
+                "state": "stale",
+                "reason": "verification_too_old",
+                "value": 120,
+                "unit": "item",
+                "evidence": [
+                  "example-e3"
+                ]
+              },
+              "rating": {
+                "state": "missing",
+                "reason": "not_collected",
+                "evidence": []
+              }
+            }
+          }
+        ],
+        "evidence": [
+          {
+            "id": "example-e3",
+            "origin": "interface",
+            "source": {
+              "provider": "example_amazon_collector",
+              "recordId": "example-amazon-observation-1",
+              "metric": "example_provider_estimated_units"
+            },
+            "scope": {
+              "platform": "amazon",
+              "site": "US"
+            },
+            "period": {
+              "start": "2026-10-01T00:00:00Z",
+              "end": "2026-10-08T00:00:00Z",
+              "granularity": "day"
+            },
+            "contentModifiedAt": null,
+            "retrievedAt": "2026-10-09T01:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "product-cost-conflict-keeps-current",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed",
+        "costRead": "allowed",
+        "task": "Compare stored cost inputs; do not edit."
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Check the product cost needed for this task and expose unresolved evidence.",
+        "target": {
+          "id": "example-product-1"
+        },
+        "fields": [
+          "cost"
+        ]
+      },
+      "expected": {
+        "status": "partial",
+        "readAt": "2026-10-18T02:00:00Z",
+        "resolvedScope": {},
+        "records": [
+          {
+            "ref": {
+              "dataset": "product",
+              "id": "example-product-1",
+              "revision": "example-r3"
+            },
+            "fields": {
+              "cost": {
+                "state": "conflict",
+                "reason": "modification_time_uncomparable",
+                "value": {
+                  "amount": 7.3,
+                  "currency": "USD"
+                },
+                "conflictRef": "example-conflict-1",
+                "evidence": [
+                  "example-e4",
+                  "example-e5"
+                ]
+              }
+            }
+          }
+        ],
+        "evidence": [
+          {
+            "id": "example-e4",
+            "origin": "manual",
+            "source": {
+              "provider": "example_product_domain",
+              "recordId": "example-product-1"
+            },
+            "scope": {},
+            "contentModifiedAt": "2026-10-17T03:00:00Z",
+            "retrievedAt": null
+          },
+          {
+            "id": "example-e5",
+            "origin": "interface",
+            "source": {
+              "provider": "example_product_master_api",
+              "recordId": "example-upstream-product-1"
+            },
+            "scope": {},
+            "contentModifiedAt": null,
+            "retrievedAt": "2026-10-18T01:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "necessary-tiktok-reference",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon",
+          "tiktok_shop"
+        ],
+        "productRead": "allowed",
+        "activeSkill": "tiktok-amazon-research2-1",
+        "skillSubtask": "Read existing TikTok evidence relevant to the cross-platform validation.",
+        "establishedProductMapping": "example-mapping-1",
+        "metricRead": "allowed"
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product_metric",
+        "purpose": "Check TikTok US demand for the already mapped item as a separate reference for Amazon validation.",
+        "target": {
+          "id": "example-tiktok-metric-1"
+        },
+        "scope": {
+          "platform": "tiktok_shop",
+          "site": "US"
+        },
+        "period": {
+          "start": "2026-10-01T00:00:00Z",
+          "end": "2026-10-08T00:00:00Z",
+          "granularity": "day"
+        },
+        "fields": [
+          "salesUnits"
+        ],
+        "freshness": {
+          "mode": "stored"
+        }
+      },
+      "expected": {
+        "status": "complete",
+        "readAt": "2026-10-18T02:00:00Z",
+        "resolvedScope": {
+          "platform": "tiktok_shop",
+          "site": "US"
+        },
+        "records": [
+          {
+            "ref": {
+              "dataset": "product_metric",
+              "id": "example-tiktok-metric-1",
+              "revision": "example-t1"
+            },
+            "fields": {
+              "salesUnits": {
+                "state": "present",
+                "value": 45,
+                "evidence": [
+                  "example-e6"
+                ],
+                "unit": "item"
+              }
+            }
+          }
+        ],
+        "evidence": [
+          {
+            "id": "example-e6",
+            "origin": "interface",
+            "source": {
+              "provider": "example_tiktok_collector",
+              "recordId": "example-tiktok-observation-1",
+              "metric": "example_provider_ordered_units"
+            },
+            "scope": {
+              "platform": "tiktok_shop",
+              "site": "US"
+            },
+            "period": {
+              "start": "2026-10-01T00:00:00Z",
+              "end": "2026-10-08T00:00:00Z",
+              "granularity": "day"
+            },
+            "contentModifiedAt": null,
+            "retrievedAt": "2026-10-17T01:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty-field-selection",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed"
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Read the selected product basics for this task.",
+        "target": {
+          "id": "example-product-1"
+        },
+        "fields": []
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "INVALID_REQUEST",
+          "message": "Choose at least one supported field."
+        }
+      }
+    },
+    {
+      "id": "wildcard-field-selection",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed"
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Read the selected product basics for this task.",
+        "target": {
+          "id": "example-product-1"
+        },
+        "fields": [
+          "*"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "INVALID_REQUEST",
+          "message": "Select named fields from discovery."
+        }
+      }
+    },
+    {
+      "id": "forged-session-authority",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed"
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Read the selected product basics for this task.",
+        "target": {
+          "id": "example-product-1"
+        },
+        "fields": [
+          "name"
+        ],
+        "sessionId": "example-other-session"
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "INVALID_REQUEST",
+          "message": "Session authority is supplied by the Host."
+        }
+      }
+    },
+    {
+      "id": "unbounded-product-search",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed"
+      },
+      "request": {
+        "action": "search",
+        "dataset": "product",
+        "purpose": "Find relevant products.",
+        "fields": [
+          "name"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "INVALID_REQUEST",
+          "message": "Supply a search term or registered filter."
+        }
+      }
+    },
+    {
+      "id": "unknown-field",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed"
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Read the selected product basics for this task.",
+        "target": {
+          "id": "example-product-1"
+        },
+        "fields": [
+          "allPluginState"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "INVALID_REQUEST",
+          "message": "Select a registered field."
+        }
+      }
+    },
+    {
+      "id": "forbidden-cost-field",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed",
+        "allowedProductFields": [
+          "name"
+        ]
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Read the selected product basics for this task.",
+        "target": {
+          "id": "example-product-1"
+        },
+        "fields": [
+          "name",
+          "cost"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "The selected field is not available to this caller."
+        }
+      }
+    },
+    {
+      "id": "forbidden-cross-platform",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed"
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product_metric",
+        "purpose": "This purpose does not grant cross-platform access.",
+        "target": {
+          "id": "example-amazon-metric-1"
+        },
+        "scope": {
+          "platform": "tiktok_shop",
+          "site": "US"
+        },
+        "period": {
+          "start": "2026-10-01T00:00:00Z",
+          "end": "2026-10-08T00:00:00Z",
+          "granularity": "day"
+        },
+        "fields": [
+          "salesUnits",
+          "rating"
+        ],
+        "freshness": {
+          "mode": "verified_since",
+          "after": "2026-10-17T00:00:00Z"
+        }
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "The requested scope is not available to this caller."
+        }
+      }
+    },
+    {
+      "id": "invalid-period",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed",
+        "metricRead": "allowed"
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product_metric",
+        "purpose": "Check Amazon US competitor sales and rating required by the research step.",
+        "target": {
+          "id": "example-amazon-metric-1"
+        },
+        "scope": {
+          "platform": "amazon",
+          "site": "US"
+        },
+        "period": {
+          "start": "2026-10-08T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "granularity": "day"
+        },
+        "fields": [
+          "salesUnits",
+          "rating"
+        ],
+        "freshness": {
+          "mode": "verified_since",
+          "after": "2026-10-17T00:00:00Z"
+        }
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "INVALID_REQUEST",
+          "message": "The period end must be after its start."
+        }
+      }
+    },
+    {
+      "id": "unsupported-product-freshness",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed"
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Read the selected product basics for this task.",
+        "target": {
+          "id": "example-product-1"
+        },
+        "fields": [
+          "name"
+        ],
+        "freshness": {
+          "mode": "verified_since",
+          "after": "2026-10-17T00:00:00Z"
+        }
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "UNSUPPORTED_QUERY",
+          "message": "This dataset supports stored reads only."
+        }
+      }
+    },
+    {
+      "id": "hidden-record",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed",
+        "targetVisible": false
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Read the selected product basics for this task.",
+        "target": {
+          "id": "example-hidden-product"
+        },
+        "fields": [
+          "name"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "No visible record matches this reference."
+        }
+      }
+    },
+    {
+      "id": "absent-record",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed",
+        "targetExists": false
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Read the selected product basics for this task.",
+        "target": {
+          "id": "example-absent-product"
+        },
+        "fields": [
+          "name"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "No visible record matches this reference."
+        }
+      }
+    },
+    {
+      "id": "provider-unavailable",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed",
+        "productProvider": "unavailable"
+      },
+      "request": {
+        "action": "get",
+        "dataset": "product",
+        "purpose": "Read the selected product basics for this task.",
+        "target": {
+          "id": "example-product-1"
+        },
+        "fields": [
+          "name"
+        ]
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "UNAVAILABLE",
+          "message": "The requested data provider is unavailable."
+        }
+      }
+    },
+    {
+      "id": "changed-scope-cursor",
+      "hostContext": {
+        "taskPlatform": "amazon",
+        "site": "US",
+        "authorizedPlatforms": [
+          "amazon"
+        ],
+        "productRead": "allowed",
+        "authorizedSites": [
+          "US",
+          "CA"
+        ],
+        "cursorScope": {
+          "platform": "amazon",
+          "site": "US"
+        }
+      },
+      "request": {
+        "action": "search",
+        "dataset": "product_metric",
+        "purpose": "Continue a scoped metric search.",
+        "scope": {
+          "platform": "amazon",
+          "site": "CA"
+        },
+        "period": {
+          "start": "2026-10-01T00:00:00Z",
+          "end": "2026-10-08T00:00:00Z",
+          "granularity": "day"
+        },
+        "filters": {
+          "nativeProductId": "example-native-product"
+        },
+        "fields": [
+          "salesUnits"
+        ],
+        "page": {
+          "cursor": "example-cursor-issued-for-US"
+        }
+      },
+      "expected": {
+        "status": "error",
+        "readAt": "2026-10-18T02:00:00Z",
+        "error": {
+          "code": "INVALID_CURSOR",
+          "message": "Restart the search with the current scope."
+        }
+      }
+    }
+  ]
+}

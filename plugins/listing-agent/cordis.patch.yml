@@ -1,0 +1,5 @@
+# Only contributes this bundle's own row; does not override another plugin.
+- insert:
+    - id: '@local/dsh-listing-agent'
+      name: '@local/dsh-listing-agent'
+      config: {}

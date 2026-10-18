@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseSupplierImport} from '../src/shared/masters.mjs';
+test('supplier import preserves existing identity and rejects duplicate rows before saving',()=>{const b={suppliers:[{id:'s',code:'S1',name:'Old',phone:'123'}]};const [result]=parseSupplierImport('code,name\nS1,New',b);assert.equal(result.record.id,'s');assert.equal(result.record.phone,'123');assert.throws(()=>parseSupplierImport('code,name\nS1,A\nS1,B',b),/重复/);assert.equal(b.suppliers[0].name,'Old');});

@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/market-analysis/README.md
+/market-analysis-plugin:
+  en: fe4811c070a0dc4c
+  zh: 871a470e33ed77f2
+/market-analysis-plugin/source-and-build:
+  en: 3bda8514571e3ada
+  zh: ede511ca784b6d0d
+/market-analysis-plugin/installation-and-verification:
+  en: 1b9673f379741a10
+  zh: fb38db3a9073a8de
+/market-analysis-plugin/reports-and-evidence:
+  en: 673adc3238b78910
+  zh: 8c4112ff687ede03
+/market-analysis-plugin/selected-saved-results:
+  en: 27f05c41d9a3cc45
+  zh: 5c66f0072a79f63c

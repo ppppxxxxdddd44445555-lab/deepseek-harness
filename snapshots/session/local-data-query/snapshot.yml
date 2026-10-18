@@ -1,0 +1,8 @@
+version: 1
+scenario: local-data-query
+profile: headless
+composition: local-data-query
+recording: authored
+header:
+  class: local-data-query
+  pin: true

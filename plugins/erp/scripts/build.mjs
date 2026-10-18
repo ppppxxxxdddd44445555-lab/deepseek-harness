@@ -1,0 +1,11 @@
+import {importDependency,requireDependency,nodePaths as dependencyPaths} from './dependencies.mjs';
+import {dirname,join} from 'node:path';
+const {build}=await importDependency('esbuild');
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+const nodePaths=[...dependencyPaths,'.build/contracts/dsh/node_modules'];
+await mkdir('lib',{recursive:true});
+await build({entryPoints:['src/host/index.mjs'],bundle:true,platform:'node',format:'esm',outfile:'lib/index.js',nodePaths,external:['@deepseek-ai/schemastery','@deepseek-ai/dsh-storage-domain'],target:'node22',charset:'utf8',minify:false});
+await build({entryPoints:['src/client-entry.jsx'],bundle:true,platform:'browser',format:'cjs',outfile:'lib/client.js',nodePaths,external:['react'],loader:{'.css':'text'},target:'chrome120',charset:'utf8',minify:false,banner:{js:'window.__ModuleLoader__.load({ id: "@local/dsh-erp", factory(require) { const module = { exports: {} }; const exports = module.exports;'},footer:{js:'return module.exports; }});'}});
+await writeFile('lib/zod-LICENSE',await readFile(join(dirname(requireDependency.resolve('zod/package.json')),'LICENSE'),'utf8'));
+console.log('Built native DSH Host/Client bundle. No iframe, no runtime CDN.');
+await writeFile('lib/jsbarcode-LICENSE',await readFile(join(dirname(requireDependency.resolve('jsbarcode/package.json')),'MIT-LICENSE.txt')));

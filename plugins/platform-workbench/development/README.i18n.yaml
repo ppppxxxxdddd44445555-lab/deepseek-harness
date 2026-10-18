@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/platform-workbench/development/README.md
+/:
+  en: eb0377af0362085c
+  zh: 6711d5e8d5fb7986
+/platform-plugin-development-reference:
+  en: 8c749e76bd1fbf14
+  zh: 80840acc99b1fca9
+/platform-plugin-development-reference/summary:
+  en: 88c6df0789157f7d
+  zh: b28c77bb7e2eba3f
+/platform-plugin-development-reference/table-of-contents:
+  en: da4720ec4b66f674
+  zh: 1d48b2771301497a
+/platform-plugin-development-reference/choose-the-plugin-s-platform:
+  en: f22308be97f6971f
+  zh: fad320a65803eecb
+/platform-plugin-development-reference/register-pages-and-conversations:
+  en: 6bef40e80c3899ca
+  zh: bd266db632609bb6
+/platform-plugin-development-reference/preserve-appearance-and-lifecycle:
+  en: da452bf76c14f77a
+  zh: 8882f5f77a58b5f1
+/platform-plugin-development-reference/define-business-data-ownership:
+  en: 700961ff867d9533
+  zh: 19dadf7f398e71d4
+/platform-plugin-development-reference/bind-tasks-to-their-business-scope:
+  en: b8dd510ec1d2d29e
+  zh: 18cb3e0116463795
+/platform-plugin-development-reference/review-store-operations-by-risk:
+  en: 1bb612e292d04bf4
+  zh: 833b043f9d5f152f
+/platform-plugin-development-reference/maintain-source-and-delivery:
+  en: b4e0d2f225177f18
+  zh: 8a10478cd02e805f
+/platform-plugin-development-reference/acceptance-checklist:
+  en: bccaddd12d47e8ea
+  zh: d74c3eed94febb8d

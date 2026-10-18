@@ -1,0 +1,74 @@
+{
+  "name": "@local/dsh-listing-agent",
+  "version": "0.2.5",
+  "private": true,
+  "description": "原生 DSH 会话中的 Listing 编写、诊断、合规检查和导购问答工作台。",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "dsh": "0.2.1-alpha.4",
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "client.css",
+    "lib/",
+    "locale/",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "examples/",
+    "scripts/",
+    "test/",
+    "README.zh.md"
+  ],
+  "dependencies": {
+    "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-storage-domain": "0.2.1-alpha.4",
+    "@deepseek-ai/dsh-tools": "0.2.1-alpha.4",
+    "@deepseek-ai/schemastery": "3.18.5-alpha.2",
+    "@local/dsh-data-access": "^0.1.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.js test/*.test.mjs",
+    "prepack": "npm run build && npm run check && npm test"
+  },
+  "icon": "./icon.svg",
+  "meta": {
+    "title": "Listing 编写 Agent",
+    "description": "在原生聊天中编写与优化商品文案，支持商品资料、可编辑结果、版本保存和导出。"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "peerDependenciesMeta": {
+    "@local/dsh-data-access": {
+      "optional": true
+    }
+  }
+}

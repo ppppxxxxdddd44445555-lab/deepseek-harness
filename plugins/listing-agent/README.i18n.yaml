@@ -1,0 +1,34 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/listing-agent/README.md
+/listing-agent:
+  en: 01698504389440a6
+  zh: 56cad8b4d38b5de4
+/listing-agent/installation:
+  en: 535fe3e115a1627b
+  zh: 7cf147edb2f89550
+/listing-agent/usage:
+  en: a3ef20ff5cc84112
+  zh: 42622ec40eb73a24
+/listing-agent/product-facts-and-limitations:
+  en: 915123615bcb3900
+  zh: 87afa1b5e202d6f7
+/listing-agent/persistence-and-migration:
+  en: 09c98f53a238be24
+  zh: 44e3c07eb50d1541
+/listing-agent/configuration-and-dependencies:
+  en: 2cc006926d039d07
+  zh: 6af2b6a2aefe6f2b
+/listing-agent/development-and-verification:
+  en: f55f9188d8a63c89
+  zh: 04a6db1f7b529bc1
+/listing-agent/repository-maintenance:
+  en: 83e81923e6342d71
+  zh: 3ef63a741d98b92c
+/listing-agent/disable-and-rollback:
+  en: f86ddeeccbead9c4
+  zh: 3b23291d1881d11a
+/listing-agent/shared-products-and-saved-results:
+  en: 331d08893b5dc674
+  zh: c97d3e0a45322df4

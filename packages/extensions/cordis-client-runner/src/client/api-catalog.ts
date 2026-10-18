@@ -88,7 +88,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     methods: [
       {
         signature: 'selectPanel(panelId: MainPanelId | null): void',
-        description: 'Select a global central panel without changing the current Session.',
+        description: 'Select a central panel through its registered navigation policy, when present.',
         parameters: [{ name: 'panelId', description: 'registered main key, or null to show the Conversation.' }],
         throws: ['if the selected main key is not registered; preserves the current selection.'],
       },
@@ -337,7 +337,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     methods: [
       {
         signature: 'openSession(target: SessionTarget): void',
-        description: 'Select a Session and show its Conversation as one UI navigation action.',
+        description: 'Select a Session and show its owning panel, or ordinary Conversation when unowned.',
         parameters: [{ name: 'target', description: 'known Session identity or durable direct-parent subagent address to display.' }],
       },
       {
@@ -355,7 +355,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       },
       {
         signature: 'connectWorkspace(workspaceId: WorkspaceId, options?: Pick<StartSessionOptions, \'agentPreset\'>): Promise<SessionId>',
-        description: 'Resolve the Session for a new conversation in a Workspace: the Host reuses the first listed blank member while it is reusable and otherwise creates one, under the requested preset or the Host default.',
+        description: 'Resolve an ordinary Conversation in a Workspace: reuse the first unowned listed blank member while it is reusable and otherwise create one, under the requested preset or the Host default.',
         parameters: [{ name: 'workspaceId', description: 'target Workspace.' }, { name: 'options', description: 'choices for the created or reused Session.' }],
         returns: 'a Session already addressable through the Session Controller.',
       },

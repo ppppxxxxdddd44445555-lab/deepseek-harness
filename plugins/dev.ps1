@@ -6,7 +6,8 @@ param(
   [Parameter(Position = 0)]
   [ValidateSet('Start', 'Stop', 'Status')]
   [string]$Action = 'Start',
-  [int]$Port = 3210
+  [int]$Port = 3210,
+  [string[]]$Patch = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -85,6 +86,9 @@ switch ($Action) {
   'Start' {
     if ($null -ne $state -and (Test-InstanceAlive $state.pid)) {
       if (Get-PortListener $state.port) {
+        if ($Patch.Count -gt 0 -and ($Patch -join "`n") -ne (@($state.patches) -join "`n")) {
+          throw 'The running instance uses different patches; stop it before changing startup overlays.'
+        }
         Write-Output "Dev instance already running: PID $($state.pid), port $($state.port)."
         Write-Output "URL: $($state.url)"
         Write-Output "DSH_HOME: $dshHome"
@@ -113,8 +117,15 @@ switch ($Action) {
       # value belongs to the installed instance and is outside this sandbox.
       $env:OLDAAI_DATA_DIR = Join-Path $dshHome 'oldaai-data'
       $pnpm = Join-Path $repository 'node_modules\.bin\pnpm.CMD'
+      $launchArguments = @('dsh', 'web')
+      foreach ($overlayPath in $Patch) {
+        $overlayFile = Get-Item -LiteralPath $overlayPath -ErrorAction Stop
+        if ($overlayFile.PSIsContainer) { throw "Patch must be a file: $overlayPath" }
+        $launchArguments += @('--patch', ('"{0}"' -f $overlayFile.FullName))
+      }
+      $launchArguments += @('--port', "$Port", '--no-open')
       $process = Start-Process -FilePath $pnpm `
-        -ArgumentList @('dsh', 'web', '--port', "$Port", '--no-open') `
+        -ArgumentList $launchArguments `
         -WorkingDirectory $repository `
         -WindowStyle Hidden `
         -PassThru `
@@ -147,6 +158,7 @@ switch ($Action) {
         url = $url
         dshHome = $dshHome
         startedAt = (Get-Date -Format 'o')
+        patches = $Patch
       }
       Set-Content -LiteralPath $stateFile -Value ($record | ConvertTo-Json) -Encoding utf8
       Write-Output "Dev instance started: PID $($process.Id), port $Port."

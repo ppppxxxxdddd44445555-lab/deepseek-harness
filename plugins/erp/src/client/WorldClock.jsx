@@ -1,0 +1,9 @@
+import React,{useEffect,useState} from './react-localized.jsx';
+import {Button,ErrorBox} from './components.jsx';
+export const clockZones=[['Asia/Tokyo','日本'],['Asia/Shanghai','北京'],['Europe/Berlin','中欧'],['Europe/London','英国'],['America/New_York','美东'],['America/Los_Angeles','太平洋']];
+export function WorldClock({settings={},mutate}){
+ const [now,setNow]=useState(new Date()),[open,setOpen]=useState(false),[selected,setSelected]=useState([]),[error,setError]=useState('');
+ const saved=settings.timeZones||['Asia/Shanghai','Europe/London','America/New_York'];
+ useEffect(()=>{const timer=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(timer);},[]);
+ return <div className="derp-world-clock"><div className="derp-toolbar">{saved.map(zone=>{const label=clockZones.find(z=>z[0]===zone)?.[1]||zone;return <span className="derp-clock-chip" key={zone}><span>{label}</span><time dateTime={now.toISOString()}>{new Intl.DateTimeFormat('zh-CN',{timeZone:zone,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now)}</time></span>;})}<Button aria-expanded={open} onClick={()=>{setSelected(saved);setOpen(!open);setError('');}}>时钟设置</Button></div>{open&&<section className="derp-clock-options"><p>最多选择5个地区，自动采用当地夏令时。</p>{clockZones.map(([zone,label])=><label key={zone}><input type="checkbox" checked={selected.includes(zone)} disabled={selected.length>=5&&!selected.includes(zone)} onChange={e=>setSelected(e.target.checked?[...selected,zone]:selected.filter(z=>z!==zone))}/>{label}</label>)}{error&&<ErrorBox error={{message:error}} onClose={()=>setError('')}/>}<div className="derp-toolbar"><Button onClick={()=>setOpen(false)}>取消</Button><Button primary onClick={async()=>{try{if(await mutate({type:'settings',settings:{...settings,timeZones:selected}},{throwOnError:true}))setOpen(false);}catch(e){setError(e.message);}}}>保存时钟</Button></div></section>}</div>;
+}

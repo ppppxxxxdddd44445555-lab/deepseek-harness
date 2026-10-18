@@ -1,0 +1,41 @@
+/* Navigation and home contain no business-page styling. */
+.ecw-platform,.ecw-navigation,.ecw-home,.ecw-platform-menu,.ecw-integrations { color: var(--dsw-alias-label-primary); font-family: var(--dsw-font-family); }
+.ecw-platform { padding: 2px 12px 10px; }
+.ecw-menu-anchor { display: block; width: 100%; }
+.ecw-switch { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 9px 12px; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-sm); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.ecw-platform-icon { display: flex; justify-content: center; align-items: center; flex: 0 0 26px; font-size: 22px; font-weight: 500; line-height: 26px; }
+.ecw-switch-label { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: 13px; font-weight: 500; line-height: 19px; }
+.ecw-switch-label small,.ecw-menu-label small { color: var(--dsw-alias-label-secondary); font-size: 11px; font-weight: 400; line-height: 17px; }
+.ecw-menu-label { display: flex; flex-direction: column; gap: 3px; }
+.ecw-platform-menu { min-width: 220px; max-width: calc(100vw - 24px); }
+.ecw-navigation { padding: 0 12px 8px; max-height: min(52vh,calc(100dvh - 340px)); overflow: auto; flex-shrink: 0; }
+.ecw-nav-group + .ecw-nav-group { margin-top: 5px; }
+.ecw-nav-heading { padding: 8px 10px 4px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
+.ecw-nav-row { box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 7px 10px; border: 0; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-primary); font-family: inherit; font-size: 14px; line-height: 22px; text-align: left; cursor: pointer; }
+.ecw-nav-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ecw-nav-row svg { flex: none; }
+.ecw-nav-row.ecw-active { background: var(--dsw-specific-sidebar-nav-item-active); color: var(--dsw-alias-label-primary); font-weight: 500; }
+.ecw-home { display: flex; flex: 1; height: 100%; min-height: 0; padding: var(--dsh-frame-top-clearance,0px) 0 0; box-sizing: border-box; background: var(--dsw-alias-bg-base); }
+.ecw-native { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.ecw-home-shortcuts { order: 90; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.ecw-home-shortcuts button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 9px 17px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; }
+.ecw-integrations { padding: 24px; }
+.ecw-integrations h2 { margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 500; }
+.ecw-integrations p { margin: 0 0 24px; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 22px; }
+.ecw-settings-list { display: flex; flex-direction: column; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md); overflow: hidden; }
+.ecw-settings-list button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 14px 16px; background: var(--dsw-alias-bg-layer-1); color: inherit; border: 0; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.ecw-settings-list button + button { border-top: .5px solid var(--dsw-alias-border-l2); }
+.ecw-switch:focus-visible,.ecw-nav-row:focus-visible,.ecw-home-shortcuts button:focus-visible,.ecw-settings-list button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+@media (hover:hover) {
+  .ecw-nav-row:hover,.ecw-switch:hover,.ecw-home-shortcuts button:hover,.ecw-settings-list button:hover { background: var(--dsw-alias-interactive-bg-hover); }
+}
+@media (max-width:760px) {
+  .ecw-platform { padding: 2px 4px 8px; }
+  .ecw-switch { padding: 8px 4px; justify-content: center; min-height: 40px; }
+  .ecw-navigation { padding: 0 4px 8px; }
+  .ecw-nav-row { justify-content: center; min-height: 38px; padding: 8px; }
+  .ecw-nav-group + .ecw-nav-group { margin-top: 4px; }
+  .ecw-home-shortcuts { gap: 8px; margin-top: 16px; }
+  .ecw-home-shortcuts button { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+  .ecw-integrations { padding: 18px; }
+}

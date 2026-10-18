@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for 2026-10-18-local-plugin-data-access.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-10-18-local-plugin-data-access.md
+/agent-note-scoped-information-access-across-local-business-plugins:
+  en: a3530f4f551029fb
+  zh: e96466db072a1142
+/agent-note-scoped-information-access-across-local-business-plugins/problem:
+  en: 2f09b3038c28a239
+  zh: f1736f9623a07dbd
+/agent-note-scoped-information-access-across-local-business-plugins/proposal:
+  en: 0409d1f30136ac89
+  zh: c16fc5551140f999
+/agent-note-scoped-information-access-across-local-business-plugins/proposal/verified-starting-points:
+  en: 8aacdc9500935c23
+  zh: 206f34350d5110e2
+/agent-note-scoped-information-access-across-local-business-plugins/proposal/complete-plugin-coverage:
+  en: f6ae0ef57ef27805
+  zh: 7951465334961d01
+/agent-note-scoped-information-access-across-local-business-plugins/proposal/shared-changes-and-field-differences:
+  en: 890da4d897930296
+  zh: 100acc7f9be16098
+/agent-note-scoped-information-access-across-local-business-plugins/proposal/data-ownership-and-scope:
+  en: 2e282c459ed5d94c
+  zh: 77d26e069170016d
+/agent-note-scoped-information-access-across-local-business-plugins/proposal/read-interfaces-and-request-flow:
+  en: 529c85cab78607cf
+  zh: 4011a97d762b2c74
+/agent-note-scoped-information-access-across-local-business-plugins/proposal/context-inclusion-and-cross-platform-evidence:
+  en: 26bf121d9ca9f8c4
+  zh: 92bbfcb308e02c0d
+/agent-note-scoped-information-access-across-local-business-plugins/proposal/database-reads-and-shared-acquisition:
+  en: eae0f402951db0db
+  zh: be6e2e4b6f75d921
+/agent-note-scoped-information-access-across-local-business-plugins/proposal/field-updates-and-ai-results:
+  en: 35ccd64253880be4
+  zh: ece79c26058b3cf7
+/agent-note-scoped-information-access-across-local-business-plugins/proposal/global-instructions-memory-and-history:
+  en: 2fe0f5598794dc1f
+  zh: 3ee42ccf9d30b105
+/agent-note-scoped-information-access-across-local-business-plugins/proposal/lifecycle-failures-and-delivery:
+  en: b60fa9e629e0292e
+  zh: ce6013ddd99268d5
+/agent-note-scoped-information-access-across-local-business-plugins/alternatives-considered:
+  en: 0bc47088abbcb9bb
+  zh: 57b1af2622de334c
+/agent-note-scoped-information-access-across-local-business-plugins/acceptance-criteria:
+  en: 85a5f7a4c8ecc78b
+  zh: a29f204a5196987c
+/agent-note-scoped-information-access-across-local-business-plugins/risks:
+  en: 870491bb3573b4ed
+  zh: 9857a4da6fc4a567

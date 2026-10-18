@@ -9,9 +9,9 @@
   },
   {
    "name": "@local/dsh-amazon-ads-workbench",
-   "version": "0.1.0+dsh.0.2.1-alpha.4",
-   "archive": "compatible/local-dsh-amazon-ads-workbench-0.1.0-dsh-0.2.1-alpha.4.tgz",
-   "sha256": "2df81652e2e84ca397545bf6b641dc9bc6d202b2f1d01292a448c3bcff65c8f6"
+   "version": "0.1.11+dsh.0.2.1-alpha.4",
+   "archive": "compatible/local-dsh-amazon-ads-workbench-0.1.11+dsh.0.2.1-alpha.4.tgz",
+   "sha256": "2f1058a4fc95fe0171bc7f267251acbb5f323ebcff04c7e82d0ba3966e53d414"
   },
   {
    "name": "@local/dsh-case-center",
@@ -33,15 +33,15 @@
   },
   {
    "name": "@local/dsh-listing-agent",
-   "version": "0.2.1+dsh.0.2.1-alpha.4",
-   "archive": "compatible/local-dsh-listing-agent-0.2.1-dsh-0.2.1-alpha.4.tgz",
-   "sha256": "6861e373142ed8fb34f319531108b2fd7bf3ea5221a491c9279951c8c007d2dd"
+   "version": "0.2.5+dsh.0.2.1-alpha.4",
+   "archive": "compatible/local-dsh-listing-agent-0.2.5-dsh-0.2.1-alpha.4.tgz",
+   "sha256": "5354029ef03d3dffd0ce65cf4015057a3b93319e683fb888c2ea28dc78513bba"
   },
   {
    "name": "@local/dsh-market-analysis",
-   "version": "0.4.0",
-   "archive": "local-dsh-market-analysis-0.4.0.tgz",
-   "sha256": "8dc25fdfbbfd1ade41025f64e84517c62252fc1248a5ce27bcce9dec46676347"
+   "version": "0.4.6",
+   "archive": "local-dsh-market-analysis-0.4.6.tgz",
+   "sha256": "c702ff9e7f74fa367c451f5274a0daf773c530b5b3e99c4f77ad376156fb52f8"
   },
   {
    "name": "@local/dsh-product-library",
@@ -63,9 +63,9 @@
   },
   {
    "name": "@local/dsh-selection-agent",
-   "version": "1.1.2",
-   "archive": "local-dsh-selection-agent-1.1.2.tgz",
-   "sha256": "5a9f8d9cabd942534aa605873ef1c662019dea19d5f48e487c1d76291950cecd"
+   "version": "1.1.4",
+   "archive": "local-dsh-selection-agent-1.1.4.tgz",
+   "sha256": "53e3ba9b637a8d11383eb914f741a2ebc3765ad425a782688f54124c03f2ee19"
   },
   {
    "name": "@local/dsh-skill-manager",
@@ -81,9 +81,9 @@
   },
   {
    "name": "@olda/dsh-skin",
-   "version": "1.0.0+dsh.0.2.1-alpha.4",
-   "archive": "compatible/olda-dsh-skin-1.0.0-dsh-0.2.1-alpha.4.tgz",
-   "sha256": "95d9281ba051bc21ab7a0ebf3d78e6547a857259ec8afe8ec0cdb17597490606"
+   "version": "1.1.0+dsh.0.2.1-alpha.4",
+   "archive": "compatible/olda-dsh-skin-1.1.0+dsh.0.2.1-alpha.4.tgz",
+   "sha256": "628d9cda42b281832c42e0655a5a53b09b4f2412569e5c3f518b17dc29919d8f"
   },
   {
    "name": "@oldaai/dsh-content-studio",

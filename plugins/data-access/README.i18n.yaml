@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/data-access/README.md
+/:
+  en: 93ebcaf32c638d86
+  zh: 3350b3d98a2829d3
+/local-dsh-data-access:
+  en: 834d4fd77c3a0dac
+  zh: 54fc057692a3dff4
+/local-dsh-data-access/summary:
+  en: 7e89dcaaf598cec5
+  zh: c423814993bf00e4
+/local-dsh-data-access/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 7b30b973a849247d
+/local-dsh-data-access/use-this-package:
+  en: cda3c9d56040ec5d
+  zh: c56285a37bea70be
+/local-dsh-data-access/use-this-package/validate-the-local-checkout:
+  en: 2f541eb5dc1539f6
+  zh: 3c7a4ee717f45ff1
+/local-dsh-data-access/use-this-package/read-selected-information:
+  en: d85f8f23de7c0fd9
+  zh: 2c8db41b00e3f5de
+/local-dsh-data-access/use-this-package/resource-limits:
+  en: 793e56e4a573350c
+  zh: 0ca09b11588b89a3
+/local-dsh-data-access/understand-the-implementation:
+  en: 13d1de53af5b75ac
+  zh: 8dff6b10d1971f9a
+/local-dsh-data-access/further-exploration:
+  en: 764a949ad3526743
+  zh: fb74464ee15de481
+/local-dsh-data-access/model-experience:
+  en: bd820554f112c100
+  zh: 889aeb28a9bdd88d
+/local-dsh-data-access/known-limitations-and-deferred-work:
+  en: ef96e0ff2dbf10ac
+  zh: 634e6f64260bc487
+/local-dsh-data-access/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

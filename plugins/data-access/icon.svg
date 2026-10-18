@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Stored Data Access</title>
+  <g fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20V14C12 8 44 8 44 14V26"/>
+    <ellipse cx="28" cy="14" rx="16" ry="6"/>
+    <path d="M12 20V40C12 46 33 48 42 42M12 27C12 33 32 35 43 29"/>
+    <circle cx="44" cy="40" r="11" fill="#ffffff"/>
+    <path d="m52 48 8 8M40 40h8M44 36v8"/>
+  </g>
+</svg>

@@ -1,0 +1,66 @@
+{
+  "testData": true,
+  "products": [
+    {
+      "id": "test-flask",
+      "sku": "TEST-001",
+      "name": "TEST ONLY 保温杯",
+      "material": "不锈钢",
+      "status": "开发中",
+      "unit": "pcs",
+      "productDimensions": {
+        "length": 8,
+        "width": 8,
+        "height": 22
+      },
+      "dimensionUnit": "cm"
+    },
+    {
+      "id": "test-manual",
+      "sku": "TEST-MANUAL",
+      "name": "TEST ONLY 手工新品（无平台ID）",
+      "material": "硅胶",
+      "status": "开发中",
+      "unit": "pcs"
+    }
+  ],
+  "listings": [
+    {
+      "id": "test-amazon-flask",
+      "productId": "test-flask",
+      "platform": "amazon",
+      "site": "US",
+      "storeId": "test-amazon",
+      "platformId": "B0TEST0001",
+      "price": 12,
+      "currency": "USD",
+      "inventory": 4,
+      "contentModifiedAt": "2026-10-18T00:00:00Z",
+      "inventoryUnit": "listing_units"
+    },
+    {
+      "id": "test-tiktok-flask",
+      "productId": "test-flask",
+      "platform": "tiktok",
+      "site": "US",
+      "storeId": "test-tiktok",
+      "platformId": "TK-TEST-001",
+      "price": 15,
+      "currency": "USD",
+      "inventory": 9,
+      "contentModifiedAt": "2026-10-18T00:00:00Z",
+      "inventoryUnit": "listing_units"
+    },
+    {
+      "id": "test-other-store",
+      "productId": null,
+      "platform": "amazon",
+      "site": "US",
+      "storeId": "test-other",
+      "platformId": "B0TEST0002",
+      "price": 99,
+      "currency": "USD",
+      "contentModifiedAt": null
+    }
+  ]
+}

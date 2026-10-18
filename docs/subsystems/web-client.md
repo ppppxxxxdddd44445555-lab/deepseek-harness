@@ -53,6 +53,8 @@ The durable event path opens `follow()`, whose first frame contains the current 
 
 This pairing is not a second source of business truth. Host controllers decide durable state and mutation outcomes; Client models maintain the latest usable local projection, preserve object identity where useful to rendering, and encode how delayed responses and replacement baselines merge.
 
+`ui-workspace` owns browser-local Session-to-panel navigation for plugins that call `registerConversationPanel`. `ui-layout` runs the registered preparation before displaying that panel, and hides the previous Session while preparation is pending. The shared history list opens each Session's owning panel; see [Workspace navigation](../../packages/client/ui-workspace/README.md) for restoration, plugin unloading and browser-storage limits.
+
 ## Conversation and presentation
 
 Web and desktop share the [Coding Tools preference](../../packages/client/ui-settings/README.md#use-this-package). It controls diagnostic Views, [available preset choices](../../packages/client/ui-agent-preset/README.md), changed-file cards, and the builtin HTML preview policy without changing Session records.

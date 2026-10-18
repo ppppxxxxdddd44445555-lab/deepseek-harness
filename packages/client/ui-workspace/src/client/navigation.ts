@@ -18,7 +18,7 @@ import type {
   IWorkspaces, WorkspaceId, WorkspaceSnapshot, WorkspaceView,
 } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+import type { ILayout, MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { DraftInitializationOptions } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { RowToast } from './contract/slots.ts'
 import { pinOrderAccounts, pinOrderSource } from './pin-order.ts'
@@ -27,6 +27,12 @@ import type { WorkspaceViewStoreActions } from './stores.ts'
 interface MainSelection {
   readonly sessionId?: SessionId
   readonly subagentAddress?: SubagentAddress
+}
+
+/** Browser-local routing; unrecorded Sessions remain ordinary Conversations. */
+interface ConversationRoutes {
+  readonly owners: Readonly<Record<SessionId, MainPanelId>>
+  readonly recent: Readonly<Record<string, SessionId>>
 }
 
 /** Content preparation and Agent preset for the Session a Workspace flow opens. */
@@ -38,7 +44,14 @@ export interface StartSessionOptions extends DraftInitializationOptions {
 /** Workspace archive and directory operations consumed by Client UI domains. */
 export interface UiWorkspace {
   /**
-   * Select a Session and show its Conversation as one UI navigation action.
+   * Give a conversation panel independent Sessions and restore its last chat per Workspace.
+   * History stays in the shared sidebar and opens the owning panel.
+   * @param panelId - the plugin's registered main key.
+   * @returns disposer; ownership survives unloading so history cannot open under another panel.
+   */
+  registerConversationPanel(panelId: MainPanelId): () => void
+  /**
+   * Select a Session and show its owning panel, or ordinary Conversation when unowned.
    * @param target - known Session identity or durable direct-parent subagent address to display.
    */
   openSession(target: SessionTarget): void
@@ -70,8 +83,8 @@ export interface UiWorkspace {
     options?: Pick<Parameters<ISessions['fork']>[0], 'allowMigration'>,
   ): Promise<SessionId>
   /**
-   * Resolve the Session for a new conversation in a Workspace: the Host reuses
-   * the first listed blank member while it is reusable and otherwise creates one,
+   * Resolve an ordinary Conversation in a Workspace: reuse the first unowned
+   * listed blank member while it is reusable and otherwise create one,
    * under the requested preset or the Host default.
    * @param workspaceId - target Workspace.
    * @param options - choices for the created or reused Session.
@@ -151,7 +164,7 @@ export class DirectoryBrowseError extends Error {
 /** Implements Workspace archive and directory UI operations. */
 class UiWorkspaceService extends Service implements UiWorkspace {
   /** The latest in-flight connection per Workspace; a request joins it only when both name the same preset. */
-  private readonly connecting = new Map<WorkspaceId, {
+  private readonly connecting = new Map<string, {
     readonly agentPreset: string | undefined
     readonly attempt: Promise<SessionId>
   }>()
@@ -160,6 +173,11 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     {}, { persist: { name: 'dsh.sessions.current' } },
   )
   private mainReference: SessionReference | undefined
+  private readonly layout: ILayout
+  private readonly conversationPanels = new Set<MainPanelId>()
+  private readonly routes = createSnapshotStore<ConversationRoutes>(
+    { owners: {}, recent: {} }, { persist: { name: 'dsh.workspace.conversation-routes.v1' } },
+  )
 
   /**
    * @param ctx - Client root Context.
@@ -178,16 +196,93 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     private readonly notify: (toast: RowToast) => void,
   ) {
     super(ctx, 'uiWorkspace')
+    this.layout = ctx.layout
     ctx.effect(() => {
+      const stopOrdinary = this.registerNavigation(null)
       const stop = this.watchNavigation()
       return () => {
         stop()
+        stopOrdinary()
         this.lifetime.abort()
         const reference = this.mainReference
         this.mainReference = undefined
         reference?.release()
       }
     }, 'ui-workspace: Workspace navigation policy')
+  }
+
+  registerConversationPanel(panelId: MainPanelId): () => void {
+    if (this.conversationPanels.has(panelId)) throw new Error(`Conversation panel already registered: ${panelId}`)
+    const stop = this.registerNavigation(panelId)
+    this.conversationPanels.add(panelId)
+    return () => {
+      const current = this.mainReference?.sessionId
+      if (current !== undefined && this.ownerOf(current) === panelId) this.clearMain('preserve')
+      stop()
+      this.conversationPanels.delete(panelId)
+    }
+  }
+
+  private registerNavigation(panelId: MainPanelId | null): () => void {
+    return this.layout.registerPanelNavigation(panelId, (signal) => {
+      void this.openConversationPanel(panelId, signal).catch((error: unknown) => {
+        if (!signal.aborted && !this.lifetime.signal.aborted) {
+          this.notify({ kind: 'createFailed', message: creationFailureMessage(error) })
+        }
+      }).finally(() => { this.layout.cancelNavigation(signal) })
+    })
+  }
+
+  private currentOwner(): MainPanelId | null {
+    const panel = this.layout.panelInfo.getSnapshot().activePanelId
+    return panel !== null && this.conversationPanels.has(panel) ? panel : null
+  }
+
+  private ownerOf(sessionId: SessionId): MainPanelId | null {
+    return this.routeSnapshot().owners[sessionId] ?? null
+  }
+
+  private routeSnapshot(): ConversationRoutes {
+    const routes: unknown = this.routes.getSnapshot()
+    if (typeof routes !== 'object' || routes === null
+      || !('owners' in routes) || !('recent' in routes)
+      || typeof routes.owners !== 'object' || routes.owners === null || Array.isArray(routes.owners)
+      || typeof routes.recent !== 'object' || routes.recent === null || Array.isArray(routes.recent)
+      || !Object.values(routes.owners).every(value => typeof value === 'string' && value.length > 0)
+      || !Object.values(routes.recent).every(value => typeof value === 'string' && value.length > 0)) {
+      throw new Error(this.ctx.locale.bind('workspace')('conversation.routingInvalid'))
+    }
+    return routes as ConversationRoutes
+  }
+
+  private remember(sessionId: SessionId, workspaceId: WorkspaceId, owner: MainPanelId | null): void {
+    const routes = this.routeSnapshot()
+    this.routes.set({
+      owners: owner === null ? routes.owners : { ...routes.owners, [sessionId]: owner },
+      recent: { ...routes.recent, [JSON.stringify([workspaceId, owner])]: sessionId },
+    })
+  }
+
+  private assignOwner(sessionId: SessionId, owner: MainPanelId | null): void {
+    if (owner === null) return
+    const routes = this.routeSnapshot()
+    this.routes.set({ ...routes, owners: { ...routes.owners, [sessionId]: owner } })
+  }
+
+  private async openConversationPanel(owner: MainPanelId | null, signal: AbortSignal): Promise<void> {
+    const workspaces = this.workspaces.list.getSnapshot()
+    const sessions = this.sessions.list.getSnapshot()
+    const current = this.mainReference?.sessionId
+    const workspace = workspaces.items.find(item => current !== undefined && item.sessionIds.includes(current))
+      ?? workspaces.items.find(item => item.workspaceId === recentWorkspace(workspaces.items, sessions.byId))
+    if (workspace === undefined) throw new Error(this.ctx.locale.bind('workspace')('draft.workspaceRequired'))
+    const saved = this.routeSnapshot().recent[JSON.stringify([workspace.workspaceId, owner])]
+    const usable = saved !== undefined && (sessions.byId[saved] !== undefined || current === saved)
+      && workspace.sessionIds.includes(saved) && !workspaces.archivedSessionIds.includes(saved)
+      && this.ownerOf(saved) === owner
+    const sessionId = usable ? saved : await this.connectBlank(workspace.workspaceId, {}, owner)
+    if (signal.aborted || this.lifetime.signal.aborted) return
+    this.replaceMain(sessionId, signal, 'reveal')
   }
 
   connectWorkspace(workspaceId: WorkspaceId, options: Pick<StartSessionOptions, 'agentPreset'> = {}): Promise<SessionId> {
@@ -200,29 +295,39 @@ class UiWorkspaceService extends Service implements UiWorkspace {
   private async connectBlank(
     workspaceId: WorkspaceId,
     reuse: Pick<StartSessionOptions, 'agentPreset'> | undefined,
+    owner: MainPanelId | null = null,
   ): Promise<SessionId> {
     const workspace = this.workspaces.list.getSnapshot().items
       .find(item => item.workspaceId === workspaceId)
     if (workspace === undefined) {
       throw new Error(`uiWorkspace.connectWorkspace: unknown workspace ${workspaceId}`)
     }
-    if (reuse === undefined) return this.sessions.create({ workspaceId })
-    const inflight = this.connecting.get(workspaceId)
+    if (reuse === undefined) {
+      const sessionId = await this.sessions.create({ workspaceId })
+      this.assignOwner(sessionId, owner)
+      return sessionId
+    }
+    const key = JSON.stringify([workspaceId, owner])
+    const inflight = this.connecting.get(key)
     if (inflight !== undefined && inflight.agentPreset === reuse.agentPreset) return inflight.attempt
 
-    const attempt = this.createInWorkspace(workspace, reuse).finally(() => {
-      if (this.connecting.get(workspaceId)?.attempt === attempt) this.connecting.delete(workspaceId)
+    const attempt = this.createInWorkspace(workspace, reuse, owner).then((sessionId) => {
+      this.assignOwner(sessionId, owner)
+      return sessionId
+    }).finally(() => {
+      if (this.connecting.get(key)?.attempt === attempt) this.connecting.delete(key)
     })
-    this.connecting.set(workspaceId, { agentPreset: reuse.agentPreset, attempt })
+    this.connecting.set(key, { agentPreset: reuse.agentPreset, attempt })
     return attempt
   }
 
-  private createInWorkspace(workspace: WorkspaceView, options: Pick<StartSessionOptions, 'agentPreset'>): Promise<SessionId> {
+  private createInWorkspace(workspace: WorkspaceView, options: Pick<StartSessionOptions, 'agentPreset'>, owner: MainPanelId | null): Promise<SessionId> {
     const archived = this.workspaces.list.getSnapshot().archivedSessionIds
     const sessions = this.sessions.list.getSnapshot()
     const blank = sessions.ids.find((id) => {
       const summary = sessions.byId[id]
       return summary !== undefined && summary.blank && summary.cwd === workspace.path
+        && this.ownerOf(id) === owner
         && workspace.sessionIds.includes(id) && !archived.includes(id)
     })
     return this.createNamed({
@@ -274,7 +379,19 @@ class UiWorkspaceService extends Service implements UiWorkspace {
   }
 
   openSession(target: SessionTarget): void {
-    this.replaceMain(target, this.lifetime.signal, 'reveal')
+    this.lifetime.signal.throwIfAborted()
+    const id = typeof target === 'string' ? target : target.parentSessionId
+    const owner = this.ownerOf(id)
+    if (owner !== null && !this.conversationPanels.has(owner)) {
+      this.notify({ kind: 'createFailed', message: this.ctx.locale.bind('workspace')('conversation.panelUnavailable') })
+      return
+    }
+    const signal = this.layout.beginNavigation()
+    try {
+      this.replaceMain(target, signal, 'reveal')
+    } finally {
+      this.layout.cancelNavigation(signal)
+    }
   }
 
   openWorkspace(
@@ -290,18 +407,24 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     beforeOpen: ((sessionId: SessionId) => void) | undefined,
     reuse: Pick<StartSessionOptions, 'agentPreset'> | undefined,
   ): Promise<void> {
-    const navigation = AbortSignal.any([this.ctx.layout.beginNavigation(), this.lifetime.signal])
+    const navigation = AbortSignal.any([this.layout.beginNavigation(), this.lifetime.signal])
+    const owner = this.currentOwner()
     let sessionId: SessionId
     try {
-      sessionId = await this.connectBlank(workspaceId, reuse)
+      sessionId = await this.connectBlank(workspaceId, reuse, owner)
     } catch (error: unknown) {
       // Reported here, not in connectWorkspace: startup restoration calls that
       // directly and stays console-only.
       if (!navigation.aborted) this.notify({ kind: 'createFailed', message: creationFailureMessage(error) })
+      this.layout.cancelNavigation(navigation)
       throw error
     }
     if (navigation.aborted) return
-    this.replaceMain(sessionId, navigation, 'reveal', beforeOpen)
+    try {
+      this.replaceMain(sessionId, navigation, 'reveal', beforeOpen)
+    } finally {
+      this.layout.cancelNavigation(navigation)
+    }
   }
 
   async forkSession(
@@ -309,10 +432,16 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     onCreated?: (childId: SessionId) => void,
     options?: Pick<Parameters<ISessions['fork']>[0], 'allowMigration'>,
   ): Promise<SessionId> {
+    const owner = this.ownerOf(sessionId)
+    const inheritOwner = owner === null ? onCreated : (childId: SessionId): void => {
+      const routes = this.routeSnapshot()
+      this.routes.set({ ...routes, owners: { ...routes.owners, [childId]: owner } })
+      onCreated?.(childId)
+    }
     return this.sessions.fork({
       sessionId,
       increaseTitle: true,
-      ...onCreated === undefined ? {} : { onCreated },
+      ...inheritOwner === undefined ? {} : { onCreated: inheritOwner },
       ...options?.allowMigration === undefined ? {} : { allowMigration: options.allowMigration },
     })
   }
@@ -407,6 +536,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
 
   private watchNavigation(): () => void {
     let initial: 'waiting' | 'connecting' | 'done' = 'waiting'
+    const navigation = AbortSignal.any([this.layout.beginNavigation(), this.lifetime.signal])
     const reconcile = (): void => {
       if (this.lifetime.signal.aborted) return
       if (this.clearArchivedCurrent()) return
@@ -418,8 +548,19 @@ class UiWorkspaceService extends Service implements UiWorkspace {
         initial = 'done'
         return
       }
+      if (navigation.aborted) {
+        initial = 'done'
+        const panel = this.layout.panelInfo.getSnapshot()
+        const savedId = this.selection.getSnapshot().sessionId
+        const saved = savedId === undefined ? undefined : sessions.byId[savedId]
+        if (panel.activePanelId !== null && !panel.navigating
+          && !this.conversationPanels.has(panel.activePanelId) && saved !== undefined && !saved.blank) {
+          this.replaceMain(saved.id, this.lifetime.signal, 'preserve')
+        }
+        return
+      }
       initial = 'connecting'
-      void this.restoreSelection(workspace, sessions).then(
+      void this.restoreSelection(workspace, sessions, navigation).then(
         () => { initial = 'done' },
         (reason: unknown) => {
           if (this.lifetime.signal.aborted) return
@@ -433,40 +574,52 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     const disposeSessions = this.sessions.list.subscribe(reconcile)
     reconcile()
     return () => {
+      this.layout.cancelNavigation(navigation)
       this.lifetime.abort()
       disposeSessions()
       disposeWorkspaces()
     }
   }
 
-  private async restoreSelection(workspaces: WorkspaceSnapshot, sessions: SessionListState): Promise<void> {
+  private async restoreSelection(workspaces: WorkspaceSnapshot, sessions: SessionListState, navigation: AbortSignal): Promise<void> {
     const saved = this.selection.getSnapshot()
     if (saved.subagentAddress !== undefined) {
-      this.replaceMain(saved.subagentAddress, this.lifetime.signal, 'preserve')
+      this.replaceMain(saved.subagentAddress, navigation, 'preserve')
       return
     }
     const summary = saved.sessionId === undefined ? undefined : sessions.byId[saved.sessionId]
-    const workspace = summary === undefined ? undefined
-      : workspaces.items.find(item => item.sessionIds.includes(summary.id))
+    const owner = saved.sessionId === undefined ? null : this.ownerOf(saved.sessionId)
+    const workspace = workspaces.items.find(item => summary === undefined
+      ? saved.sessionId !== undefined
+        && this.routeSnapshot().recent[JSON.stringify([item.workspaceId, owner])] === saved.sessionId
+      : item.sessionIds.includes(summary.id))
     if (summary !== undefined && (!summary.blank || workspace === undefined)) {
-      this.replaceMain(summary.id, this.lifetime.signal, 'preserve')
+      this.replaceMain(summary.id, navigation, 'preserve')
       return
     }
-    const navigation = AbortSignal.any([this.ctx.layout.beginNavigation(), this.lifetime.signal])
     let sessionId: SessionId | undefined
-    if (summary !== undefined && workspace !== undefined && summary.cwd === workspace.path
-      && !workspaces.archivedSessionIds.includes(summary.id)) {
-      sessionId = await this.restoreBlank(workspace.workspaceId, summary.id)
-    }
-    let target = workspace?.workspaceId ?? recentWorkspace(workspaces.items, sessions.byId)
-    if (target === undefined && workspaces.items.length === 0 && sessions.ids.length === 0) {
-      const prepared = await this.initializeDefaultWorkspace(navigation)
-      if (navigation.aborted) return
-      target = prepared?.workspaceId
-    }
-    if (sessionId === undefined && target !== undefined) sessionId = await this.connectWorkspace(target)
-    if (sessionId !== undefined && !navigation.aborted) {
-      this.replaceMain(sessionId, navigation, 'preserve')
+    try {
+      if (summary !== undefined && workspace !== undefined && summary.cwd === workspace.path
+        && !workspaces.archivedSessionIds.includes(summary.id)) {
+        sessionId = await this.restoreBlank(workspace.workspaceId, summary.id)
+        this.assignOwner(sessionId, this.ownerOf(summary.id))
+      }
+      let target = workspace?.workspaceId ?? recentWorkspace(workspaces.items, sessions.byId)
+      if (target === undefined && workspaces.items.length === 0 && sessions.ids.length === 0) {
+        const prepared = await this.initializeDefaultWorkspace(navigation)
+        if (navigation.aborted) return
+        target = prepared?.workspaceId
+      }
+      if (sessionId === undefined && target !== undefined) {
+        sessionId = owner === null
+          ? await this.connectWorkspace(target)
+          : await this.connectBlank(target, {}, owner)
+      }
+      if (sessionId !== undefined && !navigation.aborted) {
+        this.replaceMain(sessionId, navigation, 'preserve')
+      }
+    } finally {
+      this.layout.cancelNavigation(navigation)
     }
   }
 
@@ -488,12 +641,12 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     return true
   }
 
-  private clearMain(): void {
+  private clearMain(selection: 'clear' | 'preserve' = 'clear'): void {
     const previous = this.mainReference
     this.mainReference = undefined
-    this.selection.set({})
+    if (selection === 'clear') this.selection.set({})
     previous?.release()
-    this.ctx.layout.selectPanel(null)
+    this.layout.commitPanel(null, this.layout.beginNavigation())
   }
 
   private replaceMain(
@@ -503,6 +656,12 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     beforeOpen?: (sessionId: SessionId) => void,
   ): void {
     signal.throwIfAborted()
+    const owner = this.ownerOf(typeof target === 'string' ? target : target.parentSessionId)
+    if (owner !== null && !this.conversationPanels.has(owner)) {
+      this.notify({ kind: 'createFailed', message: this.ctx.locale.bind('workspace')('conversation.panelUnavailable') })
+      this.layout.cancelNavigation(signal)
+      return
+    }
     const reference = this.sessions.retain(target, { source: 'mainView' })
     try {
       signal.throwIfAborted()
@@ -525,7 +684,11 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     const previous = this.mainReference
     this.mainReference = reference
     previous?.release()
-    if (panel === 'reveal') this.ctx.layout.selectPanel(null)
+    const workspace = this.workspaces.list.getSnapshot().items.find(item => item.sessionIds.includes(reference.sessionId))
+    if (workspace !== undefined) this.remember(reference.sessionId, workspace.workspaceId, owner)
+    if (panel === 'reveal' || this.layout.panelInfo.getSnapshot().activePanelId === null) {
+      this.layout.commitPanel(owner, signal)
+    } else this.layout.cancelNavigation(signal)
   }
 
 }

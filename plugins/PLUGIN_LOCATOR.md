@@ -18,7 +18,7 @@
 | 想修改的功能 | npm 包名 | Host / 业务起点 | Client / 样式起点 |
 | --- | --- | --- | --- |
 | 电商任务路由、标签、Ollama、调度 | `ecommerce-agent-router` | `src/dsh-plugin.mjs`；`src/router.mjs`、`src/pipeline.mjs`、`src/ollama-labeler.mjs`、`src/live-scheduler.mjs`、`src/state-store.mjs`；配置模板在 `config/` | 无 Client 声明；工具输入另查 `src/dsh-task-schema.mjs`、`contracts/` |
-| 亚马逊广告工作台 | `@local/dsh-amazon-ads-workbench` | `index.js`；`core/index.mjs`、`core/demo.mjs`、`lib/service.mjs`、`lib/bridge.mjs` | `client.js`；`locale/zh.json`、`locale/en.json`；patch 中 `mode: demo`，真实广告接口需另核实 |
+| 亚马逊广告工作台 | `@local/dsh-amazon-ads-workbench` | `index.js`；`core/index.mjs`、`core/demo.mjs`、`lib/service.mjs`、`lib/bridge.mjs` | [源码](amazon-ads-workbench/)；`ui/entry.jsx` 构建为 `client.js`；0.1.11 下载中心采用目录与配置页签；AI复用DSH原装model.selection模型/推理菜单，关闭即清空临时侧聊，Host见`lib/temporary-assistant.mjs`；patch 中 `mode: demo` |
 | 案例库、案例编辑与运行 | `@local/dsh-case-center` | `index.js`；`core.js`、`runtime.js`、`seeds.js` | `client.js`；`locale/zh.json`、`locale/en.json` |
 | 免费研究、搜索抓取、供应商选择 | `@local/dsh-free-research` | `index.js`；`lib/providers.js`、`lib/router.js`；`examples/paid-fallback.yml` | 无 Client 声明；本地化文件在 `locale/` |
 | 全局指令、偏好、自动记忆 | `@local/dsh-global-instructions` | `index.js`；`src/preferences.js`、`src/automatic-memory.js`、`src/host-memory.js`、`src/memory-backend.js`、`scripts/memory-worker.py` | `client.js`；同时含 `src/client.js`、`locale/`，需核对构建关系 |
@@ -30,7 +30,7 @@
 | 选品、候选商品、方法界面 | `@local/dsh-selection-agent` | `index.js`；`src/service.js`、`src/rpc.js`、`src/draft.js` | `client.js`；`src/client.js`、`src/candidates-ui.js`、`src/methods-ui.js`、`src/*.css`、`src/*-locales.json`；附 `build.mjs`、`test/` |
 | Skill 管理、注册表、状态 | `@local/dsh-skill-manager` | `lib/index.js`、`lib/registry.js`、`lib/state.js`；各有 `.map`，另见 `API.md` | `lib/client.js`、`locale/` |
 | nanmicoder 多 Agent 团队、调度、成员和质量检查 | `@nanmicoder/dsh-agent-teams` | `lib/index.js`；`lib/scheduler.js`、`lib/members.js`、`lib/mailbox.js`、`lib/quality-gates.js`、`lib/tools.js`、`lib/state.js`、`lib/web-routes.js` | 加载入口 `lib/client.js`；另含 `lib/client/AgentTeamsCard.js`、`lib/client/ActivityPanel.js`、`lib/client/StagingPlanEditor.js`、`lib/client/locales.js`；类型在 `lib/types/` |
-| OLDA 皮肤、主题与布局外观 | `@olda/dsh-skin` | `index.js`；`cordis.patch.yml` | `client.js`、`locale/`；附 `INSTALL.md`、`verification/RESULTS.md` |
+| OLDA AI 对话首页、主题与品牌 | `@olda/dsh-skin` | `index.js`；`cordis.patch.yml` | [源码](olda-skin/)；`src/client.js`、`src/skin.css`、`src/palette.json` 构建为 `client.js`；既有业务适配在 `src/compatibility.css` |
 | OLDAAI 内容工作室、图片视频、素材和生成任务 | `@oldaai/dsh-content-studio` | `index.js`；`src/service.mjs`、`src/storage.mjs`、`src/tasks.mjs`、`src/media.mjs`、`src/archive.mjs`、`src/providers/index.js` | `client.js`；数据接口说明在 `docs/data-api.md`，供应商说明在 `src/providers/VERIFICATION.md` |
 | ORLD Agent 团队、角色与委派 | `@orld/dsh-agent-team` | `lib/index.js`；`API.md` | `lib/client.js`；`INSTALL.md`、`verification/VERIFY.md` |
 | ORLD 自动化任务、触发与执行历史 | `@orld/dsh-automation` | `lib/index.js`；`API.md` | `lib/client.js`；其 patch 禁用官方 `ui-schedule`，入口冲突先查该 patch |
@@ -51,7 +51,7 @@
 | `.dsh-local/dev-server.log`、`.dsh-local/dev-server-error.log` | 开发实例标准输出和错误输出；可能含带令牌的 URL，分享时去掉令牌 |
 | `.dsh-local/oldaai-data/` | 开发脚本为内容工作室设置的数据目录，属于运行数据 |
 
-当前 `plugins/` 交付的是安装包和管理脚本，没有统一展开的插件源码工作区。某包的 `package.json` 声明构建或测试命令，并不表示对应脚本和测试已随包交付。例如提示词优化、Skill 管理、ORLD 团队、自动化和 MCP 管理主要提供 `lib/`；源码映射存在也不保证可以恢复完整项目。需要持续维护时先找到原始项目；若只能修改发布包，应明确记录该限制并在独立工作目录操作。
+当前 `plugins/` 交付安装包和管理脚本，其中 Listing 插件源码位于 [listing-agent/](listing-agent/README.md)，市场分析插件源码位于 [market-analysis/](market-analysis/README.md)，选品插件源码位于 [selection-agent/](selection-agent/README.md)，其余插件没有统一展开的源码工作区。某包的 `package.json` 声明构建或测试命令，并不表示对应脚本和测试已随包交付。例如提示词优化、Skill 管理、ORLD 团队、自动化和 MCP 管理主要提供 `lib/`；源码映射存在也不保证可以恢复完整项目。需要持续维护时先找到原始项目；若只能修改发布包，应明确记录该限制并在独立工作目录操作。
 
 不要直接编辑 pnpm 安装存储中的文件。发布包有变化时，需要重新打包、同步清单中的版本及 SHA256，并经插件管理流程安装和重启验证；仅修改根目录原始包，而清单仍指向 `compatible/` 的旧包，不会替换运行中的插件。安装和启动的具体操作见 [本地插件清单](README.zh.md)。
 

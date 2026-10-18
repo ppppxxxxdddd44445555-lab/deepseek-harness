@@ -1,0 +1,52 @@
+.ma-category-multi { width: min(1320px,calc(100vw - 48px)); height: min(790px,calc(100dvh - 48px)); max-width: calc(100vw - 20px); }
+.ma-category-multi .ma-category-body { overflow-y: auto; min-width: 0; }
+.ma-category-multi .ma-category-multi-guide { color: var(--ma-muted); font-size: 12px; line-height: 1.7; }
+.ma-category-multi .ma-category-multi-guide p { margin: 0 0 3px; }
+.ma-category-multi .ma-category-multi-guide > span { display: block; color: var(--ma-faint); font-size: 11px; overflow-wrap: anywhere; }
+.ma-category-multi .ma-category-multi-workspace { display: grid; grid-template-columns: minmax(0,1fr) 265px; gap: 15px; flex: 1; min-height: 240px; min-width: 0; }
+.ma-category-multi .ma-category-multi-browser { display: flex; min-height: 0; min-width: 0; }
+.ma-category-multi .ma-category-columns { grid-auto-columns: minmax(215px,1fr); min-width: 0; }
+.ma-category-multi .ma-category-nodes { padding: 4px 0; }
+.ma-category-multi .ma-category-choice { display: flex; align-items: center; gap: 8px; padding: 0 10px; }
+.ma-category-multi .ma-category-choice.is-browsed { background: var(--dsw-alias-interactive-bg-hover); }
+.ma-category-multi .ma-category-choice > input { flex: 0 0 auto; width: 15px; height: 15px; margin: 0; accent-color: var(--ma-accent); cursor: pointer; }
+.ma-category-multi .ma-category-choice > input:disabled { cursor: default; }
+.ma-category-multi .ma-category-choice > button { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; justify-content: space-between; padding: 10px 0; min-height: 50px; text-align: left; white-space: normal; background: transparent; border: 0; color: var(--ma-text); cursor: pointer; }
+.ma-category-multi .ma-category-choice > button.is-selected { color: var(--ma-accent); }
+.ma-category-multi .ma-category-choice > button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
+.ma-category-multi .ma-category-choice > button small { display: block; color: var(--ma-faint); font-size: 10px; margin-top: 4px; }
+.ma-category-multi .ma-category-choice > button > svg { flex-shrink: 0; color: var(--ma-faint); }
+.ma-category-multi .ma-category-choice:hover { background: var(--ma-control); }
+.ma-category-multi .ma-category-multi-selected { display: flex; flex-direction: column; border: 1px solid var(--ma-border-strong); border-radius: 11px; overflow: hidden; min-height: 0; min-width: 0; }
+.ma-category-multi .ma-category-multi-selected-heading { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-bottom: 1px solid var(--ma-border); }
+.ma-category-multi .ma-category-multi-selected-heading h3 { margin: 0; font-size: 12px; font-weight: 500; }
+.ma-category-multi .ma-category-multi-selected-heading button { color: var(--ma-accent); font-size: 11px; padding: 2px 0; }
+.ma-category-multi .ma-category-multi-selected-list { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; scrollbar-width: thin; }
+.ma-category-multi .ma-category-multi-selected-list > p { color: var(--ma-faint); font-size: 12px; text-align: center; margin: 18px 0; }
+.ma-category-multi .ma-category-multi-selected-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 9px; padding: 10px; border-radius: 7px; background: var(--ma-control); }
+.ma-category-multi .ma-category-multi-selected-item > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 11px; line-height: 1.7; }
+.ma-category-multi .ma-category-multi-selected-item > button { flex-shrink: 0; padding: 0 3px; color: var(--ma-muted); font-size: 18px; line-height: 1; }
+.ma-category-multi .ma-category-multi-search { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; border: 1px solid var(--ma-border-strong); border-radius: 11px; overflow: hidden; }
+.ma-category-multi .ma-category-search-results { gap: 0; }
+.ma-category-multi .ma-category-search-results .ma-category-choice { border-bottom: 1px solid var(--ma-border); }
+.ma-category-multi .ma-category-search-empty { padding: 20px; text-align: center; color: var(--ma-muted); }
+.ma-category-multi .ma-category-search-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border-top: 1px solid var(--ma-border); flex-shrink: 0; font-size: 11px; color: var(--ma-faint); }
+.ma-category-multi .ma-category-search-nav > div { display: flex; gap: 7px; }
+.ma-category-multi .ma-category-search-nav button { padding: 5px 9px; font-size: 11px; }
+.ma-category-multi .ma-category-empty-branch { color: var(--ma-muted); font-size: 12px; padding: 20px 12px; line-height: 1.8; overflow-wrap: anywhere; }
+.ma-category-multi .ma-category-empty-branch strong { color: var(--ma-text); font-weight: 500; }
+.ma-category-multi .ma-category-multi-error { margin: 0; color: var(--dsw-alias-state-error-primary); font-size: 12px; }
+.ma-category-multi .ma-category-data-note { display: flex; flex-wrap: wrap; gap: 5px 12px; margin: 0; flex-shrink: 0; font-size: 10px; line-height: 1.7; color: var(--ma-faint); overflow-wrap: anywhere; }
+.ma-category-multi .ma-category-data-note a { color: var(--ma-accent); text-decoration: none; }
+.ma-category-multi .ma-category-footer > span { color: var(--ma-muted); font-size: 12px; }
+@media(max-width:780px) {
+  .ma-category-multi { width: calc(100vw - 20px); height: calc(100dvh - 26px); max-height: calc(100dvh - 26px); }
+  .ma-category-multi .ma-category-multi-workspace { display: flex; flex-direction: column; flex: 0 0 auto; min-height: 0; gap: 12px; }
+  .ma-category-multi .ma-category-multi-browser { height: clamp(240px,38dvh,340px); flex: 0 0 auto; }
+  .ma-category-multi .ma-category-columns { grid-auto-columns: minmax(245px,1fr); }
+  .ma-category-multi .ma-category-multi-selected { max-height: 185px; min-height: 105px; flex: 0 0 auto; }
+  .ma-category-multi .ma-category-multi-selected-list { max-height: 132px; }
+  .ma-category-multi .ma-category-footer { gap: 8px; }
+  .ma-category-multi .ma-category-footer .ma-primary,.ma-category-multi .ma-category-footer .ma-secondary { padding: 9px 11px; font-size: 11px !important; }
+  .ma-category-multi .ma-category-footer > span { font-size: 11px; }
+}

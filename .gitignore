@@ -47,3 +47,11 @@ worktrees/
 .agents/worktrees/
 .typert-*/
 native/system/test/bin/
+
+# Local plugin runtime source must be included in rollback checkpoints.
+!/plugins/**/lib/
+!/plugins/**/lib/**
+
+# Browser captures and tsx caches accidentally written at the repository root.
+/--full-page
+/undefined/

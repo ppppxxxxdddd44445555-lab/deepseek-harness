@@ -1,0 +1,13 @@
+import { readFile, writeFile } from 'node:fs/promises';
+const root = new URL('../', import.meta.url);
+const target = new URL('client.js', root);
+const css = await readFile(new URL('client.css', root), 'utf8');
+const source = await readFile(target, 'utf8');
+const begin = '// LISTING_CSS_BEGIN';
+const end = '// LISTING_CSS_END';
+const start = source.indexOf(begin);
+const finish = source.indexOf(end, start + begin.length);
+if (start < 0 || finish < 0) throw new Error('client.js CSS markers are missing');
+const next = source.slice(0, start + begin.length) + '\n    const CSS = ' + JSON.stringify(css) + ';\n    ' + source.slice(finish);
+if (next !== source) await writeFile(target, next, 'utf8');
+console.log('Client stylesheet embedded; no network assets or build dependencies.');

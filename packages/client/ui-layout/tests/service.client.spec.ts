@@ -6,6 +6,7 @@ import type { MainPanelId, PanelActions } from '../src/client/service.ts'
 function fakePanels(): PanelActions {
   return {
     selectPanel: vi.fn(),
+    setNavigating: vi.fn(),
     retainMainPanels: vi.fn(),
     setSidebar: vi.fn(),
     toggleSidebar: vi.fn(),
@@ -17,6 +18,27 @@ function fakePanels(): PanelActions {
 }
 
 describe('LayoutController', () => {
+  it('prepares conversation panels before committing and cancels only the unloaded policy’s navigation', () => {
+    const panels = fakePanels()
+    const service = new LayoutController(panels, () => true, createSnapshotStore({ activePanelId: null }))
+    const navigate = vi.fn<(signal: AbortSignal) => void>()
+    const off = service.registerPanelNavigation('listing' as MainPanelId, navigate)
+    const unrelated = service.registerPanelNavigation('market' as MainPanelId, () => {})
+    service.selectPanel('listing' as MainPanelId)
+    const signal = navigate.mock.calls[0]![0]
+    expect(panels.selectPanel).not.toHaveBeenCalled()
+    expect(panels.setNavigating).toHaveBeenLastCalledWith(true)
+    unrelated()
+    expect(signal.aborted).toBe(false)
+    service.commitPanel('listing' as MainPanelId, signal)
+    expect(panels.selectPanel).toHaveBeenCalledWith('listing')
+    expect(() => service.registerPanelNavigation('listing' as MainPanelId, () => {})).toThrow('already registered')
+    off()
+    expect(signal.aborted).toBe(true)
+    service.commitPanel(null, signal)
+    expect(panels.selectPanel).toHaveBeenCalledTimes(1)
+  })
+
   it('forwards right column transitions to the constructor-supplied actions', () => {
     const panels = fakePanels()
     const service = new LayoutController(panels, () => true, createSnapshotStore({ activePanelId: null }))
