@@ -1,0 +1,3 @@
+Text Model仅文字
+Vision Model多模态
+Unknown Model

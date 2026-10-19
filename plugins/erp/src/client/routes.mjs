@@ -13,6 +13,21 @@ const specs={
 export const routes=[{module:'home',id:'home',title:'首页',level:1},...Object.entries(specs).flatMap(([module,rows])=>rows.map(([id,title,level,parent])=>({module,id,title,level,parent})))];
 export const menus=[{id:'products',title:'产品管理',module:'products',items:['products','brands','pairing']},{id:'procurement',title:'采购',module:'procurement',items:['purchases','suppliers']},{id:'orders',title:'订单',module:'orders',items:['orders']},{id:'local',title:'本地仓库',scope:'local',items:[['inventory','inventory-overview'],['inventory','inventory'],['warehouse','warehouses'],['warehouse','locations'],['warehouse','movement-home']]},{id:'overseas',title:'海外仓库',scope:'overseas',items:[['inventory','inventory-overview'],['inventory','inventory'],['warehouse','warehouses'],['inventory','inventory-transit'],['fba','fba-inventory']]},{id:'logistics',title:'物流',module:'logistics',items:['carriers','channels','estimate']}];
 export const movements=['outbound','inbound','stocktake','receipts'];
+/**
+ * Return the business menu routes, including local movement pages and explicit warehouse scopes.
+ * @returns Business groups with their navigable routes and warehouse scopes.
+ */
+export function businessNavigation(){
+ return menus.map(menu=>({id:menu.id,title:menu.title,items:menu.items.flatMap(item=>{
+  const [module,route]=Array.isArray(item)?item:[menu.module,item];
+  const target={module,route,...(menu.scope?{scope:menu.scope}:module==='fba'?{scope:'overseas'}:{})};
+  const entry={id:routeKey(target),title:routes.find(row=>row.module===module&&row.id===route).title,target};
+  return [entry,...(route==='movement-home'?movements.map(kind=>{
+   const target={module:'warehouse',route:kind,scope:'local'};
+   return {id:routeKey(target),title:routes.find(row=>row.module==='warehouse'&&row.id===kind).title,target};
+  }):[])];
+ })}));
+}
 export const routeInfo=t=>routes.find(r=>r.module===t.module&&r.id===t.route)||routes[0];
 export function normalizeRoute(t={}){
  if(t.module==='warehouse'&&t.scope==='overseas'&&!['warehouse-home','warehouses','warehouse-detail','warehouse-ledger'].includes(t.route))return {module:'warehouse',route:'warehouses',scope:'overseas'};

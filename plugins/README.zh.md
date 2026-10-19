@@ -9,9 +9,11 @@ kind: "reference"
 
 ## 概要
 
-[installation.json](installation.json) 为 DSH `0.2.1-alpha.4` 选择了 18 个插件安装包。原始安装包保留在当前目录；[compatible](compatible/) 包含 15 个声明精确运行版本和 DSH peer 版本的副本。兼容声明位于 `package.json` 中，不授予版本豁免。包内文档描述其原始发布版本。
+[installation.json](installation.json) 为 DSH `0.2.1-alpha.4` 选择了 19 个插件安装包。原始安装包与[兼容副本](compatible/) 保持可用，供回退使用。清单选定的前端补丁包由[外观源码](olda-skin/README.zh.md)基于固定压缩包构建，保留 Host 代码与配置。兼容声明位于 `package.json` 中，不授予版本豁免。包内文档描述其原始发布版本。
 
-[OLDA AI 首页皮肤](olda-skin/README.zh.md) 提供暖色对话首页与品牌图形。执行 [build.ps1](build.ps1) 可以构建浏览器标题为 OLDA AI 的本地版本。
+[product-metadata.json](product-metadata.json) 固定提示词优化助手、多智能体协作和内容工作室的展示元数据输入。运行 `node plugins/scripts/repack-product-metadata.mjs` 重新打包并更新相应清单项；[product-metadata-packages.json](product-metadata-packages.json) 记录哈希及完整的元数据文件清单。Host、Client、配置、版权与许可证文件的字节保持不变。`node --test plugins/product-metadata.test.mjs` 验证文件保留及确定性输出。
+
+OLDA AI 品牌、暖色对话首页与统一业务页面样式属于应用默认实现。[旧外观包](olda-skin/README.zh.md)仅保留无效果的兼容入口。执行 [build.ps1](build.ps1) 可以构建应用与维护中的插件前端。
 
 ## 目录
 
@@ -69,7 +71,7 @@ Start 在记录的实例已运行、或端口被其他进程占用时拒绝启�
 node --test plugins/compatibility.test.mjs
 ```
 
-检查覆盖 18 个已安装版本、安装包哈希、bundle 选用、无需豁免的兼容性，以及使用构建产物包解析器的 Host 导入。检查要求本地 Web 配置已安装，不会修改其配置。
+检查覆盖 19 个已安装版本、安装包哈希、bundle 选用、无需豁免的兼容性，以及使用构建产物包解析器的 Host 导入。检查要求本地 Web 配置已安装，不会修改其配置。
 
 安装、Host 加载和页面导航不能验证模型任务、第三方 API 或全部插件业务流程。请在运行中的应用里配置模型凭据和外部连接器。不要将凭据和 `.dsh-local` 提交到 Git。
 

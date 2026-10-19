@@ -1,0 +1,280 @@
+/* Styles embedded in the content studio open shadow root by its package builder. */
+:host([data-olda-content-theme="active"]) {
+  --ink: var(--dsw-alias-label-primary);
+  --muted: var(--dsw-alias-label-secondary);
+  --orange: var(--dsw-alias-brand-primary);
+  --orange-dark: var(--dsw-alias-button-primary-hover);
+  --tint: var(--dsw-alias-bg-multi-select);
+  --line: var(--dsw-alias-border-l2);
+  --paper: var(--dsw-alias-bg-layer-1);
+  --back: var(--dsw-alias-bg-base);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root {
+  font-family: var(--dsw-font-family);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.plugin-header-actions, .demo-badge, .prototype-bar) {
+  display: none;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .plugin-shell {
+  padding-bottom: 0;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.plugin-header, .plugin-shell > .main) {
+  background: var(--back);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.page-heading h1, .main:has(#image-studio) .page-heading h1, .main:has(#brand-form) .page-heading h1) {
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(h2, h3, h4, strong, b, .tab.active, .field-label, .field > label, .pa-folder.active, .lib-brand-action, .brand-terms-label label, .brand-settings-name input[type="text"], .brand-settings-editor > .bottom-actions .btn) {
+  font-weight: 500;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.prompt-label, .directory-item.module, .composer-tool, .composer-at, .composer-resolution, .is-section-title > label, .is-group-toggle, .is-results-tabs > button.active, .v-shot-index, .vf-filter button.active, .ar-tabs button.active, .lib-week .lib-day) {
+  font-weight: 500;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.panel, .overview-card, .module-card, .product-assets-view, .product-group-card, .lib-brand-card, .product-asset-info, .modal, .prototype-bar) {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.btn, .context-control, .context-brand-group, .product-assets-search > label, .product-assets-search-field, .pa-folder, .video-mode) {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.btn, .context-control, .context-brand-group) {
+  border-radius: var(--dsw-radius-sm);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.btn.primary, .image-studio .is-create-footer > .btn) {
+  background: var(--dsw-alias-button-primary-fill);
+  border-color: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-inverted);
+  box-shadow: none;
+  font-weight: 500;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .btn.outline {
+  color: var(--orange);
+  border-color: var(--orange);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .btn.danger {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.btn:disabled, .product-assets-actions .btn:disabled) {
+  color: var(--muted);
+  border-color: var(--line);
+  background: var(--back);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.tab, .breadcrumbs, .product-group-placeholder, .product-group-card > .icon, .context-brand-settings) {
+  color: var(--muted);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .product-group-count {
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .product-group-cover {
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.demo-badge, .is-unassigned .product-group-cover) {
+  background: var(--tint);
+  color: var(--orange);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.tab.active, .pa-folder.active, .video-mode.active, .product-assets-list-head .btn[aria-pressed="true"]) {
+  color: var(--orange);
+  border-color: var(--orange);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.pa-folder.active, .video-mode.active, .product-assets-list-head .btn[aria-pressed="true"]) {
+  background: var(--tint);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.product-assets-empty, .table th) {
+  background: var(--back);
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.table td, .product-assets-batch, .context-brand-settings) {
+  border-color: var(--line);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.field > input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), .field > textarea, .field > select, .product-assets-filters > select, .image-studio textarea, .image-studio .is-field select, .brand-settings-editor input[type="text"], .brand-settings-editor select, .brand-settings-editor textarea) {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(button, a, input, select, textarea):focus-visible {
+  outline-color: var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.context-control, .context-brand-group):focus-within {
+  border-color: var(--orange);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .studio-composer {
+  --composer-ink: var(--ink);
+  --composer-muted: var(--muted);
+  --composer-orange: var(--orange);
+  --composer-line: var(--line);
+  background: var(--paper);
+  box-shadow: none;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .main:has(#image-studio) {
+  --is-ink: var(--ink);
+  --is-muted: var(--muted);
+  --is-line: var(--line);
+  --is-accent: var(--orange);
+  font-family: inherit;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .main:has(#brand-form) {
+  --brand-ink: var(--ink);
+  --brand-muted: var(--muted);
+  --brand-line: var(--line);
+  --brand-soft: var(--back);
+  --brand-accent: var(--orange);
+  --brand-focus: var(--tint);
+  font-family: inherit;
+}
+
+/* Creation controls use theme surfaces; media previews retain their own fills. */
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.skip-link, .image-studio, .is-config, .is-create-footer, .is-results-toolbar, .is-results > .is-settings, .is-result-card, .is-image-card, .is-example-grid > article, .is-history button, .is-setting-icon, .is-quantity > div, .is-select-bar, .segment button, .avatar-card, .recent-card, .v-settings > .bottom-actions, .brand-settings-panel, .brand-terms-entry, .brand-term-tag, .brand-settings-editor .lib-swatch-input, .brand-settings-platforms .lib-check) {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.is-results, .is-reference-empty, .is-model, .is-settings .is-setting-link, .brand-settings-identity, .brand-terms-editor) {
+  background: var(--back);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.is-config-section h2, .is-section-title > label, .is-group-toggle, .is-batch-head strong, .is-image-card footer strong, .is-images-empty strong, .is-result-product h3, .is-pending > strong, .is-examples-heading h3, .is-example-grid h4, .is-history strong, .is-quantity input[type="number"], .v-guide strong, .brand-settings-identity > h3, .brand-terms-label, .brand-settings-editor .lib-swatch-input > span) {
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.is-section-title > span, .is-batch-summary, .is-batch-head span, .is-check-all, .is-field, .is-toggle:not(.is-group-toggle), .is-quantity, .is-quantity-value, .is-images-empty, .is-images-empty > .icon, .is-images-blank, .is-create-footer > div, .is-setting-link small, .is-setting-link > .icon, .is-model > span:last-child, .is-results-tabs > button, .is-results > .is-settings > h2, .is-result-facts, .is-example-note, .is-task-info, .is-result-bottom > span, .is-board-note, .is-pending, .is-cancelled, .is-examples-heading p, .is-example-grid p, .is-history small, .brand-settings-editor .field > label, .brand-settings-platform-label, .brand-terms-label label > span, .brand-terms-tools, .brand-settings-save-note, .brand-terms-feedback:not([data-error="true"]), .brand-term-empty) {
+  color: var(--muted);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.is-config-section, .is-batch + .is-batch, .is-image-card footer, .is-results-toolbar, .is-select-bar, .is-results > .is-settings, .brand-settings-editor > .bottom-actions) {
+  border-color: var(--line);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.v-section textarea, .is-quantity input[type="number"], .is-filter-tabs button, .is-output-thumbs > button) {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.segment button.active, .is-filter-tabs button.active, .is-output-thumbs > button.active, .is-image-card.selected, .v-task-row.active, .vf-filter button.active, .brand-settings-platforms .lib-check:has(input:checked)) {
+  background: var(--tint);
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.is-results-tabs > button.active, .is-create-footer strong) {
+  color: var(--orange);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .is-results-tabs > button.active::after {
+  background: var(--orange);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .is-results-tabs > button > span {
+  background: var(--back);
+  color: var(--muted);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .is-history button {
+  font-weight: 400;
+}
+
+@media (hover: hover) {
+  body[data-olda-appearance="active"] :is(.la-workspace, .la-hub, .la-result) .la-button.la-primary:hover:not(:disabled),
+  body[data-olda-appearance="active"] .ads-wb .ads-primary:hover:not(:disabled),
+  :host([data-olda-content-theme="active"]) .oldaai-root :is(.btn.primary, .image-studio .is-create-footer > .btn):hover:not(:disabled) {
+    background: var(--dsw-alias-button-primary-hover);
+    border-color: var(--dsw-alias-button-primary-hover);
+    filter: none;
+  }
+
+  :host([data-olda-content-theme="active"]) .oldaai-root :is(.btn:not(.primary), .product-group-card, .video-mode:not(.active), .pa-folder:not(.active)):hover:not(:disabled) {
+    background: var(--back);
+    border-color: var(--orange);
+  }
+
+  :host([data-olda-content-theme="active"]) .oldaai-root .tab:hover {
+    color: var(--orange);
+  }
+
+  :host([data-olda-content-theme="active"]) .oldaai-root :is(.is-settings .is-setting-link, .v-task-row:not(.active)):hover {
+    background: var(--paper);
+    border-color: var(--orange);
+    color: var(--ink);
+  }
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-section .avatar-card img {
+  height: auto;
+  aspect-ratio: 1.13;
+  object-fit: contain;
+  object-position: center;
+  background: var(--back);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-section .upload-zone {
+  width: 100%;
+  padding: 12px;
+  background: var(--back);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-section .avatar-card.active {
+  background: var(--tint);
+  border-color: var(--orange);
+}
+
+/* Shared banner chrome. */
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .page-heading {
+  display: none;
+}
+
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-header {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 18px;
+  min-height: var(--olda-banner-height, 76px); height: auto; padding: 17px var(--olda-banner-inset, 22px);
+  border: 0; border-bottom: 1px solid var(--dsw-alias-border-l2); border-radius: 0; background: var(--dsw-alias-bg-base);
+}
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-identity { display: flex; align-items: center; gap: 11px; min-width: 0; }
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-mark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, var(--dsw-alias-bg-base)); }
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-mark .icon { width: 22px; height: 22px; }
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-identity strong { display: block; margin: 0; font-size: 17px; font-weight: 500; line-height: 22px; color: var(--dsw-alias-label-primary); }
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-identity small { display: block; margin-top: 2px; font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-header .btn { box-sizing: border-box; min-height: var(--olda-banner-control-height, 36px); height: var(--olda-banner-control-height, 36px); padding: 7px 11px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--olda-banner-control-radius, var(--dsw-radius-sm)); font-size: 13px; line-height: 20px; }

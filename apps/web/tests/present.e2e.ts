@@ -1,4 +1,5 @@
 /** Recorded source-file delivery, edits, reload, deletion, and Session ZIP behavior. */
+import { LEGACY_PRESET_PATCH } from './legacy-presets.ts'
 import { readFile, unlink, mkdir, mkdtemp, writeFile, rm, realpath } from 'node:fs/promises'
 import { join, delimiter } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -55,7 +56,7 @@ fs.appendFileSync(${JSON.stringify(openLog)}, JSON.stringify({ path, action, con
     await mkdir(DIR, { recursive: true })
     scaffold = await launchWebScaffold({
       openInAppEnvironment: createLaunchEnvironmentSnapshot([{ source: 'process', values: { SSH_CONNECTION: '10.0.0.2 55000 10.0.0.9 22' } }]),
-      extraOverlayPath: fileURLToPath(new URL('./present.overlay.yml', import.meta.url)),
+      extraOverlayPath: [LEGACY_PRESET_PATCH, fileURLToPath(new URL('./present.overlay.yml', import.meta.url))],
       agentPresets: { default: 'ptc' }, compareReplaySession: true,
       ...(MODE === 'record' ? {} : { replayFixture: FIXTURE }),
     })

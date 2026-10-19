@@ -38,9 +38,9 @@ export function aggregateMetrics(rows, { currency = rows[0]?.currency || 'USD', 
   });
   const sum = (key, money = false) => rows.length && rows.every(row => numeric(row[key]))
     ? rows.reduce((total, row, index) => total + row[key] * (money ? factors[index] : 1), 0) : null;
-  const spend = sum('spend', true), sales = sum('sales', true), totalSales = sum('totalSales', true);
+  const spend = sum('spend', true), sales = sum('sales', true), totalSales = sum('totalSales', true), directSales = sum('directSales', true), directOrders = sum('directOrders');
   const clicks = sum('clicks'), impressions = sum('impressions'), orders = sum('orders');
-  return { currency, spend, sales, totalSales, clicks, impressions, orders,
+  return { currency, spend, sales, totalSales, directSales, directOrders, clicks, impressions, orders,
     acos: ratio(spend, sales, true), roas: ratio(sales, spend), tacos: ratio(spend, totalSales, true),
     cpc: ratio(spend, clicks), ctr: ratio(clicks, impressions, true), cvr: ratio(orders, clicks, true), cpa: ratio(spend, orders) };
 }
@@ -69,7 +69,7 @@ export function buildTree(data, scope = {}) {
   const leaf = (view, scoped) => ({ key: [scoped.storeId, scoped.adType, scoped.campaignId, scoped.adGroupId || '-', view].join('/'),
     kind: 'leaf', view, name: view, scope: scoped, count: ['ads', 'keywords', 'targets', 'negatives'].includes(view)
       ? selectRows(data, scoped, view).length : null, children: [] });
-  const makeTypes = scoped => TYPES.map(adType => {
+  const makeTypes = scoped => (data.live?['SP']:TYPES).map(adType => {
     const typed = { ...scoped, adType };
     return { key: scoped.storeId + '/' + adType, kind: 'type', adType, name: labels[adType], scope: typed,
       count: selectRows(data, typed, 'campaigns').length, view: 'campaigns', children: STATUSES.map(status => {
@@ -172,5 +172,5 @@ export function buildAiContext({ data, scope = {}, view = 'campaigns', range, mo
   return { scope: { ...scope }, scopeLabels, timeZones: (data.stores || []).filter(row => !scope.storeId || scope.storeId === 'all' || row.id === scope.storeId).map(row => row.timeZone),
     view, range, currency, rowCount: selected.length,
     rows: selected.slice(0, 20).map(row => Object.fromEntries(allowed.filter(key => row[key] !== undefined).map(key => [key, row[key]]))),
-    provenance: { mode, source: mode === 'demo' ? 'fictional_sample_data' : 'not_connected', generatedAt: new Date().toISOString() } };
+    dataSource: { mode, source: mode === 'demo' ? 'fictional_sample_data' : mode === 'live' ? 'amazon_ads_api' : 'not_connected', generatedAt: new Date().toISOString() } };
 }

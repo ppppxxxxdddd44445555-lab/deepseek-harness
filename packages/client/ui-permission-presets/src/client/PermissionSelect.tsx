@@ -19,6 +19,7 @@ import {
   AUTO_REVIEW_PRESET as AUTO_REVIEW,
   displayPermissionPreset,
   FULL_ACCESS_PRESET as FULL_ACCESS,
+  isVisiblePermissionPreset,
 } from './presentation.ts'
 import css from './PermissionSelect.module.css'
 
@@ -102,7 +103,7 @@ export function PermissionSelect({
     : permissionLabel(current.value, current.name, t)
   const busy = pick !== null || confirmation !== null
 
-  const items: MenuEntry[] = catalog.options.map((option) => {
+  const items: MenuEntry[] = catalog.options.filter(option => isVisiblePermissionPreset(option.value)).map((option) => {
     const icon = permissionGlyph(option.value)
     const label = permissionLabel(option.value, option.name, t)
     const badge = optionBadge(option.value, t)

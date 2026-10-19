@@ -185,10 +185,10 @@ async function scopedBench(register?: (inputTriggers: InputTriggerService) => vo
       previewUrl: `blob:${id}`,
     })),
     useBusyEnter: bindSnapshotSelector(createSnapshotStore<'queue' | 'steer'>('queue')),
-    toggleCommandMenu: (selection) => {
+    openReferenceMenu: (selection) => {
       const snapshot = shell.snapshot
-      controller.toggleSource('command', {
-        trigger: '/',
+      controller.toggleSource('reference', {
+        trigger: '@',
         query: '',
         quoted: false,
         position: snapshot.draft.slice(0, selection.start).trim() === '' ? 'leading' : 'inline',

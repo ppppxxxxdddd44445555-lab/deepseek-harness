@@ -1,0 +1,617 @@
+/* Local coordination bundles keep their original grids, cards, and actions. */
+body[data-olda-appearance="active"] :is(.at-page, .oa, .dshpc-root, .cc) {
+  font-family: var(--dsw-font-family);
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-olda-appearance="active"] .at-page {
+  --at-bg: var(--dsw-alias-bg-base);
+  --at-surface: var(--dsw-alias-bg-layer-1);
+  --at-text: var(--dsw-alias-label-primary);
+  --at-muted: var(--dsw-alias-label-secondary);
+  --at-line: var(--dsw-alias-border-l3);
+  --at-accent: var(--dsw-alias-brand-primary);
+  background: var(--at-bg);
+  container: olda-agent-team / inline-size;
+  padding: calc(var(--dsh-frame-top-clearance, 0px) + 24px) 32px 32px;
+}
+
+body[data-olda-appearance="active"] .at-workspace-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 56px;
+  margin: -24px -32px 28px;
+  padding: 12px 32px;
+  border-bottom: 0.5px solid var(--at-line);
+}
+
+body[data-olda-appearance="active"] .at-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--at-muted);
+  font-size: 13px;
+}
+
+body[data-olda-appearance="active"] .at-breadcrumb [aria-current] {
+  color: var(--at-accent);
+}
+
+body[data-olda-appearance="active"] .at-workspace-bar select {
+  min-width: 0;
+  max-width: 100%;
+  width: 208px;
+  padding: 8px 12px;
+  border: 0.5px solid var(--at-line);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--at-surface);
+  color: var(--at-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+body[data-olda-appearance="active"] .at-top {
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+body[data-olda-appearance="active"] .at-top h1 {
+  font-size: 28px;
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .at-top p {
+  font-size: 14px;
+}
+
+body[data-olda-appearance="active"] .at-toolbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 0;
+  padding-bottom: 12px;
+  border-bottom: 0.5px solid var(--at-line);
+}
+
+body[data-olda-appearance="active"] .at-page .at-tabs {
+  align-self: stretch;
+  flex: none;
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+body[data-olda-appearance="active"] .at-page .at-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 8px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  white-space: nowrap;
+}
+
+body[data-olda-appearance="active"] .at-page .at-tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--at-accent);
+  background: transparent;
+  color: var(--at-accent);
+}
+
+body[data-olda-appearance="active"] .at-tab-count {
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-olda-appearance="active"] .at-toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 1 360px;
+  gap: 12px;
+  min-width: 0;
+}
+
+body[data-olda-appearance="active"] .at-search {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+}
+
+body[data-olda-appearance="active"] .at-search input {
+  min-width: 0;
+  width: 100%;
+}
+
+body[data-olda-appearance="active"] .at-team-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(360px, 55dvh, 520px);
+  margin-top: 0;
+  padding: 48px 16px;
+  border: 0;
+  background: transparent;
+}
+
+body[data-olda-appearance="active"] .at-team-empty > svg {
+  color: var(--at-accent);
+}
+
+body[data-olda-appearance="active"] .at-team-empty h2 {
+  margin: 24px 0 12px;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .at-team-empty p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--at-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+body[data-olda-appearance="active"] .at-empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+body[data-olda-appearance="active"] .at-manual-setup {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--at-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+body[data-olda-appearance="active"] .at-setup-steps {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--at-muted);
+  font-size: 13px;
+}
+
+body[data-olda-appearance="active"] .at-setup-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-olda-appearance="active"] .at-step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0.5px solid var(--at-line);
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+@container olda-agent-team (max-width: 620px) {
+  body[data-olda-appearance="active"] .at-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  body[data-olda-appearance="active"] .at-toolbar-actions {
+    flex-basis: 100%;
+  }
+
+  body[data-olda-appearance="active"] .at-page .at-tabs {
+    gap: 4px;
+  }
+
+  body[data-olda-appearance="active"] .at-team-empty {
+    padding: 36px 0;
+  }
+}
+
+@media (max-width: 620px) {
+  body[data-olda-appearance="active"] .at-page {
+    padding: calc(var(--dsh-frame-top-clearance, 0px) + 16px) 16px 24px;
+  }
+
+  body[data-olda-appearance="active"] .at-workspace-bar {
+    margin: -16px -16px 24px;
+    padding: 12px 16px;
+  }
+}
+
+body[data-olda-appearance="active"] .oa {
+  --oa-bg: var(--dsw-alias-bg-base);
+  --oa-layer: var(--dsw-alias-bg-layer-1);
+  --oa-soft: var(--dsw-alias-bg-module-platform);
+  --oa-line: var(--dsw-alias-border-l3);
+  --oa-text: var(--dsw-alias-label-primary);
+  --oa-muted: var(--dsw-alias-label-secondary);
+  --oa-accent: var(--dsw-alias-brand-primary);
+  --oa-fg: var(--dsw-alias-label-primary-inverted);
+}
+
+body[data-olda-appearance="active"] .oa-page {
+  display: flex;
+  flex-direction: column;
+  container: olda-automation / inline-size;
+  padding: 24px clamp(18px, 3vw, 40px);
+}
+
+body[data-olda-appearance="active"] .oa-page-header {
+  flex-shrink: 0;
+  margin-bottom: 20px;
+}
+
+body[data-olda-appearance="active"] .oa-page-header p {
+  margin-bottom: 0;
+}
+
+body[data-olda-appearance="active"] .oa-toolbar {
+  flex-shrink: 0;
+  margin-bottom: 16px;
+}
+
+body[data-olda-appearance="active"] .oa-columns {
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  min-height: 520px;
+}
+
+body[data-olda-appearance="active"] .oa-columns > :is(.oa-list, .oa-detail) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+body[data-olda-appearance="active"] .oa-list > .oa-empty {
+  flex: 1;
+  min-height: 240px;
+  padding: 28px 20px;
+}
+
+body[data-olda-appearance="active"] .oa-detail > .oa-empty {
+  flex: 1;
+  min-height: 240px;
+  padding: 24px 16px;
+}
+
+body[data-olda-appearance="active"] .oa-examples {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  border-top: 1px solid var(--oa-line);
+}
+
+body[data-olda-appearance="active"] .oa-examples h3 {
+  margin: 0;
+  color: var(--oa-text);
+  font-size: 14px;
+}
+
+body[data-olda-appearance="active"] .oa-examples header p {
+  margin: 4px 0 8px;
+  color: var(--oa-muted);
+  font-size: 12px;
+}
+
+body[data-olda-appearance="active"] .oa-example {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--oa-line);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--oa-layer);
+  color: var(--oa-text);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+body[data-olda-appearance="active"] .oa-example-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--oa-soft);
+  color: var(--oa-accent);
+}
+
+body[data-olda-appearance="active"] .oa-example-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+body[data-olda-appearance="active"] .oa-example-copy strong {
+  font-size: 13px;
+}
+
+body[data-olda-appearance="active"] .oa-example-copy :is(span, small) {
+  color: var(--oa-muted);
+  font-size: 12px;
+}
+
+body[data-olda-appearance="active"] .oa-example-action {
+  flex-shrink: 0;
+  color: var(--oa-accent);
+  font-size: 12px;
+}
+
+@container olda-automation (max-width: 820px) {
+  body[data-olda-appearance="active"] .oa-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body[data-olda-appearance="active"] .oa-toolbar {
+    flex-wrap: wrap;
+  }
+
+  body[data-olda-appearance="active"] .oa-search {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    margin-left: 0;
+  }
+}
+
+@container olda-automation (max-width: 460px) {
+  body[data-olda-appearance="active"] .oa-example {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  body[data-olda-appearance="active"] .oa-example-action {
+    grid-column: 2;
+  }
+}
+
+@media (hover: hover) {
+  body[data-olda-appearance="active"] .oa-example:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--dsw-alias-button-ghost-active-border);
+  }
+}
+
+body[data-olda-appearance="active"] .dshpc-root {
+  --pc-bg: var(--dsw-alias-bg-base);
+  --pc-card: var(--dsw-alias-bg-layer-1);
+  --pc-text: var(--dsw-alias-label-primary);
+  --pc-muted: var(--dsw-alias-label-secondary);
+  --pc-line: var(--dsw-alias-border-l3);
+}
+
+body[data-olda-appearance="active"] :is(.at-page, .oa, .dshpc-root, .cc) :is(h1, h2, h3, h4, strong, b, summary, legend) {
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] :is(.at-page .at-top, .oa .oa-page-header) h1 {
+  font-size: clamp(27px, 2.25vw, 34px);
+  line-height: 1.3;
+  letter-spacing: -.7px;
+}
+
+body[data-olda-appearance="active"] :is(.at-page .at-top, .oa .oa-page-header) p {
+  color: var(--dsw-alias-label-secondary);
+}
+
+body[data-olda-appearance="active"] .at-page .at-top .at-eyebrow,
+body[data-olda-appearance="active"] .oa .oa-eyebrow {
+  color: var(--dsw-alias-brand-primary);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+}
+
+body[data-olda-appearance="active"] .at-page :is(.at-button, .at-tabs button, .at-modal-body > label, .at-form-grid > label),
+body[data-olda-appearance="active"] .oa :is(.oa-btn, .oa-tabs button, .oa-preparing, .oa-running, .oa-waiting),
+body[data-olda-appearance="active"] .dshpc-root :is(.dshpc-btn, .dshpc-tabs > button, .dshpc-avatar),
+body[data-olda-appearance="active"] .cc :is(.cc-btn, .cc-tab, .cc-card-title, .cc-art-title) {
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .at-page .at-button,
+body[data-olda-appearance="active"] .oa .oa-btn,
+body[data-olda-appearance="active"] .dshpc-root .dshpc-btn,
+body[data-olda-appearance="active"] .cc .cc-btn {
+  border-radius: var(--dsw-radius-sm);
+  line-height: 1.5;
+}
+
+body[data-olda-appearance="active"] .at-page .at-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+body[data-olda-appearance="active"] .at-page .at-button:not(.at-primary),
+body[data-olda-appearance="active"] .oa .oa-btn:not(.oa-primary):not(.oa-quiet),
+body[data-olda-appearance="active"] .dshpc-root .dshpc-btn:not(.dshpc-primary),
+body[data-olda-appearance="active"] .cc .cc-btn:not(.cc-btn-primary):not(.cc-btn-quiet) {
+  background: var(--dsw-alias-bg-layer-1);
+  border-color: var(--dsw-alias-border-l3);
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-olda-appearance="active"] .at-page .at-primary,
+body[data-olda-appearance="active"] .oa .oa-primary,
+body[data-olda-appearance="active"] .dshpc-root :is(.dshpc-primary, .dshpc-send),
+body[data-olda-appearance="active"] .cc .cc-btn-primary {
+  background: var(--dsw-alias-button-primary-fill);
+  border-color: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-inverted) !important;
+  box-shadow: none;
+}
+
+body[data-olda-appearance="active"] .at-page :is(.at-search, .at-list, .at-card, .at-modal),
+body[data-olda-appearance="active"] .oa :is(.oa-search, .oa-list, .oa-detail, .oa-modal),
+body[data-olda-appearance="active"] .dshpc-root :is(.dshpc-project-card, .dshpc-template-card, .dshpc-config-card, .dshpc-dialog),
+body[data-olda-appearance="active"] .cc :is(.cc-card, .cc-section) {
+  background: var(--dsw-alias-bg-layer-1);
+  border-color: var(--dsw-alias-border-l3);
+  box-shadow: none;
+}
+
+body[data-olda-appearance="active"] .at-page :is(input:not([type="checkbox"]), select, textarea),
+body[data-olda-appearance="active"] .oa :is(input:not([type="checkbox"]), select, textarea),
+body[data-olda-appearance="active"] .dshpc-root :is(.dshpc-search, .dshpc-field input, .dshpc-field select, .dshpc-field textarea),
+body[data-olda-appearance="active"] .cc :is(.cc-input, .cc-textarea, .cc-select) {
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--dsw-alias-border-l3);
+  background: var(--dsw-specific-input-major);
+}
+
+body[data-olda-appearance="active"] .at-page .at-search input,
+body[data-olda-appearance="active"] .oa .oa-search input {
+  background: transparent;
+}
+
+body[data-olda-appearance="active"] .oa .oa-tabs button.is-active,
+body[data-olda-appearance="active"] .dshpc-root .dshpc-btn[aria-pressed="true"],
+body[data-olda-appearance="active"] .cc .cc-filter .cc-btn[aria-pressed="true"] {
+  background: var(--dsw-alias-button-ghost-active-fill);
+  color: var(--dsw-alias-brand-primary);
+  border-color: var(--dsw-alias-button-ghost-active-border);
+}
+
+body[data-olda-appearance="active"] .dshpc-root .dshpc-tabs > button[aria-selected="true"],
+body[data-olda-appearance="active"] .cc .cc-tab:is([aria-current="page"], [aria-selected="true"]) {
+  color: var(--dsw-alias-brand-primary);
+  border-bottom-color: var(--dsw-alias-brand-primary);
+}
+
+body[data-olda-appearance="active"] .at-page .at-row.at-selected,
+body[data-olda-appearance="active"] .oa .oa-task.is-selected {
+  background: var(--dsw-alias-button-ghost-active-fill);
+  border-color: var(--dsw-alias-button-ghost-active-border);
+}
+
+body[data-olda-appearance="active"] .oa .oa-list-head,
+body[data-olda-appearance="active"] .dshpc-root .dshpc-table th,
+body[data-olda-appearance="active"] .cc :is(.cc-art, .cc-table th) {
+  background: var(--dsw-alias-bg-module-platform);
+}
+
+body[data-olda-appearance="active"] .at-page .at-backdrop,
+body[data-olda-appearance="active"] .oa .oa-backdrop {
+  backdrop-filter: none;
+}
+
+body[data-olda-appearance="active"] :is(.at-page, .oa, .dshpc-root, .cc) :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 3px;
+}
+
+/* Nanmi's team component owns its DAG geometry and semantic state colors. */
+body[data-olda-appearance="active"] :is([data-agent-teams-workspace], [data-agent-teams-activity], [data-agent-teams-card], [data-team-chat-entry], [data-agent-teams-collapsed]) {
+  font-family: var(--dsw-font-family);
+  font-weight: 400;
+}
+
+body[data-olda-appearance="active"] :is([data-agent-teams-workspace], [data-agent-teams-activity]) :is(.MxTwhW_panelTitle, .MxTwhW_teamName, .MxTwhW_sectionTitle, .MxTwhW_captainName, .MxTwhW_memberName, .MxTwhW_memberModel, .MxTwhW_progressTitle, .MxTwhW_progressSummary, .MxTwhW_membersToggle, .MxTwhW_memberInitial, .MxTwhW_assignmentChip, .MxTwhW_unreadPill, .MxTwhW_sectionToggleTitle, .MxTwhW_dagNodeHead, .MxTwhW_taskDetailId, .MxTwhW_taskDetailSubject, .MxTwhW_taskDetailBadge, .MxTwhW_planFlow li, .MxTwhW_planCardIdentity strong, .MxTwhW_planTaskSummary, .MxTwhW_planTaskId, .MxTwhW_planDirty, .MxTwhW_planModelTriggerCopy strong, .MxTwhW_planModelNotice button, .MxTwhW_planActions button, .MxTwhW_planNewTask button, .MxTwhW_planApproveRow button, .MxTwhW_planConfirm button, .MxTwhW_historicPill, .MxTwhW_archiveLabel, .vqLurq_empty h3),
+body[data-olda-appearance="active"] [data-agent-teams-card] :is(.cIMotq_teamName, .cIMotq_panelButton, .cIMotq_memberInitial) {
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] [data-agent-teams-activity] {
+  background: var(--dsw-alias-bg-layer-1);
+  border-color: var(--dsw-alias-border-l3);
+  backdrop-filter: none;
+}
+
+body[data-olda-appearance="active"] [data-agent-teams-workspace] :is(.MxTwhW_captainNode, .MxTwhW_taskDetail),
+body[data-olda-appearance="active"] [data-agent-teams-card] {
+  background: var(--dsw-alias-bg-layer-1);
+  border-color: var(--dsw-alias-border-l3);
+}
+
+body[data-olda-appearance="active"] [data-agent-teams-workspace] .vqLurq_selector button[aria-pressed="true"] {
+  color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-button-ghost-active-fill);
+  border-color: var(--dsw-alias-button-ghost-active-border);
+}
+
+/* The original image boxes retain their dimensions and transcript actions. */
+body[data-olda-appearance="active"] :is([data-agent-teams-workspace], [data-agent-teams-activity], [data-agent-teams-card], [data-team-chat-entry]) img[src^="/plugins/dsh-agent-teams/assets/"] {
+  content: var(--olda-logo-image);
+  object-fit: contain;
+  filter: none;
+}
+
+/* Member activity is also rendered as text and an animated WorkGlyph. */
+body[data-olda-appearance="active"] :is([data-agent-teams-workspace], [data-agent-teams-activity]) .MxTwhW_stateArt[aria-hidden="true"] {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  body[data-olda-appearance="active"] .at-page .at-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  body[data-olda-appearance="active"] .at-page .at-actions {
+    flex-wrap: wrap;
+  }
+
+  body[data-olda-appearance="active"] .at-page .at-top > div {
+    min-width: 0;
+    width: 100%;
+  }
+
+  body[data-olda-appearance="active"] .at-page :is(.at-search, .at-tabs) {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  body[data-olda-appearance="active"] .at-page .at-tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (hover: hover) {
+  body[data-olda-appearance="active"] .at-page .at-button:not(.at-primary):hover:not(:disabled),
+  body[data-olda-appearance="active"] .oa .oa-btn:not(.oa-primary):not(.oa-quiet):hover:not(:disabled),
+  body[data-olda-appearance="active"] .dshpc-root .dshpc-btn:not(.dshpc-primary):hover:not(:disabled),
+  body[data-olda-appearance="active"] .cc .cc-btn:not(.cc-btn-primary):not(.cc-btn-quiet):hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--dsw-alias-button-ghost-active-border);
+  }
+
+  body[data-olda-appearance="active"] .at-page .at-primary:hover:not(:disabled),
+  body[data-olda-appearance="active"] .oa .oa-primary:hover:not(:disabled),
+  body[data-olda-appearance="active"] .dshpc-root :is(.dshpc-primary, .dshpc-send):hover:not(:disabled),
+  body[data-olda-appearance="active"] .cc .cc-btn-primary:hover:not(:disabled) {
+    background: var(--dsw-alias-button-primary-hover);
+    border-color: var(--dsw-alias-button-primary-hover);
+    filter: none;
+  }
+}

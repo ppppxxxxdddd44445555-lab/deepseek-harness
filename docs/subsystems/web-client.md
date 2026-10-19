@@ -8,6 +8,8 @@ The Web Client is a browser-side Cordis application assembled from independently
 
 ## Layers and ownership
 
+Workspace UI owns conversation destinations. Sidebar New Session explicitly requests an ordinary Conversation; a conversation panel's local New chat action preserves that panel's Session ownership. The `startSession` option `conversation: 'ordinary'` selects the ordinary destination without navigating through or creating an intermediate panel Session.
+
 | Layer | Main owners | Responsibility |
 |---|---|---|
 | Host application | business services and `packages/api/*-controller` Host entries | Own authoritative state, persistence, mutation ordering, access policy, and stream production. |

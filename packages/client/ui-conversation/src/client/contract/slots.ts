@@ -274,6 +274,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
     'conversation.composer.dock': { kind: 'list'; scope: 'session' }
     /** Compact controls at the left of the composer tool row. */
     'conversation.input.left': { kind: 'list'; scope: 'session' }
+    /** Add-menu control; the owner supplies the mounted composer's file actions. */
+    'conversation.input.add': { kind: 'single'; scope: 'session'; owner: ComposerAddOwnerProps }
     /** Compact controls before the composer submit action. */
     'conversation.input.right': { kind: 'list'; scope: 'session' }
     /** Compact action after the model selector; it can expand across the toolbar while retaining the editor and submit action. */
@@ -445,7 +447,7 @@ export interface ComposerBarOwnerProps {
   /** Open the Workspace picker from the inert composer surface. */
   onRequestWorkspace?: () => void
   placeholder?: string
-  /** Optional content rendered above the composer surface. */
+  /** Optional content above the active editor, or in the hero's settings row below it. */
   accessory?: ReactNode
 }
 
@@ -464,7 +466,7 @@ export interface ComposerBarInjected {
   resolveDraftAttachments: ((ids: readonly DraftAttachmentId[]) => readonly ComposerAttachment[]) | undefined
   /** Restart one failed file upload; absent without a session. */
   retryFileUpload: ((id: DraftAttachmentId) => void) | undefined
-  toggleCommandMenu: ((selection: EditSelection) => void) | undefined
+  openReferenceMenu: ((selection: EditSelection) => void) | undefined
   stop: (() => void) | undefined
   hooks: {
     /** Readable sequence while the fixed Stop command is registered. */
@@ -488,6 +490,16 @@ export interface InputControlOwnerProps {
   locked: boolean
 }
 
+/** Mounted-composer actions supplied to an optional Add menu. */
+export interface ComposerAddOwnerProps extends InputControlOwnerProps {
+  /** Whether this composer currently accepts local files. */
+  canPickFiles: boolean
+  /** Open the native file picker under the composer's current intake policy. */
+  onPickFiles: () => void
+  /** Open workspace reference selection at the preserved editor selection. */
+  onReferenceFiles: (() => void) | undefined
+}
+
 /** A toolbar activity hides ordinary accessory controls while expanded; its occupant must release expansion on unmount. */
 export interface InputActivityOwnerProps extends InputControlOwnerProps {
   /** @param active - whether the occupant needs the toolbar width before the submit action. */
@@ -499,7 +511,7 @@ export type ComposerBarProps =
   PropsRuntime<'conversation.composer.bar'>
   & PropsRenderSlots<
     | 'conversation.input.attachments' | 'conversation.input.overlay'
-    | 'conversation.input.permission'
+    | 'conversation.input.permission' | 'conversation.input.add'
     | 'conversation.input.left' | 'conversation.input.plan'
     | 'conversation.input.right' | 'conversation.input.model' | 'conversation.input.activity'
     | 'conversation.composer.dock'

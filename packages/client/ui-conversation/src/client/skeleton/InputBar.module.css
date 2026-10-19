@@ -24,6 +24,7 @@
 }
 
 .hero {
+  container-type: inline-size;
   /* No bottom pad in the centered hero, but the side clearance must survive:
      the hero wrapper is full-width on narrow viewports, so this padding is
      the only thing keeping the card off the edges there. */
@@ -235,14 +236,58 @@
   cursor: pointer;
 }
 
-/* Hero (centered empty-state) keeps the 2-line floor (figma min-h 52 = ~2 × 24
-   line + 4pt); the docked composer collapses to the content height. */
+/* The welcome keeps room for a task description before the first message. */
 .hero .input {
-  min-height: 52px;
+  min-height: 72px;
 }
 
-/* The hero's 52px floor fits two lines, so its placeholder clamps at two
-   instead of the docked single line. */
+.hero .card {
+  border-radius: var(--dsw-radius-lg);
+  font-size: max(15px, var(--dsh-content-font-size, 14px));
+  box-shadow: 0 0 0 .5px var(--dsw-alias-border-l3), 0 3px 14px color-mix(in srgb, var(--dsw-alias-label-primary) 2%, transparent);
+}
+
+.hero .primary {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--dsw-radius-sm);
+}
+
+.heroModel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  width: 100%;
+  max-width: var(--dsh-composer-card-max-width);
+  min-width: 0;
+  padding-top: 6px;
+}
+
+.heroSettings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  max-width: 100%;
+  container-type: inline-size;
+  flex: 1 1 340px;
+}
+
+.heroModel > :last-child:not(.heroSettings) {
+  margin-left: auto;
+}
+
+@container (max-width: 480px) {
+  .hero .input { min-height: 64px; }
+  .hero .card { font-size: max(14px, var(--dsh-content-font-size, 14px)); }
+  .hero .tools, .hero .modes, .hero .trailing { gap: 6px; }
+  .hero .row { gap: 6px; }
+}
+
+/* The welcome placeholder can wrap while the docked placeholder stays on one line. */
 .hero .placeholder {
   white-space: normal;
   display: -webkit-box;
@@ -371,9 +416,7 @@
   cursor: default;
 }
 
-/* Primary send (figma IconButton 34:10465): 34px circle, #3964FE light /
-   #679EFE dark — the info-fill pair (500→400), NOT button-primary (ink);
-   white glyph; empty text = 0.4 opacity. */
+/* The send action uses the theme action fill and foreground; an empty draft is dimmed. */
 .primary {
   display: grid;
   place-items: center;
@@ -384,9 +427,7 @@
   border-radius: 999px;
   corner-shape: round;
   background: var(--dsw-alias-button-info-fill);
-  /* Static white, not the foreground token: the arrow stays white on the blue
-     fill in both themes (design 34:10465). */
-  color: #fff;
+  color: var(--dsw-alias-label-primary-inverted);
   cursor: pointer;
   transition: background-color 100ms ease;
   /* Opts out of the row's 2px downward shift (.row top pad): the send circle

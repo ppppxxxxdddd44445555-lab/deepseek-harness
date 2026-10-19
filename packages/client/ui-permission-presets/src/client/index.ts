@@ -45,6 +45,7 @@ import {
 } from './locales.ts'
 import {
   AUTO_REVIEW_PRESET, displayPermissionPreset, FULL_ACCESS_PRESET,
+  isVisiblePermissionPreset,
 } from './presentation.ts'
 import { PermissionPresetSettingsController } from './settings-store.ts'
 
@@ -81,6 +82,7 @@ function optionsOf(
   t: TranslateNS<typeof PERMISSION_ACCESS_NS>,
 ): SelectOption[] {
   return catalog.options
+    .filter(option => isVisiblePermissionPreset(option.value))
     .map(option => ({
       id: option.value,
       label: option.value === AUTO_REVIEW_PRESET

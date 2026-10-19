@@ -67,7 +67,7 @@
   "analyze": "Analyze",
   "followCount": "followed markets",
   "sourceNote": "Reports cite sources and identify missing data.",
-  "localNote": "Bookmarks and task index stay on this device. Reports live in DSH sessions.",
+  "localNote": "Bookmarks and task index stay on this device. Reports live in OLDA AI sessions.",
   "submitted": "Analysis submitted",
   "submittedDescription": "Open the conversation to view tools, permission requests and the report.",
   "viewSession": "Open conversation",
@@ -112,7 +112,7 @@
   "prompt": "Analysis prompt",
   "upload": "Add attachments",
   "removeAttachment": "Remove attachment",
-  "attachmentPreviewOnly": "Local files are selected. Sending attachments will be enabled when this page is connected to DSH.",
+  "attachmentPreviewOnly": "Local files are selected. Sending attachments will be enabled when this page is connected to OLDA AI.",
   "selectCategory": "Select a category",
   "category": "Category",
   "categoryPlaceholder": "Select a category",
@@ -216,7 +216,7 @@
   "categoryUpdatedAt": "Source updated",
   "reselectAttachments": "This task included attachments. Select the original files again before retrying.",
   "workbench": "Market workbench",
-  "nativeWorkspace": "DSH workspace",
+  "nativeWorkspace": "OLDA AI workspace",
   "previewWorkspace": "Interactive preview",
   "workbenchView": "Workbench view",
   "researchChat": "Research chat",
@@ -238,8 +238,8 @@
   "actionsColumn": "Actions",
   "totalMarkets": "{count} followed markets",
   "generateNativeDraft": "Generate conversation draft",
-  "nativeGenerated": "Draft added to DSH. Review it and send when ready.",
-  "nativeSessionRequired": "Open a DSH session before generating an analysis draft.",
+  "nativeGenerated": "Draft added to OLDA AI. Review it and send when ready.",
+  "nativeSessionRequired": "Open a OLDA AI session before generating an analysis draft.",
   "draftRetained": "The existing draft was kept. Check the current session and try again.",
   "draftChoiceTitle": "Choose how to update the existing draft",
   "draftChanged": "The draft changed while the form was open. Confirm how to continue.",
@@ -284,5 +284,9 @@
   "auditField.query": "Research subject",
   "auditField.brand": "Brand",
   "auditField.seller": "Seller",
-  "auditField.checkTypes": "Check scope"
+  "auditField.checkTypes": "Check scope",
+  "meta": {
+    "title": "Market Analysis",
+    "description": "Amazon market insights, competitors, reviews, compliance and keyword analysis."
+  }
 }

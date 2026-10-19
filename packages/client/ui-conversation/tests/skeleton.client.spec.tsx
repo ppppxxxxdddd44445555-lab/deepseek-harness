@@ -291,7 +291,7 @@ function mount(
           retryFileUpload={undefined}
           removeAttachment={() => {}}
           resolveDraftAttachments={() => []}
-          toggleCommandMenu={vi.fn()}
+          openReferenceMenu={vi.fn()}
           useBusyEnter={bindSnapshotSelector(createSnapshotStore<'queue' | 'steer'>('queue'))}
           useStopShortcut={bindSnapshotSelector(createSnapshotStore<readonly string[]>([]))}
           useNotices={bindSnapshotSelector(wiring.notices)}
@@ -386,18 +386,29 @@ function mount(
 }
 
 describe('Hero chrome', () => {
-  it('renders the English preview badge through the hero locale seat', () => {
+  it.each(['en', 'zh'] as const)('keeps the native %s welcome without a brand plugin', (locale) => {
+    const renderSlot = ((_key, _owner, options) => options?.fallback ?? null) as HeroShellProps['renderSlot']
+    const t = locale === 'en' ? makeTranslate(en, commonEn) : makeTranslate(zh, commonZh)
+    const view = render(<HeroShell t={t} renderSlot={renderSlot} />)
+    expect(view.container.querySelector('[data-product-brand="olda"]')).not.toBeNull()
+    expect(view.getByText('OLDA AI')).toBeTruthy()
+    expect(view.container).toMatchSnapshot()
+  })
+
+  it('renders the default OLDA welcome through the hero locale seat', () => {
     const renderSlot = vi.fn<HeroShellProps['renderSlot']>(() => null)
     const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={renderSlot} />)
-    expect(view.getByText('Into the Unknown')).toBeTruthy()
-    expect(view.getByText('Preview')).toBeTruthy()
+    expect(view.getByText('OLDA AI')).toBeTruthy()
+    expect(view.getByRole('heading', { name: 'What would you like to work on today?' })).toBeTruthy()
+    expect(view.getByText('Share your ideas with OLDA. Start your work here.')).toBeTruthy()
+    expect(view.queryByText('Preview')).toBeNull()
     expect(renderSlot).toHaveBeenCalledOnce()
     expect(renderSlot.mock.calls[0]?.[0]).toBe('conversation.hero.brand.mark')
     const brandMarkOwner = renderSlot.mock.calls[0]?.[1]
     if (brandMarkOwner === undefined || !('size' in brandMarkOwner) || !('className' in brandMarkOwner)) {
       throw new Error('hero brand-mark owner must provide size and className')
     }
-    expect(brandMarkOwner.size).toBe(34)
+    expect(brandMarkOwner.size).toBe(48)
     expect(brandMarkOwner.className).toBeTypeOf('string')
     expect(renderSlot.mock.calls[0]?.[2]?.fallback).toBeTruthy()
   })
@@ -553,8 +564,8 @@ describe('ConversationRoot resident composer', () => {
     expect(b.view.queryByRole('tablist')).toBeNull()
     expect(b.slotCalls).not.toContain('conversation.session.header.utilities')
     expect(b.slotCalls).not.toContain('conversation.session.header.actions')
-    expect(b.view.getByText('探索未至之境')).toBeTruthy()
-    expect(b.view.getByText('预览版')).toBeTruthy()
+    expect(b.view.getByText('今天想推进什么工作？')).toBeTruthy()
+    expect(b.view.queryByText('预览版')).toBeNull()
     expect(b.view.queryByTestId('view-chat')).toBeNull()
     // The same machine-backed textarea is live in the hero, and the
     // persistence mirror stays bound (ConversationSession mounts chrome-hidden
@@ -587,7 +598,7 @@ describe('ConversationRoot resident composer', () => {
     expect(conversationPhase(failed, EMPTY_CONVERSATION_SNAPSHOT)).toBe('engaging')
     const b = mount(failed, undefined, undefined, { summaryBlank: true })
     expect(b.view.container.querySelector('[data-phase]')?.getAttribute('data-phase')).toBe('active')
-    expect(b.view.queryByText('探索未至之境')).toBeNull()
+    expect(b.view.queryByText('今天想推进什么工作？')).toBeNull()
   })
 
   it('settling phase: a summary that does not prove the session blank hides the composer while it opens', () => {
@@ -619,13 +630,17 @@ describe('ConversationRoot resident composer', () => {
     // blank the column for the history round-trip.
     const root = b.view.container.querySelector('[data-phase]')
     expect(root?.getAttribute('data-phase')).toBe('hero')
-    expect(b.view.getByText('探索未至之境')).toBeTruthy()
+    expect(b.view.getByText('今天想推进什么工作？')).toBeTruthy()
     expect(b.view.getByRole('textbox')).toBeTruthy()
   })
 
   it('same textarea DOM node survives the hero → active flip into the sticky scrollport', () => {
     const b = mount(sessionSnapshotOf({ blank: true }))
     const before = b.view.getByRole('textbox')
+    const heroModel = b.view.container.querySelector('[data-composer-model-row]')
+    expect(heroModel).not.toBeNull()
+    expect(heroModel?.closest('[data-composer-card]')).toBeNull()
+    expect(heroModel?.contains(b.view.getByRole('button', { name: '选择工作区' }))).toBe(true)
     act(() => { b.wiring.setDraft('kept across flip') })
     // First message landed: content exists, phase leaves blank. Composer
     // already sat in the resident scrollport during hero, so the textarea
@@ -634,6 +649,7 @@ describe('ConversationRoot resident composer', () => {
     b.rerender()
     const after = b.view.getByRole('textbox')
     expect(after).toBe(before)
+    expect(b.view.container.querySelector('[data-composer-model-row]')).toBeNull()
     expect(b.wiring.snapshot.draft).toBe('kept across flip')
     expect(b.store.store.getSnapshot().draft).toEqual({ text: 'kept across flip', references: [] })
     expect(b.view.container.querySelector('[data-conversation-scroll]')?.contains(after)).toBe(true)

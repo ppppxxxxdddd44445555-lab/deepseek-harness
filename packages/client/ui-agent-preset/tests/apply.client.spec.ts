@@ -15,6 +15,7 @@ import { RemoteError, TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import { apply as settingsApply, inject as settingsInject } from '@deepseek-ai/dsh-client-ui-settings/client'
 import { apply, inject } from '@deepseek-ai/dsh-client-ui-agent-preset/client'
+import { PRESET_SURFACES_GLOBAL } from '../src/config.ts'
 import { AgentPresetLabel } from '../src/client/AgentPresetLabel.tsx'
 import type { AgentPresetLabelInjected } from '../src/client/AgentPresetLabel.tsx'
 import { AgentPresetSection } from '../src/client/AgentPresetSection.tsx'
@@ -335,8 +336,34 @@ describe('ui-agent-preset apply', () => {
     },
   )
 
-  it('keeps the host Loader entry inert', () => {
-    expect(hostApply).not.toThrow()
+  it('publishes the deployment visibility through page initialization', async () => {
+    const ctx = new Context()
+    try {
+      hostApply(ctx, { showControls: false })
+      const table: import('@deepseek-ai/dsh-host-webserver').IndexInjection[] = []
+      await ctx.parallel('webserver/index-inject', table)
+      expect(table).toEqual([{ kind: 'global', name: PRESET_SURFACES_GLOBAL, value: { showControls: false } }])
+    } finally { await ctx.fiber.dispose() }
+  })
+
+  it('hides every preset control while keeping shared display dictionaries', async () => {
+    const { ctx, slots } = await bench()
+    const original = Object.getOwnPropertyDescriptor(globalThis, PRESET_SURFACES_GLOBAL)
+    Object.defineProperty(globalThis, PRESET_SURFACES_GLOBAL, { configurable: true, value: { showControls: false } })
+    try {
+      ctx.provide('sessions', sessionsDouble(ctx, { byId: {} }) as never)
+      declareRoot(slots)
+      declareConversation(slots)
+      await ctx.plugin({ inject: [...inject], apply }).await()
+      expect(slots.entries('settings.section')).toHaveLength(0)
+      expect(slots.entries('conversation.hero.agentPreset')).toHaveLength(0)
+      expect(slots.entries('conversation.session.header.actions')).toHaveLength(0)
+      expect(ctx.locale.bind('settings.agentPreset')('presetStandardName')).toBe('标准模式')
+    } finally {
+      if (original) Object.defineProperty(globalThis, PRESET_SURFACES_GLOBAL, original)
+      else Reflect.deleteProperty(globalThis, PRESET_SURFACES_GLOBAL)
+      await ctx.fiber.dispose()
+    }
   })
 
   it('declares the services it uses', () => {

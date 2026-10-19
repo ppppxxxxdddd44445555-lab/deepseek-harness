@@ -1,0 +1,20 @@
+# Apply through supported DSH configuration; do not overwrite a profile by hand.
+# A matching config override replaces the entire previous config.
+mode: live
+operator: 本机操作者
+region: NA
+clientIdEnv: AMAZON_ADS_CLIENT_ID
+clientSecretEnv: AMAZON_ADS_CLIENT_SECRET
+refreshTokenEnv: AMAZON_ADS_REFRESH_TOKEN
+allowWrites: false
+scheduleEnabled: false
+timeoutMs: 30000
+readRetries: 2
+maxPages: 100
+maxResponseBytes: 50000000
+planTtlMs: 900000
+scheduleIntervalMs: 60000
+maxScheduledEntities: 100
+profileIds: []
+exchangeRates:
+  USD: 1

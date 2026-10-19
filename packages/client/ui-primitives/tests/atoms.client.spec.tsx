@@ -504,6 +504,25 @@ describe('Menu', () => {
     expect(menu.style.top).toBe('132px')
   })
 
+  it.each([
+    { anchorLeft: 40, menuWidth: 200, expectedLeft: 76 },
+    { anchorLeft: 900, menuWidth: 200, expectedLeft: 696 },
+    { anchorLeft: 400, menuWidth: 800, expectedLeft: 212 },
+  ])('places a right-side portal within the viewport at $anchorLeft', ({ anchorLeft, menuWidth, expectedLeft }) => {
+    const viewport = Object.getOwnPropertyDescriptor(window, 'innerWidth')
+    const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(menuWidth)
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 })
+      render(<Menu portal open side="right" anchor={null} getAnchorRect={() => new DOMRect(anchorLeft, 100, 32, 28)} items={items} onClose={() => {}} />)
+      expect(screen.getByRole('menu').style.left).toBe(`${expectedLeft}px`)
+    } finally {
+      cleanup()
+      width.mockRestore()
+      if (viewport) Object.defineProperty(window, 'innerWidth', viewport)
+      else Reflect.deleteProperty(window, 'innerWidth')
+    }
+  })
+
   it('portal mode skips the frame when getAnchorRect returns null (no menu until a rect exists)', () => {
     render(
       <Menu

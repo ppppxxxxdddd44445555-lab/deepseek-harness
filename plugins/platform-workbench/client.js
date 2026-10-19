@@ -65,6 +65,303 @@ function createPlatformSelection(storage) {
   };
 }
 
+/**
+ * Create stable, theme-aware navigation glyphs on a shared 24px grid.
+ * @param React - Host-owned React module.
+ * @returns Decorative icon components for business and capability entries.
+ */
+function createWorkbenchIcons(React) {
+  const h = React.createElement;
+  const paths = {
+    analytics: [
+      ['path', { d: 'M3 3v18h18M7 16v-3M12 16v-5M17 16V8M6 9l5-4 4 1 5-4M17 2h3v3' }],
+    ],
+    project: [
+      ['path', { d: 'M10 5.5 5.5 9M5.5 15 10 18.5M14 18.5l4.5-3.5M18.5 9 14 5.5' }],
+      ['rect', { x: 9, y: 2, width: 6, height: 6, rx: 2 }],
+      ['rect', { x: 2, y: 9, width: 6, height: 6, rx: 2 }],
+      ['rect', { x: 16, y: 9, width: 6, height: 6, rx: 2 }],
+      ['rect', { x: 9, y: 16, width: 6, height: 6, rx: 2 }],
+    ],
+    cases: [
+      ['path', { d: 'M8.5 16c0-2-3-3-3-6.5a6.5 6.5 0 0 1 13 0c0 3.5-3 4.5-3 6.5ZM9 19h6M10 22h4M12 1V0M3 4 1.5 2.5M21 4l1.5-1.5M2 10H0M22 10h2M10 10l2 2 2-2M12 12v4' }],
+    ],
+    skills: [
+      ['path', { d: 'm4 21-1-1a1.4 1.4 0 0 1 0-2L14 7l3 3L6 21a1.4 1.4 0 0 1-2 0ZM11 10l3 3M6 3v4M4 5h4M18 2v4M16 4h4M20 14v4M18 16h4' }],
+    ],
+    connectors: [
+      ['rect', { x: 3, y: 2, width: 6, height: 6, rx: 1 }],
+      ['circle', { cx: 18, cy: 5, r: 3 }],
+      ['path', { d: 'M6 16v-5M3 21l3-5 3 5ZM15 15h6v6h-6ZM12 5h1M18 10v3M11 18h2' }],
+    ],
+    plugins: [
+      ['path', { d: 'M9 4H4v5a3 3 0 1 1 0 6v5h5a3 3 0 1 1 6 0h5v-5a3 3 0 1 0 0-6V4h-5a3 3 0 1 0-6 0Z' }],
+    ],
+    advertising: [
+      ['path', { d: 'M4 9h4l11-5v14L8 13H4a2 2 0 0 1-2-2 2 2 0 0 1 2-2ZM8 9v4M6 13l2 7h4l-2-6M22 8v6' }],
+    ],
+  };
+  return Object.fromEntries(Object.entries(paths).map(([name, elements]) => [name,
+    function WorkbenchIcon({ size = 18, className }) {
+      return h('svg', { width: size, height: size, viewBox: name === 'cases' ? '-1 -1 26 26' : '0 0 24 24', fill: 'none',
+        stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
+        'aria-hidden': true, focusable: false, className, 'data-workbench-icon': name },
+      ...elements.map(([tag, attributes], key) => h(tag, { ...attributes, key })));
+    },
+  ]));
+}
+
+
+/**
+ * Compose the Add control from native file intake and existing capability APIs.
+ * @param React - Host-owned React module.
+ * @param primitives - Shared menus, toast and glyphs.
+ * @returns The session-scoped Add component.
+ */
+function createComposerAdd(React, primitives) {
+  const h = React.createElement;
+  const { Menu, Tooltip, Toast, IconWarningOutlineRegular, IconPlusOutlineMedium, IconPaperclipOutlineRegular, IconPlanOutlineRegular,
+    IconChevronDownOutlineRegular,
+    IconChevronLeftOutlineRegular, IconCheckOutlineRegular, IconFolderOpenOutlineRegular,
+    IconSearchOutlineRegular, IconSettingsOutlineRegular } = primitives;
+  const { skills: IconSkillOutlineRegular, connectors: IconLinkOutlineRegular } = createWorkbenchIcons(React);
+
+  function Catalog({ kind, sessionId, revision, useResource, query, pending, run, insertSkill, selectConnectors, retry, t }) {
+    const resource = useResource(`dsh-resource://olda-composer/${kind}/${encodeURIComponent(sessionId)}?revision=${revision}`);
+    const catalog = resource.value;
+    const rows = (catalog?.rows ?? []).filter(row => `${row.name} ${row.description ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()));
+    if (resource.status === 'failed') return h('div', { className: 'ecw-add-state', role: 'status' },
+      h('span', null, t('add.loadFailed')), h('button', { type: 'button', onClick: retry }, t('add.retry')));
+    if (!catalog) return h('div', { className: 'ecw-add-state', role: 'status', 'aria-label': t('add.loading') },
+      h('span', { className: 'ecw-add-spinner', 'aria-hidden': true }));
+    if (!rows.length) return h('div', { className: 'ecw-add-state', role: 'status' }, t(query ? 'add.noResults' : `add.${kind}.empty`));
+    return h('div', { className: 'ecw-add-results', role: 'group', 'aria-label': t(`add.${kind}`) }, ...rows.map(row => {
+      const selected = kind === 'connectors' && catalog.selected.includes(row.id);
+      return h('button', {
+        key: row.id, type: 'button', className: 'ecw-add-item ecw-add-result', role: kind === 'connectors' ? 'menuitemcheckbox' : 'menuitem',
+        'aria-checked': kind === 'connectors' ? selected : undefined,
+        disabled: pending || kind === 'connectors' && (catalog.running || !row.enabled),
+        onClick: () => kind === 'skills' ? insertSkill(row.id) : run(() => selectConnectors(selected
+          ? catalog.selected.filter(id => id !== row.id) : [...catalog.selected, row.id])),
+      }, h(kind === 'skills' ? IconSkillOutlineRegular : IconLinkOutlineRegular, { size: 16 }),
+      h('span', { className: 'ecw-add-copy' }, h('span', { title: row.name }, row.name),
+        row.description && h('small', { title: row.description }, row.description)),
+      selected && h(IconCheckOutlineRegular, { size: 14 }));
+    }), kind === 'connectors' && catalog.running && h('div', { className: 'ecw-add-hint' }, t('add.running')));
+  }
+
+  function SessionAdd({ locked, canPickFiles, onPickFiles, onReferenceFiles, sessionId, useProjection, useResource,
+    inputActions, usePanels, useCompactAdd, setPlan, selectConnectors, focusComposer, navigate, t }) {
+    const [open, setOpen] = React.useState(false);
+    const [pane, setPane] = React.useState(null);
+    const [query, setQuery] = React.useState('');
+    const [revision, setRevision] = React.useState(0);
+    const [pending, setPending] = React.useState(false);
+    const [error, setError] = React.useState(null);
+    const [toast, setToast] = React.useState(null);
+    const toastSequence = React.useRef(0);
+    const insertion = React.useRef(null);
+    const root = React.useRef(null);
+    const panelNode = React.useRef(null);
+    const search = React.useRef(null);
+    const trigger = React.useRef(null);
+    const alive = React.useRef(false);
+    const operation = React.useRef(false);
+    const plan = useProjection('plan');
+    const compact = useCompactAdd(value => value);
+    const planActive = plan !== undefined && (plan.pending ? !plan.active : plan.active);
+    const panels = usePanels(value => value);
+    const panelIds = [...panels.platform, ...panels.common].map(panel => panel.id);
+    const hasSkills = panelIds.includes('dsh-skill-manager');
+    const hasConnectors = panelIds.includes('orld-mcp-manager');
+    React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+    const close = () => { if (!operation.current) { setOpen(false); setPane(null); setQuery(''); setError(null); } };
+    React.useEffect(() => { if (locked) close(); }, [locked]);
+    function focusPanel() {
+      const target = search.current ?? [...(panelNode.current?.querySelectorAll('button:not(:disabled)') ?? [])]
+        .find(button => button.getClientRects().length > 0);
+      target?.focus({ preventScroll: true });
+    }
+    React.useEffect(() => {
+      if (!open || pane === null) return;
+      if (compact && root.current?.contains(document.activeElement)
+        || !compact && document.activeElement?.classList.contains('ecw-add-back')) focusPanel();
+    }, [compact, open, pane]);
+    function showPane(next, focus = false) {
+      if (operation.current) return;
+      setPane(next); setQuery(''); setError(null);
+      if (focus) requestAnimationFrame(() => {
+        if (!alive.current) return;
+        focusPanel();
+      });
+    }
+    function run(action) {
+      if (operation.current || locked) return;
+      (search.current ?? trigger.current)?.focus({ preventScroll: true });
+      operation.current = true; setPending(true); setError(null); setToast(null);
+      Promise.resolve().then(action).then(() => {
+        if (alive.current) setRevision(value => value + 1);
+      }, () => {
+        if (alive.current) { toastSequence.current += 1; setToast({ sequence: toastSequence.current, text: t('add.saveFailed') }); }
+      }).finally(() => {
+        operation.current = false;
+        if (alive.current) setPending(false);
+      });
+    }
+    function insertSkill(name) {
+      if (locked || insertion.current === null) return;
+      if (!inputActions.insertText(`/${name} `, insertion.current)) { setError(t('add.draftChanged')); return; }
+      close(); focusComposer();
+    }
+    function manage(id) { close(); navigate(id); }
+    function back() {
+      if (operation.current) return;
+      const previous = pane; setPane(null); setQuery(''); setError(null);
+      requestAnimationFrame(() => root.current?.querySelector(`[data-add-kind="${previous}"]`)?.focus({ preventScroll: true }));
+    }
+    function onKeys(event) {
+      if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      const panel = event.target.closest('[data-add-panel]');
+      if (event.key === 'ArrowLeft' && panel && event.target.tagName !== 'INPUT') { event.preventDefault(); event.stopPropagation(); back(); return; }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter'].includes(event.key)) return;
+      if (event.target.tagName === 'INPUT' && ['Home', 'End', 'ArrowUp'].includes(event.key)) { event.stopPropagation(); return; }
+      const searching = event.target.tagName === 'INPUT';
+      const area = searching ? panel?.querySelector('.ecw-add-results') : panel ?? root.current?.querySelector('.ecw-add-roots');
+      const buttons = [...(area?.querySelectorAll('button:not(:disabled)') ?? [])].filter(button => button.getClientRects().length > 0);
+      if (!buttons.length) { if (searching) event.stopPropagation(); return; }
+      if (event.key === 'Enter') {
+        if (event.target.tagName === 'INPUT') { event.preventDefault(); buttons[0]?.click(); }
+        event.stopPropagation(); return;
+      }
+      event.preventDefault(); event.stopPropagation();
+      const index = buttons.indexOf(document.activeElement);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+        : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[next]?.focus({ preventScroll: true });
+    }
+    const kinds = ['files', ...(plan === undefined ? [] : ['mode']), ...(hasSkills ? ['skills'] : []), ...(hasConnectors ? ['connectors'] : [])];
+    const icons = { files: IconPaperclipOutlineRegular, mode: IconPlanOutlineRegular, skills: IconSkillOutlineRegular, connectors: IconLinkOutlineRegular };
+    const row = (id, label, action, options = {}) => h('button', { key: id, type: 'button', role: 'menuitem', className: 'ecw-add-item', disabled: pending || locked,
+      onClick: action, ...options }, label);
+    const menu = h(Menu, { open: open && !locked, portal: true, autoFocus: true, side: 'top', onClose: close,
+      listClassName: `ecw-add-menu${pane ? ' ecw-add-expanded' : ''}`,
+      anchor: h(Tooltip, { label: t('add.title'), side: 'top', delayMs: 500 }, h('button', {
+        type: 'button', ref: trigger, className: 'ecw-add-trigger', 'aria-label': t('add.title'), 'aria-haspopup': 'menu', 'aria-expanded': open && !locked,
+        onPointerDown: event => event.stopPropagation(),
+        'aria-busy': pending, disabled: locked, onClick: () => {
+          if (open) close(); else { insertion.current = inputActions.captureInsertion(); setOpen(true); }
+        },
+      }, h(IconPlusOutlineMedium, { size: 14 }))),
+    }, h('div', { ref: root, className: 'ecw-add-layout', onKeyDown: onKeys, onPointerDown: event => event.stopPropagation(), 'data-composer-overlay': true },
+      h('div', { className: 'ecw-add-roots' }, ...kinds.map(kind => h('button', {
+        key: kind, type: 'button', role: 'menuitem', className: 'ecw-add-item', 'data-add-kind': kind,
+        'data-active': pane === kind, 'aria-haspopup': 'menu', 'aria-expanded': pane === kind, disabled: pending,
+        onPointerEnter: event => { if (!compact && event.pointerType === 'mouse') showPane(kind); },
+        onClick: () => showPane(kind, true),
+        onKeyDown: event => { if (event.key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); showPane(kind, true); } },
+      }, h(icons[kind], { size: 16 }), h('span', null, t(`add.${kind}`)), h(IconChevronDownOutlineRegular, { className: 'ecw-add-forward', size: 12 })))),
+      h(Menu, { open: open && !locked && pane !== null, portal: true, side: compact ? 'top' : 'right',
+        onClose: () => {
+          if (operation.current) return;
+          if (panelNode.current?.contains(document.activeElement)) trigger.current?.focus({ preventScroll: true });
+          close();
+        }, anchor: null, className: 'ecw-add-submenu-anchor', listClassName: 'ecw-add-submenu',
+        getAnchorRect: () => {
+          if (compact) return trigger.current?.getBoundingClientRect() ?? null;
+          const item = root.current?.querySelector(`[data-add-kind="${pane}"]`)?.getBoundingClientRect();
+          const card = root.current?.closest('.ecw-add-menu')?.getBoundingClientRect();
+          return item && card ? new DOMRect(card.x, item.y, card.width, item.height) : null;
+        },
+      }, pane && h('section', { ref: panelNode, className: 'ecw-add-panel', 'data-add-panel': pane, 'aria-label': t(`add.${pane}`), 'aria-busy': pending,
+        onKeyDown: onKeys, onPointerDown: event => event.stopPropagation(),
+      },
+        h('button', { type: 'button', className: 'ecw-add-back', onClick: back, disabled: pending }, h(IconChevronLeftOutlineRegular, { size: 14 }), t(`add.${pane}`)),
+        ['skills', 'connectors'].includes(pane) && h('label', { className: 'ecw-add-search' }, h(IconSearchOutlineRegular, { size: 15 }), h('input', {
+          ref: search, type: 'search', value: query, placeholder: t(`add.${pane}.search`), 'aria-label': t(`add.${pane}.search`),
+          onChange: event => setQuery(event.target.value),
+        })),
+        pane === 'files' && h('div', null,
+          row('upload', t('add.upload'), () => { close(); onPickFiles(); }, { disabled: !canPickFiles }),
+          onReferenceFiles && row('reference', t('add.reference'), () => { close(); onReferenceFiles(); })),
+        pane === 'mode' && plan !== undefined && h('div', null, h('p', { className: 'ecw-add-hint' }, t('add.mode.hint')),
+          ...[false, true].map(active => row(String(active), h(React.Fragment, null, h('span', { className: 'ecw-add-copy' },
+            h('span', null, t(active ? 'add.plan' : 'add.standard')), h('small', null, t(active ? 'add.plan.hint' : 'add.standard.hint'))),
+          planActive === active && h(IconCheckOutlineRegular, { size: 14 })), () => run(() => setPlan(active)), {
+            role: 'menuitemradio', 'aria-checked': planActive === active, disabled: pending || plan.pending || planActive === active,
+          }))),
+        ['skills', 'connectors'].includes(pane) && h(Catalog, { key: `${pane}/${revision}`, kind: pane, sessionId, revision, useResource,
+          query, pending, run, insertSkill, selectConnectors, retry: () => setRevision(value => value + 1), t }),
+        error && h('div', { className: 'ecw-add-error', role: 'alert' }, error),
+        pane === 'skills' && h('div', { className: 'ecw-add-footer' }, row('manage-skills', h(React.Fragment, null,
+          h(IconFolderOpenOutlineRegular, { size: 16 }), t('add.skills.manage')), () => manage('dsh-skill-manager'))),
+        pane === 'connectors' && h('div', { className: 'ecw-add-footer' }, row('manage-connectors', h(React.Fragment, null,
+          h(IconSettingsOutlineRegular, { size: 16 }), t('add.connectors.manage')), () => manage('orld-mcp-manager')))))));
+    return h(React.Fragment, null, menu, toast && h(Toast, { key: toast.sequence, text: toast.text,
+      icon: h(IconWarningOutlineRegular), onDone: () => setToast(null) }));
+  };
+  return function ComposerAdd(props) { return h(SessionAdd, { ...props, key: props.sessionId }); };
+}
+
+/**
+ * Register abortable catalog reads and session-bound actions for the Add slot.
+ * @param ctx - Owning workbench context.
+ * @param Component - Add component using the host React instance.
+ * @param locale - Registered workbench dictionary namespace.
+ * @param panels - Observable enabled navigation roster.
+ * @param compactAdd - Observable compact-menu viewport state.
+ */
+function registerComposerAdd(ctx, Component, locale, panels, compactAdd) {
+  ctx.inject(['slots', 'layout', 'resources', 'remote', 'remote.skills', 'remote.commands', 'sessions', 'connection', 'conversation'], scope => {
+    const rpc = async (action, payload, signal) => {
+      const response = await scope.connection.rpc.call('/api', `orld-mcp/${action}`, payload, signal);
+      if (!response.ok) throw new Error(response.error.message);
+      return response.value;
+    };
+    const withSession = (sessionId, signal, action) => scope.sessions.using(sessionId, { source: 'composerAdd', signal }, reference => {
+      if (reference.binding.session.getSnapshot().openState !== 'open') throw new Error('Session is unavailable');
+      return action();
+    });
+    scope.effect(() => scope.resources.register({ protocol: 'olda-composer', async *open(address, { signal }) {
+      try {
+        const url = new URL(address);
+        const [kind, encoded] = url.pathname.slice(1).split('/');
+        const sessionId = decodeURIComponent(encoded);
+        if (kind === 'skills') {
+          const result = await withSession(sessionId, signal, () => scope.remote.skills.list({ sessionId }, signal));
+          if (!result.ok) { yield result; return; }
+          yield { ok: true, value: { rows: result.value.skills.map(skill => ({ id: skill.name, name: skill.name, description: skill.description })) } };
+        } else if (kind === 'connectors') {
+          const [catalog, selection] = await withSession(sessionId, signal, () => Promise.all([
+            rpc('catalog', {}, signal), rpc('selection', { sessionId }, signal),
+          ]));
+          if (!Array.isArray(catalog.servers) || !Array.isArray(selection.selected) || !selection.selected.every(id => typeof id === 'string')
+            || typeof selection.running !== 'boolean' || !catalog.servers.every(row => typeof row.id === 'string' && typeof row.name === 'string' && typeof row.enabled === 'boolean')) {
+            throw new Error('Invalid connector catalog');
+          }
+          yield { ok: true, value: { rows: catalog.servers.map(row => ({ id: row.id, name: row.name, enabled: row.enabled })),
+            selected: selection.selected, running: selection.running } };
+        } else throw new Error('Unsupported composer catalog');
+      } catch (error) {
+        if (!signal.aborted) yield { ok: false, error: { code: 'olda-composer/read-failed', message: error instanceof Error ? error.message : String(error) } };
+      }
+    } }), 'workbench: Add catalogs');
+    scope.slots.inject('conversation.input.add', () => scope.slots.register({ name: 'conversation.input.add', locale,
+      inject: sessionId => ({ hooks: { panels, compactAdd },
+        setPlan: active => withSession(sessionId, undefined, async () => {
+          const result = await scope.remote.commands.execute(sessionId, active ? '/plan' : '/plan off', []);
+          if (!result.ok || result.value === undefined || result.value.result.kind === 'error') throw new Error('Plan selection failed');
+        }),
+        selectConnectors: ids => withSession(sessionId, undefined, () => rpc('select', { sessionId, ids })),
+        focusComposer: () => {
+          const actx = scope.sessions.scope(sessionId);
+          if (actx) scope.conversation.input.for(actx).focus();
+        },
+        navigate: id => scope.layout.selectPanel(id),
+      }),
+    }, Component));
+  });
+}
+
 
 /**
  * Compose navigation and native conversation homes with instance-owned state.
@@ -73,68 +370,77 @@ function createPlatformSelection(storage) {
  * @param stores - React-free snapshot store module.
  * @param dictionaries - Complete translated workbench labels.
  * @param css - Scoped workbench stylesheet.
+ * @param artwork - Trusted local SVG viewboxes and path markup for each platform.
  * @returns Client plugin with reversible registrations.
  */
-function createWorkbenchClient(React, primitives, stores, dictionaries, css) {
+function createWorkbenchClient(React, primitives, stores, dictionaries, css, artwork) {
   const h = React.createElement;
-  const { Menu, Tooltip, IconGlobeOutlineRegular, IconChevronDownOutlineRegular, IconSearchOutlineRegular,
-    IconEditOutlineRegular, IconUsersOutlineRegular, IconClockOutlineRegular, IconFolderOpenOutlineRegular, IconNewChatOutlineRegular, IconEllipsisOutlineRegular,
-    IconDataOutlineRegular, IconDatabaseOutlineRegular } = primitives;
+  const { Menu, Tooltip, IconChevronDownOutlineRegular, IconSearchOutlineRegular,
+    IconEditOutlineRegular, IconUsersOutlineRegular, IconClockOutlineRegular, IconFolderOpenOutlineRegular, IconEllipsisOutlineRegular, IconNewChatOutlineRegular,
+    IconDatabaseOutlineRegular, IconCheckOutlineRegular } = primitives;
   const NS = 'platformWorkbench';
+  const glyphs = createWorkbenchIcons(React);
+  const panelIcons = { 'local-project-center': glyphs.project, 'local-case-center': glyphs.cases,
+    'dsh-skill-manager': glyphs.skills, 'orld-mcp-manager': glyphs.connectors, plugins: glyphs.plugins };
+  const ComposerAdd = createComposerAdd(React, primitives);
   const homeId = platform => `ecommerce-home-${platform}`;
+
+  function BrandMark({ platform }) {
+    return h('svg', { className: 'ecw-brand-mark', 'data-platform-brand': platform,
+      viewBox: artwork[platform].viewBox, 'aria-hidden': true, focusable: false,
+      dangerouslySetInnerHTML: { __html: artwork[platform].body } });
+  }
 
   function Header({ wide, usePlatform, choosePlatform, t }) {
     const platform = usePlatform(value => value);
     const [open, setOpen] = React.useState(false);
     const title = t(platform);
-    return h('div', { className: 'ecw-platform', 'data-platform-workbench': 'switch' }, h(Menu, {
-      open, portal: true, side: wide ? 'right' : 'bottom', selectedId: platform,
+    return h('div', { className: 'ecw-platform', 'data-platform-workbench': 'switch', 'data-sidebar-mode': wide ? 'expanded' : 'collapsed' }, h(Menu, {
+      open, portal: true, side: wide ? 'right' : 'bottom', selectedId: platform, selection: 'fill',
       onClose: () => setOpen(false), className: 'ecw-menu-anchor', listClassName: 'ecw-platform-menu',
       anchor: h(Tooltip, { label: title, disabled: wide }, h('button', {
         type: 'button', className: 'ecw-switch', 'aria-label': t('switch'), 'aria-expanded': open,
-        'aria-haspopup': 'menu', onClick: () => setOpen(value => !value),
-      }, h('span', { className: 'ecw-platform-icon', 'aria-hidden': true }, platform === 'amazon' ? 'a' : '♪'),
+        'aria-haspopup': 'menu', 'aria-description': `${title} · ${t(`${platform}Mode`)}`, onClick: () => setOpen(value => !value),
+      }, h(BrandMark, { platform }),
       wide && h('span', { className: 'ecw-switch-label' }, h('span', null, title), h('small', null, t(`${platform}Mode`))),
-      wide && h(IconChevronDownOutlineRegular, { size: 12 }))),
-      items: ['amazon', 'tiktok'].map(id => ({ id, label: h('span', { className: 'ecw-menu-label' }, h('span', null, t(id)), h('small', null, t(`${id}Mode`))) })),
+      wide && h(IconChevronDownOutlineRegular, { className: 'ecw-switch-chevron', size: 14 }))),
+      items: ['amazon', 'tiktok'].map(id => ({ id, label: h('span', { className: 'ecw-platform-option', 'data-platform-selected': id === platform },
+        h(BrandMark, { platform: id }),
+        h('span', { className: 'ecw-menu-label' }, h('span', null, t(id)), h('small', null, t(`${id}Mode`))),
+        id === platform && h('span', { className: 'ecw-platform-check', 'aria-hidden': true }, h(IconCheckOutlineRegular, { size: 14 }))) })),
       onSelect: id => { setOpen(false); choosePlatform(id); },
     }));
   }
 
-  function Navigation({ wide, usePanels, usePanelInfo, usePlatform, navigate, t }) {
+  function Navigation({ wide, usePanels, usePanelInfo, navigate, t }) {
     const panels = usePanels(value => value);
     const groups = organizePanels([...panels.platform, ...panels.common]).groups;
     const active = usePanelInfo(info => info.activePanelId);
-    const platform = usePlatform(value => value);
     const [moreOpen, setMoreOpen] = React.useState(false);
     const more = groups.find(group => group.id === 'other');
-    const icons = { research: IconSearchOutlineRegular, content: IconEditOutlineRegular, advertising: IconGlobeOutlineRegular, team: IconUsersOutlineRegular, other: IconFolderOpenOutlineRegular };
+    const icons = { research: IconSearchOutlineRegular, content: IconEditOutlineRegular, advertising: glyphs.advertising, team: IconUsersOutlineRegular, other: IconFolderOpenOutlineRegular };
     function row(panel, group) {
-      const Icon = panel.id === 'schedules' ? IconClockOutlineRegular
-        : panel.id === 'market-analysis' ? IconDataOutlineRegular
+      const Icon = panelIcons[panel.id] ?? (panel.id === 'schedules' ? IconClockOutlineRegular
+        : panel.id === 'market-analysis' ? glyphs.analytics
           : ['local-dsh-erp', 'erp', 'product-library'].includes(panel.id) ? IconDatabaseOutlineRegular
-            : panel.id === 'oldaai-content-studio' ? IconFolderOpenOutlineRegular : icons[group];
+            : panel.id === 'oldaai-content-studio' ? IconFolderOpenOutlineRegular : icons[group]);
       return h(Tooltip, { key: panel.id, label: panel.label, disabled: wide }, h('button', {
         type: 'button', className: `ecw-nav-row${active === panel.id ? ' ecw-active' : ''}`,
         'aria-current': active === panel.id ? 'page' : undefined, 'aria-label': panel.label,
         onClick: () => navigate(panel.id),
       }, h(Icon, { size: wide ? 16 : 18 }), wide && h('span', null, panel.label)));
     }
-    return h('nav', { className: 'ecw-navigation', 'aria-label': t('platformFunctions') },
-      h(Tooltip, { label: t('home'), disabled: wide }, h('button', {
-        type: 'button', className: `ecw-nav-row${active === null || active === homeId(platform) ? ' ecw-active' : ''}`,
-        'aria-label': t('home'), 'aria-current': active === null || active === homeId(platform) ? 'page' : undefined,
-        onClick: () => navigate(homeId(platform)),
-      }, h(IconNewChatOutlineRegular, { size: wide ? 16 : 18 }), wide && h('span', null, t('home')))),
+    return h('nav', { className: 'ecw-navigation', 'data-sidebar-mode': wide ? 'expanded' : 'collapsed', 'aria-label': t('platformFunctions') },
       ...groups.filter(group => group.id !== 'other').map(group => h('div', { key: group.id, className: 'ecw-nav-group' },
         wide && h('div', { className: 'ecw-nav-heading' }, t(`group.${group.id}`)),
         ...group.panels.map(panel => row(panel, group.id)))),
-      more && h(Menu, { open: moreOpen, portal: true, side: wide ? 'right' : 'bottom', onClose: () => setMoreOpen(false),
+      more && h(Menu, { open: moreOpen, portal: true, className: 'ecw-more-anchor', listClassName: 'ecw-more-menu', side: wide ? 'right' : 'bottom', onClose: () => setMoreOpen(false),
         anchor: h(Tooltip, { label: t('group.other'), disabled: wide }, h('button', {
           type: 'button', className: 'ecw-nav-row', 'aria-label': t('group.other'), 'aria-haspopup': 'menu', 'aria-expanded': moreOpen,
           onClick: () => setMoreOpen(value => !value),
         }, h(IconEllipsisOutlineRegular, { size: wide ? 16 : 18 }), wide && h('span', null, t('group.other')))),
-        items: more.panels.map(panel => ({ id: panel.id, label: panel.label })),
+        items: more.panels.map(panel => ({ id: panel.id, label: h('span', { className: 'ecw-menu-entry' },
+          h(panelIcons[panel.id] ?? IconFolderOpenOutlineRegular, { size: 16 }), h('span', null, panel.label)) })),
         onSelect: id => { setMoreOpen(false); navigate(id); },
       }));
   }
@@ -146,17 +452,25 @@ function createWorkbenchClient(React, primitives, stores, dictionaries, css) {
       h('p', null, t('integrationsSub')),
       h('div', { className: 'ecw-settings-list' }, ...settings.map(panel =>
         h('button', { key: panel.id, type: 'button', onClick: () => { close(); navigate(panel.id); } },
-          h('span', null, panel.label), h('span', { 'aria-hidden': true }, '›')))));
+          h('span', { className: 'ecw-menu-entry' }, h(panelIcons[panel.id] ?? IconFolderOpenOutlineRegular, { size: 18 }), h('span', null, panel.label)), h('span', { 'aria-hidden': true }, '›')))));
   }
 
   function Shortcuts({ usePanels, useSession, navigate, t }) {
     const blank = useSession(session => !session || session.blank && !session.running && !session.promptAttempted);
     const panels = usePanels(value => value);
     if (!blank) return null;
-    const choices = [['orld-agent-team', 'team', IconUsersOutlineRegular], ['schedules', 'automation', IconClockOutlineRegular], ['dsh-skill-manager', 'skills', IconFolderOpenOutlineRegular]];
+    const choices = [['orld-agent-team', 'team', IconUsersOutlineRegular], ['schedules', 'automation', IconClockOutlineRegular], ['dsh-skill-manager', 'skills', glyphs.skills]];
     return h('nav', { className: 'ecw-home-shortcuts', 'aria-label': t('quick') },
       ...choices.filter(([id]) => [...panels.platform, ...panels.common].some(panel => panel.id === id)).map(([id, label, Icon]) =>
         h('button', { key: id, type: 'button', onClick: () => navigate(id) }, h(Icon, { size: 18 }), t(label))));
+  }
+
+  function PanelNewChat({ useWorkbenchPanel, startPanelChat, t }) {
+    const panel = useWorkbenchPanel(value => value.activePanelId);
+    if (!['listing-agent', '@local/dsh-selection-agent', 'market-analysis'].includes(panel)) return null;
+    return h('div', { className: 'ecw-panel-chat-actions' }, h('button', {
+      type: 'button', className: 'ecw-panel-new-chat', onClick: startPanelChat,
+    }, h(IconNewChatOutlineRegular, { size: 14 }), t('newChat')));
   }
 
   function AmazonRoot({ renderSlot }) { return renderSlot('ecommerce.home.amazon', {}); }
@@ -191,6 +505,13 @@ function createWorkbenchClient(React, primitives, stores, dictionaries, css) {
         getItem: key => window.sessionStorage.getItem(key), setItem: (key, value) => window.sessionStorage.setItem(key, value),
       });
       const platform = stores.createSnapshotStore(selection.current());
+      const addMedia = window.matchMedia('(max-width: 860px)');
+      const compactAdd = stores.createSnapshotStore(addMedia.matches);
+      ctx.effect(() => {
+        const update = () => compactAdd.set(addMedia.matches);
+        addMedia.addEventListener('change', update);
+        return () => addMedia.removeEventListener('change', update);
+      });
       const panels = stores.createSnapshotStore({ platform: [], common: [] });
       ctx.effect(() => ctx.locale.register(NS, dictionaries));
       const t = ctx.locale.bind(NS);
@@ -233,6 +554,10 @@ function createWorkbenchClient(React, primitives, stores, dictionaries, css) {
       ctx.slots.inject('sidebar.header', () => ctx.slots.register({ name: 'sidebar.header', locale: NS, inject: injectFace }, Header));
       ctx.slots.inject('sidebar.navigation', () => ctx.slots.register({ name: 'sidebar.navigation', locale: NS, inject: injectFace }, Navigation));
       ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({ name: 'conversation.input.dock', id: 'olda-shortcuts', order: 80, locale: NS, inject: injectFace }, Shortcuts));
+      ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({ name: 'conversation.input.dock', id: 'olda-panel-new-chat', order: 10, locale: NS,
+        inject: () => ({ startPanelChat: () => ctx.uiWorkspace.startSession(), hooks: { workbenchPanel: ctx.layout.panelInfo } }),
+      }, PanelNewChat));
+      registerComposerAdd(ctx, ComposerAdd, NS, panels, compactAdd);
       ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: 'olda-integrations', order: 35,
         label: () => t('integrations'), locale: NS, inject: injectFace }, Integrations));
       sync();
@@ -243,13 +568,14 @@ function createWorkbenchClient(React, primitives, stores, dictionaries, css) {
 return createWorkbenchClient(React,primitives,stores,{
   "zh": {
     "switch": "切换业务平台",
-    "amazon": "Amazon",
+    "amazon": "亚马逊 Amazon",
     "tiktok": "TikTok Shop",
-    "amazonMode": "跨境电商工作台",
-    "tiktokMode": "跨境电商工作台",
+    "amazonMode": "AMZ 卖家模式",
+    "tiktokMode": "TK 商家模式",
     "platformFunctions": "当前平台",
     "commonFunctions": "通用功能",
     "home": "AI 对话",
+    "newChat": "新对话",
     "amazonTitle": "今天想推进什么 AMZ 工作？",
     "tiktokTitle": "今天想推进什么 TK 工作？",
     "amazonSub": "从产品到素材，把经营工作交给合适的能力。",
@@ -279,17 +605,43 @@ return createWorkbenchClient(React,primitives,stores,{
     "integrationsSub": "管理连接器、技能与插件，打开后继续使用原有配置页面。",
     "team": "Agent 团队",
     "automation": "自动化",
-    "skills": "技能中心"
+    "skills": "技能中心",
+    "add.title": "添加",
+    "add.files": "添加文件",
+    "add.mode": "模式",
+    "add.skills": "技能",
+    "add.connectors": "连接器",
+    "add.upload": "上传本地文件",
+    "add.reference": "引用工作区文件",
+    "add.standard": "标准模式",
+    "add.plan": "计划模式",
+    "add.standard.hint": "直接执行任务",
+    "add.plan.hint": "先制定计划，再确认执行",
+    "add.mode.hint": "选择当前任务的执行方式",
+    "add.skills.search": "搜索技能",
+    "add.connectors.search": "搜索连接器",
+    "add.skills.empty": "暂无可用技能",
+    "add.connectors.empty": "尚未配置连接器",
+    "add.skills.manage": "添加和管理技能",
+    "add.connectors.manage": "管理连接器",
+    "add.loading": "加载中",
+    "add.loadFailed": "加载失败，请重试",
+    "add.retry": "重试",
+    "add.noResults": "没有匹配的结果",
+    "add.saveFailed": "操作失败，请重试",
+    "add.draftChanged": "输入内容已变化，请重新选择技能",
+    "add.running": "任务运行时暂时无法更改连接器"
   },
   "en": {
     "switch": "Switch business platform",
     "amazon": "Amazon",
     "tiktok": "TikTok Shop",
-    "amazonMode": "Commerce workspace",
-    "tiktokMode": "Commerce workspace",
+    "amazonMode": "AMZ seller mode",
+    "tiktokMode": "TK merchant mode",
     "platformFunctions": "Current platform",
     "commonFunctions": "Shared capabilities",
     "home": "AI chat",
+    "newChat": "New chat",
     "amazonTitle": "What AMZ work will you move forward today?",
     "tiktokTitle": "What TK work will you move forward today?",
     "amazonSub": "Bring product and content work to the right capabilities.",
@@ -319,8 +671,33 @@ return createWorkbenchClient(React,primitives,stores,{
     "integrationsSub": "Manage connectors, skills and plugins using their existing configuration pages.",
     "team": "Agent teams",
     "automation": "Automations",
-    "skills": "Skills"
+    "skills": "Skills",
+    "add.title": "Add",
+    "add.files": "Add files",
+    "add.mode": "Mode",
+    "add.skills": "Skills",
+    "add.connectors": "Connectors",
+    "add.upload": "Upload local files",
+    "add.reference": "Reference workspace files",
+    "add.standard": "Standard mode",
+    "add.plan": "Plan mode",
+    "add.standard.hint": "Execute the task directly",
+    "add.plan.hint": "Plan first, then confirm execution",
+    "add.mode.hint": "Choose how to carry out this task",
+    "add.skills.search": "Search skills",
+    "add.connectors.search": "Search connectors",
+    "add.skills.empty": "No skills available",
+    "add.connectors.empty": "No connectors configured",
+    "add.skills.manage": "Add and manage skills",
+    "add.connectors.manage": "Manage connectors",
+    "add.loading": "Loading",
+    "add.loadFailed": "Could not load. Try again.",
+    "add.retry": "Retry",
+    "add.noResults": "No matching results",
+    "add.saveFailed": "Could not save. Try again.",
+    "add.draftChanged": "The draft changed. Choose the skill again.",
+    "add.running": "Connectors cannot be changed while a task is running"
   }
 }
-,"/* Navigation and home contain no business-page styling. */\n.ecw-platform,.ecw-navigation,.ecw-home,.ecw-platform-menu,.ecw-integrations { color: var(--dsw-alias-label-primary); font-family: var(--dsw-font-family); }\n.ecw-platform { padding: 2px 12px 10px; }\n.ecw-menu-anchor { display: block; width: 100%; }\n.ecw-switch { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 9px 12px; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-sm); background: transparent; color: inherit; text-align: left; cursor: pointer; }\n.ecw-platform-icon { display: flex; justify-content: center; align-items: center; flex: 0 0 26px; font-size: 22px; font-weight: 500; line-height: 26px; }\n.ecw-switch-label { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: 13px; font-weight: 500; line-height: 19px; }\n.ecw-switch-label small,.ecw-menu-label small { color: var(--dsw-alias-label-secondary); font-size: 11px; font-weight: 400; line-height: 17px; }\n.ecw-menu-label { display: flex; flex-direction: column; gap: 3px; }\n.ecw-platform-menu { min-width: 220px; max-width: calc(100vw - 24px); }\n.ecw-navigation { padding: 0 12px 8px; max-height: min(52vh,calc(100dvh - 340px)); overflow: auto; flex-shrink: 0; }\n.ecw-nav-group + .ecw-nav-group { margin-top: 5px; }\n.ecw-nav-heading { padding: 8px 10px 4px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }\n.ecw-nav-row { box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 7px 10px; border: 0; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-primary); font-family: inherit; font-size: 14px; line-height: 22px; text-align: left; cursor: pointer; }\n.ecw-nav-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ecw-nav-row svg { flex: none; }\n.ecw-nav-row.ecw-active { background: var(--dsw-specific-sidebar-nav-item-active); color: var(--dsw-alias-label-primary); font-weight: 500; }\n.ecw-home { display: flex; flex: 1; height: 100%; min-height: 0; padding: var(--dsh-frame-top-clearance,0px) 0 0; box-sizing: border-box; background: var(--dsw-alias-bg-base); }\n.ecw-native { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }\n.ecw-home-shortcuts { order: 90; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; }\n.ecw-home-shortcuts button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 9px 17px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; }\n.ecw-integrations { padding: 24px; }\n.ecw-integrations h2 { margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 500; }\n.ecw-integrations p { margin: 0 0 24px; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 22px; }\n.ecw-settings-list { display: flex; flex-direction: column; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md); overflow: hidden; }\n.ecw-settings-list button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 14px 16px; background: var(--dsw-alias-bg-layer-1); color: inherit; border: 0; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }\n.ecw-settings-list button + button { border-top: .5px solid var(--dsw-alias-border-l2); }\n.ecw-switch:focus-visible,.ecw-nav-row:focus-visible,.ecw-home-shortcuts button:focus-visible,.ecw-settings-list button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }\n@media (hover:hover) {\n  .ecw-nav-row:hover,.ecw-switch:hover,.ecw-home-shortcuts button:hover,.ecw-settings-list button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n@media (max-width:760px) {\n  .ecw-platform { padding: 2px 4px 8px; }\n  .ecw-switch { padding: 8px 4px; justify-content: center; min-height: 40px; }\n  .ecw-navigation { padding: 0 4px 8px; }\n  .ecw-nav-row { justify-content: center; min-height: 38px; padding: 8px; }\n  .ecw-nav-group + .ecw-nav-group { margin-top: 4px; }\n  .ecw-home-shortcuts { gap: 8px; margin-top: 16px; }\n  .ecw-home-shortcuts button { min-height: 36px; padding: 7px 10px; font-size: 12px; }\n  .ecw-integrations { padding: 18px; }\n}\n");
+,"/* Navigation and home contain no business-page styling. */\n.ecw-platform,.ecw-navigation,.ecw-home,.ecw-platform-menu,.ecw-integrations { color: var(--dsw-alias-label-primary); font-family: var(--dsw-font-family); }\n.ecw-platform { padding: 2px 2px 10px; }\n.ecw-menu-anchor { display: block; width: 100%; }\n.ecw-switch { box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 10px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-1); color: inherit; text-align: left; cursor: pointer; }\n.ecw-brand-mark { display: block; flex: none; width: 32px; height: 32px; color: var(--dsw-alias-label-primary); }\n.ecw-switch-label,.ecw-menu-label { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; font-weight: 500; line-height: 20px; }\n.ecw-switch-label > span,.ecw-menu-label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ecw-switch-label small,.ecw-menu-label small { color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 400; line-height: 18px; }\n.ecw-switch .ecw-brand-mark,.ecw-platform-menu .ecw-brand-mark { width: 26px; height: 26px; }\n.ecw-switch-label,.ecw-menu-label { font-size: 13px; line-height: 18px; }\n.ecw-switch-label small,.ecw-menu-label small { font-size: 11px; line-height: 16px; }\n.ecw-switch-chevron { flex: none; color: var(--dsw-alias-label-secondary); }\n.ecw-platform-menu { width: 248px; min-width: min(248px,calc(100vw - 24px)); max-width: calc(100vw - 24px); padding: 6px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-lg); background: var(--dsw-alias-bg-layer-1); box-shadow: 0 8px 28px color-mix(in srgb,var(--dsw-alias-label-primary) 10%,transparent); }\n.ecw-platform-menu [role=\"menuitem\"] { min-height: 52px; padding: 8px 10px; border-radius: var(--dsw-radius-sm); }\n.ecw-platform-menu [role=\"menuitem\"]:has([data-platform-selected=\"true\"]) { background: var(--dsw-alias-bg-multi-select); }\n.ecw-platform-option { display: flex; align-items: center; gap: 10px; width: 100%; }\n.ecw-platform-check { display: flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; border-radius: 50%; corner-shape: round; background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-label-primary-inverted); }\n.ecw-platform-check svg { width: 12px; height: 12px; }\n.ecw-platform-menu [role=\"menuitem\"]:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }\n.ecw-navigation { padding: 0 2px 8px; max-height: min(60vh,calc(100dvh - 290px)); overflow: auto; flex-shrink: 0; }\n.ecw-nav-group + .ecw-nav-group { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--dsw-alias-border-l3); }\n.ecw-nav-heading { padding: 4px 10px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }\n.ecw-nav-row { box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 7px 10px; border: 0; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-primary); font-family: inherit; font-size: 14px; line-height: 22px; text-align: left; cursor: pointer; }\n.ecw-nav-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ecw-nav-row svg { flex: none; }\n.ecw-nav-row.ecw-active { background: var(--dsw-alias-bg-multi-select); color: var(--dsw-alias-brand-primary); font-weight: 500; }\n.ecw-home { display: flex; flex: 1; height: 100%; min-height: 0; padding: var(--dsh-frame-top-clearance,0px) 0 0; box-sizing: border-box; background: var(--dsw-alias-bg-base); }\n.ecw-native { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }\n.ecw-home-shortcuts { order: 90; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; }\n.ecw-home-shortcuts button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 9px 17px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; }\n.ecw-integrations { padding: 24px; }\n.ecw-integrations h2 { margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 500; }\n.ecw-integrations p { margin: 0 0 24px; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 22px; }\n.ecw-settings-list { display: flex; flex-direction: column; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md); overflow: hidden; }\n.ecw-settings-list button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 14px 16px; background: var(--dsw-alias-bg-layer-1); color: inherit; border: 0; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }\n.ecw-settings-list button + button { border-top: .5px solid var(--dsw-alias-border-l2); }\n.ecw-menu-entry { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }\n.ecw-menu-entry svg { flex: none; }\n.ecw-more-anchor { display: flex; width: 100%; }\n.ecw-more-menu { --dsw-menu-surface-fill: var(--dsw-specific-sidebar-fill); --dsw-menu-backdrop-filter: none; width: 176px; min-width: min(176px,calc(100vw - 24px)); max-width: calc(100vw - 24px); padding: 6px; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-lg); color: var(--dsw-alias-label-primary); box-shadow: 0 4px 12px color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent); }\n.ecw-more-menu [role=\"menuitem\"] { min-height: 36px; padding: 7px 10px; border-radius: var(--dsw-radius-sm); font-size: 14px; font-weight: 400; }\n.ecw-more-menu .ecw-menu-entry { gap: 10px; }\n@media (hover: hover) { .ecw-more-menu [role=\"menuitem\"]:hover { background: var(--dsw-specific-sidebar-nav-item-active); } }\n.ecw-switch:focus-visible,.ecw-nav-row:focus-visible,.ecw-home-shortcuts button:focus-visible,.ecw-settings-list button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }\n@media (hover:hover) {\n  .ecw-nav-row:hover,.ecw-home-shortcuts button:hover,.ecw-settings-list button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n  .ecw-switch:hover { border-color: var(--dsw-alias-brand-primary); }\n  .ecw-platform-menu [role=\"menuitem\"]:not(:has([data-platform-selected=\"true\"])):hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n.ecw-platform[data-sidebar-mode=\"collapsed\"] { padding: 2px 0 8px; }\n.ecw-platform[data-sidebar-mode=\"collapsed\"] .ecw-switch { padding: 8px 4px; justify-content: center; min-height: 44px; }\n.ecw-platform[data-sidebar-mode=\"collapsed\"] .ecw-brand-mark { width: 24px; height: 24px; }\n.ecw-navigation[data-sidebar-mode=\"collapsed\"] { padding: 0 0 8px; }\n.ecw-navigation[data-sidebar-mode=\"collapsed\"] .ecw-nav-row { justify-content: center; min-height: 38px; padding: 8px; }\n.ecw-navigation[data-sidebar-mode=\"collapsed\"] .ecw-nav-group + .ecw-nav-group { margin-top: 4px; }\n@media (max-width:760px) {\n  .ecw-home-shortcuts { gap: 8px; margin-top: 16px; }\n  .ecw-home-shortcuts button { min-height: 36px; padding: 7px 10px; font-size: 12px; }\n  .ecw-integrations { padding: 18px; }\n}\n\n.ecw-add-trigger { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); cursor: pointer; }\n.ecw-add-trigger:disabled { opacity: .5; cursor: default; }\n.ecw-add-trigger:focus-visible,.ecw-add-item:focus-visible,.ecw-add-back:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: -2px; }\n.ecw-add-menu { width: 220px; max-width: calc(100vw - 24px); padding: 6px; }\n.ecw-add-submenu { width: 312px; max-width: calc(100vw - 24px); padding: 6px; }\n.ecw-add-submenu-anchor { position: absolute; width: 0; height: 0; }\n.ecw-add-layout { min-width: 0; }\n.ecw-add-roots { width: 208px; flex: none; }\n.ecw-add-item { box-sizing: border-box; display: flex; width: 100%; min-height: 38px; align-items: center; gap: 9px; padding: 8px 10px; border: 0; border-radius: var(--dsw-radius-md); color: var(--dsw-alias-label-primary); background: transparent; font: inherit; font-size: 13px; line-height: 20px; text-align: left; cursor: pointer; }\n.ecw-add-item > svg { flex: none; }\n.ecw-add-item > span:not(.ecw-add-copy) { flex: 1; }\n.ecw-add-item:disabled { color: var(--dsw-alias-label-secondary); opacity: .6; cursor: default; }\n.ecw-add-item[data-active=\"true\"],.ecw-add-item:focus-visible { background: var(--dsw-alias-interactive-bg-hover); }\n.ecw-add-item + .ecw-add-item[data-add-kind=\"mode\"] { border-top: .5px solid var(--dsw-alias-border-l2); border-radius: 0; margin-top: 4px; }\n.ecw-add-forward { margin-left: auto; transform: rotate(-90deg); }\n.ecw-add-panel { min-width: 0; }\n.ecw-add-back { display: none; }\n.ecw-add-search { display: flex; gap: 6px; align-items: center; margin: 4px 4px 6px; padding: 7px 9px; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-secondary); }\n.ecw-add-search input { min-width: 0; width: 100%; border: 0; outline: none; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; }\n.ecw-add-search:focus-within { outline: 1px solid var(--dsw-alias-state-business-primary); }\n.ecw-add-results { max-height: min(300px, 42vh); overflow-y: auto; padding: 2px 4px; }\n.ecw-add-copy { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px; }\n.ecw-add-copy > span,.ecw-add-copy > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ecw-add-copy small { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }\n.ecw-add-footer { margin: 6px 4px 0; border-top: .5px solid var(--dsw-alias-border-l2); padding-top: 4px; }\n.ecw-add-state { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; min-height: 90px; padding: 12px; color: var(--dsw-alias-label-secondary); font-size: 13px; text-align: center; }\n.ecw-add-state button { border: 0; background: transparent; color: var(--dsw-alias-label-primary); cursor: pointer; font: inherit; text-decoration: underline; }\n.ecw-add-hint,.ecw-add-error { margin: 0; padding: 8px 10px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }\n.ecw-add-error { color: var(--dsw-alias-state-error-primary); }\n.ecw-add-spinner { width: 18px; height: 18px; border: 2px solid var(--dsw-alias-border-l2); border-top-color: var(--dsw-alias-label-primary); border-radius: 50%; animation: ecw-add-spin .7s linear infinite; }\n@keyframes ecw-add-spin { to { transform: rotate(360deg); } }\n@media (hover:hover) { .ecw-add-item:hover:not(:disabled),.ecw-add-back:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); } }\n@media (max-width:860px) {\n  .ecw-add-menu.ecw-add-expanded { display: none; }\n  .ecw-add-back { display: flex; gap: 8px; align-items: center; min-height: 34px; padding: 5px 8px; border: 0; border-radius: var(--dsw-radius-md); background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; cursor: pointer; }\n}\n@media (prefers-reduced-motion:reduce) { .ecw-add-spinner { animation: none; } }\n.ecw-panel-chat-actions { display: flex; justify-content: flex-start; padding: 8px var(--dsh-composer-side-clearance, 0px); }\n.ecw-panel-new-chat { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 5px 10px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md); background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 12px; cursor: pointer; }\n.ecw-panel-new-chat:hover { background: var(--dsw-alias-interactive-bg-hover); }\n.ecw-panel-new-chat:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }\n.la-native [data-composer-dock]:has([data-listing-agent=\"resources\"]) { display: none; }\n@supports (anchor-name: --ecw-panel-chat-title) {\n  :is(.la-native, .ma-left, .dsa-agent-panel) { anchor-name: --ecw-panel-chat-frame; }\n  :is(.la-intro h1, .ma-agent-heading h1, .dsa-agent-header h2) { anchor-name: --ecw-panel-chat-title; padding-right: 90px; }\n  .ecw-panel-chat-actions { position: fixed; position-anchor: --ecw-panel-chat-title; top: anchor(top, calc(anchor(--ecw-panel-chat-frame top) + 8px)); right: anchor(right, anchor(--ecw-panel-chat-frame right)); padding: 0; z-index: 2; }\n}\n",{"amazon":{"viewBox":"0 0 448 512","body":"<path fill=\"currentColor\" d=\"M257.2 162.7c-48.7 1.8-169.5 15.5-169.5 117.5 0 109.5 138.3 114 183.5 43.2 6.5 10.2 35.4 37.5 45.3 46.8l56.8-56S341 288.9 341 261.4V114.3C341 89 316.5 32 228.7 32 140.7 32 94 87 94 136.3l73.5 6.8c16.3-49.5 54.2-49.5 54.2-49.5 40.7-.1 35.5 29.8 35.5 69.1zm0 86.8c0 80-84.2 68-84.2 17.2 0-47.2 50.5-56.7 84.2-57.8v40.6z\"/><path fill=\"#ff9900\" d=\"M393.2 413c-7.7 10-70 67-174.5 67S34.2 408.5 9.7 379c-6.8-7.7 1-11.3 5.5-8.3C88.5 415.2 203 488.5 387.7 401c7.5-3.7 13.3 2 5.5 12zm39.8 2.2c-6.5 15.8-16 26.8-21.2 31-5.5 4.5-9.5 2.7-6.5-3.8s19.3-46.5 12.7-55c-6.5-8.3-37-4.3-48-3.2-10.8 1-13 2-14-.3-2.3-5.7 21.7-15.5 37.5-17.5 15.7-1.8 41-.8 46 5.7 3.7 5.1 0 27.1-6.5 43.1z\"/>"},"tiktok":{"viewBox":"-16 -16 480 544","body":"<path fill=\"#25f4ee\" transform=\"translate(-12 -6)\" d=\"M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z\"/><path fill=\"#fe2c55\" transform=\"translate(12 6)\" d=\"M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z\"/><path fill=\"currentColor\" d=\"M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z\"/>"}});
 }});

@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-erp",
-  "version": "1.0.1-data-dev.0",
+  "version": "1.0.1-olda.3",
   "private": true,
   "type": "module",
-  "description": "原生跨境ERP：本地业务管理、紫鸟美国站只读同步和物流测算",
+  "description": "产品、采购、订单、仓库、物流与美国站缓存。",
   "license": "MIT",
   "engines": {
     "node": ">=22.19.0",
@@ -12,7 +12,9 @@
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/zh.json": "./locale/zh.json",
+    "./locale/en.json": "./locale/en.json"
   },
   "files": [
     "lib",
@@ -35,12 +37,16 @@
     "verification/REVISION-1.0.0.md",
     "src",
     "scripts/build.mjs",
-    "scripts/dependencies.mjs"
+    "scripts/build-client.mjs",
+    "scripts/pack-ui.mjs",
+    "ui",
+    "scripts/dependencies.mjs",
+    "locale"
   ],
   "icon": "./icon.svg",
   "meta": {
     "title": "跨境 ERP",
-    "description": "产品、采购、订单、实体仓库、物流与美国站缓存"
+    "description": "产品、采购、订单、仓库、物流与美国站缓存。"
   },
   "dsh": {
     "manifestVersion": 1,
@@ -75,6 +81,8 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:client": "node scripts/build-client.mjs",
+    "pack:ui": "node scripts/pack-ui.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:ui": "node scripts/revision-ui-v100-verify.mjs",
     "test:ui:revision": "node scripts/revision-ui-v100-verify.mjs"

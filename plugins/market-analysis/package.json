@@ -1,12 +1,12 @@
 {
   "name": "@local/dsh-market-analysis",
-  "version": "0.4.6",
+  "version": "0.4.12",
   "private": true,
   "type": "module",
-  "description": "Amazon 市场分析工作台，复用 DSH 会话、模型和已连接工具。",
+  "description": "Amazon 市场洞察、竞品、评论、合规与关键词分析。",
   "meta": {
-    "title": "市场分析 Agent",
-    "description": "市场洞察、竞品、评论、合规与关键词分析；关注市场与任务历史。"
+    "title": "市场分析",
+    "description": "Amazon 市场洞察、竞品、评论、合规与关键词分析。"
   },
   "icon": "./icon.svg",
   "engines": {
@@ -21,7 +21,9 @@
     "./category-selection": "./src/category-selection.cjs",
     "./category-snapshot": "./data/category-snapshot.json",
     "./category-multiselect.css": "./src/category-multiselect.css",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./locale/zh.json": "./locale/zh.json",
+    "./locale/en.json": "./locale/en.json"
   },
   "files": [
     "index.js",

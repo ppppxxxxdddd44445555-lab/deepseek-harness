@@ -30,7 +30,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     emptyTitle:'还没有关注的市场', emptyDescription:'AI 分析完成后，选择你感兴趣的市场。\n关注后会显示在这里。', addFirst:'添加关注市场',
     emptyHistory:'你的分析记录会出现在这里', emptyHistoryDescription:'提交分析后，可以随时返回会话查看报告。',
     newMarket:'添加关注市场', save:'加入关注', remove:'取消关注', reuse:'引用', analyze:'分析', followCount:'个关注市场',
-    sourceNote:'结论附来源，数据缺口会明确标注。', localNote:'关注项和任务索引保存在此设备；报告保存在 DSH 会话。',
+    sourceNote:'结论附来源，数据缺口会明确标注。', localNote:'关注项和任务索引保存在此设备；报告保存在 OLDA AI 会话。',
     submitted:'分析已提交', submittedDescription:'可打开会话查看工具调用、权限请求和分析报告。', viewSession:'查看会话', idle:'已提交', running:'分析中', failed:'提交失败', retry:'重试提交',
     failurePrefix:'无法提交分析：', storageError:'此设备无法保存关注项和任务索引；刷新后记录不会保留。', invalid:'请先输入分析对象或需求。',
     copied:'指令已复制', copy:'复制指令', copyFailed:'无法访问剪贴板，请选中指令手动复制。', export:'导出任务', exportDone:'任务指令已导出', noMatch:'没有匹配的关注市场',
@@ -46,7 +46,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     'analysis.market':'Market insights','analysis.competitor':'Competitors','analysis.reviews':'Reviews','analysis.compliance':'Compliance','analysis.keywords':'Keywords',
     generator:'Prompt templates',generatorTitle:'Analysis scope',region:'Marketplace',period:'Data period',brand:'Brand',seller:'Seller',optional:'Optional',query:'Analysis subject',notes:'Additional requirements',notesHint:'E.g. price segments, growth opportunities and review pain points',queryHint:'Category, keyword, ASIN or product URL',brandHint:'E.g. Anker',sellerHint:'E.g. AnkerDirect',customStart:'Start date',customEnd:'End date',subtype:'Focus',checks:'Checks',
     'check.product':'Product / certification','check.listing':'Listing compliance','check.ip':'Intellectual property','period.7d':'Last 7 days','period.30d':'Last 30 days','period.90d':'Last 90 days','period.180d':'Last 180 days','period.365d':'Last year','period.all':'All time','period.custom':'Custom',
-    'region.US':'United States','region.UK':'United Kingdom','region.DE':'Germany','region.JP':'Japan',cancel:'Close',generate:'Generate prompt',generated:'Prompt generated. Review it before starting.',composerHint:'Describe your research question, or generate a prompt using a template…',agent:'Market analysis Agent',start:'Start analysis',submitting:'Submitting…',keyboard:'Ctrl / ⌘ + Enter to start',follow:'Follow current market',followed:'Market followed',followTab:'Followed markets',historyTab:'Task history',search:'Search followed markets',emptyTitle:'No followed markets yet',emptyDescription:'Save a category or product you are researching.\nUse it again in your next analysis.',addFirst:'Follow a market',emptyHistory:'Your analysis tasks will appear here',emptyHistoryDescription:'Open a submitted task to view its report in the conversation.',newMarket:'Follow a market',save:'Follow market',remove:'Unfollow',reuse:'Use',analyze:'Analyze',followCount:'followed markets',sourceNote:'Reports cite sources and identify missing data.',localNote:'Bookmarks and task index stay on this device. Reports live in DSH sessions.',submitted:'Analysis submitted',submittedDescription:'Open the conversation to view tools, permission requests and the report.',viewSession:'Open conversation',idle:'Submitted',running:'Running',failed:'Submission failed',retry:'Retry',failurePrefix:'Could not submit: ',storageError:'This device cannot save bookmarks or task history. Records will be lost after refreshing.',invalid:'Enter a subject or a research question first.',copied:'Prompt copied',copy:'Copy prompt',copyFailed:'Clipboard unavailable. Select the prompt and copy it manually.',export:'Export task',exportDone:'Task prompt exported',noMatch:'No matching markets',clearSearch:'Clear search',close:'Close',editPrompt:'Edit prompt',addQuery:'Enter a research subject',openFailed:'Could not open conversation: ',defaultMarket:'New market',privacy:'This device',noReport:'Task prompt',prompt:'Analysis prompt'};
+    'region.US':'United States','region.UK':'United Kingdom','region.DE':'Germany','region.JP':'Japan',cancel:'Close',generate:'Generate prompt',generated:'Prompt generated. Review it before starting.',composerHint:'Describe your research question, or generate a prompt using a template…',agent:'Market analysis Agent',start:'Start analysis',submitting:'Submitting…',keyboard:'Ctrl / ⌘ + Enter to start',follow:'Follow current market',followed:'Market followed',followTab:'Followed markets',historyTab:'Task history',search:'Search followed markets',emptyTitle:'No followed markets yet',emptyDescription:'Save a category or product you are researching.\nUse it again in your next analysis.',addFirst:'Follow a market',emptyHistory:'Your analysis tasks will appear here',emptyHistoryDescription:'Open a submitted task to view its report in the conversation.',newMarket:'Follow a market',save:'Follow market',remove:'Unfollow',reuse:'Use',analyze:'Analyze',followCount:'followed markets',sourceNote:'Reports cite sources and identify missing data.',localNote:'Bookmarks and task index stay on this device. Reports live in OLDA AI sessions.',submitted:'Analysis submitted',submittedDescription:'Open the conversation to view tools, permission requests and the report.',viewSession:'Open conversation',idle:'Submitted',running:'Running',failed:'Submission failed',retry:'Retry',failurePrefix:'Could not submit: ',storageError:'This device cannot save bookmarks or task history. Records will be lost after refreshing.',invalid:'Enter a subject or a research question first.',copied:'Prompt copied',copy:'Copy prompt',copyFailed:'Clipboard unavailable. Select the prompt and copy it manually.',export:'Export task',exportDone:'Task prompt exported',noMatch:'No matching markets',clearSearch:'Clear search',close:'Close',editPrompt:'Edit prompt',addQuery:'Enter a research subject',openFailed:'Could not open conversation: ',defaultMarket:'New market',privacy:'This device',noReport:'Task prompt',prompt:'Analysis prompt'};
   const paths = {
     expand:'M14 3h7v7M21 3l-7 7M10 21H3v-7M3 21l7-7',collapse:'M21 14h-7v7M14 14l7 7M3 10h7V3M10 10 3 3',
     chart:'M4 19.5V11m6 8.5V6m6 13.5V3M2 21h19', search:'m20 20-4-4M18 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
@@ -55,6 +55,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     arrow:'M12 20V4m-6 6 6-6 6 6', plus:'M12 5v14M5 12h14', star:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z',
     clock:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', close:'m6 6 12 12M6 18 18 6', chevron:'m8 5 7 7-7 7', copy:'M9 8h11v13H9V8ZM5 16H3V3h11v2', export:'M12 3v12m-4-4 4 4 4-4M4 15v6h16v-6', check:'m5 12 4 4 10-10', globe:'M3 12h18M12 3c5 6 5 12 0 18-5-6-5-12 0-18ZM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
   };
+  const analysisIcon={market:'chart',competitor:'box',reviews:'reviews',compliance:'shield',keywords:'key'};
   function Icon({name='chart',size=18,...props}) { return h('svg',{viewBox:'0 0 24 24',width:size,height:size,fill:'none',stroke:'currentColor',strokeWidth:1.65,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,...props},h('path',{d:paths[name] || paths.chart})); }
   function Illustration() {
     return h('svg',{viewBox:'0 0 180 140',width:180,height:140,'aria-hidden':true,className:'ma-empty-art'},
@@ -87,7 +88,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     const input=props.useInput(state=>state);
     runtime.nativeRef.current={sessionId:props.sessionId,actions:props.inputActions,input};
     React.useEffect(()=>()=>{if(runtime.nativeRef.current?.actions===props.inputActions)runtime.nativeRef.current=null;},[props.sessionId,props.inputActions]);
-    return h('nav',{className:'ma-template-row ma-native-shortcuts','aria-label':runtime.t('generator')},h('span',null,runtime.t('generator')),Core.ANALYSES.map(item=>h('button',{type:'button',key:item.id,'data-analysis-type':item.id,onClick:()=>runtime.choose(item.id)},runtime.t('analysis.'+item.id))));
+    return h('nav',{className:'ma-template-row ma-native-shortcuts','aria-label':runtime.t('generator')},h('span',null,runtime.t('generator')),Core.ANALYSES.map(item=>h('button',{type:'button',key:item.id,'data-analysis-type':item.id,onClick:()=>runtime.choose(item.id)},h(Icon,{name:analysisIcon[item.id],size:16}),runtime.t('analysis.'+item.id))));
   }
   function NativeViews(props){
     return h('div',{className:'ma-native-views'},props.renderSlot('conversation.session',{}));
@@ -108,7 +109,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     const nativeMode=typeof props.renderFactorySlot==='function'&&typeof props.useSession==='function';
     const nativeSession=props.useSession?.(state=>state);
     const nativeRef=React.useRef(null),draftGate=React.useRef(null),draftChoiceResolve=React.useRef(null),workspaceRef=React.useRef(null),dragRef=React.useRef(null);
-    const [draftChoice,setDraftChoice]=React.useState(null),[splitWidth,setSplitWidth]=React.useState(37),[expanded,setExpanded]=React.useState(false),[mobileView,setMobileView]=React.useState('chat');
+    const [draftChoice,setDraftChoice]=React.useState(null),[splitWidth,setSplitWidth]=React.useState(44),[expanded,setExpanded]=React.useState(false),[mobileView,setMobileView]=React.useState('chat');
     const [form,setForm] = React.useState(() => ({type:'market',query:'',region:config.defaultRegion || 'US',period:config.defaultPeriod || '30d',subtype:'overview',brand:'',seller:'',notes:'',categories:[],newProductAge:'180d',listingSample:100,headListings:10,filters:{},checkTypes:['product','listing','ip'],startDate:'',endDate:''}));
     const [builder,setBuilder] = React.useState(false);
     const [prompt,setPrompt] = React.useState('');
@@ -301,23 +302,28 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     }
     function field(label,node,full=false) {return h('label',{className:'ma-field'+(full?' ma-field-full':'')},h('span',null,label),node);}
     function option(value,label) {return h('option',{key:value,value},label);}
-    const analysisIcon={market:'chart',competitor:'box',reviews:'reviews',compliance:'shield',keywords:'key'};
     const shown=saved.bookmarks.filter(record => {const item=record.brief || record;return (item.query+' '+item.region+' '+(item.brand||'')).toLowerCase().includes(search.toLowerCase());});
     const controlsDisabled = busy;
-    const clampWidth=value=>Math.max(30,Math.min(60,value));
+    const splitBounds=()=>{
+      const available=workspaceRef.current?.getBoundingClientRect().width || 0;
+      return available>1100?{minimum:Math.max(35,560/available*100),maximum:Math.min(60,(available-485)/available*100)}:{minimum:35,maximum:60};
+    };
+    const {minimum,maximum}=splitBounds();
+    const clampWidth=value=>{const bounds=splitBounds();return Math.max(bounds.minimum,Math.min(bounds.maximum,value));};
+    const visibleWidth=Math.max(minimum,Math.min(maximum,splitWidth));
     const moveSplit=event=>{if(dragRef.current!==event.pointerId)return;const rect=workspaceRef.current?.getBoundingClientRect();if(rect?.width)setSplitWidth(clampWidth((event.clientX-rect.left)/rect.width*100));};
-    const splitter=h('div',{className:'ma-split',role:'separator',tabIndex:0,'aria-label':t('resizePanels'),'aria-orientation':'vertical','aria-valuemin':30,'aria-valuemax':60,'aria-valuenow':splitWidth,
+    const splitter=h('div',{className:'ma-split',role:'separator',tabIndex:0,'aria-label':t('resizePanels'),'aria-orientation':'vertical','aria-valuemin':minimum,'aria-valuemax':maximum,'aria-valuenow':visibleWidth,
       onPointerDown:event=>{dragRef.current=event.pointerId;event.currentTarget.setPointerCapture(event.pointerId);event.preventDefault();},onPointerMove:moveSplit,onPointerUp:event=>{if(dragRef.current===event.pointerId){dragRef.current=null;if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);}},onPointerCancel:()=>{dragRef.current=null;},
-      onKeyDown:event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();setSplitWidth(previous=>event.key==='Home'?30:event.key==='End'?60:clampWidth(previous+(event.key==='ArrowRight'?2:-2)));}}});
+      onKeyDown:event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const bounds=splitBounds();setSplitWidth(previous=>event.key==='Home'?bounds.minimum:event.key==='End'?bounds.maximum:clampWidth(previous+(event.key==='ArrowRight'?2:-2)));}}});
     const hero=props.sessionId===undefined;
     const parentPending=nativeSession?.subagent?.address.mode==='continuable'&&nativeSession.subagent.parentAvailable===undefined;
     const phase=hero?'hero':!nativeSession||nativeSession.openState==='loading'||parentPending?'settling':'active';
     const nativeContent=nativeMode?h('div',{className:'ma-native-conversation'},props.renderFactorySlot('conversation.content',{variant:'embedded',phase,hero},{slots:{views:NativeViews}})):null;
     const page=h('div',{className:'ma-page ma-view-'+mobileView+(expanded?' ma-expanded':'')+(nativeMode?' ma-native-mode':'')},h('style',null,CSS),
+      h('header',{className:'ma-banner'},h('div',{className:'ma-agent-heading'},h('h1',null,t('assistantTitle')),h('p',{className:'ma-agent-context'},t('region')+' · '+t('region.'+form.region)))),
       h('nav',{className:'ma-mobile-switch','aria-label':t('workbenchView')},['chat','markets'].map(view=>h('button',{type:'button',key:view,className:mobileView===view?'is-active':'','aria-pressed':mobileView===view,onClick:()=>{setMobileView(view);setExpanded(false);}},t(view==='chat'?'researchChat':'followTab')))),
-      h('div',{ref:workspaceRef,className:'ma-workspace',style:{'--ma-agent-width':splitWidth+'%'}},
+      h('div',{ref:workspaceRef,className:'ma-workspace',style:{'--ma-agent-width':visibleWidth+'%'}},
         h('section',{className:'ma-left','aria-label':t('heading')},
-          h('div',{className:'ma-agent-heading'},h('h1',null,t('assistantTitle'))),
           h('div',{className:'ma-left-main'},
           nativeMode&&sessionReports.length>0&&h('label',{className:'ma-report-picker'},h('span',null,t('chooseReport')),h('select',{'data-testid':'report-picker',value:selectedRequest,onChange:event=>setReportSelection(event.target.value?{sessionId:props.sessionId,requestId:event.target.value}:null)},h('option',{value:''},t('latestTask')),sessionReports.map(item=>h('option',{key:item.requestId,value:item.requestId},t('analysis.'+item.items[0].brief.type)+' · '+new Date(item.completedAt).toLocaleString()+' · '+item.requestId.slice(-8))))),
           report&&selectedRequest&&['failed','invalid','error'].includes(resultOutcome?.status)&&h('p',{className:'ma-audit-notice',role:'status'},t('latestTaskFailed')+' '+(resultOutcome.error||'')),

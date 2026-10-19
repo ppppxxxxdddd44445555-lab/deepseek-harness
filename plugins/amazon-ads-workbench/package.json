@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-amazon-ads-workbench",
-  "version": "0.1.11+dsh.0.2.1-alpha.4",
+  "version": "0.2.0-olda.2+dsh.0.2.1-alpha.4",
   "private": true,
   "type": "module",
-  "description": "亚马逊广告工作台：全局看板、完整广告结构树、统一日志与按需 AI 侧栏。首版使用示例数据。",
+  "description": "亚马逊广告工作台：SP接入与广告管理、下载中心、临时AI侧聊。真实账户需授权。",
   "engines": {
     "node": ">=22",
     "dsh": "0.2.1-alpha.4"
@@ -18,7 +18,8 @@
     "icon.svg",
     "cordis.patch.yml",
     "README.md",
-    "README.zh.md"
+    "README.zh.md",
+    "examples/"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",

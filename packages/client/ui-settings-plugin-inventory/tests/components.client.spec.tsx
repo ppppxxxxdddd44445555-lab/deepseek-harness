@@ -107,6 +107,14 @@ const globalToggle = (): HTMLElement =>
 const presetToggle = (): HTMLElement => screen.getByRole('button', { name: en.presetTitle })
 
 describe('PluginInventorySettingsTab', () => {
+  it('shows Standard plugin rows without a preset picker when it is the only preset', async () => {
+    const view = await renderReady({ entries: [], agentPresets: [{ id: 'standard', isDefault: true, rows: [
+      { entryId: 'read', moduleName: '@fixture/read', enabled: true, fiberPhase: null },
+    ] }] })
+    expect(screen.queryByRole('button', { name: en.switcherLabel })).toBeNull()
+    expect(view.container.querySelector('[data-preset-id="standard"]')).not.toBeNull()
+    expect(screen.getByRole('button', { name: /^read,/ })).toBeTruthy()
+  })
   it.each(['global', 'preset'])('shortens package and module name fallbacks in the %s inventory', async (scope) => {
     const names = [
       ['@deepseek-ai/dsh-tool-subagent', 'tool-subagent'],

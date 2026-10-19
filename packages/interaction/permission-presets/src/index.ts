@@ -32,8 +32,11 @@ import { APPROVAL_POLICIES, setApprovalPolicy } from '@deepseek-ai/dsh-user-appr
 import type {} from '@deepseek-ai/dsh-session-projection'
 import type {} from '@deepseek-ai/dsh-commands'
 import type { PermissionCatalog, PermissionSelection, PresetOption } from './types.ts'
+import { installToolApproval } from './tool-approval.ts'
+import type { ToolApprovalRule } from './tool-approval.ts'
 
 export type * from './types.ts'
+export type { ToolApprovalRule } from './tool-approval.ts'
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -157,6 +160,8 @@ export interface PermissionSettings {
 
 /** The {@link PermissionPresetService} config: preset table and composition default. */
 export interface Config {
+  /** File and command calls requiring approval under the `workspace-write` preset. */
+  approvalTools: ToolApprovalRule[]
   /**
    * The preset table: name → knob bundle. Defaults to `workspace-write`
    * (workspace-write + ask) and `danger-full-access` (danger-full-access +
@@ -180,6 +185,15 @@ export interface Config {
 export class PermissionPresetService extends TypertRemoteService {
   // Inline schema call: the config catalog walks `static Config` statically.
   static Config = z.object({
+    approvalTools: z.array(z.object({
+      tool: z.string().required(),
+      commands: z.array(z.string()),
+    })).default([
+      { tool: 'write' }, { tool: 'edit' },
+      { tool: 'str_replace_editor', commands: ['create', 'str_replace', 'insert'] },
+      { tool: 'bash' }, { tool: 'pwsh' }, { tool: 'run_code' },
+      { tool: 'terminal_open' }, { tool: 'terminal_send' },
+    ]),
     presets: z.dict(z.object({
       sandbox: z.union(SANDBOX_MODES as SandboxMode[]).required(),
       approval: z.union(APPROVAL_POLICIES as ApprovalPolicy[]).required(),
@@ -188,7 +202,7 @@ export class PermissionPresetService extends TypertRemoteService {
     })).default({
       'workspace-write': {
         sandbox: 'workspace-write', approval: 'ask',
-        name: 'workspace-write', description: 'Write inside the workspace and permitted temporary directories; wider retries require approval.',
+        name: 'workspace-write', description: 'Request approval before file changes and command execution; workspace sandbox restrictions still apply.',
       },
       'danger-full-access': {
         sandbox: 'danger-full-access', approval: 'never',
@@ -210,6 +224,18 @@ export class PermissionPresetService extends TypertRemoteService {
     ctx.inject(['settings'], (child) => { child.effect(() => child.settings.configure({ auto: false }, ctx.fiber)) })
     // The schema defaulted the table — the cast records that runtime fact.
     this.presets = config.presets
+    ctx.inject(['tools'], (child) => {
+      installToolApproval(child, session => this.current(session) === 'workspace-write' ? config.approvalTools : [])
+    })
+    ctx.inject(['systemPrompt'], (child) => {
+      child.systemPrompt.context({
+        name: 'permission:tool-approval',
+        order: child.systemPrompt.getContextOrder('APPROVAL_POLICY'),
+        text: ({ agent }) => agent !== undefined && this.current(agent.session) === 'workspace-write' && config.approvalTools.length > 0
+          ? 'Request approval mode: file changes and command execution require approval before their tool bodies run. Reads do not require approval. A grant applies to one call only; nested calls retain their own approval requirements.'
+          : '',
+      })
+    })
     if (CUSTOM_PRESET in this.presets) {
       throw new Error(`permission: "${CUSTOM_PRESET}" is reserved for the derived not-a-preset state and cannot name a table entry`)
     }

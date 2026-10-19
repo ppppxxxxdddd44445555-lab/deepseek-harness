@@ -59,6 +59,17 @@ async function mount(ctx: Context, config: Config, id = 'agent') {
 }
 
 describe('the tool-presentation row', () => {
+  it('adds programmatic calling beside native tools for a hybrid scope and removes both on disposal', async () => {
+    const ctx = await host()
+    try {
+      const { agent, row } = await mount(ctx, { mode: 'hybrid' })
+      const assembly = await ctx.systemPrompt.assemble({ scope: agent })
+      expect(assembly.tools.map(tool => tool.name)).toEqual(['echo', RUN_CODE_NAME])
+      expect(assembly.sections.find(section => section.name === 'tools:ptc-only')?.text ?? '').toBe('')
+      await row.dispose()
+      expect((await ctx.systemPrompt.assemble({ scope: agent })).tools.map(tool => tool.name)).toEqual(['echo'])
+    } finally { await ctx.fiber.dispose() }
+  })
   it('rejects an unsupported presentation mode in configuration', () => {
     expect(() => Config({ mode: 'both' } as never)).toThrow()
   })

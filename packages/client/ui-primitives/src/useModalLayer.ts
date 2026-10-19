@@ -11,10 +11,11 @@ const layers = new WeakMap<Document, { element: HTMLElement; close: () => void }
 
 /**
  * Request closure of the foreground registered modal using its current onClose callback.
- * A newer menu or unregistered dialog blocks dismissal of the modal behind it.
+ * An open native select, newer menu, or unregistered dialog blocks dismissal of the modal behind it.
  * @param document - product document whose modal owns the close command.
  */
 export function closeTopModal(document: Document): void {
+  if (document.activeElement?.closest('select')?.matches(':open')) return
   const top = layers.get(document)?.at(-1)
   if (top === undefined) return
   const foreground = [...document.querySelectorAll(modalSelector)].at(-1)
@@ -38,7 +39,7 @@ const focusable = 'button:not(:disabled), input:not(:disabled), textarea:not(:di
  * Automatic entry and return focus omit outlines; keyboard traversal retains its indicators.
  * Controls mounted with the dialog use data-modal-autofocus for initial focus;
  * React autoFocus runs before this layer can capture the invoking control.
- * Local menus handle their Escape during capture before this bubble listener.
+ * Open native selects retain Escape and Tab; local menus handle Escape during capture.
  * @param dialog - mounted dialog element.
  * @param open - whether this layer is active.
  * @param onClose - top-layer Escape or application close action.
@@ -63,6 +64,7 @@ export function useModalLayer(dialog: RefObject<HTMLElement | null>, open: boole
       const composing = composition.guards(event)
       if (stack.at(-1) !== layer || event.defaultPrevented || composing
         || event.ctrlKey || event.altKey || event.metaKey) return
+      if (document.activeElement?.closest('select')?.matches(':open')) return
       if (event.key === 'Escape' && !event.shiftKey) {
         event.preventDefault()
         if (!event.repeat) close.current()

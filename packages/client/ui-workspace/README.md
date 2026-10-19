@@ -99,6 +99,8 @@ Client callers can pass `prompt` and `clearPreviousDraft` in the second argument
 
 ### The directory-flow hole
 
+`startSession` accepts `conversation: 'ordinary'` to create a fresh unowned Conversation even from an active plugin panel. Omission or `'current-panel'` preserves the active panel's ownership. With explicit draft preparation or an Agent preset, the ordinary destination may reuse an eligible unowned blank. Sidebar New Session uses the ordinary destination; panel-local controls use the current panel.
+
 Each registration declares a **directory-flow child hole** (`single` kind: `conversation.hero.workspace.directoryFlow` / `sidebar.workspaces.directoryFlow`) that the composed picker package's client half fills with its picking interaction — the `-native` backend's renderless OS-chooser driver, an in-app browsing dialog under a `-browse` composition. The flat **Add workspace...** action renders only while the surface's hole is occupied; an empty hole means the composition has no picking affordance. The sidebar Add workspace action preserves an existing blank Session and its draft. This package owns the trigger and the adoption: the occupant reports one picked path per open through the hole's owner conversation (`open`/`busy`/`onPicked`/`onCancel`/`onError`), and the owner adopts it through the object layer, selecting the committed Workspace only after its list projection has refreshed.
 
 ### Session row actions

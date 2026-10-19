@@ -41,7 +41,7 @@ function createDshReportSource(ctx, {Core, Results, buildReportPrompt, normalize
       const watchError=watches.get(task.sessionId)?.error;
       if(watchError)nextOutcomes.set(key,{status:'error',error:watchError});
       else if(entry?.state==='error')nextOutcomes.set(key,{status:'error',error:entry.error?.message || 'Unable to read analysis results'});
-      else if(entry?.state==='ready'&&!view)nextOutcomes.set(key,{status:'error',error:'The market-analysis Host projection is unavailable. Reload the plugin in DSH.'});
+      else if(entry?.state==='ready'&&!view)nextOutcomes.set(key,{status:'error',error:'The market-analysis Host projection is unavailable. Reload the plugin in OLDA AI.'});
       if(!view)continue;
       for(const outcome of Array.isArray(view.outcomes)?view.outcomes:[]) {
         if(outcome?.requestId===task.requestId&&typeof outcome.status==='string'&&nextOutcomes.get(key)?.status!=='error')nextOutcomes.set(key,{status:outcome.status,error:typeof outcome.error==='string'?outcome.error:''});

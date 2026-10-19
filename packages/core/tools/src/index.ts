@@ -669,12 +669,13 @@ function errorInfo(error: unknown): ToolErrorInfo | undefined {
 }
 
 /** How the registry presents its tools to the model (see {@link Config.mode}). */
-export type ToolPresentationMode = 'native' | 'ptc'
+export type ToolPresentationMode = 'native' | 'ptc' | 'hybrid'
 
 /** Plugin config: how the registered tools are presented to the model. */
 export interface Config {
   /**
-   * Model presentation. `native` (default) sends every visible schema; `ptc`
+   * Model presentation. `native` (default) sends every visible schema; `hybrid`
+   * adds `run_code` and its generated SDK while retaining direct tool calls. `ptc`
    * sends only `run_code` plus a generated SDK prompt and collapses the
    * executor to the same surface (a model-direct call may only name
    * `run_code`; `run_code` SDK sub-dispatches keep every visible tool).
@@ -809,7 +810,7 @@ export class ToolRuntime extends Service {
   static inject = ['systemPrompt']
 
   static Config: z<Config> = z.object({
-    mode: z.union(['native', 'ptc'] as const).default('native'),
+    mode: z.union(['native', 'ptc', 'hybrid'] as const).default('native'),
     maxParallelSubCalls: z.natural().min(1).default(10),
   })
 
@@ -1031,8 +1032,8 @@ export class ToolRuntime extends Service {
     this.requirePtcRuntime(mode)
     const schemas = [...view.visible.values()].map(definition => this.schemaOf(definition, false))
     return {
-      schemas: schemas.filter(schema => schema.name === RUN_CODE_NAME),
-      knownNames: [RUN_CODE_NAME],
+      schemas: mode === 'ptc' ? schemas.filter(schema => schema.name === RUN_CODE_NAME) : schemas,
+      knownNames: mode === 'ptc' ? [RUN_CODE_NAME] : [...view.knownNames, RUN_CODE_NAME],
     }
   }
 

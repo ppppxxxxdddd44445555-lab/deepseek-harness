@@ -736,7 +736,10 @@ it.each([
   '@deepseek-ai/dsh-typert-registry',
   '@deepseek-ai/dsh-api-remotes',
   '@deepseek-ai/dsh-api-remote-access',
-])('protects the management dependency %s and its containing bundle', async (name) => {
+  '@deepseek-ai/dsh-client-ui-brand-official',
+  '@deepseek-ai/dsh-client-ui-theme',
+  '@deepseek-ai/dsh-client-ui-sidebar',
+])('protects the application dependency %s and its containing bundle', async (name) => {
   const { ctx, manager, bundle, profile, dir } = await fixture('startup')
   bundle('extra', [{ id: 'dependency', name, disabled: true }])
   await reconcileProfilePatches(ctx, readProfilePatches('test', profile), 'test')

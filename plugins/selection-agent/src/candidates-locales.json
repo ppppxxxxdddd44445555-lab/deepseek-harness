@@ -232,14 +232,16 @@
     "希腊": "希腊",
     "葡萄牙": "葡萄牙",
     "匈牙利": "匈牙利",
-    "独立暂存，满意后查重加入预开发": "独立暂存，满意后查重加入预开发",
     "个候选": "个候选",
     "待核对": "待核对",
     "产品列表": "产品列表",
     "已显示 {count} 列": "已显示 {count} 列",
     "放大候选库": "放大候选库",
     "恢复左右布局": "恢复左右布局",
-    "按 {column} 排序": "按 {column} 排序"
+    "按 {column} 排序": "按 {column} 排序",
+    "暂存调研线索，逐步评估候选商品": "暂存调研线索，逐步评估候选商品",
+    "候选总数": "候选总数",
+    "候选商品独立暂存，入库功能暂未接入": "候选商品独立暂存，入库功能暂未接入"
   },
   "en": {
     "数值必须不小于 0": "Values must be zero or greater",
@@ -474,13 +476,15 @@
     "希腊": "Greece",
     "葡萄牙": "Portugal",
     "匈牙利": "Hungary",
-    "独立暂存，满意后查重加入预开发": "Keep candidates separate; check duplicates before adding to predevelopment",
     "个候选": "candidates",
     "待核对": "To check",
     "产品列表": "Product list",
     "已显示 {count} 列": "{count} columns shown",
     "放大候选库": "Expand candidates",
     "恢复左右布局": "Restore split view",
-    "按 {column} 排序": "Sort by {column}"
+    "按 {column} 排序": "Sort by {column}",
+    "暂存调研线索，逐步评估候选商品": "Keep research findings and evaluate candidate products",
+    "候选总数": "Total candidates",
+    "候选商品独立暂存，入库功能暂未接入": "Candidates are stored separately; library transfer is not connected"
   }
 }

@@ -4,11 +4,11 @@ English | [中文](README.zh.md)
 
 Each plugin uses its own native Sessions. The shared sidebar keeps ordinary chat titles, and opening history restores this plugin. New chats stay in the current plugin. Routing is saved in this browser; previous unowned chats remain ordinary conversations.
 
-Version `0.4.6` targets DSH `0.2.1-alpha.4`. The plugin uses the native conversation editor for analysis requests, with market, competitor, review, compliance and keyword templates.
+Version `0.4.12` targets DSH `0.2.1-alpha.4`. The plugin uses the native conversation editor for analysis requests, with market, competitor, review, compliance and keyword templates.
 
 ## Source and build
 
-Edit `src/client.cjs` for client components and `src/workbench.css` for workbench styling. The prompt-generator title, text-only template buttons and native editor share the same horizontal inset. The editor has a 200 px minimum height and a 17 px radius; narrow windows retain wrapping template buttons. Blank research conversations have no centered welcome illustration or instructions. Model, permissions, attachments, send and stop remain native DSH controls. Focus is indicated on the outer composer border; the internal editable text has no separate outline.
+Edit `src/client.cjs` for client components and `src/workbench.css` for workbench styling. The prompt-generator title, template buttons and native editor share the same horizontal inset. The workbench follows the application theme: warm white, oatmeal and terracotta under OLDA AI, with dark-theme support. Wide windows start with a 44% / 56% conversation / market split. Dragging or keyboard resizing keeps the conversation at least 560 px and 35% wide, the market area at least 480 px, and the conversation at most 60%. At content widths of 1100 px or less, tabs switch between chat and followed markets, including after browser zoom or sidebar resizing. The editor has a 200 px minimum height and uses the theme panel radius; template buttons use three columns, or two below 600 px of content width. Blank research conversations have no centered welcome illustration or instructions. Model, permissions, attachments, send and stop remain native DSH controls. Focus is indicated on the outer composer border; the internal editable text has no separate outline.
 
 `npm run build` generates `client.js` from the sources and reads category data and the original distribution documentation from the tracked `../local-dsh-market-analysis-0.4.0.tgz` archive. Keep that archive: generated client code, data and distribution docs are ignored by Git. No network is required for the build.
 
@@ -22,7 +22,7 @@ Tests require the package's React development dependencies. The current reposito
 
 ## Installation and verification
 
-Install `plugins/local-dsh-market-analysis-0.4.6.tgz` through `dsh plugin --profile web add` with `DSH_HOME` set to this repository's `.dsh-local`. Confirm the bundle remains selected, restart the Web profile, and reload using the new login URL. Use `plugins/start.ps1 --port 4183 --no-open` from the repository root to launch this instance. Reinstall the retained `0.4.0` archive to roll back.
+Install `plugins/local-dsh-market-analysis-0.4.11.tgz` through `dsh plugin --profile web add` with `DSH_HOME` set to this repository's `.dsh-local`. Confirm the bundle remains selected, restart the Web profile, and reload using the new login URL. Use `plugins/start.ps1 --port 4183 --no-open` from the repository root to launch this instance. Reinstall the retained `0.4.0` archive to roll back.
 
 Verify the prompt-generator title and button / editor left edges, editor height, narrow windows, template-dialog opening and preservation of native drafts. Layout verification does not exercise a model or an external data provider. Verify report selection after a stopped task and the parameter / evidence notices; original distribution references are included in the generated `docs/` directory.
 

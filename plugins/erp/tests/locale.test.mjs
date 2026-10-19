@@ -24,8 +24,8 @@ test('DSH locale registration owns a disposal and does not change the host local
  const service={register(ns,dicts){assert.ok(dicts.zh&&dicts.en,'installed DSH requires zh/en dictionaries');registered.push([ns,dicts]);return()=>registered.pop();},bind(ns){return key=>registered.find(x=>x[0]===ns)?.[1][active][key]||key;},subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},getSnapshot(){return snapshot;},setLocale(){throw Error('plugin must not change host preference');}};
  const ctx={locale:service,connection:{rpc:{call:async()=>({ok:true,value:{}})}},effect(fn){disposals.push(fn());},slots:{inject(name,fn){disposals.push(fn());},register(options,component){entries.push({options,component});return()=>entries.pop();}}};
  assert.doesNotThrow(()=>client.apply(ctx));assert.equal(registered[0][0],'local.erp');assert.equal(entries.length,2);
- const main=entries.find(e=>e.options.name==='main').component;assert.match(renderToStaticMarkup(React.createElement(main)),/首页/);
- active='en';snapshot={active,revision:1};for(const fn of listeners)fn();assert.match(renderToStaticMarkup(React.createElement(main)),/Home/);
+ const main=entries.find(e=>e.options.name==='main').component;assert.match(renderToStaticMarkup(React.createElement(main)),/经营总览/);
+ active='en';snapshot={active,revision:1};for(const fn of listeners)fn();assert.match(renderToStaticMarkup(React.createElement(main)),/Overview/);
  for(const dispose of disposals.reverse())dispose?.();assert.equal(registered.length,0);assert.equal(entries.length,0);assert.equal(listeners.size,0);
 });
 test('named business options remain Chinese while system options translate without changing saved values',async()=>{

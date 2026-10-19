@@ -173,6 +173,32 @@ it('logs detached frozen nested metadata without changing the binding value or l
 })
 
 describe('mode-aware wire contribution', () => {
+  it('hybrid exposes native calls and programmatic calls through the same guarded tools', async () => {
+    const { ctx, runtime } = await setup({ mode: 'hybrid', toolOrder: ['echo', RUN_CODE_NAME, '<unlisted-tools>'] })
+    try {
+      const calls = registerEcho(ctx)
+      const assembly = await ctx.systemPrompt.assemble()
+      expect(assembly.tools.map(tool => tool.name)).toEqual(['echo', RUN_CODE_NAME])
+      expect(assembly.sections.find(section => section.name === 'tools:sdk')?.text).toContain('echo: {')
+      expect(assembly.sections.find(section => section.name === 'tools:ptc-only')?.text ?? '').toBe('')
+      const direct = await ctx.tools.execute({ name: 'echo', callId: ToolCallId('direct'), arguments: { value: 'one' }, signal: testToolSignal })
+      expect(direct.isError).toBe(false)
+      runtime.behavior = async request => ({ logs: [], value: await request.bindings[0]!.functions.echo!({ value: 'two' }) })
+      expect((await runCode(ctx, 'return await tools.echo({value: "two"})')).isError).toBe(false)
+      expect(calls).toEqual([{ value: 'one' }, { value: 'two' }])
+      ctx.tools.guard(exec => exec.name === 'echo' ? 'Blocked by test policy' : undefined)
+      expect((await ctx.tools.execute({ name: 'echo', callId: ToolCallId('blocked'), arguments: { value: 'three' }, signal: testToolSignal })).isError).toBe(true)
+      expect((await runCode(ctx, 'return await tools.echo({value: "two"})')).isError).toBe(true)
+      expect(calls).toHaveLength(2)
+    } finally { await ctx.fiber.dispose() }
+  })
+
+  it('hybrid rejects a missing runtime instead of silently dropping programmatic tools', async () => {
+    const { ctx } = await setup({ mode: 'hybrid', runtime: false })
+    try { await expect(ctx.systemPrompt.assemble()).rejects.toThrow('requires a PTC runtime') }
+    finally { await ctx.fiber.dispose() }
+  })
+
   it('rejects an unsupported presentation mode in configuration', () => {
     expect(() => ToolRuntime.Config({ mode: 'both' } as never)).toThrow()
   })

@@ -19,11 +19,29 @@ This optional bundle adds Amazon and TikTok Shop navigation to this DSH 0.2.1-al
 
 ## Install and use
 
-Build the checkout, run `node plugins/platform-workbench/build.mjs`, then install this directory through the Plugins page or the supported `dsh plugin --profile web add` command with this checkout's `.dsh-local` home. Restart after installation. The AI chat entry opens the current platform's native conversation home; the platform menu switches between Amazon and TikTok Shop. Running work is preserved.
+Build the checkout, run `node plugins/platform-workbench/build.mjs`, then install this directory through the Plugins page or the supported `dsh plugin --profile web add` command with this checkout's `.dsh-local` home. Restart after installation. Use the sidebar's New session button to start a conversation; the platform menu switches between Amazon and TikTok Shop. Running work is preserved.
 
 The platform choice is stored in this window's session storage. Unavailable browser storage leaves navigation usable in memory. Opening a known platform-specific page from history selects its platform. Navigation groups enabled pages by research, content, advertising and teamwork; unclassified pages remain visible under More. Configuration pages remain reachable through Settings → Connections & extensions. Homepage shortcuts appear only for enabled pages. Markets and stores remain inside their existing business pages.
 
+Projects, cases, skills, connectors, plugins and advertising use matching line icons. Market analysis uses a trend chart, distinct from the ERP database. Skills and connectors share their glyphs across Settings, homepage shortcuts and the Add menu; icon colors follow the active theme and selection state.
+
+More opens a rounded 176px menu beside the sidebar, with 36px rows, matching icon spacing, and the sidebar's surface and hover colors. The menu remains inside the viewport and supports keyboard navigation and dismissal.
+
+The switcher shows each platform's brand icon and seller or merchant mode. Its menu marks the selected platform with a tinted row and circular check. Local SVG artwork is adapted from [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/brands), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); paths retain their attribution in `src/brands/`. Brand colors remain fixed while icon ink, cards and selection colors follow the light or dark theme.
+
+The platform trigger uses a compact card beneath the application identity; dropdown choices use matching compact artwork and labels. Compact platform and navigation controls follow the sidebar's actual collapsed state, including manual collapse on desktop. They use the native rail's inset and center their icons inside the available control width.
+
+The composer's Add menu groups files, plan mode, skills and configured MCP connectors. Skills and connectors have searchable catalogs read through the resource service; only installed management pages expose their corresponding entries. Skill selection inserts the existing `/name` reference at the captured selection and refuses a changed draft. Plan and connector changes use their existing Session commands.
+
+Wide windows show independent cards: a compact category menu and a submenu beside the selected row. Each card sizes to its own content and stays within the viewport. Narrow windows show one level with a Back control. Catalog failures offer Retry, and failed writes retain the menu. The independent typed `/` command list remains available.
+
 Disable or remove this bundle through Plugins to restore the standard sidebar navigation. Plugin business data and native conversation histories are retained. The bundle uses generic inventory artwork.
+
+Navigation uses compact rows, separators between business groups and a theme-colored selection; its scroll area leaves space for recent sessions and Settings.
+
+Listing creation, Product Research and Market Analysis each show a compact New chat button at the upper right of their conversation heading. It creates a fresh conversation in that panel and retains earlier conversations in history. The sidebar's New session button opens the ordinary conversation home.
+
+The Listing panel omits the product-library, preferences and language footer below its composer. The composer extends downward into the released space; the product library remains in its own pane.
 
 ## Configuration
 

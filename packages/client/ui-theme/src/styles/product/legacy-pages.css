@@ -1,0 +1,177 @@
+/* OLDA adapters for the user's existing DSH bundles.
+ * Every selector requires the live OLDA shell marker. Business plugins retain
+ * their grids, responsive rules, semantic states, and desktop frame clearance.
+ * The extra scope also wins over styles that those pages mount after this file.
+ */
+body[data-olda-appearance="active"] .om {
+  --om-accent: var(--dsw-alias-brand-primary, #b95732);
+}
+
+body[data-olda-appearance="active"] .pl-root {
+  --pl-accent: var(--dsw-alias-brand-primary, #b95732);
+}
+
+body[data-olda-appearance="active"] :is(.at-page, .oa, .sm, .om, .erp-root, .pl-root, .dpo) {
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+}
+
+body[data-olda-appearance="active"] :is(.at-page, .oa-page, .sm-page, .om-page, .erp-root, .pl-root) {
+  background: var(--dsw-alias-bg-base, #fdfcfb);
+  color: var(--dsw-alias-label-primary, #192330);
+}
+
+body[data-olda-appearance="active"] :is(.at-top, .oa-page-header, .sm-page-header, .om-page-head, .pl-header, .erp-v-hero) h1 {
+  color: var(--dsw-alias-label-primary, #192330);
+  font-size: clamp(27px, 2.25vw, 34px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.7px;
+}
+
+body[data-olda-appearance="active"] :is(.at-top, .oa-page-header, .sm-page-header, .om-page-head, .pl-header, .erp-v-hero) p:not([class$="eyebrow"]) {
+  color: var(--dsw-alias-label-secondary, #737b88);
+  line-height: 1.65;
+}
+
+body[data-olda-appearance="active"] :is(.at-eyebrow, .oa-eyebrow, .sm-eyebrow, .om-eyebrow) {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+}
+
+/* Surface adapters do not target badges, alerts, charts, switches, or editors. */
+body[data-olda-appearance="active"] :is(.at-list, .at-card, .oa-list, .oa-detail, .sm-card, .om-card, .pl-panel, .erp-card) {
+  border-color: var(--dsw-alias-border-l3, #dfe1e5);
+  border-radius: 14px;
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  box-shadow: none;
+}
+
+body[data-olda-appearance="active"] :is(.at-modal, .oa-modal, .sm-modal, .om-modal, .pl-root dialog, .erp-root dialog) {
+  border-color: var(--dsw-alias-border-l3, #dfe1e5);
+  border-radius: 16px;
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  box-shadow: 0 18px 60px rgb(25 35 48 / 12%);
+}
+
+body[data-olda-appearance="active"] :is(.at-role-head h2, .oa-detail-title h2, .om-card h3, .sm-card h3, .pl-detail h2, .erp-v-heading h2) {
+  color: var(--dsw-alias-label-primary, #192330);
+  font-weight: 500;
+  letter-spacing: -0.25px;
+}
+
+/* Standard action buttons only: row actions and compact icon buttons keep size. */
+body[data-olda-appearance="active"] :is(.at-button, .oa-btn, .sm-button, .om-btn) {
+  border-radius: 9px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+body[data-olda-appearance="active"] :is(.at-button:not(.at-primary), .oa-btn:not(.oa-primary):not(.oa-quiet), .sm-button:not(.sm-primary), .om-btn:not(.om-primary)) {
+  border-color: var(--dsw-alias-border-l3, #dfe1e5);
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  color: var(--dsw-alias-label-primary, #192330);
+}
+
+@media (hover: hover) {
+body[data-olda-appearance="active"] :is(.at-button:not(.at-primary), .oa-btn:not(.oa-primary):not(.oa-quiet), .sm-button:not(.sm-primary), .om-btn:not(.om-primary)):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #b95732) 24%, var(--dsw-alias-border-l3, #dfe1e5));
+  background: var(--dsw-alias-bg-module-platform, #f5f4f2);
+}
+}
+
+body[data-olda-appearance="active"] :is(.at-primary, .oa-primary, .sm-primary, .om-primary, .pl-root .pl-primary, .erp-root .erp-primary) {
+  background: var(--dsw-alias-brand-primary, #b95732);
+  border-color: var(--dsw-alias-brand-primary, #b95732);
+  color: var(--dsw-alias-label-primary-inverted, #fff);
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+body[data-olda-appearance="active"] :is(.at-primary, .oa-primary, .sm-primary, .om-primary, .pl-root .pl-primary, .erp-root .erp-primary):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #b95732) 88%, #192330);
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #b95732) 88%, #192330);
+  filter: none;
+}
+}
+
+/* Existing search wrappers retain their internal borderless inputs. */
+body[data-olda-appearance="active"] :is(.at-search, .oa-search, .sm-search, .pl-breadcrumb, .erp-v-select) {
+  border-color: var(--dsw-alias-border-l3, #dfe1e5);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-1, #fff);
+}
+
+body[data-olda-appearance="active"] :is(.at-tabs, .oa-tabs, .sm-tabs) {
+  border-radius: 10px;
+}
+
+body[data-olda-appearance="active"] :is(.at-tabs button[aria-pressed="true"], .oa-tabs button.is-active, .sm-tabs button[aria-pressed="true"]) {
+  color: var(--dsw-alias-brand-primary, #b95732);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #b95732) 8%, var(--dsw-alias-bg-layer-1, #fff));
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .oa-tabs button.is-active {
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #b95732) 32%, var(--dsw-alias-border-l3, #dfe1e5));
+}
+
+body[data-olda-appearance="active"] .at-row.at-selected {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #b95732) 6%, var(--dsw-alias-bg-layer-1, #fff));
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #b95732) 70%, var(--dsw-alias-border-l3, #dfe1e5));
+}
+
+@media (hover: hover) {
+body[data-olda-appearance="active"] :is(.oa-task.is-selected, .pl-table tr[data-selected="true"], .pl-table tr[data-selected="true"]:hover) {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #b95732) 8%, var(--dsw-alias-bg-layer-1, #fff));
+}
+}
+
+body[data-olda-appearance="active"] :is(.pl-tabs button[data-active="true"], .erp-tabs button[data-active="true"]) {
+  color: var(--dsw-alias-brand-primary, #b95732);
+  border-bottom-color: var(--dsw-alias-brand-primary, #b95732);
+}
+
+body[data-olda-appearance="active"] :is(.pl-table th, .erp-root th, .oa-list-head) {
+  color: var(--dsw-alias-label-secondary, #737b88);
+  background: var(--dsw-alias-bg-module-platform, #f5f4f2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] :is(.pl-table td, .erp-root td) {
+  border-color: var(--dsw-alias-border-l3, #dfe1e5);
+  line-height: 1.65;
+}
+
+@media (hover: hover) {
+body[data-olda-appearance="active"] :is(.pl-table tbody tr:not([data-selected="true"]), .erp-root tbody tr):hover {
+  background: color-mix(in srgb, var(--dsw-alias-bg-module-platform, #f5f4f2) 60%, var(--dsw-alias-bg-layer-1, #fff));
+}
+}
+
+/* Roomier desktop rows without changing widths or mobile column behavior. */
+@media (min-width: 1101px) {
+  body[data-olda-appearance="active"] :is(.pl-table td, .erp-root td) {
+    padding-block: 16px;
+  }
+
+  body[data-olda-appearance="active"] .oa-task-open {
+    padding-block: 21px;
+  }
+}
+
+/* Composer extensions continue using their native flex slots and hit areas. */
+body[data-olda-appearance="active"] .om-dock button {
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  border-color: var(--dsw-alias-border-l3, #dfe1e5);
+  border-radius: 8px;
+}
+
+body[data-olda-appearance="active"] .dpo-card {
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  border-color: var(--dsw-alias-border-l3, #dfe1e5);
+  border-radius: 12px;
+}

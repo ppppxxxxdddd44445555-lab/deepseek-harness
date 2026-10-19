@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { en, formatDesktopMessage, resolveDesktopLocale, resolveDesktopStartupLocale, zh } from '../src/locale.ts'
 
 describe('desktop locale dictionaries', () => {
+  it('keeps application identity independent of optional plugins', () => {
+    for (const messages of [en, zh]) {
+      expect(messages.aboutProduct).toBe('OLDA AI')
+      expect(messages.welcomeTitle).toBe('OLDA AI')
+      expect(messages.welcomeBrand).toBe('OLDA AI')
+      expect(Object.values(messages).join('\n')).not.toMatch(/DeepSeek Harness|\bDSH\b/)
+    }
+  })
+
   it('ships the same key set in English and Chinese', () => {
     expect(Object.keys(zh)).toEqual(Object.keys(en))
     expect(resolveDesktopLocale('zh-Hans-CN').messages).toEqual(zh)

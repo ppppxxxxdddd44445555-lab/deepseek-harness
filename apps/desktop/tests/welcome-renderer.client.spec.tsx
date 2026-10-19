@@ -150,7 +150,7 @@ describe('desktop welcome presentation', () => {
   })
 
   it('keeps visible copy in the shell dictionaries and denies network access', () => {
-    expect([...html.matchAll(/>([^<]*\p{L}[^<]*)</gu)]).toEqual([])
+    expect([...html.replace('<title>OLDA AI</title>', '').matchAll(/>([^<]*\p{L}[^<]*)</gu)]).toEqual([])
     expect(html).toContain("default-src 'none'")
     expect(html).toContain("form-action 'none'")
   })

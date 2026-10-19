@@ -1,5 +1,11 @@
 // Static UI labels; Chinese first with English core and Chinese fallback.
 const phraseKeys=Object.freeze({
+  "连接店铺或导入订单后查看趋势": "connectSalesHint",
+  "暂无销售数据": "noSalesData",
+  "暂无库存数据": "noInventoryData",
+  "暂无订单数据": "noOrderData",
+  "商品、采购、库存与履约": "workspaceDescription",
+  "经营总览": "overview",
   "开发测试数据 · 重启后恢复固定样例，不连接外部接口": "developmentData",
   "放弃当前草稿并读取最新记录": "ui_discard_stale",
   " · 锁定 ": "ui_89f95619",
@@ -1427,6 +1433,12 @@ const phraseKeys=Object.freeze({
   "保存时钟": "ui_5e5630c2"
 });
 export const localeDictionaries=Object.freeze({zh:Object.freeze({
+  "connectSalesHint": "连接店铺或导入订单后查看趋势",
+  "noSalesData": "暂无销售数据",
+  "noInventoryData": "暂无库存数据",
+  "noOrderData": "暂无订单数据",
+  "workspaceDescription": "商品、采购、库存与履约",
+  "overview": "经营总览",
   "developmentData": "开发测试数据 · 重启后恢复固定样例，不连接外部接口",
   "ui_discard_stale": "放弃当前草稿并读取最新记录",
   "ui_89f95619": " · 锁定 ",
@@ -2853,6 +2865,12 @@ export const localeDictionaries=Object.freeze({zh:Object.freeze({
   "ui_c2cecbff": "最多选择5个地区，自动采用当地夏令时。",
   "ui_5e5630c2": "保存时钟"
 }),en:Object.freeze({
+  "connectSalesHint": "Connect a store or import orders to see the trend",
+  "noSalesData": "No sales data",
+  "noInventoryData": "No inventory data",
+  "noOrderData": "No order data",
+  "workspaceDescription": "Products, procurement, inventory and fulfillment",
+  "overview": "Overview",
   "developmentData": "DEVELOPMENT TEST DATA · Restart restores the fixed seed; external connectors are disabled.",
   "ui_discard_stale": "Discard this draft and reload the latest record",
   "ui_89f95619": " · 锁定 ",

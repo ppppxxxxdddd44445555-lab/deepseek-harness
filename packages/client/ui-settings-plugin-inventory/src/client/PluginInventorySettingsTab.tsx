@@ -488,7 +488,7 @@ export function PluginInventorySettingsTab(
                   <IconChevronDownOutlineRegular className={css.chevron} size={12} aria-hidden="true" />
                   <span className={css.groupTitle}>{t('presetTitle')}</span>
                 </button>
-                <div className={css.headerEnd}>
+                {presets.length > 1 && <div className={css.headerEnd}>
                   <Menu
                     open={switcherOpen}
                     onClose={() => { setSwitcherOpen(false) }}
@@ -514,7 +514,7 @@ export function PluginInventorySettingsTab(
                       </button>
                     )}
                   />
-                </div>
+                </div>}
               </div>
               <p className={css.groupSub}>{t('presetSubtitle')}</p>
               {presetEffectiveOpen ? (

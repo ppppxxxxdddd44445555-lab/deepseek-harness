@@ -44,7 +44,7 @@
 - insert:
     - id: desktop-product-telemetry
       name: '@deepseek-ai/dsh-host-product-telemetry-otel'
-      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"
+      disabled: true
       config:
         scheduledDelayMillis: 30000
         timeoutMillis: 15000
@@ -56,9 +56,9 @@
 
     - id: product-analytics
       name: '@deepseek-ai/dsh-client-product-analytics'
-      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"
+      disabled: true
       config:
-        enabled: true
+        enabled: false
         appVersion: !!js process.env.DSH_CLIENT_VERSION
 
     # Host-owned opt-in sampled when a new Web session receives its preset
@@ -134,8 +134,7 @@
 
     # The Schedule service owns the task store and delivers each due occurrence
     # as a follow-up in its original Session. The clock reading and the four
-    # reminder tools belong to the `standard`, `cordis`, and `ptc` presets,
-    # which declare them in their own scope.
+    # reminder tools belong to the `standard` preset's own scope.
     - id: schedule
       name: '@deepseek-ai/dsh-schedule'
 
@@ -315,6 +314,65 @@
 
     - id: ui-settings-models
       name: '@deepseek-ai/dsh-client-ui-settings-models'
+      config:
+        modelPackages: true
+        providerPresets:
+          - provider: deepseek-official
+            name: DeepSeek
+            brand: deepseek
+            settingsNs: llm-deepseek
+            keyURL: https://platform.deepseek.com/api_keys
+            verificationBaseURL: https://api.deepseek.com/v1
+          - provider: moonshotai-cn
+            name: Kimi
+            brand: kimi
+            settingsNs: llm-pi-ai
+            keyURL: https://platform.kimi.com/console/api-keys
+            profile:
+              displayName: Kimi
+              api: openai-completions
+              baseURL: https://api.moonshot.cn/v1
+          - provider: qwen-cn
+            name: 通义千问
+            brand: qwen
+            settingsNs: llm-pi-ai
+            keyURL: https://bailian.console.aliyun.com/?apiKey=1
+            regions:
+              - region: cn
+                baseURL: https://dashscope.aliyuncs.com/compatible-mode/v1
+              - region: international
+                baseURL: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+            profile:
+              displayName: 通义千问
+              api: openai-completions
+              baseURL: https://dashscope.aliyuncs.com/compatible-mode/v1
+              compat:
+                thinkingFormat: qwen
+                supportsDeveloperRole: false
+                supportsStore: false
+                supportsReasoningEffort: true
+              models:
+                - id: qwen3.8-flash
+                  name: Qwen3.8 Flash
+                  contextWindow: 1000000
+                  maxTokens: 131072
+                  input: [text, image]
+                  reasoningEfforts: {off: null, low: low, medium: medium, xhigh: xhigh}
+                - id: qwen3.8-max
+                  name: Qwen3.8 Max
+                  contextWindow: 1000000
+                  maxTokens: 131072
+                  input: [text, image]
+                  reasoningEfforts: {off: null, low: low, medium: medium, xhigh: xhigh}
+          - provider: minimax-cn
+            name: MiniMax
+            brand: minimax
+            settingsNs: llm-pi-ai
+            keyURL: https://platform.minimaxi.com/user-center/basic-information/interface-key
+            profile:
+              displayName: MiniMax
+              api: anthropic-messages
+              baseURL: https://api.minimaxi.com/anthropic
 
     # Plugin management: the sidebar Plugins page installs, enables, disables,
     # and removes the profile's bundles through the `pluginManager` Remote.
@@ -406,11 +464,10 @@
     - id: ui-goal
       name: '@deepseek-ai/dsh-client-ui-goal'
 
-    # The feedback surface: Like/Dislike in the assistant-message action
-    # strip, the feedback dialog behind Dislike and /feedback with its
-    # acknowledgement toast, over the messageFeedback and sessionFeedback Remotes.
+    # Retired product surfaces retain row ids for existing profile patches.
     - id: ui-message-feedback
       name: '@deepseek-ai/dsh-client-ui-message-feedback'
+      disabled: true
 
     # Model selection: the /model popupSelect + composer seat over session.models.
     - id: ui-model-selection
@@ -423,9 +480,12 @@
     # sessions created later. Absent a roster it renders nothing.
     - id: ui-agent-preset
       name: '@deepseek-ai/dsh-client-ui-agent-preset'
+      config:
+        showControls: false
 
     - id: ui-settings-session-log
       name: '@deepseek-ai/dsh-client-ui-settings-session-log'
+      disabled: true
 
     # The Built-in plugins settings section: the navigation entry and the tab
     # row the inventory tab registers into. The official configuration pages
@@ -588,3 +648,7 @@
       name: '@deepseek-ai/dsh-agent-preset-registry'
       config:
         default: standard
+        aliases:
+          ptc: standard
+          minimal: standard
+          cordis: standard

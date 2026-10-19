@@ -1,29 +1,11 @@
 /**
  * ModelSelect: the composer's named model seat (`conversation.input.model`).
- * Two-level selection per figma 496:26454's MenuDropdown: the root menu is
- * the Model / Effort row pair (label + current value + a right chevron),
- * each drilling into its own list — the provider-grouped model list over
- * the shared directory, and the effort levels. The trigger (313:14108's
- * ToggleButton) shows both: model name + effort in the caption tone.
- * Model catalogs above four entries show search, which retains focus while
- * ↑/↓ cycle the highlighted result; Enter and Tab accept it. Smaller model
- * catalogs, root panes, and effort panes move focus between rows. Escape and Shift+Tab leave a drilled pane first and otherwise close
- * back to the trigger. A drilled pane focuses the current effort or model
- * search field. Provider headings paint their background only while pinned
- * by scrolling. Clearing a query restores the full list and search focus.
- * Selecting restores trigger focus without a ring until the trigger loses focus
- * or the menu reopens. Model names match a case-insensitive ordered subsequence
- * within each provider group, ranked by
- * prefix, alignment score, then catalog order. Returning to the root pane
- * hands focus back to the cell that opened it. Data and submission ride the
- * same per-session ModelDirectory as the /model popup; exact-model reasoning
- * metadata and the selected effort come from the Host rather than a
- * client-owned vocabulary. A rejected selection announces through the shared
- * transient Toast anchored to the composer card; the in-menu strip with
- * Retry remains the catalog-load surface. While the directory's pending
- * selection is unsettled, the trigger shows a spinner in place of its
- * chevron, and each row whose value that selection carries shows one in place
- * of its check mark.
+ * Opening shows the effort slider directly; its model name opens the model picker.
+ * Exact-model reasoning metadata comes from the shared Host-backed directory.
+ * Model search retains focus while arrows highlight results and Enter selects.
+ * The effort slider previews locally and submits on release or keyboard completion.
+ * Escape and Shift+Tab return from a drilled pane before closing to the trigger.
+ * Selection failures use the shared transient Toast; catalog failures retain Retry.
  */
 import { MenuGroup, MenuSurface, observeStickyMenuGroups } from '@deepseek-ai/dsh-client-ui-primitives'
 import {
@@ -32,25 +14,19 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import clsx from 'clsx'
-import type { ModelReasoningEffort, ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
+import type { ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
 import {
-  IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconCloseFillRegular,
+  IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconCloseFillRegular,
   IconDataOutlineRegular, IconWarningOutlineRegular, Input, rankByName, StateDot, Toast,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { FactoryComponentPropsOf, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ModelSelectInjected } from './slots.ts'
 import css from './ModelSelect.module.css'
 import { orderModelProviders } from './provider-order.ts'
+import { EffortSlider } from './EffortSlider.tsx'
 
-/** Which pane the dropdown shows: the two-row root or one drilled-in list. */
-type Pane = 'root' | 'model' | 'effort'
-
-/** One dynamic effort row; undefined means preserve the provider default. */
-interface EffortChoice {
-  key: string
-  effort: string | undefined
-  label: string
-}
+/** The immediately available effort panel or its model picker. */
+type Pane = 'model' | 'effort'
 
 /** Unplaced portal card: hidden but laid out at a fixed origin so offsetWidth/offsetHeight are real (Menu primitive's measure pass). */
 const MEASURE_STYLE: CSSProperties = { visibility: 'hidden', left: 0, top: 0 }
@@ -80,7 +56,7 @@ export function ModelSelect(
 export function ModelSelectionControl({ state, locked, available, load, select, t }:
 Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available' | 'load' | 'select' | 't'>) {
   const [open, setOpen] = useState(false)
-  const [pane, setPane] = useState<Pane>('root')
+  const [pane, setPane] = useState<Pane>('effort')
   const [query, setQuery] = useState('')
   const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null)
   const [selectionFocus, setSelectionFocus] = useState(false)
@@ -136,18 +112,6 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
       : effectiveEffort === undefined
         ? t('effort.providerDefault')
         : reasoning.efforts.find(level => level.id === effectiveEffort)?.name ?? effectiveEffort
-  const effortChoices = useMemo<readonly EffortChoice[]>(() => reasoning === undefined
-    ? []
-    : [
-      ...reasoning.defaultEffort === undefined
-        ? [{ key: 'provider-default', effort: undefined, label: t('effort.providerDefault') }]
-        : [],
-      ...reasoning.efforts.map((effort: ModelReasoningEffort) => ({
-        key: `effort:${effort.id}`,
-        effort: effort.id,
-        label: effort.name,
-      })),
-    ], [reasoning, t])
   const { pending } = state
   const busy = pending !== null
 
@@ -177,15 +141,27 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
 
   // Pane switches unmount the focused row; restore focus inside the menu so
   // keyboard navigation remains available.
-  const paneFocus = useRef<'drill' | 'model' | 'effort' | null>(null)
+  const paneFocus = useRef<'drill' | null>(null)
   const previousShowSearch = useRef(showSearch)
+  const effortVersion = JSON.stringify([state.current?.provider, state.current?.model, reasoning])
+  const previousEffortVersion = useRef(effortVersion)
   useEffect(() => {
     const changedSearchMode = previousShowSearch.current !== showSearch
     previousShowSearch.current = showSearch
-    const intent = paneFocus.current ?? (changedSearchMode && pane === 'model' ? 'drill' : null)
+    const changedEffort = previousEffortVersion.current !== effortVersion
+    previousEffortVersion.current = effortVersion
+    const focusEffort = pane === 'effort' && !busy && state.status !== 'loading'
+      && (changedEffort || document.activeElement === triggerRef.current || document.activeElement === document.body)
+    const intent = paneFocus.current ?? (focusEffort || changedSearchMode && pane === 'model' ? 'drill' : null)
     paneFocus.current = null
     if (!open || intent === null) return
     if (intent === 'drill') {
+      if (pane === 'effort') {
+        const control = menuRef.current?.querySelector<HTMLElement>('input[type="range"]:not([disabled])')
+          ?? menuRef.current?.querySelector<HTMLElement>('button:not([disabled])')
+        ;(control ?? triggerRef.current)?.focus()
+        return
+      }
       if (pane === 'model' && showSearch) {
         searchRef.current?.focus()
         return
@@ -199,9 +175,8 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
       ;(target ?? triggerRef.current)?.focus()
       return
     }
-    const cell = itemRefs.current[intent === 'effort' ? 1 : 0]
-    ;(cell !== null && cell !== undefined && !cell.disabled ? cell : triggerRef.current)?.focus()
-  }, [open, pane, showSearch])
+
+  }, [open, pane, showSearch, effortVersion, busy, state.status])
 
   useEffect(() => {
     const viewport = groupsRef.current
@@ -256,8 +231,8 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
     triggerRef.current?.focus()
     setQuery('')
     setHighlightedIndex(null)
-    if (currentChoice === undefined) paneFocus.current = 'drill'
-    setPane(currentChoice === undefined ? 'model' : 'root')
+    paneFocus.current = 'drill'
+    setPane(currentChoice === undefined ? 'model' : 'effort')
     setOpen(true)
     reload()
   }
@@ -269,7 +244,7 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
 
   const close = (restoreFocus = false): void => {
     setOpen(false)
-    setPane('root')
+    setPane('effort')
     if (restoreFocus) queueMicrotask(() => { triggerRef.current?.focus() })
   }
 
@@ -285,10 +260,10 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
     setPane(next)
   }
 
-  /** Leave a drilled pane for the root one, handing the keyboard back to its cell. */
-  const back = (from: Exclude<Pane, 'root'>): void => {
-    paneFocus.current = from
-    setPane('root')
+  /** Return from model choices to the effort panel, or close the effort panel. */
+  const back = (from: Pane): void => {
+    if (from === 'model' && currentChoice !== undefined) { paneFocus.current = 'drill'; setPane('effort') }
+    else close(true)
   }
 
   const moveFocus = (offset: number): void => {
@@ -309,7 +284,7 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
     if (event.key === 'Escape' && open) {
       event.preventDefault()
       // Escape backs out of a drilled pane first, then closes.
-      if (pane !== 'root' && currentChoice !== undefined) back(pane)
+      if (currentChoice !== undefined) back(pane)
       else close(true)
       return
     }
@@ -337,7 +312,7 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
     if (event.key === 'Tab') {
       if (event.shiftKey) {
         event.preventDefault()
-        if (pane !== 'root' && currentChoice !== undefined) back(pane)
+        if (currentChoice !== undefined) back(pane)
         else close(true)
         return
       }
@@ -370,6 +345,8 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
   }
 
   const onBlur = (event: FocusEvent<HTMLDivElement>): void => {
+    // Refreshing a disabled range may clear focus without moving it outside the panel.
+    if (event.relatedTarget === null) return
     if (event.relatedTarget instanceof Node && (
       rootRef.current?.contains(event.relatedTarget) === true
       || menuRef.current?.contains(event.relatedTarget) === true
@@ -377,10 +354,10 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
     close()
   }
 
-  const settleSelection = (result: Awaited<ReturnType<ModelSelectInjected['select']>>): void => {
+  const settleSelection = (result: Awaited<ReturnType<ModelSelectInjected['select']>>, keepOpen = false): void => {
     if (result === undefined) return
     if (result.ok) {
-      if (rootRef.current !== null) closeAfterSelection()
+      if (!keepOpen && rootRef.current !== null) closeAfterSelection()
       return
     }
     const { error } = result
@@ -393,12 +370,12 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
     })
   }
 
-  const submit = (selection: ModelSelection): void => {
+  const submit = (selection: ModelSelection, keepOpen = false): void => {
     lastActionRef.current = 'select'
     // Disabled option rows cannot retain focus while a selection is pending.
     setSelectionFocus(true)
     triggerRef.current?.focus()
-    void select(selection).then(settleSelection)
+    void select(selection).then((result) => { settleSelection(result, keepOpen) })
   }
 
   const choose = (selection: ModelSelection): void => {
@@ -411,16 +388,13 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
 
   const chooseEffort = (effort: string | undefined): void => {
     if (state.current === null) return
-    if (effectiveEffort === effort) {
-      closeAfterSelection()
-      return
-    }
+    if (effectiveEffort === effort) return
     const selection: ModelSelection = {
       provider: state.current.provider,
       model: state.current.model,
       ...effort === undefined ? {} : { reasoningEffort: effort },
     }
-    submit(selection)
+    submit(selection, true)
   }
 
   const waiting = currentChoice === undefined && state.status === 'loading'
@@ -493,27 +467,10 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
           id={`${id}-menu`}
           className={css.menu}
           style={menuPos ?? MEASURE_STYLE}
-          role={pane === 'model' ? 'group' : 'menu'}
+          role="group"
           aria-label={t('menu.aria')}
           aria-busy={state.status === 'loading' || busy}
         >
-          {pane === 'root' && (
-            <>
-              <button ref={itemRef()} type="button" role="menuitem" className={css.cell} onClick={() => { drill('model') }}>
-                <span className={css.cellLabel}>{t('menu.model')}</span>
-                <span className={css.cellValue}>{modelLabel}</span>
-                <IconChevronRightOutlineRegular className={css.cellChevron} />
-              </button>
-              {reasoning !== undefined && (
-                <button ref={itemRef()} type="button" role="menuitem" className={css.cell} onClick={() => { drill('effort') }}>
-                  <span className={css.cellLabel}>{t('menu.effort')}</span>
-                  <span className={css.cellValue}>{effortLabel}</span>
-                  <IconChevronRightOutlineRegular className={css.cellChevron} />
-                </button>
-              )}
-            </>
-          )}
-
           {pane === 'model' && (
             <>
               {showSearch && <div className={css.searchRow}>
@@ -574,12 +531,16 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
                       {group.models.map((model) => {
                         const index = modelIndex++
                         const selected = state.current?.provider === group.id && state.current.model === model.id
+                        const modality = model.inputModalities === undefined ? undefined
+                          : t(model.inputModalities.includes('image') ? 'modality.multimodal' : 'modality.textOnly')
                         return (
                           <button
                             ref={itemRef()}
                             type="button"
                             role="menuitemradio"
                             aria-checked={selected}
+                            aria-label={model.name}
+                            aria-describedby={modality === undefined ? undefined : `${id}-modality-${index}`}
                             id={`${id}-model-${index}`}
                             tabIndex={showSearch ? -1 : 0}
                             onFocus={() => { setHighlightedIndex(index) }}
@@ -598,6 +559,12 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
                           >
                             <span className={css.optionCopy}>
                               <span className={css.modelName}>{model.name}</span>
+                              {modality !== undefined && (
+                                <span id={`${id}-modality-${index}`} className={css.modality}
+                                  data-multimodal={model.inputModalities?.includes('image') ? '' : undefined}>
+                                  {modality}
+                                </span>
+                              )}
                             </span>
                             <span className={css.check}>
                               {pending?.provider === group.id && pending.model === model.id
@@ -625,30 +592,22 @@ Pick<FactoryComponentPropsOf<'model.selection'>, 'state' | 'locked' | 'available
                   <button type="button" className={css.retry} onClick={reload}>{t('action.reload')}</button>
                 </div>
               )}
-              {effortChoices.length === 0
-                ? <div className={css.empty}>{t('empty.efforts')}</div>
-                : effortChoices.map(level => (
-                  <button
-                    ref={itemRef()}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={effectiveEffort === level.effort}
-                    className={clsx(css.option, effectiveEffort === level.effort && css.selected)}
-                    key={level.key}
-                    disabled={busy}
-                    onClick={() => { chooseEffort(level.effort) }}
-                  >
-                    <span className={css.optionCopy}>
-                      <span className={css.modelName}>{level.label}</span>
-                    </span>
-                    <span className={css.check}>
-                      {pending !== null && pending.provider === state.current?.provider
-                        && pending.model === state.current.model && pending.reasoningEffort === level.effort
-                        ? <StateDot state="ongoing" />
-                        : effectiveEffort === level.effort ? <IconCheckOutlineRegular /> : null}
-                    </span>
-                  </button>
-                ))}
+              <EffortSlider
+                key={`${state.current?.provider}:${state.current?.model}:${JSON.stringify(reasoning)}`}
+                levels={reasoning?.efforts ?? []}
+                selected={
+                  pending !== null && pending.provider === state.current?.provider && pending.model === state.current?.model
+                    ? pending.reasoningEffort ?? reasoning?.defaultEffort
+                    : effectiveEffort
+                }
+                defaultEffort={reasoning?.defaultEffort}
+                modelName={modelLabel}
+                disabled={locked || busy || state.status === 'loading' || state.status === 'idle'}
+                pending={busy}
+                onSelect={chooseEffort}
+                onChooseModel={() => { drill('model') }}
+                t={t}
+              />
             </>
           )}
         </MenuSurface>,

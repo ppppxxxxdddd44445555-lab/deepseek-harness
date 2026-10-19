@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * Browser-side adapter for the DSH 0.2.0-rc.2 Session Controller.
- * Native DSH owns model selection, tools, permissions, persistence and results.
+ * Browser-side adapter for the OLDA AI 0.2.0-rc.2 Session Controller.
+ * Native OLDA AI owns model selection, tools, permissions, persistence and results.
  */
 function createDshBridge(ctx, config = {}) {
   // A receipt is staged for one exact Session. Keep successful partial uploads
@@ -45,7 +45,7 @@ function createDshBridge(ctx, config = {}) {
         throw new TypeError('Every attachment must be a browser File with a name');
       }
     }
-    if (input.length && typeof ctx.fileUpload?.upload !== 'function') throw new Error('DSH file upload service is unavailable');
+    if (input.length && typeof ctx.fileUpload?.upload !== 'function') throw new Error('OLDA AI file upload service is unavailable');
     return input.slice();
   }
 
@@ -62,13 +62,13 @@ function createDshBridge(ctx, config = {}) {
     if (!pending) {
       pending = Promise.resolve().then(async () => {
         const result = await ctx.fileUpload.upload(sessionId, file, file.name);
-        if (result?.ok !== true) throw result?.error ?? new Error('DSH returned an invalid file upload response');
+        if (result?.ok !== true) throw result?.error ?? new Error('OLDA AI returned an invalid file upload response');
         const receipt = result.value;
         const ref = receipt?.file;
         if (typeof receipt?.receiptId !== 'string' || !receipt.receiptId.trim() ||
           typeof ref?.attachmentId !== 'string' || !ref.attachmentId.trim() || typeof ref.name !== 'string' ||
           !Number.isSafeInteger(ref.bytes) || ref.bytes !== file.size) {
-          throw new Error('DSH returned an invalid or incomplete upload receipt');
+          throw new Error('OLDA AI returned an invalid or incomplete upload receipt');
         }
         return { receiptId: receipt.receiptId, file: { attachmentId: ref.attachmentId, name: ref.name, bytes: ref.bytes } };
       });
@@ -128,10 +128,10 @@ function createDshBridge(ctx, config = {}) {
           clientTimeZone: timeZone(),
         });
         if (result?.ok !== true) {
-          throw result?.error ?? new Error('DSH returned an invalid prompt admission response');
+          throw result?.error ?? new Error('OLDA AI returned an invalid prompt admission response');
         }
         if (result.value?.accepted !== true) {
-          throw new Error('DSH did not accept the analysis prompt');
+          throw new Error('OLDA AI did not accept the analysis prompt');
         }
       } catch (cause) {
         const error = new Error(cause?.message || String(cause), { cause });

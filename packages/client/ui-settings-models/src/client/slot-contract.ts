@@ -1,5 +1,5 @@
 /**
- * Models-page extension slots — the two seats through which a plugin
+ * Models-page extension slots through which a plugin
  * distributed outside this repository adds UI to the Models settings section
  * without editing it.
  *
@@ -38,6 +38,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
      * Without a registrant the area renders nothing.
      */
     'settings.models.footer': { kind: 'list'; scope: 'root'; owner: ModelsFooterOwnerProps }
+    /** Deployment-owned media connections; the original provider editors remain independent. */
+    'settings.models.packages': { kind: 'single'; scope: 'root'; owner: { readOnly: boolean; onBusyChange: (busy: boolean) => void } }
   }
 }
 

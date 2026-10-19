@@ -1,4 +1,4 @@
-/** Cold V2 restoration mounts the shipped PTC preset and publishes only the current successor. */
+/** Cold V2 restoration uses Standard capabilities while preserving historical preset records. */
 
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -17,7 +17,7 @@ const childFixturePath = fileURLToPath(new URL('../../../snapshots/web/preset-mi
 const fixturePath = fileURLToPath(new URL('../../../snapshots/web/preset-migration/session.v2.jsonl', import.meta.url))
 
 describe.skipIf(webSnapshotMode() === 'record')('historical preset restoration through the Web Host', () => {
-  it.each([false, true])('resumes code as PTC (selection events=%s)', async (withSelections) => {
+  it.each([false, true])('resumes code through Standard without rewriting history (selection events=%s)', async (withSelections) => {
     const scaffold = await launchWebScaffold()
     try {
       const id = SessionId('preset-migration')
@@ -71,7 +71,9 @@ describe.skipIf(webSnapshotMode() === 'record')('historical preset restoration t
 
       const resolved = await scaffold.ctx.sessionController.resolveAgent(id)
       if ('error' in resolved) throw resolved.error
-      expect(scaffold.ctx.agentPresets.composedPreset(resolved.agent.ctx)).toBe('ptc')
+      expect(scaffold.ctx.agentPresets.composedPreset(resolved.agent.ctx)).toBe('standard')
+      const assembly = await scaffold.ctx.systemPrompt.assemble({ scope: resolved.agent })
+      expect(assembly.tools.map(tool => tool.name)).toEqual(expect.arrayContaining(['read', 'run_code']))
       expect(resolved.agent.session.header.agentPreset).toBe('ptc')
       expect(resolved.agent.session.snapshotEvents()
         .filter(event => event.type === 'agent-preset/selected')

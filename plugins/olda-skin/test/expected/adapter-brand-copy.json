@@ -1,0 +1,106 @@
+{
+  "@local/dsh-case-center": {
+    "zh": {
+      "defaultAgent": "跟随 OLDA AI 默认预设"
+    },
+    "en": {
+      "defaultAgent": "Use the OLDA AI default"
+    }
+  },
+  "@local/dsh-global-instructions": {
+    "zh": {
+      "unavailable": "当前无法读取设置，请重新连接本机 OLDA AI 后再试。"
+    },
+    "en": {
+      "unavailable": "Settings are unavailable. Reconnect to your local OLDA AI and try again."
+    }
+  },
+  "@local/dsh-project-center": {
+    "zh": {
+      "为项目选择已经接入 OLDA AI 的外部服务": "为项目选择已经接入 OLDA AI 的外部服务"
+    },
+    "en": {
+      "为项目选择已经接入 OLDA AI 的外部服务": "为项目选择已经接入 OLDA AI 的外部服务"
+    }
+  },
+  "@local/dsh-prompt-optimizer": {
+    "zh": {
+      "MISSING_CREDENTIAL": "模型缺少凭据，请在 OLDA AI 中完成配置。"
+    },
+    "en": {
+      "MISSING_CREDENTIAL": "Configure the model credentials in OLDA AI."
+    }
+  },
+  "@local/dsh-skill-manager": {
+    "zh": {
+      "projectEmpty": "请先在 OLDA AI 中添加或打开一个项目。"
+    },
+    "en": {
+      "projectEmpty": "Add or open a project in OLDA AI first."
+    }
+  },
+  "@oldaai/dsh-content-studio": {
+    "zh": {
+      "panel": "OLDA AI 内容工作室"
+    },
+    "en": {
+      "panel": "OLDA AI Content Studio"
+    }
+  },
+  "@orld/dsh-agent-team": {
+    "zh": {
+      "noWorkspace": "请先在 OLDA AI 中创建工作空间。",
+      "teamSection": "团队与自动化",
+      "manualSetup": "手动配置",
+      "setupSteps": "创建流程",
+      "defineRole": "定义角色",
+      "configureAbilities": "配置能力",
+      "startWorking": "开始协作"
+    },
+    "en": {
+      "noWorkspace": "Create a workspace in OLDA AI first.",
+      "teamSection": "Team & automation",
+      "manualSetup": "Configure manually",
+      "setupSteps": "Setup steps",
+      "defineRole": "Define a role",
+      "configureAbilities": "Configure abilities",
+      "startWorking": "Start collaborating"
+    }
+  },
+  "@orld/dsh-automation": {
+    "zh": {
+      "localOnly": "OLDA AI 宿主运行时执行",
+      "examplesTitle": "从常见电商任务开始",
+      "examplesHint": "选择示例，配置后启用",
+      "adsTitle": "广告日报",
+      "stockTitle": "库存提醒",
+      "listingTitle": "Listing 巡检"
+    },
+    "en": {
+      "localOnly": "Runs while the OLDA AI host is open",
+      "examplesTitle": "Start with an ecommerce task",
+      "examplesHint": "Choose an example, then configure and enable it",
+      "adsTitle": "Advertising report",
+      "stockTitle": "Inventory alerts",
+      "listingTitle": "Listing review"
+    }
+  },
+  "@orld/dsh-mcp-manager": {
+    "zh": {
+      "secretHint": "仅保存到 OLDA AI 凭证服务。填写的请求头或环境变量会替换原有整组值。"
+    },
+    "en": {
+      "secretHint": "Stored in the OLDA AI credential service. Supplied values replace the complete header or environment map."
+    }
+  },
+  "@local/dsh-amazon-ads-workbench": {
+    "zh": {
+      "DSH流水": "OLDA AI流水",
+      "OLDA AI / Amazon Ads": "OLDA AI / Amazon Ads"
+    },
+    "en": {
+      "DSH流水": "OLDA AI operation",
+      "OLDA AI / Amazon Ads": "OLDA AI / Amazon Ads"
+    }
+  }
+}

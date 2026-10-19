@@ -90,9 +90,9 @@ test('a matching correlation identity cannot hide conflicting changes', () => {
   const rows = mergeLogs([local('l1', { correlationId: 'op1' }), remote('r1', { correlationId: 'op1', after: 110 })]);
   assert.equal(rows.length, 2); assert.ok(rows.every(row => row.linkStatus === 'conflict'));
 });
-test('AI context records actual entity, date and sample-data provenance', () => {
+test('AI context records actual entity, date and sample-data source', () => {
   const result = buildAiContext({ data, scope, view: 'keywords', range: { start: '2026-10-06', end: '2026-10-12' }, mode: 'demo' });
-  assert.equal(result.scope.adGroupId, 'g1'); assert.equal(result.rows.length, 3); assert.equal(result.provenance.mode, 'demo');
+  assert.equal(result.scope.adGroupId, 'g1'); assert.equal(result.rows.length, 3); assert.equal(result.dataSource.mode, 'demo');
   assert.equal(result.range.end, '2026-10-12');
 });
 test('campaign negatives exclude group negatives while a group leaf returns its own negatives', () => {

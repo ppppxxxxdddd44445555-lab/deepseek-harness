@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.4/content-studio-volcengine-models/guide.md
+/:
+  en: 354fb46841854f0b
+  zh: 6ad3a6ac4c30e098
+/content-studio-volcengine-models:
+  en: de0053f798100d3b
+  zh: 93a31b5750b9218f
+/content-studio-volcengine-models/change:
+  en: 61d72f38faed802b
+  zh: c77b066d5237bc9d
+/content-studio-volcengine-models/migration:
+  en: 0405b0b045243acd
+  zh: b6df37bea6d324b3

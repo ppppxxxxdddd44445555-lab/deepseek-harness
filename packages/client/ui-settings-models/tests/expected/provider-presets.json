@@ -1,0 +1,19 @@
+{
+  "rows": [
+    {
+      "provider": "moonshotai-cn",
+      "text": "KimiNot configuredConfigure"
+    },
+    {
+      "provider": "minimax-cn",
+      "text": "MiniMaxNot configuredConfigure"
+    }
+  ],
+  "expanded": {
+    "keyRequired": true,
+    "keyValue": "",
+    "keyLink": "Get API key",
+    "submit": "Test and save",
+    "submitDisabled": true
+  }
+}

@@ -81,11 +81,11 @@ describe('PermissionSelect', () => {
 
     fireEvent.click(trigger())
     expect(screen.getAllByRole('menuitem').map(item => item.textContent))
-      .toEqual(['仅可查看', '工作区内修改', '完全权限', '自动审查EXP'])
-    fireEvent.click(screen.getByRole('menuitem', { name: '工作区内修改' }))
+      .toEqual(['请求批准', '完全权限', '自动审查EXP'])
+    fireEvent.click(screen.getByRole('menuitem', { name: '请求批准' }))
 
     expect(select).toHaveBeenCalledExactlyOnceWith('workspace-write')
-    expect(trigger().textContent).toBe('工作区内修改')
+    expect(trigger().textContent).toBe('请求批准')
     expect(trigger().disabled).toBe(true)
     submitted.resolve(true)
     await act(async () => { await submitted.promise })
@@ -114,7 +114,7 @@ describe('PermissionSelect', () => {
   it('closes an open menu on an outside pointer', () => {
     setup()
     fireEvent.click(trigger())
-    expect(screen.getAllByRole('menuitem')).toHaveLength(4)
+    expect(screen.getAllByRole('menuitem')).toHaveLength(3)
     fireEvent.pointerDown(document.body)
     expect(screen.queryByRole('menuitem')).toBeNull()
   })
@@ -231,11 +231,11 @@ describe('PermissionSelect', () => {
     expect(trigger().querySelectorAll('svg')).toHaveLength(1)
 
     fireEvent.click(trigger())
-    fireEvent.click(screen.getByRole('menuitem', { name: '工作区内修改' }))
-    expect(trigger().textContent).toBe('工作区内修改')
+    fireEvent.click(screen.getByRole('menuitem', { name: '请求批准' }))
+    expect(trigger().textContent).toBe('请求批准')
     await act(async () => {})
     expect(trigger().textContent).toBe('Custom')
     act(() => { selection.set({ value: { currentValue: 'workspace-write' } }) })
-    expect(trigger().textContent).toBe('工作区内修改')
+    expect(trigger().textContent).toBe('请求批准')
   })
 })

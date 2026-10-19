@@ -12,6 +12,10 @@ interface Capture {
   body: { resourceLogs: { resource: unknown; scopeLogs: { logRecords: Record<string, unknown>[] }[] }[] }
 }
 const cleanup: (() => Promise<void>)[] = []
+
+it('requires a deployment-owned collector instead of selecting a default', () => {
+  expect(() => Config({ serviceName: 'olda', serviceVersion: 'test' })).toThrow()
+})
 afterEach(async () => {
   try {
     for (const dispose of cleanup.splice(0).reverse()) await dispose()

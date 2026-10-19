@@ -1,0 +1,11 @@
+{
+  "kind": "video.render",
+  "model": "doubao-seedance-2-5-260628",
+  "provider": "seedance",
+  "video": {
+    "duration": 12,
+    "ratio": "9:16",
+    "resolution": "1080p",
+    "language": "中文"
+  }
+}

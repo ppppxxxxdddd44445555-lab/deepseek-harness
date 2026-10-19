@@ -1,0 +1,83 @@
+/* Existing business layouts keep their dimensions, order and responsive rules. */
+body[data-olda-appearance="active"] :is(.la-workspace, .la-hub, .la-resource-bar, .la-result) {
+  --la-bg: var(--dsw-alias-bg-base);
+  --la-panel: var(--dsw-alias-bg-layer-1);
+  --la-raised: var(--dsw-alias-bg-module-platform);
+  --la-line: var(--dsw-alias-border-l2);
+  --la-ink: var(--dsw-alias-label-primary);
+  --la-muted: var(--dsw-alias-label-secondary);
+  --la-subtle: var(--dsw-alias-label-tertiary);
+  font-family: var(--dsw-font-family);
+}
+
+body[data-olda-appearance="active"] :is(.la-workspace, .la-hub, .la-resource-bar, .la-result) .la-button {
+  border-radius: var(--dsw-radius-sm);
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] :is(.la-workspace, .la-hub, .la-result) .la-button.la-primary {
+  border-color: var(--dsw-alias-button-primary-fill);
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-inverted);
+}
+
+body[data-olda-appearance="active"] .la-workspace :is(.la-tabs > button[aria-selected="true"], .la-pills > button[aria-pressed="true"]) {
+  color: var(--dsw-alias-brand-primary);
+  border-color: var(--dsw-alias-brand-primary);
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .la-workspace :is(.la-cat-tabs > button[aria-selected="true"], .la-mode-toggle > button[aria-pressed="true"], .la-mobile-tabs > button[aria-pressed="true"]) {
+  background: var(--dsw-alias-bg-multi-select);
+  color: var(--dsw-alias-brand-primary);
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .la-workspace :is(.la-pills > button[aria-pressed="true"], .la-product.la-chosen) {
+  border-color: var(--dsw-alias-brand-primary);
+}
+
+body[data-olda-appearance="active"] :is(.la-workspace, .la-hub, .la-resource-bar, .la-result) :is(button, input, textarea, select, a):focus-visible {
+  outline-color: var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+}
+
+/* Ads chart/type/status tokens stay owned by the workbench. */
+body[data-olda-appearance="active"] .ads-wb {
+  --ads-bg: var(--dsw-alias-bg-layer-1);
+  --ads-fg: var(--dsw-alias-label-primary);
+  --ads-muted: var(--dsw-alias-label-secondary);
+  --ads-line: var(--dsw-alias-border-l2);
+  --ads-surface: var(--dsw-alias-bg-base);
+  font-family: var(--dsw-font-family);
+}
+
+body[data-olda-appearance="active"] .ads-wb :is(h1, h2, h3, strong, b, .ads-budget-amount, .ads-nav button[aria-current="page"], .ads-tree-link[data-kind="type"], .ads-distribution dd, .ads-studio-overview > div > span, .ads-studio-library > summary > div, .ads-studio-step-tabs > button[aria-selected="true"]) {
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .ads-wb :is(.ads-metrics, .ads-panel, .ads-evidence) {
+  border-color: var(--ads-line);
+  border-radius: var(--dsw-radius-sm);
+  box-shadow: none;
+}
+
+body[data-olda-appearance="active"] .ads-wb :is(.ads-top, .ads-nav, .ads-tree, .ads-tree-tail, .ads-ai) {
+  background: var(--dsw-alias-bg-base);
+}
+
+body[data-olda-appearance="active"] .ads-wb :is(.ads-tools > button, .ads-tools > select, .ads-toolbar > button, .ads-toolbar > input, .ads-toolbar > select, .ads-modal-foot > button, .ads-field > input, .ads-field > select, .ads-field > textarea, .ads-ai-footer > textarea) {
+  border-radius: var(--dsw-radius-sm);
+}
+
+body[data-olda-appearance="active"] .ads-wb :is(.ads-nav button[aria-current="page"], .ads-studio-step-tabs > button[aria-selected="true"]) {
+  color: var(--dsw-alias-brand-primary);
+  border-bottom-color: var(--dsw-alias-brand-primary);
+}
+
+body[data-olda-appearance="active"] .ads-wb .ads-primary {
+  background: var(--dsw-alias-button-primary-fill);
+  border-color: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-inverted);
+  font-weight: 500;
+  box-shadow: none;
+}

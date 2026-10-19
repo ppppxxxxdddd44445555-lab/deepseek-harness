@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/erp/ui/README.md
+/:
+  en: b65f4b7f5531dee3
+  zh: 1f3a2a39e22c280d
+/olda-ai-erp-interface:
+  en: 4a730c59de592549
+  zh: 84addd97c6a456a6
+/olda-ai-erp-interface/interface:
+  en: 73585d2bd27767c3
+  zh: 19a99cdc6c877c5f
+/olda-ai-erp-interface/build-and-install:
+  en: 3225e3b21e93b6c0
+  zh: 0e08b5577be741b1
+/olda-ai-erp-interface/verification-and-rollback:
+  en: 6d53fad6201f6c46
+  zh: de270aae1d6e7e27

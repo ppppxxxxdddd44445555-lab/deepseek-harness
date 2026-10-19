@@ -1,8 +1,8 @@
 {
   "name": "@local/dsh-selection-agent",
-  "version": "1.1.4",
+  "version": "1.1.8",
   "private": true,
-  "description": "DSH 选品工作台：候选库、选品方法、多级类目与原生对话草稿",
+  "description": "候选产品、选品方法与美国类目筛选，生成对话草稿。",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -20,7 +20,7 @@
     "build-info.json",
     "src",
     "vendor",
-    "test/*.test.mjs",
+    "test",
     "locale",
     "icon.svg",
     "cordis.patch.yml",
@@ -61,5 +61,9 @@
         "@deepseek-ai/dsh-client-ui-layout"
       ]
     }
+  },
+  "meta": {
+    "title": "选品工作台",
+    "description": "候选产品、选品方法与美国类目筛选，生成对话草稿。"
   }
 }

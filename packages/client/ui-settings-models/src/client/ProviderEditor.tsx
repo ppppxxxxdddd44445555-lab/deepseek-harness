@@ -42,6 +42,7 @@ import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { en } from './locales.ts'
 import { ApiKeyInput } from './ApiKeyInput.tsx'
 import styles from './ModelsSection.module.css'
+import type { ModelProviderPreset, PresetProfile } from '../provider-presets.ts'
 
 /** Per-adapter-family curated field sets (unknown namespaces get the hint alone). */
 type EditorLayout = 'deepseek' | 'pi-ai' | 'unknown'
@@ -56,6 +57,10 @@ export interface ProviderEditorProps {
   displayName: string
   /** Hide the title row (the add card renders its own provider select). */
   hideTitle?: boolean
+  /** Non-secret defaults for a route that has not been configured yet. */
+  initialProfile?: PresetProfile | undefined
+  /** Template links, regional endpoints and endpoint verification. */
+  preset?: ModelProviderPreset
   /**
    * Whether the adapter reports this route as hand-declared — absent from its
    * installed catalog. Such a route carries its own wire protocol, chosen when
@@ -178,7 +183,9 @@ function refFor(
  */
 export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const { namespace, schema, settingsPath, operations, t } = props
-  const [draft, setDraft] = useState<Record<string, unknown>>(() => draftAt(schema, namespace, settingsPath))
+  const [draft, setDraft] = useState<Record<string, unknown>>(() => ({
+    ...props.initialProfile, ...draftAt(schema, namespace, settingsPath),
+  }))
   const [keyDraft, setKeyDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [listBusy, setListBusy] = useState(false)
@@ -194,7 +201,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const [expectedRevision, setExpectedRevision] = useState(() => namespace.revision)
   const root = useMemo(() => schema.rehydrate(namespace.schema), [namespace.schema, schema])
   const node = useMemo(() => schema.nodeAtPath(root, settingsPath), [root, schema, settingsPath])
-  const fallback = schema.getPath(namespace.value, settingsPath)
+  const fallback = schema.getPath(namespace.value, settingsPath) ?? props.initialProfile
   const disabled = props.readOnly || busy
   const layout = layoutOf(namespace.ns)
   const keyRef = refFor(schema, namespace, settingsPath, props.provider)
@@ -317,6 +324,21 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     setBusy(true)
     setFailure(undefined)
     try {
+      if (props.preset !== undefined && keyValue.length > 0) {
+        const baseURL = probeBaseURL ?? props.preset.profile?.baseURL ?? props.defaultBaseURL
+        const verificationBaseURL = props.preset.settingsNs === 'llm-deepseek'
+          ? baseURL?.replace(/\/anthropic\/?$/, '/v1') ?? props.preset.verificationBaseURL
+          : baseURL
+        const result = await operations.discoverModels('llm-pi-ai', {
+          api: props.preset.verificationBaseURL === undefined ? probeApi ?? props.preset.profile?.api ?? 'openai-completions' : 'openai-completions',
+          ...verificationBaseURL === undefined ? {} : { baseURL: verificationBaseURL },
+          apiKey: keyValue,
+        })
+        if (result.kind === 'refused' || result.models.length === 0) {
+          setFailure(result.kind === 'refused' ? `${t('presetTestFailed')}: ${result.message}` : t('presetNoModels'))
+          return
+        }
+      }
       const failure = await applyOnce()
       if (failure !== undefined) {
         setFailure(failure)
@@ -421,6 +443,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
             <span className={styles['fieldLabel']}>
               {t('keyInput')}
               {authHelp}
+              {props.preset === undefined ? null : <a className={styles['presetKeyLink']} href={props.preset.keyURL} target="_blank" rel="noreferrer">{t('getApiKey')}</a>}
             </span>
             <ApiKeyInput
               t={t}
@@ -437,8 +460,17 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
             {credentialHint === undefined ? null : <p id={`${props.provider}-credential-hint`} className={styles[missingRefs ? 'notice' : detectedRef === undefined ? 'advancedHint' : 'savedNotice']}>{credentialHint}</p>}
             {shownKeyFailure === undefined ? null : <p className={styles['error']}>{t(shownKeyFailure)}</p>}
           </div>}
+        {props.preset === undefined ? null : <p className={styles['advancedHint']}>{t('presetModelsHint')}</p>}
+        {props.preset?.regions === undefined || props.preset.regions.length === 0 ? null : <label className={styles['field']}>
+          <span className={styles['fieldLabel']}>{t('presetRegion')}</span>
+          <select className={`${styles['input']} ${styles['selectInput']}`} value={probeBaseURL ?? ''} disabled={disabled}
+            onChange={(event) => { setField('baseURL', event.target.value) }}>
+            {!props.preset.regions.some(region => region.baseURL === probeBaseURL) ? <option value={probeBaseURL ?? ''}>{t('presetCustomRegion')}</option> : null}
+            {props.preset.regions.map(region => <option key={region.region} value={region.baseURL}>{t(region.region === 'cn' ? 'presetRegionCN' : 'presetRegionInternational')}</option>)}
+          </select>
+        </label>}
         {props.credentialOnly === true ? null : <details className={styles['customized']}>
-          <summary className={styles['customizedSummary']}>{t('customized')}</summary>
+          <summary className={styles['customizedSummary']}>{t(props.preset === undefined ? 'customized' : 'presetAdvanced')}</summary>
           <div className={styles['customizedBody']}>
             {/* The name and the protocol are the create card's two remaining
                 profile fields; a route the adapter ships defaults both from
@@ -572,8 +604,8 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
           || (props.credentialOnly !== true && modelFailure !== undefined)
           || shownKeyFailure !== undefined
           || (props.credentialRequired === true && keyValue.length === 0)}
-        submitLabelKey={props.submitLabelKey ?? 'apply'}
-        submitBusyLabelKey={props.submitBusyLabelKey ?? 'applying'}
+        submitLabelKey={props.submitLabelKey ?? (props.preset !== undefined && (keyValue.length > 0 || props.credentialRequired === true) ? 'testAndSave' : 'apply')}
+        submitBusyLabelKey={props.submitBusyLabelKey ?? (props.preset !== undefined && keyValue.length > 0 ? 'testingAndSaving' : 'applying')}
         {...props.cancelLabelKey === undefined ? {} : { cancelLabelKey: props.cancelLabelKey }}
         onCancel={() => { props.onClose(false) }}
         onSubmit={() => { props.onSubmitCredential?.(); void apply() }}

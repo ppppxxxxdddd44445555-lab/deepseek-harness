@@ -1,21 +1,48 @@
 {
   "name": "@olda/dsh-skin",
-  "version": "1.1.0+dsh.0.2.1-alpha.4",
+  "version": "1.3.0+dsh.0.2.1-alpha.4",
   "private": true,
   "type": "module",
-  "description": "OLDA AI 对话首页、暖白主题和品牌标识",
+  "description": "OLDA AI 旧外观包兼容入口；产品品牌与主题已内置",
   "license": "UNLICENSED",
   "icon": "./icon.svg",
-  "engines": { "node": ">=22.19.0", "dsh": "0.2.1-alpha.4" },
-  "exports": { ".": "./index.js", "./client": "./client.js", "./package.json": "./package.json", "./locale/zh.json": "./locale/zh.json", "./locale/en.json": "./locale/en.json" },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "icon.svg", "locale", "src", "build.mjs", "README.md", "README.zh.md"],
-  "scripts": { "build": "node build.mjs", "test": "node --test test/*.test.mjs" },
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": "0.2.1-alpha.4"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/zh.json": "./locale/zh.json",
+    "./locale/en.json": "./locale/en.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale",
+    "src",
+    "scripts",
+    "build.mjs",
+    "README.md",
+    "README.zh.md",
+    "ads-style-scope"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
   "dsh": {
     "manifestVersion": 1,
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
-      "platform": "web", "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-theme", "@deepseek-ai/dsh-client-locale", "@deepseek-ai/dsh-client-ui-renderer", "@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-conversation"]
+      "platform": "web",
+      "immediately": true,
+      "inject": []
     }
   }
 }

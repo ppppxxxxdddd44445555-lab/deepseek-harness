@@ -1,0 +1,7 @@
+[
+  { "panel": "listing-agent", "label": "新对话" },
+  { "panel": "@local/dsh-selection-agent", "label": "新对话" },
+  { "panel": "market-analysis", "label": "新对话" },
+  { "panel": null, "label": null },
+  { "panel": "oldaai-content-studio", "label": null }
+]

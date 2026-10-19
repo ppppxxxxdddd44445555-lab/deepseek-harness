@@ -471,6 +471,26 @@ describe('UiWorkspaceService', () => {
     expect(b.sessions.fork).not.toHaveBeenCalled()
   })
 
+  it('opens a fresh ordinary conversation from a panel without changing its history ownership', async () => {
+    const b = bench({ workspaces: workspaceState([workspace('one', [sid('ordinary')])]),
+      sessions: sessionState([summary('ordinary')]) })
+    await vi.waitFor(() => { expect(b.sessions.retain).toHaveBeenCalled() })
+    const panel = 'listing' as MainPanelId
+    b.uiWorkspace.registerConversationPanel(panel)
+    let next = 0
+    b.sessions.create.mockImplementation(async () => sid(`new-${++next}`))
+    b.layout.selectPanel(panel)
+    await vi.waitFor(() => { expect(b.layout.panelInfo.getSnapshot().activePanelId).toBe(panel) })
+    b.uiWorkspace.startSession(undefined, { conversation: 'ordinary' })
+    await vi.waitFor(() => { expect(b.sessions.retained.at(-1)?.reference.sessionId).toBe(sid('new-2')) })
+    expect(b.layout.panelInfo.getSnapshot().activePanelId).toBeNull()
+    expect(b.sessions.create).toHaveBeenLastCalledWith({ workspaceId: wid('one') })
+    b.uiWorkspace.openSession(sid('new-1'))
+    expect(b.layout.panelInfo.getSnapshot().activePanelId).toBe(panel)
+    b.uiWorkspace.openSession(sid('new-2'))
+    expect(b.layout.panelInfo.getSnapshot().activePanelId).toBeNull()
+  })
+
   it('ignores a superseded plugin creation and preserves the old chat on failure', async () => {
     const b = bench({ workspaces: workspaceState([workspace('one', [sid('ordinary')])]),
       sessions: sessionState([summary('ordinary')]) })

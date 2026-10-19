@@ -67,7 +67,7 @@
   "analyze": "分析",
   "followCount": "个关注市场",
   "sourceNote": "结论附来源，数据缺口会明确标注。",
-  "localNote": "关注项和任务索引保存在此设备；报告保存在 DSH 会话。",
+  "localNote": "关注项和任务索引保存在此设备；报告保存在 OLDA AI 会话。",
   "submitted": "分析已提交",
   "submittedDescription": "可打开会话查看工具调用、权限请求和分析报告。",
   "viewSession": "查看会话",
@@ -112,7 +112,7 @@
   "prompt": "分析指令",
   "upload": "添加附件",
   "removeAttachment": "移除附件",
-  "attachmentPreviewOnly": "已选中本地附件。当前先预览页面，附件发送将在 DSH 接入后启用。",
+  "attachmentPreviewOnly": "已选中本地附件。当前先预览页面，附件发送将在 OLDA AI 接入后启用。",
   "selectCategory": "选择类目",
   "category": "类目",
   "categoryPlaceholder": "请选择类目",
@@ -216,7 +216,7 @@
   "categoryUpdatedAt": "资料更新",
   "reselectAttachments": "此任务包含附件，请重新选择原文件后重试。",
   "workbench": "市场分析工作台",
-  "nativeWorkspace": "DSH 工作台",
+  "nativeWorkspace": "OLDA AI 工作台",
   "previewWorkspace": "交互预览",
   "workbenchView": "工作台视图",
   "researchChat": "分析对话",
@@ -238,8 +238,8 @@
   "actionsColumn": "操作",
   "totalMarkets": "共 {count} 个关注市场",
   "generateNativeDraft": "生成并填入对话",
-  "nativeGenerated": "指令已填入 DSH 输入框，请检查后发送。",
-  "nativeSessionRequired": "请先在 DSH 中打开会话，再生成分析指令。",
+  "nativeGenerated": "指令已填入 OLDA AI 输入框，请检查后发送。",
+  "nativeSessionRequired": "请先在 OLDA AI 中打开会话，再生成分析指令。",
   "draftRetained": "草稿未写入，原内容已保留。请确认当前会话后重试。",
   "draftChoiceTitle": "已有草稿，请选择写入方式",
   "draftChanged": "打开表单后草稿发生了变化，请确认后写入。",
@@ -284,5 +284,9 @@
   "auditField.query": "研究对象",
   "auditField.brand": "品牌",
   "auditField.seller": "卖家",
-  "auditField.checkTypes": "检测范围"
+  "auditField.checkTypes": "检测范围",
+  "meta": {
+    "title": "市场分析",
+    "description": "Amazon 市场洞察、竞品、评论、合规与关键词分析。"
+  }
 }

@@ -75,6 +75,8 @@ const protectedModules = new Set([
   '@deepseek-ai/cordis-plugin-timer', '@deepseek-ai/dsh-client-connection',
   '@deepseek-ai/dsh-host-frontend-static', '@deepseek-ai/dsh-tools',
   '@deepseek-ai/dsh-hmr',
+  '@deepseek-ai/dsh-client-ui-brand-official', '@deepseek-ai/dsh-client-ui-theme',
+  '@deepseek-ai/dsh-client-ui-sidebar',
 ])
 
 /** The profile files an installation writes and a failed or cancelled one restores. */

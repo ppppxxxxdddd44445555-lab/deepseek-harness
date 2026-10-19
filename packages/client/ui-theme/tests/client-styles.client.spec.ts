@@ -23,13 +23,23 @@ describe('ui-theme client styles', () => {
       `${PLUGIN_ID}/base.css`,
       `${PLUGIN_ID}/corner-shape.css`,
       `${PLUGIN_ID}/design-platform.css`,
+      `${PLUGIN_ID}/wordmark.css`,
       `${PLUGIN_ID}/focus.css`,
       `${PLUGIN_ID}/onboarding.css`,
       `${PLUGIN_ID}/scrollbar.css`,
       `${PLUGIN_ID}/gradient-shadow-text.css`,
       `${PLUGIN_ID}/shiki.css`,
+      `${PLUGIN_ID}/product/legacy-pages.css`,
+      `${PLUGIN_ID}/product/business.css`,
+      `${PLUGIN_ID}/product/coordination.css`,
+      `${PLUGIN_ID}/product/settings.css`,
+      `${PLUGIN_ID}/product/products.css`,
+      `${PLUGIN_ID}/product/banners.css`,
+      `${PLUGIN_ID}/dropdowns.css`,
     ])
+    expect(document.body.getAttribute('data-olda-appearance')).toBe('active')
     await fiber.dispose()
+    expect(document.body.hasAttribute('data-olda-appearance')).toBe(false)
     expect(document.head.querySelectorAll(`style[data-plugin="${PLUGIN_ID}"]`)).toHaveLength(0)
   })
 })

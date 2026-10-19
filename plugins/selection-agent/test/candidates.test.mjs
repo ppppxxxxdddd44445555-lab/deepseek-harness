@@ -30,13 +30,13 @@ function harness(factory, rpc, initialProps = { workspaceId: 'ws-a', sessionId: 
 const entry = (id, overrides = {}) => ({ id, title: id, platform: 'Amazon', site: '美国', currency: 'USD', status: '待评估', source: '手动添加', addedAt: '2026-10-15T01:00:00Z', price: null, keywords: [], custom: {}, ...overrides });
 const snap = candidates => ({ candidates, preferences: {}, library: { connected: false }, revision: 1 });
 
-test('loads real empty state and keeps library import disabled without seeding examples', async () => {
+test('loads real empty state and identifies unavailable library transfer without an import action', async () => {
   const { createCandidatesPanel } = await load(); const calls = [];
   const ui = harness(createCandidatesPanel, async (action, args) => { calls.push([action, args]); return snap([]); });
   await ui.flush();
   assert.match(ui.text(), /还没有候选产品/);
-  assert.match(ui.text(), /产品库未连接/);
-  assert.equal(ui.get('data-action', 'import').props.disabled, true);
+  assert.match(ui.text(), /候选商品独立暂存，入库功能暂未接入/);
+  assert.equal(ui.get('data-action', 'import'), undefined);
   assert.deepEqual(calls, [['snapshot', { workspaceId: 'ws-a', sessionId: 'session-a' }]]);
 });
 

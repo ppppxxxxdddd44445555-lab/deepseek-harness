@@ -11,6 +11,8 @@ import { readPluginMeta } from '../packages/boot/app-boot/src/package-meta.ts'
 import { OPTIONAL_BUNDLES, PROFILE_TEMPLATES, bundlePatchPaths, composeEntries, initProfile, readProfileManifest } from '../packages/boot/app-boot/src/profile.ts'
 import type { DshBundleManifest } from '../packages/util/package-manifest/src/types.ts'
 import { createPluginProfile } from '../apps/desktop/src/project-manager.ts'
+import { Config as ModelsConfig } from '../packages/client/ui-settings-models/src/onboarding-config.ts'
+import { resolveProfiles } from '../packages/llm/llm-pi-ai/src/config.ts'
 
 const root = resolve(import.meta.dirname, '..')
 
@@ -37,6 +39,18 @@ const lightweight = [
   '@deepseek-ai/dsh-experimental-badge-skill-bundle',
   '@deepseek-ai/dsh-experimental-session-titles-bundle',
 ]
+
+it('offers four dormant provider presets with serviceable native and Qwen model profiles', async () => {
+  const entries = composeEntries([bundle('@deepseek-ai/dsh-web-app').patches])
+  const configured = ModelsConfig(entries.find(row => row.id === 'ui-settings-models')?.config ?? {})
+  expect(configured.providerPresets.map(preset => preset.provider)).toEqual(['deepseek-official', 'moonshotai-cn', 'qwen-cn', 'minimax-cn'])
+  const providers = Object.fromEntries(configured.providerPresets.filter(preset => preset.settingsNs === 'llm-pi-ai')
+    .map(preset => [preset.provider, preset.profile ?? {}]))
+  const resolved = resolveProfiles(providers, 'strict')
+  expect([...resolved.keys()]).toEqual(['moonshotai-cn', 'qwen-cn', 'minimax-cn'])
+  const models = await resolved.get('qwen-cn')?.piProvider?.getModels()
+  expect(models?.map(model => model.id)).toEqual(['qwen3.8-flash', 'qwen3.8-max'])
+})
 
 function presetRows(entries: EntryOptions[], id: string): EntryOptions[] {
   const preset = entries.find(entry => entry.id === id)
@@ -156,7 +170,7 @@ describe('optional bundles', () => {
       const warnings: string[] = []
       const composed = composeEntries([...shipped, ...selected], warning => warnings.push(warning))
       expect(warnings).toEqual([])
-      for (const id of ['preset-standard', 'preset-cordis', 'preset-ptc', 'preset-minimal']) {
+      for (const id of ['preset-standard']) {
         expect(presetRows(composed, id)).toEqual(presetRows(baseline, id))
       }
       const ids = flattenRows(composed).map(row => row.id)
@@ -216,7 +230,7 @@ describe('optional bundles', () => {
       walk((row.config as { plugins: PresetRow[] }).plugins)
       return flat
     }
-    for (const id of ['preset-standard', 'preset-cordis', 'preset-ptc']) {
+    for (const id of ['preset-standard']) {
       const plugins = presetPlugins(id)
       for (const plugin of [
         { id: 'time-context', name: '@deepseek-ai/dsh-time-context' },
@@ -227,14 +241,18 @@ describe('optional bundles', () => {
         expect(matches[0]?.disabled).not.toBe(true)
       }
     }
-    for (const id of ['preset-standard', 'preset-cordis', 'preset-ptc']) {
+    for (const id of ['preset-standard']) {
       for (const rowId of ['tool-subagent', 'tool-subagent-fork']) {
         expect(presetPlugins(id).find(plugin => plugin.id === rowId)?.config).not.toHaveProperty('toolFilter')
       }
     }
-    // `minimal` declares neither, so it composes no clock reading and no reminder tool.
-    expect(presetPlugins('preset-minimal').some(row => row.name === '@deepseek-ai/dsh-time-context'
-      || row.name === '@deepseek-ai/dsh-tool-schedule')).toBe(false)
+    expect(composed.filter(row => row.name === '@deepseek-ai/dsh-agent-preset').map(row => row.id)).toEqual(['preset-standard'])
+    expect(presetPlugins('preset-standard').find(row => row.id === 'tool-presentation')?.config).toEqual({ mode: 'hybrid' })
+    expect(composed.find(row => row.id === 'ui-agent-preset')?.config).toEqual({ showControls: false })
+    const legacy = composeEntries([...shipped, loadOverlayPatches('test', resolve(root, 'apps/web/tests/fixtures/legacy-agent-presets.patch.yml'))])
+    expect(legacy.filter(row => row.name === '@deepseek-ai/dsh-agent-preset').map(row => row.id).sort())
+      .toEqual(['preset-cordis', 'preset-minimal', 'preset-ptc', 'preset-standard'])
+    expect(legacy.find(row => row.id === 'ui-agent-preset')?.config).toEqual({ showControls: true })
   })
 
   it.each(OPTIONAL_BUNDLES)('%s resolves a title, description, and icon in both shipped languages', (name) => {

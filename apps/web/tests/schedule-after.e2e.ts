@@ -907,14 +907,13 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
         .toHaveLength(1)
     }
     expect(shipped.some(entry => entry.id === 'time-context')).toBe(false)
-    // Each preset that offers reminders declares the clock and the tool package
-    // in its own scope and ships them enabled; `minimal` declares neither.
+    // Standard owns its clock and reminder tools in the preset scope.
     const presetPlugins = (id: string): Array<{ id?: string; name?: string; disabled?: boolean }> => {
       const row = shipped.find(entry => entry.id === id)
       if (row === undefined) throw new Error(`missing shipped preset row ${id}`)
       return (row.config as { plugins: Array<{ id?: string; name?: string; disabled?: boolean }> }).plugins
     }
-    for (const id of ['preset-standard', 'preset-ptc', 'preset-cordis']) {
+    for (const id of ['preset-standard']) {
       const plugins = presetPlugins(id)
       expect(plugins.filter(row => row.id === 'time-context'
         && row.name === '@deepseek-ai/dsh-time-context')).toHaveLength(1)
@@ -926,8 +925,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
         expect(matches[0]?.disabled).not.toBe(true)
       }
     }
-    expect(presetPlugins('preset-minimal').some(row => row.name === '@deepseek-ai/dsh-time-context'
-      || row.name === '@deepseek-ai/dsh-tool-schedule')).toBe(false)
+    expect(shipped.some(row => row.id === 'preset-minimal')).toBe(false)
 
     await page.getByRole('button', { name: 'Automation tasks', exact: true }).click()
     const manager = page.getByTestId('task-manager-page')

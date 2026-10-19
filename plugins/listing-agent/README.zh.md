@@ -4,9 +4,9 @@
 
 每个插件使用独立的原生会话。侧栏统一显示普通聊天标题，点击历史记录会恢复所属插件；新建聊天保留当前插件。归属保存在当前浏览器，之前无归属的聊天仍为普通对话。
 
-面向 DeepSeek Harness **0.2.1-alpha.4** 的本地插件，包名 `@local/dsh-listing-agent`，版本 `0.2.5`。
+面向 DeepSeek Harness **0.2.1-alpha.4** 的本地插件，包名 `@local/dsh-listing-agent`，版本 `0.2.9`。
 
-把本项目 HTML 原型迁移为 DSH 原生会话工作台：左侧标题区与底部创作区（四大分类标签、场景按钮、连为一体的场景引导卡与原生输入框，输入框下方为工具箱条），右侧商品资料卡片，生成结果在聊天中提供编辑卡。保留全案撰写、专项优化、合规检查、AI 导购共 11 个场景，按四大分类导航，每个场景提供与原型对齐的引导表单。沿用宿主深浅色主题；原型的热卖榜、提示词库、词库、技能开关与商品收藏未纳入，工具箱条只保留商品库与偏好两个可用入口。
+DSH 原生会话工作台按 3:2 分配创作区与商品库。空白会话保留顶部标题，创作区整块向下对齐：四大分类、场景按钮、连为一体的引导卡、原生输入框及商品库／偏好／语言工具条整体移动，使工具条靠近右侧商品库面板底边。Listing 页面隐藏通用的团队、自动化和技能快捷入口，普通聊天仍保留这些入口；已有对话保留原生滚动和输入布局。内容宽度不超过 800 px 时，通过页签切换创作对话与商品资料。商品搜索始终可见，商品库失败时提供重试和可展开的错误详情，同时保留已有商品。全案撰写、专项优化、合规检查、AI 导购共 11 个场景分别提供引导表单，生成结果在聊天中提供编辑卡。沿用宿主深浅色主题；原型的热卖榜、提示词库、词库、技能开关与商品收藏未纳入，工具箱条只保留商品库与偏好两个可用入口。
 
 ## 安装
 
@@ -22,14 +22,14 @@ E:\deepseek-harness\plugins\listing-agent
 
 ```powershell
 $listingDshCli = 'C:\Users\80412\AppData\Local\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd'
-& $listingDshCli plugin --profile desktop add 'E:\deepseek-harness\plugins\local-dsh-listing-agent-0.2.5.tgz'
+& $listingDshCli plugin --profile desktop add 'E:\deepseek-harness\plugins\local-dsh-listing-agent-0.2.9.tgz'
 & $listingDshCli plugin --profile desktop list --depth 0
 ```
 
 macOS / Linux：
 
 ```sh
-dsh plugin --profile desktop add '/absolute/path/local-dsh-listing-agent-0.2.5.tgz'
+dsh plugin --profile desktop add '/absolute/path/local-dsh-listing-agent-0.2.9.tgz'
 dsh plugin --profile desktop list --depth 0
 ```
 

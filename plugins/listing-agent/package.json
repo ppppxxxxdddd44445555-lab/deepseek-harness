@@ -1,8 +1,8 @@
 {
   "name": "@local/dsh-listing-agent",
-  "version": "0.2.5",
+  "version": "0.2.9",
   "private": true,
-  "description": "原生 DSH 会话中的 Listing 编写、诊断、合规检查和导购问答工作台。",
+  "description": "在 OLDA AI 对话中编写、优化与检查商品文案。",
   "type": "module",
   "license": "UNLICENSED",
   "engines": {
@@ -12,7 +12,9 @@
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/zh.json": "./locale/zh.json",
+    "./locale/en.json": "./locale/en.json"
   },
   "files": [
     "index.js",
@@ -45,8 +47,8 @@
   },
   "icon": "./icon.svg",
   "meta": {
-    "title": "Listing 编写 Agent",
-    "description": "在原生聊天中编写与优化商品文案，支持商品资料、可编辑结果、版本保存和导出。"
+    "title": "Listing 创作",
+    "description": "在 OLDA AI 对话中编写、优化与检查商品文案。"
   },
   "dsh": {
     "manifestVersion": 1,

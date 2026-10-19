@@ -46,7 +46,7 @@ export type InputBarProps = ComposerBarProps
 export const InputBar = memo(function InputBar({
   useSession, useInput, inputActions, keyboard, addFiles, removeAttachment, resolveDraftAttachments,
   retryFileUpload,
-  toggleCommandMenu, stop, t,
+  openReferenceMenu, stop, t,
   renderSlot, useBusyEnter, useFileUploads, useNotices, useLexicon, useMenuLauncher, useStopShortcut,
   useProjection, sessionId, variant, disabled: inert = false, blocked,
   workspacePickerOpen = false, onRequestWorkspace,
@@ -291,15 +291,22 @@ export const InputBar = memo(function InputBar({
     if (document.activeElement !== editor.getRootElement()) focusDraftEditor(editor, revealSelection)
   }
 
-  const onToggleCommandMenu = (): void => {
+  const onReferenceFiles = (): void => {
     if (keyboard === undefined) return
     // The menu is a combobox over the editor, so the keyboard has to be there
     // before the launcher opens it: activating the button from the keyboard
     // leaves focus on the button, and restoring it afterwards would re-track an
     // empty draft and close the menu again.
     if (editor !== null) focusDraftEditor(editor, revealSelection)
-    toggleCommandMenu?.(keyboard.caretSpan())
+    openReferenceMenu?.(keyboard.caretSpan())
   }
+
+  const fileButton = <Tooltip label={t('input.add')} side="top" delayMs={500}>
+    <button type="button" className={css.add} aria-label={t('input.add')}
+      disabled={!canAcceptDrop || subagent !== null} onMouseDown={keepFocus} onClick={() => fileInputRef.current?.click()}>
+      <IconPlusOutlineMedium size={14} />
+    </button>
+  </Tooltip>
 
   // The no-session Workspace trigger: the resident editable div acts as the
   // picker trigger for keyboard users (no editor is bound in this state).
@@ -403,7 +410,7 @@ export const InputBar = memo(function InputBar({
         {sessionId !== undefined && (
           <div className={css.overlayAnchor} data-composer-overlay>{renderSlot('conversation.input.overlay', {})}</div>
         )}
-        {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
+        {variant !== 'hero' && accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
         {renderSlot('conversation.input.attachments', {
           attachments,
           canAcceptDrop,
@@ -438,20 +445,12 @@ export const InputBar = memo(function InputBar({
         />
         <div ref={rowRef} className={css.row}>
           <div className={css.tools} hidden={activity}>
-            <Tooltip label={t('input.commands')} side="top" delayMs={500}>
-              <button
-                type="button"
-                className={css.add}
-                aria-label={t('input.commands')}
-                aria-haspopup="listbox"
-                aria-expanded={commandMenuOpen}
-                disabled={locked || toggleCommandMenu === undefined}
-                onMouseDown={keepFocus}
-                onClick={onToggleCommandMenu}
-              >
-                <IconPlusOutlineMedium size={14} />
-              </button>
-            </Tooltip>
+            {sessionId === undefined ? fileButton : renderSlot('conversation.input.add', {
+              locked: locked || machineBusy,
+              canPickFiles: canAcceptDrop && subagent === null,
+              onPickFiles: () => { if (canAcceptDrop && subagent === null) fileInputRef.current?.click() },
+              onReferenceFiles: openReferenceMenu === undefined ? undefined : onReferenceFiles,
+            }, { fallback: fileButton })}
             <input
               ref={fileInputRef}
               type="file"
@@ -461,7 +460,7 @@ export const InputBar = memo(function InputBar({
               onChange={onPickFiles}
             />
             <div className={css.modes}>
-              {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
+              {sessionId === undefined || variant === 'hero' ? null : renderSlot('conversation.input.permission', { locked })}
               {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
             </div>
             {input === undefined || sessionId === undefined
@@ -473,7 +472,7 @@ export const InputBar = memo(function InputBar({
               {input === undefined || sessionId === undefined
                 ? null
                 : renderSlot('conversation.input.right', {})}
-              {sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
+              {sessionId === undefined || variant === 'hero' ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
             </div>
             {input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
               {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
@@ -517,6 +516,15 @@ export const InputBar = memo(function InputBar({
           </div>
         </div>
       </div>
+      {variant === 'hero' && !activity && (
+        <div className={css.heroModel} data-composer-model-row="">
+          <div className={css.heroSettings} data-composer-settings="">
+            {accessory}
+            {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
+          </div>
+          {sessionId === undefined ? null : <div>{renderSlot('conversation.input.model', { locked: modelSeatLocked })}</div>}
+        </div>
+      )}
       <div className={css.dock} data-composer-dock>
         {variant === 'composer' && input !== undefined && sessionId !== undefined
           ? renderSlot('conversation.composer.dock', {})

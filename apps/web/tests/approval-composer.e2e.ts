@@ -16,7 +16,7 @@ import {
   assertFinalWorkspaceSnapshot, assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, recordFixture, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
-import { connectFreshWorkspace, newEnglishPage, saveFailureShot } from './support.ts'
+import { connectFreshWorkspace, newEnglishPage, saveFailureShot, writeComposerDraft } from './support.ts'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/approval-composer', import.meta.url))
 const FIXTURE = join(SNAPSHOT_DIR, 'session.v3.jsonl')
@@ -69,8 +69,8 @@ describe.each(MODE === 'record' ? ['button'] as const : ['button', 'keyboard'] a
     expect(composerCap).toBeGreaterThan(0)
     await input.fill('')
 
-    await page.locator('[aria-label^="Access mode"]').click()
-    await page.getByRole('menuitem', { name: 'Read Only' }).click()
+    await writeComposerDraft(page, input, '/permission read-only')
+    await input.press('Enter')
     await expect.poll(
       () => page.locator('[aria-label="Access mode, current: Read Only"]').count(),
       { timeout: 15_000 },

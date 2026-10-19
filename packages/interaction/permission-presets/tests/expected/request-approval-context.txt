@@ -1,0 +1,1 @@
+Request approval mode: file changes and command execution require approval before their tool bodies run. Reads do not require approval. A grant applies to one call only; nested calls retain their own approval requirements.

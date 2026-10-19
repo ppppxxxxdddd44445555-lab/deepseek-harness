@@ -1,4 +1,8 @@
+import { managementPhrases } from './management-locale.js';
+import { livePhrases } from './live-locale.js';
 const phrases = {
+  ...managementPhrases,
+  ...livePhrases,
   "所选模型或推理等级不可用，请重新选择": "Selected model or reasoning effort is unavailable. Choose again.",
   "模型列表加载失败，请重试": "Model list could not be loaded. Try again.",
   "推理等级加载失败，请重试": "Reasoning options could not be loaded. Try again.",

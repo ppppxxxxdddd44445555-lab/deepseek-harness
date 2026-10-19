@@ -1,0 +1,12 @@
+/* Product names use readable text at the surrounding brand row's size. */
+[data-product-wordmark] {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--dsh-font-family-text-default);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  vertical-align: middle;
+}

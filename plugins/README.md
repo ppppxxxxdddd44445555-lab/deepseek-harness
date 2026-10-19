@@ -9,9 +9,11 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-[installation.json](installation.json) selects 18 plugin archives for DSH `0.2.1-alpha.4`. Original archives remain in this directory; [compatible](compatible/) contains 15 copies with exact runtime and DSH peer declarations. Compatibility declarations live in `package.json`; the Amazon Ads 0.1.11 update adds scoped exports, configurable columns, templates, CSV/ZIP previews and a single top-right AI entry. No version exemptions are granted. Archive documentation describes its original release.
+[installation.json](installation.json) selects 19 plugin archives for DSH `0.2.1-alpha.4`. Original archives and [compatibility copies](compatible/) remain available for rollback. The catalog’s frontend overlays are built from pinned archives by the [appearance sources](olda-skin/README.md), retaining Host code and configuration. Compatibility declarations live in `package.json`; no version exemptions are granted. Archive documentation describes its original release.
 
-The [OLDA AI homepage skin](olda-skin/README.md) supplies the warm conversation home and brand artwork. Run [build.ps1](build.ps1) to build this checkout with the OLDA AI browser title.
+[product-metadata.json](product-metadata.json) pins the display-metadata inputs for Prompt Optimizer, Agent Teams and Content Studio. Run `node plugins/scripts/repack-product-metadata.mjs` to rebuild their archives and refresh their catalog entries; [product-metadata-packages.json](product-metadata-packages.json) records hashes and the complete metadata file inventory. Host, Client, configuration, copyright and license file bytes remain unchanged. `node --test plugins/product-metadata.test.mjs` verifies preservation and deterministic output.
+
+OLDA AI branding, the warm conversation home and consistent business-page styling belong to the default application. The [retired appearance bundle](olda-skin/README.md) is an inert compatibility entry. Run [build.ps1](build.ps1) to build the application and maintained plugin frontends.
 
 ## Table of Contents
 
@@ -69,6 +71,6 @@ After `pnpm run build` and installation, run:
 node --test plugins/compatibility.test.mjs
 ```
 
-The check covers the 18 installed versions, archive hashes, bundle selection, compatibility without exemptions, and Host imports using the built runtime's package resolver. It requires the installed local Web profile and does not modify its configuration.
+The check covers the 19 installed versions, archive hashes, bundle selection, compatibility without exemptions, and Host imports using the built runtime's package resolver. It requires the installed local Web profile and does not modify its configuration.
 
 Installation, Host loading and page navigation do not verify model-driven tasks, third-party APIs or every plugin workflow. Configure model credentials and external connectors through the running application. Keep credentials and `.dsh-local` out of Git.

@@ -1,0 +1,33 @@
+/* The independent product library stays optional; these rules do not install it. */
+body[data-olda-appearance="active"] .pl-root {
+  --pl-bg: var(--dsw-alias-bg-base);
+  --pl-fg: var(--dsw-alias-label-primary);
+  --pl-muted: var(--dsw-alias-label-secondary);
+  --pl-line: var(--dsw-alias-border-l2);
+  --pl-accent: var(--dsw-alias-brand-primary);
+  --pl-soft: var(--dsw-alias-bg-multi-select);
+  --pl-subtle: var(--dsw-alias-bg-module-platform);
+  font-family: var(--dsw-font-family);
+}
+
+body[data-olda-appearance="active"] .pl-root :is(h1, h2, h3, b, strong) {
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .pl-root :is(.pl-panel, input, select, textarea) {
+  background: var(--dsw-alias-bg-layer-1);
+  border-color: var(--pl-line);
+}
+
+body[data-olda-appearance="active"] .pl-root .pl-primary {
+  background: var(--dsw-alias-button-primary-fill);
+  border-color: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-inverted);
+}
+
+@media (hover: hover) {
+  body[data-olda-appearance="active"] .pl-root .pl-primary:hover:not(:disabled) {
+    background: var(--dsw-alias-button-primary-hover);
+    border-color: var(--dsw-alias-button-primary-hover);
+  }
+}

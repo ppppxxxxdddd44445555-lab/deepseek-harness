@@ -1,0 +1,160 @@
+[
+  {
+    "page": "亚马逊广告工作台",
+    "title": "广告工作台",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": [
+      {
+        "label": "收起结构树",
+        "height": 36
+      },
+      {
+        "label": "店铺",
+        "height": 36
+      },
+      {
+        "label": "时间范围",
+        "height": 36
+      },
+      {
+        "label": "刷新",
+        "height": 36
+      },
+      {
+        "label": "广告助理",
+        "height": 36
+      }
+    ]
+  },
+  {
+    "page": "跨境 ERP",
+    "title": "跨境 ERP",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": [
+      {
+        "label": "全局搜索",
+        "height": 36
+      },
+      {
+        "label": "连接与同步",
+        "height": 36
+      }
+    ]
+  },
+  {
+    "page": "Listing 创作",
+    "title": "Listing 创作",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": [
+      {
+        "label": "任务记录",
+        "height": 36
+      },
+      {
+        "label": "返回对话",
+        "height": 36
+      }
+    ]
+  },
+  {
+    "page": "选品工作台",
+    "title": "选品工作台",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": [
+      {
+        "label": "返回对话",
+        "height": 36
+      }
+    ]
+  },
+  {
+    "page": "市场分析",
+    "title": "市场分析助手",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": []
+  },
+  {
+    "page": "内容工作室",
+    "title": "内容工作室",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": []
+  },
+  {
+    "page": "Agent 团队",
+    "title": "Agent 团队",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": [
+      {
+        "label": "工作空间",
+        "height": 36
+      }
+    ]
+  },
+  {
+    "page": "自动化任务",
+    "title": "自动化任务",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": [
+      {
+        "label": "添加自动化",
+        "height": 36
+      }
+    ]
+  },
+  {
+    "page": "项目",
+    "title": "项目",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": [
+      {
+        "label": "新建项目",
+        "height": 36
+      }
+    ]
+  },
+  {
+    "page": "案例中心",
+    "title": "案例中心",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": [
+      {
+        "label": "新建案例",
+        "height": 36
+      }
+    ]
+  },
+  {
+    "page": "技能管理",
+    "title": "技能管理",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": [
+      {
+        "label": "＋ 添加技能",
+        "height": 36
+      }
+    ]
+  },
+  {
+    "page": "连接器",
+    "title": "连接器",
+    "height": 76,
+    "titleSize": "17px",
+    "controls": [
+      {
+        "label": "＋导入 JSON",
+        "height": 36
+      }
+    ]
+  }
+]

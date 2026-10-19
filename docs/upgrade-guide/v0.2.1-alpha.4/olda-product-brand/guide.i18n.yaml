@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.4/olda-product-brand/guide.md
+/:
+  en: 253cd441c138b7aa
+  zh: d930a9c17356fdb3
+/olda-ai-product-branding:
+  en: 114c83625147a07e
+  zh: 33dc8609321e60e1
+/olda-ai-product-branding/change:
+  en: 6fb15cd46cc5732d
+  zh: 87bffa2e92c92087
+/olda-ai-product-branding/migration:
+  en: 5770559989d75274
+  zh: b77f09f4afb9d14b

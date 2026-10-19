@@ -6,6 +6,15 @@ export const FULL_ACCESS_PRESET = 'danger-full-access'
 /** Machine value of the experimental current-session review preset. */
 export const AUTO_REVIEW_PRESET = 'auto'
 
+/**
+ * Hide the legacy read-only choice while preserving its current-state label.
+ * @param value - Permission preset machine value.
+ * @returns Whether the preset appears as a selectable UI option.
+ */
+export function isVisiblePermissionPreset(value: string): boolean {
+  return value !== 'read-only'
+}
+
 /** Locale dictionary key for a built-in permission preset label. */
 export type PermissionPresetLabelKey =
   | 'preset.readOnly'

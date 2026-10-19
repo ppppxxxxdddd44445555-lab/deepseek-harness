@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This plugin targets the E-drive source build, DSH `0.2.1-alpha.4`, using the isolated `.dsh-local` Web profile on port 3211. All advertising records and edits are fictional samples. The native workbench uses DSH React, Slots, theme, RPC, tools, and storage.
+This plugin targets the E-drive source build, DSH `0.2.1-alpha.4`, using the isolated `.dsh-local` Web profile on port 3211. The default empty mode shows no sample stores, campaigns or reports; live mode connects an authorized Amazon Ads SP account, with writes and scheduling disabled by default. The native workbench uses DSH React, Slots, theme, RPC, tools, and storage.
 
 ## Table of Contents
 
@@ -27,7 +27,7 @@ The hierarchy follows SP/SB/SD → campaign status → campaign → ad-group sta
 
 The dashboard, campaigns, keywords, search terms, product diagnosis, budget/strategy, logs, connection, and downloads pages share the selected scope. Ad-group and entity details remain reachable through the hierarchy. The standalone HTML prototype runs offline, marks local AI analysis as a demo, and resets simulated data on reload.
 
-Budget and campaign-status changes require a draft, before/after preview, and explicit user confirmation before simulation. Reconfirming a draft does not execute twice; changed records invalidate old drafts; persistence failure does not expose a successful change. Agent tools can query and draft but cannot confirm or execute.
+Campaign creation, group/product/target management, bulk changes, archival, and inline budget/bid/status edits use previews and user confirmation. Demo changes affect samples; live changes require a server execution plan and a second confirmation. Reconfirming a draft does not execute twice; changed records invalidate old drafts; persistence failure does not expose a successful change. Agent tools can query and draft but cannot confirm or execute.
 
 Merged logs display a correlated DSH/platform change once while retaining both evidence records. Matching shared identity, entity, and values confirm a link; unique time/field candidates remain inferred; conflicts and ambiguity stay separate. Initiating platform and evidence source are distinct. Missing actors remain unknown, and sample platform evidence does not establish Amazon API coverage.
 
@@ -55,7 +55,11 @@ Questions call `llm.prepareCall` directly, with no DSH Session, transcript persi
 
 Runtime dependencies are `zod` and `fflate`; the host supplies React and DSH services. Development uses esbuild, React, and React DOM. Host injection requires `connection`, `storageDomain`, `tools`, `llm`, and `agentDefaultModel`. The bundle adds its own row without replacing other plugins.
 
-`mode: demo` shows samples; `mode: empty` shows unconnected state and rejects simulated edits. `operator` labels the local sample actor, not an Amazon identity. Sample edits persist through the storage domain; no Amazon API keys or tokens are present.
+`mode: demo` shows samples; `mode: empty` shows unconnected state and rejects edits; `mode: live` enables the SP integration. `operator` labels the local actor, not an Amazon identity. Sample edits retain the existing `amazon_ads_workbench_demo` version 1 domain; live settings and execution journals use the separate `amazon_ads_workbench_live_v1` version 1 domain.
+
+Live settings use `region: NA|EU|FE` and environment-variable names `clientIdEnv`, `clientSecretEnv`, and `refreshTokenEnv`, defaulting to `AMAZON_ADS_CLIENT_ID`, `AMAZON_ADS_CLIENT_SECRET`, and `AMAZON_ADS_REFRESH_TOKEN`. Configure credentials only in the host environment. The [configuration example](examples/live.config.yml) contains no credentials; overriding a Cordis row replaces its whole config.
+
+`allowWrites: false` and `scheduleEnabled: false` are independent defaults. Schedules run only while the process is alive and both switches are enabled; they do not replay missed windows. Writes with uncertain outcomes are journaled and never automatically repeated. Restoring settings is a new write and cannot reverse spend, orders, or archival.
 
 <a id="installation"></a>
 ## Installation and development
@@ -67,9 +71,9 @@ Remove or deselect the bundle in the plugin page to roll back; profile files nee
 <a id="model-experience"></a>
 ## Model Experience
 
-The assistant receives the current sample business context and in-memory completed turns. Its system instructions limit it to analysis without tools or advertising writes. Tool queries can inspect sample reports and draft changes; only the user-facing confirmation flow can apply a sample edit.
+The assistant receives the selected demo or live business context and in-memory completed turns. Its system instructions limit it to analysis without tools or advertising writes. Agent tools query loaded data, synchronize accounts/reports, and prepare plans. Only the user-facing confirmation flow executes a plan; automatic schedules require both deployment switches.
 
 <a id="limitations"></a>
 ## Known limitations
 
-There is no live Amazon authorization, advertising write, report synchronization, or executing strategy in this package. Independent authorization, account discovery, SP/SB/SD entities and reports, pagination, sync jobs, receipts, and historical coverage remain separate integration work. History retention, actor/platform fields, and shared correlation IDs need verification against actual API responses; absent fields stay unknown.
+Live integration covers SP settings, asynchronous reports, execution receipts, conflict checks, and schedules. SB/SD, full product catalogs, stock, total store sales, and hourly conversion data are unavailable. Missing metrics remain unknown. Authorization uses an existing Refresh Token, without an OAuth callback server. Real account permissions, responses, attribution and report availability still need authorized integration testing. Mock transport tests and isolated browser checks do not establish live activation or real Amazon access.

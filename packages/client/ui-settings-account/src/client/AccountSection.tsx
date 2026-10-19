@@ -67,7 +67,9 @@ export interface AccountSectionInjected {
    * @returns after the account queries settle; image loading completes independently.
    */
   refreshAccount: () => Promise<void>
-  /** Open the external support questionnaire with the account, build and environment sampled by this click. */
+  /** Whether a feedback destination is explicitly configured. */
+  contactAvailable: boolean
+  /** Open configured feedback with click-time context; do nothing without a destination. */
   contactUs: () => void
   /** Open or dismiss the login dialog. */
   showLogin: (visible: boolean) => void

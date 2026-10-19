@@ -42,8 +42,11 @@ Choose an Agent’s tools, prompt sections and skills through declarative preset
 | Field | Default | Meaning |
 |---|---|---|
 | `default` | required | Preset ID used when none is requested |
+| `aliases` | `{}` | Retired ids mapped directly to registered replacements; absent from the roster |
 
 The Web definitions come from the `dsh-web-app` bundle. Definitions are ordinary plugin rows; the registry neither scans directories nor accepts preset paths. The `selectedDefault` volatile field of the `agent-preset-registry` entry retains the user default, which new sessions resolve over the deployment `default`. A profile patch may still carry the retired `modeSelectionEnabled` field; the registry declares no such field and neither reads nor rewrites it.
+
+Aliases apply to explicit selection, saved defaults, declaration reads and resumed mounts. Targets must name definitions directly; alias chains and declarations reusing alias ids are rejected. Existing Session records remain unchanged. Missing replacement definitions fail resolution visibly.
 
 The registry writes no declarations. The `read` Remote renders one declaration’s child list back as entry-list YAML (`!!js` conditions included) so a client can show what a preset composes; nothing accepts YAML back. A new preset or an override of a shipped one is a bundle patch: an `insert` of a `@deepseek-ai/dsh-agent-preset` row, or a patch keyed by that row’s id, installed into the profile with `plugin_manager`; Creator mode authors such bundles in conversation.
 

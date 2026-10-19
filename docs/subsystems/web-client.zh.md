@@ -8,6 +8,8 @@ Web Client 是由独立加载插件组装而成的浏览器侧 Cordis 应用。�
 
 ## 分层与所有权
 
+Workspace UI 拥有会话目标的选择。侧栏「新会话」明确请求通用 Conversation；会话面板内的「新对话」操作保留该面板的 Session 归属。`startSession` 的 `conversation: 'ordinary'` 选项选择通用目标，不经过或创建中间面板会话。
+
 | 层 | 主要 owner | 职责 |
 |---|---|---|
 | Host 应用 | 业务 service 与 `packages/api/*-controller` Host entry | 拥有权威状态、持久化、mutation 顺序、访问策略与 stream 生产。 |

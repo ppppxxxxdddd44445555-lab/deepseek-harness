@@ -99,6 +99,8 @@ Workspace 和 Session 的启动基线均就绪后，空安装环境调用 `works
 
 ### 目录流子 slot
 
+`startSession` 接受 `conversation: 'ordinary'`，即使当前位于插件面板，也创建不归属于任何面板的新通用 Conversation。省略该值或使用 `'current-panel'` 时，保留当前面板归属。显式准备草稿或指定 Agent preset 时，通用目标可以复用符合条件且无面板归属的空会话。侧栏「新会话」使用通用目标；面板内控件使用当前面板。
+
 每个注册各自声明一个**目录流子 slot**（`single` kind：`conversation.hero.workspace.directoryFlow`／`sidebar.workspaces.directoryFlow`），由组合的选择器包 client half 填入其选取交互——`-native` 后端的无渲染 OS 选择器驱动，`-browse` 组合下则是应用内浏览对话框。平铺显示的**添加工作区…** 操作仅在当前界面的 slot 被占用时渲染；slot 为空意味着该组合没有目录选择能力。侧栏的添加工作区操作保留已有空白 Session 及其草稿。本包持有触发与接纳：占用方通过 slot 的属主交互约定（`open`/`busy`/`onPicked`/`onCancel`/`onError`）每次打开上报一个所选路径，owner 通过对象层接纳它，并等待 Workspace 列表投影刷新后才选中已提交的 Workspace。
 
 ### Session 行 action

@@ -2,5 +2,5 @@
     - id: dsh-amazon-ads-workbench
       name: '@local/dsh-amazon-ads-workbench'
       config:
-        mode: demo
+        mode: empty
         operator: 本机操作者

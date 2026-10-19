@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {createClient} from '../src/client.js';
+const locales=JSON.parse(readFileSync(new URL('../src/client-locales.json',import.meta.url),'utf8'));
 
-function harness(session={blank:true,openState:'open'}){
+function harness(session={blank:true,openState:'open'},locale='zh'){
   const registrations=[],effects=[],factoryCalls=[],states=[],contexts=new Map();
   let cursor=0,tree,inputReads=0;
   const React={createElement:(type,props,...children)=>({type,props:props||{},children}),
@@ -10,7 +12,7 @@ function harness(session={blank:true,openState:'open'}){
     useContext:context=>contexts.has(context)?contexts.get(context):context.defaultValue,
     useState(initial){const key=cursor++;if(!(key in states))states[key]=typeof initial==='function'?initial():initial;return[states[key],value=>{states[key]=typeof value==='function'?value(states[key]):value;}];},
     useRef:value=>({current:value}),useEffect:()=>{}};
-  const ctx={effect:fn=>effects.push(fn()),locale:{register:()=>()=>{},bind:()=>key=>key,subscribe:()=>()=>{}},
+  const ctx={effect:fn=>effects.push(fn()),locale:{register:()=>()=>{},bind:()=>key=>locales[locale][key]??key,subscribe:()=>()=>{}},
     slots:{inject:(_name,fn)=>fn(),register:(options,component)=>{registrations.push({options,component});return()=>{};}},
     sidebarRightTabs:{register:()=>()=>{}},sidebarRight:{openTab(){}},layout:{selectPanel(){}},
     uiWorkspace:{registerConversationPanel:()=>()=>{}},connection:{rpc:{call:async()=>({ok:true,value:{}})}}};
@@ -45,6 +47,20 @@ test('workbench embeds the current native conversation beside candidates, includ
   assert.ok(ui.get('data-region','research'));
   assert.ok(ui.get('data-region','candidates'));
   assert.match(ui.text(),/选品助手/);
+});
+
+test('recorded empty-session output exposes OLDA research entries in both locales',()=>{
+  const output={};
+  for(const locale of ['zh','en']){
+    const ui=harness(undefined,locale);
+    const page=ui.mount(ui.render());
+    const Views=ui.factoryCalls[0].options.slots.views;
+    const welcome=Views({useSession:select=>select({blank:true,openState:'open'}),useConversation:select=>select({activeTargets:new Set()}),renderSlot:()=>null});
+    output[locale]={page:ui.text(page),welcome:ui.text(welcome),split:ui.get('role','separator').props['aria-valuenow']};
+  }
+  const expected=new URL('expected/workbench.json',import.meta.url);
+  if(process.env.UPDATE_EXPECTED==='1')writeFileSync(expected,JSON.stringify(output,null,2)+'\n');
+  assert.deepEqual(output,JSON.parse(readFileSync(expected,'utf8')));
 });
 
 test('empty research view allocates chat space and retains the native session renderer',()=>{
@@ -86,13 +102,13 @@ test('split width is keyboard adjustable within usable limits',()=>{
   ui.get('role','separator').props.onKeyDown(event('ArrowRight'));ui.render();
   assert.equal(ui.get('role','separator').props['aria-valuenow'],60);
   ui.get('role','separator').props.onKeyDown(event('Home'));ui.render();
-  assert.equal(ui.get('role','separator').props['aria-valuenow'],30);
+  assert.equal(ui.get('role','separator').props['aria-valuenow'],35);
 });
 
-test('method shortcuts and resource links use native slots above and below the composer',()=>{
+test('method shortcuts remain above the composer without a resource row below it',()=>{
   const ui=harness();
   assert.ok(ui.registrations.find(x=>x.options.name==='conversation.input.dock'));
-  assert.ok(ui.registrations.find(x=>x.options.name==='conversation.composer.dock'));
+  assert.ok(!ui.registrations.find(x=>x.options.name==='conversation.composer.dock'));
 });
 
 test('ordinary conversation docks render no selection UI or input subscriptions',()=>{
@@ -102,11 +118,12 @@ test('ordinary conversation docks render no selection UI or input subscriptions'
   assert.equal(ui.inputReads,0);
 });
 
-test('workbench keeps both entry groups without leaking them to another occurrence of the same session',()=>{
+test('workbench keeps method shortcuts and omits resource links without leaking controls to another occurrence',()=>{
   const ui=harness(),workbench=ui.mount(ui.render()),text=ui.text(workbench);
-  for(const label of ['选品工具','对标选品','选品方法','词库','我的产品库','技能'])assert.ok(text.includes(label),label+' remains available in the workbench');
-  assert.equal(ui.inputReads,2);
+  for(const label of ['选品工具','对标选品','选品方法'])assert.ok(text.includes(label),label+' remains available in the workbench');
+  for(const label of ['词库','我的产品库','技能'])assert.ok(!text.includes(label),label+' is absent from the workbench');
+  assert.equal(ui.inputReads,1);
   assert.deepEqual(ui.mount(ui.slot('conversation.input.dock')),[]);
   assert.deepEqual(ui.mount(ui.slot('conversation.composer.dock')),[]);
-  assert.equal(ui.inputReads,2,'main conversation never mounts the workbench controls');
+  assert.equal(ui.inputReads,1,'main conversation never mounts the workbench controls');
 });

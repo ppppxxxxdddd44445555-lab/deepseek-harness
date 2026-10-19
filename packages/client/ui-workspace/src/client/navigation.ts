@@ -37,6 +37,8 @@ interface ConversationRoutes {
 
 /** Content preparation and Agent preset for the Session a Workspace flow opens. */
 export interface StartSessionOptions extends DraftInitializationOptions {
+  /** Conversation destination; omission keeps the active conversation panel. */
+  readonly conversation?: 'ordinary' | 'current-panel'
   /** Agent preset the Session runs; the Host default when omitted. */
   readonly agentPreset?: string
 }
@@ -406,9 +408,9 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     workspaceId: WorkspaceId,
     beforeOpen: ((sessionId: SessionId) => void) | undefined,
     reuse: Pick<StartSessionOptions, 'agentPreset'> | undefined,
+    owner: MainPanelId | null = this.currentOwner(),
   ): Promise<void> {
     const navigation = AbortSignal.any([this.layout.beginNavigation(), this.lifetime.signal])
-    const owner = this.currentOwner()
     let sessionId: SessionId
     try {
       sessionId = await this.connectBlank(workspaceId, reuse, owner)
@@ -447,7 +449,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
   }
 
   startSession(workspaceId?: WorkspaceId, options?: StartSessionOptions): void {
-    const { agentPreset, ...draft } = options ?? {}
+    const { agentPreset, conversation, ...draft } = options ?? {}
     const draftOptions = options === undefined ? undefined : draft
     const initializeDraft = draftOptions !== undefined
       && (draftOptions.prompt !== undefined || draftOptions.clearPreviousDraft === true)
@@ -469,13 +471,17 @@ class UiWorkspaceService extends Service implements UiWorkspace {
       this.clearMain()
       return
     }
-    const opening = draftOptions === undefined
-      ? this.openWorkspaceSession(target, undefined, undefined)
-      : this.openWorkspace(target, initializeDraft ? (id) => {
-        const binding = this.sessions.binding(id)
-        if (binding === undefined) this.draftPreparationFailed()
-        this.prepareDraft(binding, draftOptions)
-      } : undefined, agentPreset === undefined ? {} : { agentPreset })
+    const beforeOpen = initializeDraft ? (id: SessionId): void => {
+      const binding = this.sessions.binding(id)
+      if (binding === undefined) this.draftPreparationFailed()
+      this.prepareDraft(binding, draftOptions)
+    } : undefined
+    const reuse = agentPreset === undefined ? {} : { agentPreset }
+    const opening = conversation === 'ordinary'
+      ? this.openWorkspaceSession(target, beforeOpen, initializeDraft || agentPreset !== undefined ? reuse : undefined, null)
+      : draftOptions === undefined
+        ? this.openWorkspaceSession(target, undefined, undefined)
+        : this.openWorkspace(target, beforeOpen, reuse)
     void opening.catch(
       (reason: unknown) => { console.warn('new session failed:', reason) },
     )

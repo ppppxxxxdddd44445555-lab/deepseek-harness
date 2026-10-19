@@ -24,6 +24,25 @@ function Nested({ withSearch = true }: { withSearch?: boolean }) {
   </>
 }
 const escape = (init = {}) => fireEvent.keyDown(document.activeElement ?? document, { key: 'Escape', code: 'Escape', ...init })
+
+it('lets an open native select consume Escape and Tab before closing its modal', () => {
+  const onClose = vi.fn()
+  render(<Modal open title="Settings" closeLabel="Close" onClose={onClose}>
+    <select aria-label="Provider"><option>Provider A</option><option>Provider B</option></select>
+  </Modal>)
+  const select = screen.getByRole('combobox')
+  select.focus()
+  // jsdom has no native picker; the browser acceptance covers its real :open state.
+  const matches = vi.spyOn(select, 'matches').mockReturnValue(true)
+  expect(fireEvent.keyDown(select, { key: 'Escape', cancelable: true })).toBe(true)
+  expect(fireEvent.keyDown(select, { key: 'Tab', cancelable: true })).toBe(true)
+  closeTopModal(document)
+  expect(onClose).not.toHaveBeenCalled()
+  matches.mockReturnValue(false)
+  escape()
+  expect(onClose).toHaveBeenCalledTimes(1)
+  matches.mockRestore()
+})
 it('closes only the top modal through application commands and restores each opener', () => {
   render(<Nested />)
   const settings = screen.getByRole('button', { name: 'Settings' }); settings.focus(); fireEvent.click(settings)

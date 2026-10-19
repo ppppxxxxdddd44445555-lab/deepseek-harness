@@ -157,6 +157,7 @@ Factory: conversation.content [ConversationContent]
 │  ├─ conversation.approval.detail
 │  └─ conversation.plan-review.actions
 ├─ conversation.composer.bar [InputBar]
+│  ├─ conversation.input.add
 │  ├─ conversation.input.attachments
 │  ├─ conversation.input.permission
 │  ├─ conversation.input.plan

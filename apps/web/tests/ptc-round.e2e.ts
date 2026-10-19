@@ -1,4 +1,5 @@
 // PTC mode browser round trip with nested sub-calls and details selection.
+import { LEGACY_PRESET_PATCH } from './legacy-presets.ts'
 // Record: DSH_SNAPSHOT=record writes the current Session generation, then a keyless
 // DSH_SNAPSHOT=refresh regenerates ui.expected.md.
 import { readFile } from 'node:fs/promises'
@@ -35,6 +36,7 @@ describe('web e2e: PTC mode round renders nested sub-calls', () => {
 
   beforeAll(async () => {
     scaffold = await launchWebScaffold({
+      extraOverlayPath: LEGACY_PRESET_PATCH,
       agentPresets: { default: 'ptc' },
       compareReplaySession: true,
       ...(MODE === 'record' ? {} : { replayFixture: FIXTURE, paceMs: 15 }),

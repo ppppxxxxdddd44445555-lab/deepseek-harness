@@ -16,11 +16,12 @@ for (const platform of ['amazon', 'tiktok']) {
     const env = Object.fromEntries(['document', 'window', 'fetch'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
     const observable = value => ({ getSnapshot: () => value, set(next) { value = next; } });
     globalThis.document = { createElement: () => ({ dataset: {}, remove() {} }), head: { append() {} } };
-    globalThis.window = { sessionStorage: { getItem: () => null, setItem() {} } };
+    globalThis.window = { sessionStorage: { getItem: () => null, setItem() {} }, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) };
     globalThis.fetch = async () => Response.json({ amazonPanels: ['market-analysis'], tiktokPanels: [], sharedPanels: ['oldaai-content-studio'] });
     try {
-      const actualPlugin = createWorkbenchClient(React, { IconGlobeOutlineRegular: Icon }, { createSnapshotStore: observable }, dictionaries, '');
+      const actualPlugin = createWorkbenchClient(React, { IconGlobeOutlineRegular: Icon }, { createSnapshotStore: observable }, dictionaries, '', {});
       await actualPlugin.apply({
+        inject() {},
         effect(fn) { const cleanup = fn(); if (cleanup) cleanups.push(cleanup); },
         locale: { register: () => () => {}, subscribe: () => () => {}, bind: () => key => dictionaries.zh[key] },
         layout: { panelInfo: { subscribe: () => () => {} } },

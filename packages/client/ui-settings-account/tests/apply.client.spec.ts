@@ -69,11 +69,25 @@ function injectedOf(entry: { inject?: (() => object) | undefined }): object {
   return injected
 }
 beforeEach(() => {
+  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { contactFormUrl: 'https://example.test/form/' })
   vi.stubEnv('DSH_CLIENT_VERSION', '0.0.0-test')
   vi.stubGlobal('screen', { width: 1512, height: 982 })
   vi.stubGlobal('devicePixelRatio', 2)
 })
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
+
+it('does not open feedback or read device information without a configured destination', async ({ start }) => {
+  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, {})
+  const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  const deviceInfo = vi.fn(async () => 'device information')
+  vi.stubGlobal('dshDesktop', { deviceInfo })
+  const c = await start()
+  const actions = operations(c)
+  expect(actions.contactAvailable).toBe(false)
+  actions.contactUs()
+  expect(open).not.toHaveBeenCalled()
+  expect(deviceInfo).not.toHaveBeenCalled()
+}, 60_000)
 
 it('registers account sign-in in a plain browser without the Desktop-only surfaces, including after reload', async ({ start }) => {
   const c = await start()

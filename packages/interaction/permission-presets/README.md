@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Offer named permission modes that set sandbox and approval together while each enforcement service keeps its own value. Configured presets supply future-session defaults; an explicitly loaded Auto review integration can add one current-session-only option. Clients read selectable entries from a process catalog and the current choice from the Session projection. Unmatched knob combinations appear as `custom`, which users can leave but cannot select. This package owns selection and defaults; the sandbox, approval, and Auto integration own execution.
+Offer named permission modes that set sandbox and approval together while each enforcement service keeps its own value. Configured presets supply future-session defaults; an explicitly loaded Auto review integration can add one current-session-only option. Clients read selectable entries from a process catalog and the current choice from the Session projection. Unmatched knob combinations appear as `custom`, which users can leave but cannot select. This package owns selection, defaults and configured per-call consent; sandbox enforcement, approval decisions and Auto review retain their own owners.
 
 ## Table of Contents
 
@@ -30,6 +30,8 @@ Choose this service when a deployment wants to offer users one Permissions selec
 ### Configuring presets
 
 The plugin config defines the preset table and the default for fresh sessions. Each preset name bundles one sandbox mode with one approval policy; `name` and `description` are optional client presentation. The reserved names `custom` and `auto` cannot appear in this table.
+
+Under `workspace-write` (Request approval), `approvalTools` names file and command tools requiring consent before execution. Each rule supplies `tool` and may limit editor calls through `commands`; omitted or empty commands match all calls of that tool. Reads and editor views remain direct. The grant covers one execution, including PTC transport and inner tools separately; rejection, cancellation, absent answerers and plugin disposal prevent the pending operation. A monotonic tool guard prevents another listener from bypassing consent. Existing workspace sandbox limits still apply. The active rule is included in model runtime context.
 
 ```yaml
 - name: '@deepseek-ai/dsh-permission-presets'

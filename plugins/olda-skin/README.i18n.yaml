@@ -3,17 +3,26 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write plugins/olda-skin/README.md
 /:
-  en: aded03e0ca11e361
-  zh: c2f838b51e4eb31f
-/olda-ai-appearance:
-  en: 9a422f32aa9803cb
-  zh: 3bd90642871774b4
-/olda-ai-appearance/summary:
-  en: 7e7db19a20264ffe
-  zh: c08439bd064b0d04
-/olda-ai-appearance/build-and-install:
-  en: bbf7420d57f73eac
-  zh: af4ea37584b60273
-/olda-ai-appearance/sources-and-verification:
-  en: cb6407f22a8e8e83
-  zh: 01f6da1536cf0c12
+  en: 835110fbd5882c5b
+  zh: 86ac39528c309240
+/olda-ai-appearance-compatibility:
+  en: d22b849636889a24
+  zh: d901bd4e2b924390
+/olda-ai-appearance-compatibility/summary:
+  en: 45c4aeb002bd8e83
+  zh: fcdb2165b4926af1
+/olda-ai-appearance-compatibility/build-and-verification:
+  en: d155b6881a55bb51
+  zh: ad0932858db90a34
+/olda-ai-appearance-compatibility/case-center-gallery:
+  en: c28a02506dec0f5d
+  zh: 83a9298dd511ebf2
+/olda-ai-appearance-compatibility/app-local-skill-isolation:
+  en: 9dbe1a4339c257bd
+  zh: e38bc553ee2e5ddd
+/olda-ai-appearance-compatibility/ecommerce-project-templates:
+  en: ffa68c4e395c7dc5
+  zh: ee3c3f05e483f700
+/olda-ai-appearance-compatibility/content-studio-model-controls:
+  en: d625a555b3a39657
+  zh: 39c358f74383eb36

@@ -25,6 +25,7 @@ import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-terminal'
 import { launchWebScaffold, readPersistedEvents, type WebScaffold } from './scaffold.ts'
 import { AUTO_REVIEW_FIXTURE } from './auto-review-fixture.ts'
+import { LEGACY_PRESET_PATCH } from './legacy-presets.ts'
 import { REPO_ROOT } from './support.ts'
 
 const FILE_REFERENCE_PROMPT = fileURLToPath(new URL(
@@ -647,19 +648,19 @@ it('assembles the shipped Web transport, catalog, guidance, and defaults', async
   }
 }, 120_000)
 
-it('ships PTC with run_code but without the general workflow SDK binding', async () => {
+it('ships Standard with direct tools, run_code and the workflow SDK binding', async () => {
   scaffold = await launchWebScaffold({ deepSeekMissingCredential: true })
   const ctx = scaffold.ctx
   const handle = await ctx.agents.create({
-    sessionId: SessionId('shipped-ptc-composition'),
-    setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'ptc').then(() => undefined),
+    sessionId: SessionId('shipped-standard-composition'),
+    setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
   })
   try {
     const assembly = await ctx.systemPrompt.assemble({ scope: handle.agent })
-    expect(assembly.tools.map(tool => tool.name)).toEqual([RUN_CODE_NAME])
+    expect(assembly.tools.map(tool => tool.name)).toEqual(expect.arrayContaining([RUN_CODE_NAME, 'read', 'workflow']))
     const sdk = assembly.sections.find(section => section.name === 'tools:sdk')?.text ?? ''
     expect(sdk).not.toContain('  ralph: {')
-    expect(sdk).not.toContain('  workflow: {')
+    expect(sdk).toContain('  workflow: {')
   } finally {
     await handle.dispose()
   }
@@ -1059,7 +1060,9 @@ it('rolls back a failed shipped Auto initialization before publishing or interce
 }, 120_000)
 
 it('withdraws Auto on shipped Loader unload and does not restore migrated live sessions', async () => {
-  scaffold = await launchWebScaffold(AUTO_REVIEW_FIXTURE)
+  scaffold = await launchWebScaffold({
+    ...AUTO_REVIEW_FIXTURE, extraOverlayPath: [LEGACY_PRESET_PATCH, AUTO_REVIEW_FIXTURE.extraOverlayPath],
+  })
   const ctx = scaffold.ctx
   const autoEntry = [...ctx.loader.entries()].find(entry => entry.options.id === 'auto-review')
   if (autoEntry === undefined) throw new Error('shipped Auto review Loader entry is missing')

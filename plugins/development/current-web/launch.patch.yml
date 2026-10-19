@@ -1,0 +1,4 @@
+- id: experimental-inspector
+  disabled: true
+- id: session-inspector
+  disabled: true

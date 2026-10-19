@@ -36,7 +36,7 @@ function operationsOf(state: Omit<AccountView, 'links'>, details?: Partial<Accou
       theme: { getSnapshot: () => themeOf('light'), subscribe: () => () => {} },
     },
     hasRunningAccountTasks: vi.fn(async () => false),
-    contactUs: vi.fn(), showLogin: vi.fn(), setOnboarding: vi.fn(),
+    contactAvailable: true, contactUs: vi.fn(), showLogin: vi.fn(), setOnboarding: vi.fn(),
     bonusNoticeShown: vi.fn(), bonusNoticeDismissed: vi.fn(),
     refreshAccount: vi.fn(() => Promise.resolve()),
     avatarFailed: vi.fn(),
@@ -100,6 +100,17 @@ async function accountMenu(operations: AccountSectionInjected, snapshot: () => A
     useTheme={selector => selector(operations.hooks.theme.getSnapshot())}
     openOnboarding={() => {}} openSettings={() => {}} t={key => en[key as AccountKey]} />
 }
+
+it('omits feedback from the account menu when no destination is configured', async () => {
+  const state = { status: 'signed-out' as const, attempt: null }
+  const operations = operationsOf(state)
+  operations.contactAvailable = false
+  render(await accountMenu(operations, () => operations.hooks.account.getSnapshot(), false))
+  fireEvent.click(screen.getByRole('button', { name: en.menu }))
+  expect(screen.queryByRole('menuitem', { name: en.contactUs })).toBeNull()
+  expect(screen.getByRole('menuitem', { name: en.settings })).toBeTruthy()
+  expect(screen.getByRole('menuitem', { name: en.signIn })).toBeTruthy()
+})
 
 it.each([en, zh])('renders account cards without inventing profile or balance data', async (copy) => {
   mount({ status: 'credential-stored', attempt: null }, copy)

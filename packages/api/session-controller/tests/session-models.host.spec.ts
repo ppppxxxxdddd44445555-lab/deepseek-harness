@@ -405,6 +405,23 @@ describe('Web session model selection', () => {
     await ctx.fiber.dispose()
   })
 
+  it('exposes resolved input modalities and preserves unknown capabilities', async () => {
+    const { ctx } = await harness()
+    try {
+      registerTextOnly(ctx)
+      ctx.effect(() => ctx.llm.registerAdapter(['vision'], new class extends CatalogAdapter {
+        override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
+          return Promise.resolve({ provider, id: model, name: model, inputModalities: ['text', 'image'] })
+        }
+      }('Vision', [{ provider: 'vision', id: 'visual', name: 'Visual' }])))
+      const remote = createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'deepseek-official', model: 'deepseek-chat' }), cwd: '/tmp' })
+      const catalog = expectValue(await remote.modelCatalog())
+      expect(catalog.groups.find(group => group.id === 'text-only')?.models[0]).toMatchObject({ inputModalities: ['text'] })
+      expect(catalog.groups.find(group => group.id === 'vision')?.models[0]).toMatchObject({ inputModalities: ['text', 'image'] })
+      expect(catalog.groups.find(group => group.id === 'deepseek-official')?.models[0]).not.toHaveProperty('inputModalities')
+    } finally { await ctx.fiber.dispose() }
+  })
+
   it('groups successful providers and leaves an unlisted current selection out of the catalog', async () => {
     const { ctx, sessionId } = await harness({
       provider: 'deepseek-official',

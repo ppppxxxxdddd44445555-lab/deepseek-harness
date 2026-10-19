@@ -91,6 +91,8 @@ export function apply(ctx: ClientContext): void {
   // one bound translate; copy freshness rides the locale revision.
   const t = ctx.locale.bind(NS) as ModelsSectionInjected['t']
   const injected = (): ModelsSectionInjected => ({
+    providerPresets: configured.providerPresets,
+    modelPackages: configured.modelPackages,
     controller,
     hooks: { snapshot: controller.store },
     operations,
@@ -142,6 +144,7 @@ export function apply(ctx: ClientContext): void {
     children: {
       'settings.models.provider-card': { kind: 'keyed', scope: 'root' },
       'settings.models.footer': { kind: 'list', scope: 'root' },
+      'settings.models.packages': { kind: 'single', scope: 'root' },
     },
   }, ModelsSection))
   if (!('dshDesktop' in globalThis)) ctx.slots.inject('settings.onboarding', () => ctx.slots.register({

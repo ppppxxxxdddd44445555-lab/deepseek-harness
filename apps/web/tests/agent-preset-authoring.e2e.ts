@@ -1,4 +1,5 @@
 /** The preset settings page selects a preset and shows what it declares; creating one starts a Creator-mode task. */
+import { LEGACY_PRESET_PATCH } from './legacy-presets.ts'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import type { Browser, Page } from 'playwright'
@@ -16,7 +17,7 @@ describe('web e2e: preset roster guidance', () => {
   let page: Page
   let tripwire: ReturnType<typeof watchConsole>
   beforeAll(async () => {
-    scaffold = await launchWebScaffold({ profile: { packages: [] } })
+    scaffold = await launchWebScaffold({ extraOverlayPath: LEGACY_PRESET_PATCH, profile: { packages: [] } })
     browser = await chromium.launch()
     page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
     tripwire = watchConsole(page)
@@ -27,7 +28,7 @@ describe('web e2e: preset roster guidance', () => {
   }, 120_000)
   afterAll(async () => { await browser?.close(); await scaffold?.close() })
 
-  it('shows the shipped roster with mode help and a read-only view, and no editing actions', async () => {
+  it('shows the explicit fixture roster with mode help and a read-only view, and no editing actions', async () => {
     onTestFailed(() => saveFailureShot(page, 'preset-roster-section'))
     await expect.poll(() => page.locator('[data-agent-preset-id]').count()).toBe(4)
     const snapshot = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)

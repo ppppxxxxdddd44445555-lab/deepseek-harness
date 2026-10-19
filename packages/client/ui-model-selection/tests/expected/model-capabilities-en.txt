@@ -1,0 +1,3 @@
+Text ModelText only
+Vision ModelMultimodal
+Unknown Model

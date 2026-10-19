@@ -1,0 +1,244 @@
+/* Settings adapters retain the installed pages, native dialogs, and action slots. */
+body[data-olda-appearance="active"] .sm {
+  --sm-bg: var(--dsw-alias-bg-base);
+  --sm-layer: var(--dsw-alias-bg-layer-1);
+  --sm-soft: var(--dsw-alias-bg-module-platform);
+  --sm-line: var(--dsw-alias-border-l2);
+  --sm-text: var(--dsw-alias-label-primary);
+  --sm-muted: var(--dsw-alias-label-secondary);
+  --sm-accent: var(--dsw-alias-brand-primary);
+  --sm-fg: var(--dsw-alias-label-primary-inverted);
+  font-family: inherit;
+}
+
+body[data-olda-appearance="active"] .om {
+  --om-bg: var(--dsw-alias-bg-base);
+  --om-layer: var(--dsw-alias-bg-layer-1);
+  --om-soft: var(--dsw-alias-bg-module-platform);
+  --om-border: var(--dsw-alias-border-l2);
+  --om-text: var(--dsw-alias-label-primary);
+  --om-muted: var(--dsw-alias-label-secondary);
+  --om-accent: var(--dsw-alias-brand-primary);
+  --om-accent-text: var(--dsw-alias-label-primary-inverted);
+  font-family: inherit;
+}
+
+body[data-olda-appearance="active"] :is(.sm h1, .om h1) {
+  color: var(--dsw-alias-label-primary);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -.6px;
+}
+
+body[data-olda-appearance="active"] :is(.sm, .om) :is(h2, h3, strong, .sm-name, .sm-avatar, .sm-primary, .om-primary, .om-avatar) {
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] :is(.sm-eyebrow, .om-eyebrow) {
+  color: var(--dsw-alias-brand-primary);
+  font-weight: 500;
+  letter-spacing: 1.5px;
+}
+
+body[data-olda-appearance="active"] :is(.sm-project, .sm-card, .sm-trash, .om-card, .om-recommendation, .om-import-entry) {
+  background: var(--dsw-alias-bg-layer-1);
+  border-color: var(--dsw-alias-border-l2);
+  box-shadow: none;
+}
+
+body[data-olda-appearance="active"] :is(.sm-card, .om-card, .om-recommendation) {
+  border-radius: var(--dsw-radius-md);
+}
+
+body[data-olda-appearance="active"] :is(.sm-button, .om-btn) {
+  min-height: 36px;
+  border-radius: var(--dsw-radius-sm);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+body[data-olda-appearance="active"] :is(.sm-primary, .om-primary) {
+  color: var(--dsw-alias-label-primary-inverted);
+  background: var(--dsw-alias-button-primary-fill);
+  border-color: var(--dsw-alias-button-primary-fill);
+}
+
+body[data-olda-appearance="active"] :is(.sm-toolbar > select, .sm-toolbar > .sm-button, .sm-search, .om-toolbar > .om-btn, .om-toolbar > .om-search) {
+  min-height: 38px;
+}
+
+body[data-olda-appearance="active"] .sm-search input {
+  min-height: 36px;
+}
+
+body[data-olda-appearance="active"] .sm-project select {
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .om-tabs button {
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .om-tabs button[aria-selected="true"] {
+  color: var(--dsw-alias-brand-primary);
+  border-bottom-color: var(--dsw-alias-brand-primary);
+}
+
+/* Selection switches share the accent; connection success and error dots retain their states. */
+body[data-olda-appearance="active"] .om-switch[aria-checked="true"] {
+  background: var(--dsw-alias-brand-primary);
+}
+
+body[data-olda-appearance="active"] :is(.sm-modal, .om-modal) {
+  background: var(--dsw-alias-bg-layer-1);
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg);
+}
+
+body[data-olda-appearance="active"] .om-empty {
+  background: var(--dsw-alias-bg-base);
+  border-color: var(--dsw-alias-border-l2);
+}
+
+/* The persisted instructions switch color remains owned by the user's settings. */
+body[data-olda-appearance="active"] :is(.dshgi, .dshgi-dialog) {
+  --dsw-alias-gi-card: var(--dsw-alias-bg-layer-1);
+  --dsw-alias-gi-preview: var(--dsw-alias-bg-base);
+  --dsw-alias-gi-muted: var(--dsw-alias-label-secondary);
+  font-family: inherit;
+}
+
+body[data-olda-appearance="active"] .dshgi-card {
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+}
+
+body[data-olda-appearance="active"] :is(.dshgi-title, .dshgi-dialog-title) {
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] :is(.dshgi-button, .dshgi-select, .dshgi-input) {
+  min-height: 36px;
+  background: var(--dsw-alias-bg-layer-1);
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+}
+
+body[data-olda-appearance="active"] .dshgi-dialog {
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg);
+}
+
+body[data-olda-appearance="active"] .dshgi-dialog-textarea {
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-base);
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+}
+
+body[data-olda-appearance="active"] .dshgi-dialog-save {
+  color: var(--dsw-alias-label-primary-inverted);
+  background: var(--dsw-alias-button-primary-fill);
+  border-color: var(--dsw-alias-button-primary-fill);
+}
+
+/* The optimizer remains a composer action with its existing inline result cards. */
+body[data-olda-appearance="active"] .dpo-icon {
+  border-radius: var(--dsw-radius-sm);
+  color: var(--dsw-alias-label-secondary);
+}
+
+body[data-olda-appearance="active"] .dpo-card {
+  background: var(--dsw-alias-bg-layer-1);
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+}
+
+body[data-olda-appearance="active"] .dpo-action {
+  min-height: 32px;
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] .dpo-row strong {
+  font-weight: 500;
+}
+
+/* Native plugin inventory already uses the shared typography, switches, and buttons. */
+body[data-olda-appearance="active"] [data-plugin-panel] {
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-base);
+}
+
+body[data-olda-appearance="active"] [data-plugin-panel] :is(h1, h2, h3, h4) {
+  font-weight: 500;
+}
+
+body[data-olda-appearance="active"] [data-plugin-package] {
+  border-radius: var(--dsw-radius-md);
+}
+
+@media (hover: hover) {
+  body[data-olda-appearance="active"] :is(.sm-primary, .om-primary, .dshgi-dialog-save):hover:not(:disabled) {
+    background: var(--dsw-alias-button-primary-hover);
+    border-color: var(--dsw-alias-button-primary-hover);
+    filter: none;
+  }
+
+  body[data-olda-appearance="active"] :is(.sm-card, .om-recommendation):hover {
+    border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, var(--dsw-alias-border-l2));
+  }
+
+  body[data-olda-appearance="active"] .dpo-icon:hover:not(:disabled) {
+    color: var(--dsw-alias-brand-primary);
+    background: var(--dsw-alias-bg-module-platform);
+  }
+}
+
+@media (max-width: 650px) {
+  body[data-olda-appearance="active"] :is(.sm h1, .om h1) {
+    font-size: 25px;
+  }
+}
+
+/* The instructions section needs the modal's full width on narrow screens. */
+@media (max-width: 620px) {
+  body[data-olda-appearance="active"] [data-shortcut-modal="settings"]:has(.dshgi) {
+    flex-direction: column;
+  }
+
+  body[data-olda-appearance="active"] [data-shortcut-modal="settings"]:has(.dshgi) > nav {
+    width: 100%;
+    max-height: 45%;
+    padding: 16px 16px 0;
+    gap: 8px;
+  }
+
+  body[data-olda-appearance="active"] [data-shortcut-modal="settings"]:has(.dshgi) > nav > div:last-child {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-height: 0;
+  }
+
+  body[data-olda-appearance="active"] [data-shortcut-modal="settings"]:has(.dshgi) > nav button {
+    flex: 1 0 calc(50% - 2px);
+    min-width: 0;
+    min-height: 40px;
+    height: auto;
+  }
+
+  body[data-olda-appearance="active"] [data-shortcut-modal="settings"]:has(.dshgi) > nav button > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  body[data-olda-appearance="active"] [data-shortcut-modal="settings"]:has(.dshgi) > div {
+    min-height: 0;
+  }
+
+  body[data-olda-appearance="active"] [data-shortcut-modal="settings"]:has(.dshgi) > div > div:last-child {
+    padding: 0 16px 16px;
+  }
+}

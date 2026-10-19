@@ -3,6 +3,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
+import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
 import { apply, inject } from '../src/client/index.ts'
 import { OfficialBrandMark, OfficialBrandName } from '../src/client/Brand.tsx'
 import { apply as hostApply } from '../src/index.ts'
@@ -40,11 +41,30 @@ describe('official browser-brand plugin', () => {
     expect(inject).toEqual(['slots'])
   })
 
-  it('leaves every slot empty outside the official build profile', async () => {
+  it('supplies OLDA brand slots in local builds', async () => {
     vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'local')
     const subject = await bench()
     await subject.ctx.plugin({ inject: [...inject], apply }).await()
-    for (const hole of HOLES) expect(subject.slots.entries(hole)).toHaveLength(0)
+    for (const hole of HOLES) expect(subject.slots.entries(hole)).toHaveLength(1)
+  })
+
+  it('renders the name through the registered common locale seat', async () => {
+    const runtime = await SlotTestRuntime.create()
+    const snapshot = { revision: 0 }
+    const bind = vi.fn(() => (key: string) => key === 'brand.name' ? 'OLDA AI' : key)
+    runtime.slots.installLocale({ bind, getSnapshot: () => snapshot, subscribe: () => () => {} })
+    try {
+      await runtime.declare({
+        'sidebar.brand.mark': { kind: 'single', scope: 'root' },
+        'sidebar.brand.name': { kind: 'single', scope: 'root' },
+      })
+      await runtime.mount({ inject: [...inject], apply })
+      const slot = runtime.renderSlot('sidebar.brand.name', {})
+      expect(slot.view.getByText('OLDA AI')).toBeTruthy()
+      expect(bind).toHaveBeenCalledWith('common')
+    } finally {
+      await runtime.dispose()
+    }
   })
 
   it('fills declarations before or after apply and removes every occupant on teardown', async () => {
@@ -79,8 +99,9 @@ describe('official browser-brand plugin', () => {
   })
 
   it('renders the official name independently from both requested mark sizes', () => {
-    const name = render(<OfficialBrandName />)
-    expect(name.container.querySelector('svg')?.getAttribute('viewBox')).toBe('26 0 156 24')
+    const name = render(<OfficialBrandName t={key => key === 'brand.name' ? 'OLDA AI' : key} />)
+    expect(name.container.textContent).toBe('OLDA AI')
+    expect(name.container.querySelector('svg')).toBeNull()
     name.unmount()
 
     const mark = render(<OfficialBrandMark size={34} />)

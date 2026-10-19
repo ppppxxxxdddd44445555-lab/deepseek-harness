@@ -14,6 +14,30 @@ afterEach(async () => { for (const ctx of contexts.splice(0)) await ctx.fiber.di
 async function setup() { const ctx = await harness(); contexts.push(ctx); return ctx }
 
 describe('declarative preset revisions', () => {
+  it('maps retired ids and a saved default to Standard without publishing retired choices', async () => {
+    const ctx = await harness({ live: true, aliases: { ptc: 'standard', minimal: 'standard', cordis: 'standard' } })
+    contexts.push(ctx)
+    await declare(ctx, contribution('standard'))
+    await liveRegistries.get(ctx)!.update({ selectedDefault: 'ptc' })
+    expect(ctx.agentPresets.defaultId).toBe('standard')
+    expect((await ctx.agentPresets.remoteExportList()).presets.map(row => row.id)).toEqual(['standard'])
+    for (const id of ['ptc', 'minimal', 'cordis']) {
+      expect(await ctx.agentPresets.resolve(id)).toEqual({ id: 'standard' })
+      const agent = await agentOn(ctx, `legacy-${id}`, id)
+      expect(ctx.agentPresets.composedPreset(agent.ctx)).toBe('standard')
+      expect(await ctx.agentPresets.select(agent, id)).toBe('standard')
+      expect(ctx.sessionProjections.stateOf(agent.session, 'agentPreset')).toBe('standard')
+    }
+    expect((await ctx.agentPresets.readDocument('ptc')).agentPreset).toBe('standard')
+    await expect(declare(ctx, contribution('minimal'))).rejects.toThrow('reserved by a retirement alias')
+  })
+
+  it('rejects empty replacements and reports an unavailable replacement', async () => {
+    const ctx = await harness({ aliases: { retired: 'missing' } })
+    contexts.push(ctx)
+    await expect(ctx.agentPresets.resolve('retired')).rejects.toThrow('Unknown agent preset: missing')
+    expect(() => AgentPresets.Config({ default: 'standard', aliases: { retired: '' } })).toThrow()
+  })
   it('eagerly scopes tool and prompt registrations and shares one revision across Agents', async () => {
     const ctx = await setup()
     await declare(ctx, contribution('standard'))

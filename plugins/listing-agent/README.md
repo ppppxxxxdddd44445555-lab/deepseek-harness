@@ -4,9 +4,9 @@ English | [中文](README.zh.md)
 
 Each plugin uses its own native Sessions. The shared sidebar keeps ordinary chat titles, and opening history restores this plugin. New chats stay in the current plugin. Routing is saved in this browser; previous unowned chats remain ordinary conversations.
 
-Local plugin for DeepSeek Harness **0.2.1-alpha.4**, package `@local/dsh-listing-agent`, version `0.2.5`.
+Local plugin for DeepSeek Harness **0.2.1-alpha.4**, package `@local/dsh-listing-agent`, version `0.2.9`.
 
-A native DSH conversation workbench based on the HTML prototype: a title above the bottom creation area (four categories, scenario buttons, a joined guide card and native editor, with tools below), and product cards on the right. Eleven scenarios cover writing, optimization, compliance and buyer questions, each with a guide form. Host light and dark themes apply. Prototype trending products, prompt and keyword libraries, skill switches and favorites are unavailable; the toolbox provides the working product-library and preferences actions.
+A native DSH conversation workbench with a 3:2 creation/product-library layout. Blank conversations keep the title at the top and align the creation controls to the bottom of the available column. Categories, scenario buttons, joined guide, native editor and the product-library/preferences/language row move together, keeping the utility row near the product-library panel’s bottom edge. The Listing panel hides the generic team, automation and skills shortcuts; ordinary chat retains them. Existing transcripts keep their native scrolling and composer layout. At content widths of 800 px or less, tabs switch between conversation and product facts. Product search stays visible; library failures provide Retry and expandable error details while preserving existing products. Eleven scenarios cover writing, optimization, compliance and buyer questions, each with a guide form. Host light and dark themes apply. Prototype trending products, prompt and keyword libraries, skill switches and favorites are unavailable; the toolbox provides the working product-library and preferences actions.
 
 ## Installation
 
@@ -22,14 +22,14 @@ For scripted installation, use the locally verified CLI:
 
 ```powershell
 $listingDshCli = 'C:\Users\80412\AppData\Local\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd'
-& $listingDshCli plugin --profile desktop add 'E:\deepseek-harness\plugins\local-dsh-listing-agent-0.2.5.tgz'
+& $listingDshCli plugin --profile desktop add 'E:\deepseek-harness\plugins\local-dsh-listing-agent-0.2.9.tgz'
 & $listingDshCli plugin --profile desktop list --depth 0
 ```
 
 macOS / Linux:
 
 ```sh
-dsh plugin --profile desktop add '/absolute/path/local-dsh-listing-agent-0.2.5.tgz'
+dsh plugin --profile desktop add '/absolute/path/local-dsh-listing-agent-0.2.9.tgz'
 dsh plugin --profile desktop list --depth 0
 ```
 

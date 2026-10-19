@@ -1,4 +1,5 @@
 /** Coding Tools persist while Standard, Creator, and custom presets remain selectable when disabled. */
+import { LEGACY_PRESET_PATCH } from './legacy-presets.ts'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
@@ -9,6 +10,7 @@ import { connectFreshWorkspace, openSettings, newEnglishPage } from './support.t
 
 it('persists Coding Tools and limits the built-in PTC and Minimal choices in sessions and Settings', async () => {
   const scaffold = await launchWebScaffold({
+    extraOverlayPath: LEGACY_PRESET_PATCH,
     agentPresets: { default: 'standard', definitions: [{ id: 'custom', name: 'Custom mode', plugins: [] }] },
   })
   onTestFinished(() => scaffold.close())

@@ -50,6 +50,43 @@
   gap: 8px;
 }
 
+.presetRows {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.presetCard {
+  border: .5px solid var(--dsw-alias-settings-card-stroke);
+  background: var(--dsw-alias-settings-card-fill);
+  border-radius: var(--dsw-radius-lg);
+  overflow: hidden;
+}
+
+.presetCardOpen { border-color: var(--dsw-alias-brand-primary); }
+.presetHead { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 14px; box-sizing: border-box; }
+.presetCardOpen .presetHead { background: var(--dsw-alias-interactive-bg-hover); }
+.presetBrand { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--dsw-radius-sm); font-size: 19px; line-height: 1; font-weight: 500; }
+.brand-deepseek { color: #4d6bfe; }
+.brand-kimi { background: #171717; }
+.brand-qwen { color: #7956e9; }
+.brand-minimax { color: #f43e8d; }
+.presetIdentity { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.presetStatus { display: flex; align-items: center; gap: 5px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 16px; }
+.presetDotUnconfigured { background: var(--dsw-alias-label-tertiary); }
+.presetDotEditing { background: var(--dsw-alias-brand-primary); }
+.rows:empty { display: none; }
+.presetToggle { display: flex; align-items: center; gap: 14px; margin-left: auto; padding: 4px 0 4px 10px; border: 0; color: var(--dsw-alias-label-primary); background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
+.presetToggle > span { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 0 10px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-sm); }
+.presetToggle:disabled { opacity: .5; cursor: default; }
+.presetToggle:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 3px; }
+.presetBody { padding: 14px; }
+.presetBody .editor { padding: 0; background: transparent; border-radius: 0; }
+.presetKeyLink { margin-left: auto; color: var(--dsw-alias-brand-primary); font-size: 12px; }
+
 /* Provider cards share the settings material; editors use the inset module fill. */
 .rowCard {
   border: 0.5px solid var(--dsw-alias-settings-card-stroke);

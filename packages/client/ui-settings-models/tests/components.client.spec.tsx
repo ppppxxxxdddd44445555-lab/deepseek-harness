@@ -207,7 +207,7 @@ function scriptedFace(overrides: {
         { provider: 'broken', displayName: 'broken', settingsNs: 'llm-pi-ai', settingsPath: ['nope', 'x'], active: false },
         { provider: 'plain', displayName: 'plain', settingsNs: 'llm-plain', settingsPath: ['profiles', 'plain'], active: false },
       ].map(({ active: _active, ...entry }) => entry)))),
-      discoverModels: vi.fn(() => Promise.resolve(remoteOk([]))),
+      discoverModels: vi.fn((): ReturnType<PageContext['remote']['llm']['discoverModels']> => Promise.resolve(remoteOk([]))),
     },
     settings: {
       describe: vi.fn(() => Promise.resolve(remoteOk({ writable: true, hasDocument: false, namespaces: wireNamespaces() }))),
@@ -312,7 +312,7 @@ function cardSeatCalls(
     ])
 }
 
-async function mountFace(scripted: ReturnType<typeof scriptedFace>) {
+async function mountFace(scripted: ReturnType<typeof scriptedFace>, providerPresets: ModelsSectionProps['providerPresets'] = [], modelPackages = false) {
   const { face, update, mutate, set, unset } = scripted
   const ctx = ctxWith(face)
   const mirror = new SettingsDescribeMirror(ctx)
@@ -320,6 +320,8 @@ async function mountFace(scripted: ReturnType<typeof scriptedFace>) {
   await controller.load()
   const renderSlot = stubRenderSlot()
   const injected: ModelsSectionProps = {
+    providerPresets,
+    modelPackages,
     controller,
     useSnapshot: bindSnapshotSelector(controller.store),
     operations: operationsWith(face),
@@ -330,6 +332,112 @@ async function mountFace(scripted: ReturnType<typeof scriptedFace>) {
   const view = render(<ModelsSection {...injected} />)
   return { view, ctx, face, update, mutate, set, unset, controller, mirror, renderSlot }
 }
+
+describe('preset model providers', () => {
+  const presets = [{ provider: 'moonshotai-cn', name: 'Kimi', brand: 'kimi' as const,
+    keyURL: 'https://platform.kimi.com/console/api-keys', settingsNs: 'llm-pi-ai' as const,
+    profile: { baseURL: 'https://api.moonshot.cn/v1', api: 'openai-completions' as const }, regions: [],
+  }, { provider: 'minimax-cn', name: 'MiniMax', brand: 'minimax' as const,
+    keyURL: 'https://platform.minimaxi.com/user-center/basic-information/interface-key', settingsNs: 'llm-pi-ai' as const,
+    profile: { baseURL: 'https://api.minimaxi.com/anthropic', api: 'anthropic-messages' as const },
+  }]
+
+  it('offers dormant providers in a vertical list without activating or writing them', async () => {
+    const ui = await mountFace(scriptedFace(), presets)
+    expect(screen.getByText('Kimi')).toBeTruthy()
+    expect(screen.getByText('MiniMax')).toBeTruthy()
+    expect(ui.mutate).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Configure Kimi' }))
+    expect(screen.getAllByLabelText(en.keyInput)).toHaveLength(1)
+    expect(screen.queryByLabelText(en.presetRegion)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Configure MiniMax' }))
+    expect(screen.getAllByLabelText(en.keyInput)).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Get API key' }).getAttribute('href')).toContain('minimaxi.com')
+  })
+
+  it('records the empty-key preset configuration shown to the user', async () => {
+    const ui = await mountFace(scriptedFace(), presets)
+    const rows = [...ui.view.container.querySelectorAll('[data-provider-preset]')].map(node => ({
+      provider: node.getAttribute('data-provider-preset'), text: node.textContent,
+    }))
+    fireEvent.click(screen.getByRole('button', { name: 'Configure Kimi' }))
+    const output = { rows, expanded: {
+      keyRequired: screen.getByLabelText<HTMLInputElement>(en.keyInput).required,
+      keyValue: screen.getByLabelText<HTMLInputElement>(en.keyInput).value,
+      keyLink: screen.getByRole('link', { name: en.getApiKey }).textContent,
+      submit: screen.getByRole('button', { name: en.testAndSave }).textContent,
+      submitDisabled: screen.getByRole<HTMLButtonElement>('button', { name: en.testAndSave }).disabled,
+    } }
+    await expect(JSON.stringify(output, null, 2) + '\n').toMatchFileSnapshot('./expected/provider-presets.json')
+  })
+
+  it('verifies the typed key against the endpoint before saving a native catalog profile', async () => {
+    const ui = await mountFace(scriptedFace(), presets)
+    ui.face.llm.discoverModels.mockResolvedValue(remoteOk([{ id: 'kimi-k2.6', name: 'Kimi K2.6' }]))
+    fireEvent.click(screen.getByRole('button', { name: 'Configure Kimi' }))
+    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: '  fixture-key  ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Test and save' }))
+    await waitFor(() => { expect(ui.set).toHaveBeenCalledWith('MOONSHOTAI_CN_API_KEY', 'fixture-key') })
+    expect(ui.face.llm.discoverModels).toHaveBeenCalledWith('llm-pi-ai', {
+      api: 'openai-completions', baseURL: 'https://api.moonshot.cn/v1', apiKey: 'fixture-key',
+    })
+    expect(ui.mutate.mock.calls[0]?.[1]).toEqual(expect.arrayContaining([
+      { op: 'set', path: ['providers', 'moonshotai-cn', 'apiKeyEnv'], value: 'MOONSHOTAI_CN_API_KEY' },
+    ]))
+    await waitFor(() => { expect(screen.getByRole('button', { name: 'Configure MiniMax' })).not.toHaveProperty('disabled', true) })
+    fireEvent.click(screen.getByRole('button', { name: 'Configure MiniMax' }))
+    expect(screen.getByLabelText(en.keyInput)).toBeTruthy()
+  })
+
+  it('keeps the editor and performs no writes when endpoint validation fails', async () => {
+    const ui = await mountFace(scriptedFace(), presets)
+    ui.face.llm.discoverModels.mockResolvedValue(remoteFail('Invalid key', 'settings/rejected'))
+    fireEvent.click(screen.getByRole('button', { name: 'Configure Kimi' }))
+    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'bad-fixture-key' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Test and save' }))
+    await waitFor(() => { expect(screen.getByText(`${en.presetTestFailed}: Invalid key`)).toBeTruthy() })
+    expect(ui.mutate).not.toHaveBeenCalled()
+    expect(ui.set).not.toHaveBeenCalled()
+    expect(screen.getByLabelText(en.keyInput)).toHaveProperty('value', 'bad-fixture-key')
+  })
+
+  it('changes the Qwen region before probing and preserves per-model reasoning levels in the saved profile', async () => {
+    const qwen = { provider: 'qwen-cn', name: 'Qwen', brand: 'qwen' as const,
+      keyURL: 'https://bailian.console.aliyun.com/', settingsNs: 'llm-pi-ai' as const,
+      profile: { api: 'openai-completions' as const, baseURL: 'https://cn.example/v1',
+        models: [{ id: 'qwen3.8-flash', reasoningEfforts: { low: 'low', medium: 'medium', xhigh: 'xhigh' } }] },
+      regions: [{ region: 'cn' as const, baseURL: 'https://cn.example/v1' },
+        { region: 'international' as const, baseURL: 'https://intl.example/v1' }],
+    }
+    const ui = await mountFace(scriptedFace(), [qwen])
+    ui.face.llm.discoverModels.mockResolvedValue(remoteOk([{ id: 'qwen3.8-flash', name: 'Qwen' }]))
+    fireEvent.click(screen.getByRole('button', { name: 'Configure Qwen' }))
+    fireEvent.change(screen.getByLabelText(en.presetRegion), { target: { value: 'https://intl.example/v1' } })
+    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'fixture-key' } })
+    fireEvent.click(screen.getByRole('button', { name: en.testAndSave }))
+    await waitFor(() => { expect(ui.set).toHaveBeenCalled() })
+    expect(ui.face.llm.discoverModels).toHaveBeenCalledWith('llm-pi-ai', {
+      api: 'openai-completions', baseURL: 'https://intl.example/v1', apiKey: 'fixture-key',
+    })
+    expect(ui.mutate.mock.calls[0]?.[1]).toEqual(expect.arrayContaining([
+      { op: 'set', path: ['providers', 'qwen-cn', 'baseURL'], value: 'https://intl.example/v1' },
+      { op: 'set', path: ['providers', 'qwen-cn', 'models'], value: qwen.profile.models },
+    ]))
+  })
+
+  it('preserves existing keys when saving advanced edits without entering another key', async () => {
+    const scripted = scriptedFace()
+    scripted.face.credentials.describe.mockImplementation(refs => Promise.resolve(remoteOk(Object.fromEntries(refs.map(ref => [ref, { configured: true, writable: true, source: 'file' as const }])))))
+    const ui = await mountFace(scripted, [{ provider: 'deepseek-official', name: 'DeepSeek', brand: 'deepseek',
+      settingsNs: 'llm-deepseek', keyURL: 'https://platform.deepseek.com/api_keys',
+      verificationBaseURL: 'https://api.deepseek.com/v1' }])
+    fireEvent.click(screen.getByRole('button', { name: 'Edit DeepSeek' }))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
+    await waitFor(() => { expect(screen.queryByLabelText(en.keyInput)).toBeNull() })
+    expect(ui.face.llm.discoverModels).not.toHaveBeenCalled()
+    expect(ui.set).not.toHaveBeenCalled()
+  })
+})
 
 async function mountSection(overrides: Parameters<typeof scriptedFace>[0] = {}) {
   return mountFace(scriptedFace(overrides))
@@ -2422,4 +2530,23 @@ it('renders the localized account row as signed in without an edit action', asyn
   const item = screen.getByText(en.deepSeekAccount).closest('li')!
   expect(within(item).getByText(en.accountSignedIn)).toBeTruthy()
   expect(within(item).queryByText(en.edit)).toBeNull()
+})
+
+
+describe('media package add extension', () => {
+  it('keeps the original catalog and custom drafts when switching through packages', async () => {
+    const ui = await mountFace(scriptedFace(), [], true)
+    fireEvent.click(screen.getByRole('button', { name: en.add }))
+    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'catalog-test-key' } })
+    fireEvent.click(screen.getByRole('tab', { name: en.addCustom }))
+    fireEvent.change(within(screen.getByRole('tabpanel', { name: en.addCustom })).getByLabelText(en.keyInput), { target: { value: 'custom-test-key' } })
+    fireEvent.click(screen.getByRole('tab', { name: en.addPackages }))
+    expect(ui.renderSlot.mock.calls.some(call => call[0] === 'settings.models.packages')).toBe(true)
+    fireEvent.click(screen.getByRole('tab', { name: en.addCatalog }))
+    expect(within(screen.getByRole('tabpanel', { name: en.addCatalog })).getByLabelText<HTMLInputElement>(en.keyInput).value).toBe('catalog-test-key')
+    fireEvent.click(screen.getByRole('tab', { name: en.addCustom }))
+    expect(within(screen.getByRole('tabpanel', { name: en.addCustom })).getByLabelText<HTMLInputElement>(en.keyInput).value).toBe('custom-test-key')
+    expect(ui.mutate).not.toHaveBeenCalled()
+    expect(ui.set).not.toHaveBeenCalled()
+  })
 })

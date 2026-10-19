@@ -1,5 +1,9 @@
 {
   "$self": "平台工作台",
   "name": "平台工作台",
-  "description": "平台导航和原生 AI 首页；保留各插件内部功能与样式"
+  "description": "平台导航和原生 AI 首页；保留各插件内部功能与样式",
+  "meta": {
+    "title": "平台工作台",
+    "description": "Amazon 与 TikTok Shop 平台导航和 AI 对话工作台。"
+  }
 }

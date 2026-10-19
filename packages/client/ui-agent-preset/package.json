@@ -50,6 +50,7 @@
     "@deepseek-ai/cordis": "workspace:~"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-host-webserver": "workspace:*",
     "@deepseek-ai/cordis": "workspace:~",
     "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
     "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -76,5 +77,7 @@
     "lib/client.js",
     "lib/types/**/*.d.ts"
   ],
-  "dependencies": {}
+  "dependencies": {
+    "@deepseek-ai/schemastery": "workspace:~"
+  }
 }

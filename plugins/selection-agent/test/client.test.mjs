@@ -18,11 +18,11 @@ function harness(){
 test('registers native candidate tab and session-scoped composer entry',()=>{
   assert.equal(typeof createClient,'function');
   const s=harness();
-  assert.ok(s.registrations.some(x=>x.options.name==='conversation.composer.dock'));
+  assert.ok(s.registrations.some(x=>x.options.name==='conversation.input.dock'));
+  assert.ok(!s.registrations.some(x=>x.options.name==='conversation.composer.dock'));
   assert.ok(s.registrations.some(x=>x.options.name==='sidebar.right.pane.tab'&&x.options.key==='@local/dsh-selection-agent'));
   assert.equal(s.types[0].kind,'selection-agent');
   assert.ok(s.plugin.inject.includes('sidebarRightTabs'));
-  assert.ok(s.plugin.inject.includes('remote.skills'));
 });
 test('panel entry main key agrees with sidebar id and declares session child',()=>{
   const s=harness(),main=s.registrations.find(x=>x.options.name==='main');

@@ -1,20 +1,60 @@
 {
   "name": "@local/dsh-platform-workbench",
-  "version": "0.1.3",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
-  "description": "Amazon 与 TikTok Shop 平台导航和原生 AI 工作台",
-  "exports": { ".": "./index.js", "./client": "./client.js", "./package.json": "./package.json", "./locale/zh.json": "./locale/zh.json", "./locale/en.json": "./locale/en.json" },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale", "lib", "src", "build.mjs", "README.md", "README.zh.md", "development"],
-  "scripts": { "build": "node build.mjs", "test": "node --test test/*.test.mjs" },
-  "peerDependencies": { "@deepseek-ai/schemastery": "~3.18.4" },
-  "engines": { "dsh": ">=0.2.1-alpha.4 <0.3.0" },
+  "description": "Amazon 与 TikTok Shop 平台导航和 AI 对话工作台。",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/zh.json": "./locale/zh.json",
+    "./locale/en.json": "./locale/en.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "lib",
+    "src",
+    "build.mjs",
+    "README.md",
+    "README.zh.md",
+    "development"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "~3.18.4"
+  },
+  "engines": {
+    "dsh": ">=0.2.1-alpha.4 <0.3.0"
+  },
   "dsh": {
     "manifestVersion": 1,
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
-      "inject": ["@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-layout", "@deepseek-ai/dsh-client-ui-workspace", "@deepseek-ai/dsh-client-ui-conversation", "@deepseek-ai/dsh-client-locale"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-resources",
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale"
+      ]
     }
+  },
+  "meta": {
+    "title": "平台工作台",
+    "description": "Amazon 与 TikTok Shop 平台导航和 AI 对话工作台。"
   }
 }

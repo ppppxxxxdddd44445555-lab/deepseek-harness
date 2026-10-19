@@ -1,6 +1,7 @@
 /** Semantic content for the Web-localized optional Desktop status indicator. */
 import type { DesktopUpdateFailureKind, DesktopUpdatePresentation, DesktopUpdateState } from './ipc.ts'
 import type { DesktopMessages } from './locale.ts'
+import { DESKTOP_UPDATE_SOURCE_NOT_CONFIGURED } from './product-update-source.ts'
 
 const NETWORK_FAILURE = /\b(?:ERR_CONNECTION_CLOSED|ERR_CONNECTION_RESET|ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED|ETIMEDOUT)\b/u
 
@@ -22,6 +23,7 @@ function desktopUpdateFailureKind(state: DesktopUpdateState): DesktopUpdateFailu
  * @returns Localized summary suitable for both a dialog and a tooltip.
  */
 export function desktopUpdateErrorSummary(state: DesktopUpdateState, messages: DesktopMessages): string {
+  if (state.message === DESKTOP_UPDATE_SOURCE_NOT_CONFIGURED) return messages.updateSourceNotConfigured
   const kind = desktopUpdateFailureKind(state)
   const summaries: Readonly<Record<DesktopUpdateFailureKind, string>> = {
     check: messages.updateCheckFailed,

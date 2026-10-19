@@ -73,6 +73,14 @@ function fixture(channel: 'nightly' | 'latest' = 'nightly', version = '1.1.0-alp
 }
 
 describe('desktop update coordinator', () => {
+  it('does not contact an inherited update feed without product authorization', async () => {
+    const f = fixture()
+    const coordinator = new DesktopUpdateCoordinator(state => state, f.beforeRestart, f.updater)
+    coordinators.push(coordinator)
+    expect(await coordinator.check(true)).toMatchObject({ phase: 'error', failedOperation: 'check' })
+    expect(f.checkForUpdates).not.toHaveBeenCalled()
+  })
+
   it('keeps safe preparation diagnostics separate and clears them on an explicit retry', async () => {
     const f = fixture()
     await f.coordinator.check()

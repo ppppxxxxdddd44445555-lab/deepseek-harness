@@ -1,5 +1,4 @@
-// Web e2e scenario: agent-preset selection. Every lane mounts the plugin's
-// own shipped presets; this is the lane that puts them in front of a browser.
+// Web e2e: explicit framework preset definitions and opt-in preset controls.
 //
 // Two surfaces, one host rule: a session's composition is fixed when the
 // session starts. Before that, the new-session chip stages the choice beside
@@ -8,6 +7,7 @@
 // because the host answers `agent-preset-locked` to anything else.
 //
 // Zero model calls: no replay fixture mounts, so a stray stream fails loud.
+import { LEGACY_PRESET_PATCH } from './legacy-presets.ts'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -230,6 +230,7 @@ describe('web e2e: agent-preset selection', () => {
     fixtureRoot = await realpath(await mkdtemp(join(tmpdir(), 'dsh-web-e2e-refusing-')))
     await seedRefusingPreset(fixtureRoot)
     scaffold = await launchWebScaffold({
+      extraOverlayPath: LEGACY_PRESET_PATCH,
       agentPresets: { default: 'standard', definitions: [{ id: REFUSING_ID, name: 'Refusing mode', description: 'Refuses to start.', plugins: [{ name: pathToFileURL(join(fixtureRoot, REFUSING_ID, 'refuses.mjs')).href }] }] },
     })
     // A resumed session runs what it was created with; seeding one that
@@ -436,7 +437,7 @@ describe('web e2e: agent-preset selection', () => {
 })
 
 it.each([false, true])('starts Creator from Plugins with Coding Tools=%s without changing drafts or defaults', async (developerTools) => {
-  const scaffold = await launchWebScaffold({ developerTools, agentPresets: { default: 'standard' } })
+  const scaffold = await launchWebScaffold({ extraOverlayPath: LEGACY_PRESET_PATCH, developerTools, agentPresets: { default: 'standard' } })
   let browser: Browser | undefined
   try {
     browser = await chromium.launch()

@@ -1,9 +1,17 @@
-/**
- * Agent-preset surface plugin, node half. The empty apply exists so the plugin
- * appears in the host cordis.yml / Loader; the browser half ships the
- * General-settings row through exports["./client"], discovered from the
- * package.json dsh.client declaration.
- */
+/** Host bootstrap for preset surface visibility and shared display dictionaries. */
 
-/** Host plugin body — no host-side behavior for this surface plugin. */
-export function apply(): void {}
+import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-host-webserver'
+import { type Config, PRESET_SURFACES_GLOBAL } from './config.ts'
+
+/** Publish preset control visibility before browser plugins activate.
+ * @param ctx Host context collecting page initialization data.
+ * @param config Validated deployment options.
+ */
+export function apply(ctx: Context, config: Config): void {
+  ctx.on('webserver/index-inject', (table) => {
+    table.push({ kind: 'global', name: PRESET_SURFACES_GLOBAL, value: { showControls: config.showControls } })
+  })
+}
+
+export { Config } from './config.ts'

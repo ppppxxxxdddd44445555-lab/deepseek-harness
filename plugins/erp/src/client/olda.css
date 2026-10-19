@@ -1,0 +1,154 @@
+/* ERP surfaces use the active application theme, including manual theme selection. */
+body .derp.derp-olda {
+  --derp-card: var(--dsw-alias-bg-layer-1);
+  --derp-background: var(--dsw-alias-bg-base);
+  --derp-line: var(--dsw-alias-border-l1);
+  --derp-muted: var(--dsw-alias-label-secondary);
+  --derp-blue: var(--dsw-alias-brand-primary);
+  --derp-ink: var(--dsw-alias-label-primary);
+  --derp-input: var(--dsw-alias-bg-layer-1);
+  --derp-nav: var(--dsw-alias-bg-base);
+  --derp-head: var(--dsw-alias-bg-base);
+  min-height: 0;
+  overflow: hidden;
+  font-family: var(--dsw-font-family);
+  color-scheme: inherit;
+}
+.derp-olda * { scrollbar-width: thin; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }
+.derp-olda :is(button,input,select,textarea):focus-visible { outline-color: var(--derp-blue); }
+.derp-olda .derp-header {
+  min-height: 68px;
+  gap: 16px;
+  padding: 16px 24px 10px;
+  border: 0;
+  color: var(--derp-ink);
+  flex-wrap: wrap;
+}
+.derp-olda .derp-brand { padding: 0; color: var(--derp-ink); font-size: 22px; font-weight: 500; line-height: 1.4; }
+.derp-olda .derp-header-description { color: var(--derp-muted); font-size: 13px; }
+.derp-olda .derp-global-search { width: min(360px,100%); min-width: 160px; }
+.derp-olda .derp-global-search input { border-color: var(--dsw-alias-border-l2); background: var(--derp-card); color: var(--derp-ink); min-height: 38px; }
+.derp-olda .derp-search-results { top: calc(100% + 6px); width: min(360px,100%); max-height: 45dvh; border-radius: var(--dsw-radius-sm); box-shadow: 0 12px 30px color-mix(in srgb,var(--derp-ink) 12%,transparent); }
+.derp-olda .derp-search-results b { font-weight: 500; }
+.derp-olda .derp-business-nav {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  gap: 22px;
+  min-height: 46px;
+  margin: 0 24px;
+  border-bottom: 1px solid var(--derp-line);
+  overflow-x: auto;
+}
+.derp-olda .derp-business-nav > :is(button,select) {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  padding: 10px 2px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--derp-ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.derp-olda .derp-business-nav > select { width: 104px; }
+.derp-olda .derp-business-nav > select:is([data-nav-group="procurement"],[data-nav-group="logistics"]) { width: 72px; }
+.derp-olda .derp-business-nav option { color: var(--derp-ink); background: var(--derp-card); }
+.derp-olda .derp-business-nav > .active { color: var(--derp-blue); border-bottom-color: var(--derp-blue); }
+.derp-olda .derp-business-nav > :focus-visible { outline-offset: -3px; }
+.derp-olda .derp-workspace { width: 100%; }
+.derp-olda .derp-content { padding: 24px; }
+.derp-olda .derp-page-heading { margin-bottom: 18px; }
+.derp-olda .derp-title-row { flex-wrap: wrap; gap: 12px; margin-top: 0; }
+.derp-olda :is(h1,h2,h3,strong,b) { font-weight: 500; }
+.derp-olda h1 { font-size: 28px; letter-spacing: -.5px; }
+.derp-olda .derp-card h2 { font-size: 18px; }
+.derp-olda .derp-heading-actions { flex-wrap: wrap; gap: 16px; min-width: 0; }
+.derp-olda .derp-breadcrumb { margin-bottom: 10px; }
+.derp-olda .derp-page-tabs { margin: 0; min-height: 42px; padding: 8px 24px 0; background: var(--derp-background); border-color: var(--derp-line); }
+.derp-olda .derp-page-tab { background: var(--dsw-alias-bg-module-platform); color: var(--derp-muted); border-color: var(--derp-line); }
+.derp-olda .derp-page-tab.active { background: var(--derp-card); color: var(--derp-blue); border-color: var(--dsw-alias-border-l2); }
+.derp-olda .derp-page-tab em { color: var(--derp-muted); background: var(--dsw-alias-bg-layer-2); }
+.derp-olda .derp-page-tab .derp-close { color: var(--derp-muted); }
+.derp-olda :is(input:not([type=checkbox]),select,textarea,.derp-button) { border-radius: var(--dsw-radius-sm); }
+.derp-olda .derp-button { min-height: 36px; font-size: 13px; }
+.derp-olda .derp-button.primary { color: var(--dsw-alias-label-primary-foreground); box-shadow: none; }
+.derp-olda .derp-button.danger { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,var(--derp-line)); }
+.derp-olda .derp-card { border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+.derp-olda .derp-home-filter-panel { border: 1px solid var(--derp-line); border-radius: 12px; padding: 18px; background: var(--derp-card); margin-bottom: 18px; }
+.derp-olda .derp-home-filters { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 12px; margin: 0; }
+.derp-olda .derp-home-filters .derp-field { min-width: 0; max-width: none; }
+.derp-olda .derp-field > label { font-size: 12px; }
+.derp-olda .derp-home-filters :is(input,select) { min-height: 38px; }
+.derp-olda .derp-home-filter-panel .derp-hint { margin: 12px 0 0; line-height: 1.7; }
+.derp-olda .derp-kpis { margin-bottom: 18px; padding: 18px 0; border-radius: 12px; }
+.derp-olda .derp-kpis section { padding: 0 18px; }
+.derp-olda .derp-kpis strong { font-size: 28px; margin: 8px 0 4px; }
+.derp-olda .derp-home-grid { grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: 0 18px; }
+.derp-olda .derp-home-grid .derp-card { display: flex; flex-direction: column; }
+.derp-olda .derp-home-grid .derp-card > :is(.derp-table-wrap,.derp-distribution) { flex: 1; }
+.derp-olda .derp-home-grid .derp-table { min-width: 0; }
+.derp-olda .derp-home-grid .derp-pagination { display: none; }
+.derp-olda .derp-home-grid .derp-pagination:has(button:not(:disabled)) { display: flex; }
+.derp-olda .derp-home-grid .derp-card-title .derp-button { padding: 0; min-height: 30px; border: 0; color: var(--derp-blue); background: transparent; }
+.derp-olda .derp-table th { background: var(--dsw-alias-bg-module-platform); font-weight: 500; }
+.derp-olda .derp-table tr.selected td { background: var(--dsw-alias-interactive-bg-active); }
+.derp-olda .derp-empty { flex: 1; min-height: 180px; gap: 12px; text-align: center; }
+.derp-olda .derp-empty strong { display: block; color: var(--derp-ink); font-size: 14px; }
+.derp-olda .derp-empty small { display: block; margin-top: 6px; font-size: 12px; color: var(--derp-muted); }
+.derp-olda .derp-empty-icon { color: var(--dsw-alias-label-tertiary); opacity: .55; }
+.derp-olda .derp-empty-trend { display: flex; flex: 1; min-height: 240px; border-bottom: 1px solid var(--derp-line); background: repeating-linear-gradient(to top,transparent 0,transparent 58px,var(--derp-line) 59px,transparent 60px); }
+.derp-olda .derp-empty-trend .derp-empty { width: 100%; background: color-mix(in srgb,var(--derp-card) 70%,transparent); }
+.derp-olda .derp-world-clock { margin: 0; min-width: 0; }
+.derp-olda .derp-world-clock > .derp-toolbar { gap: 14px; justify-content: flex-start; }
+.derp-olda .derp-clock-chip { padding: 0; gap: 6px; border: 0; background: transparent; font-size: 12px; }
+.derp-olda .derp-world-clock > .derp-toolbar > .derp-button { min-height: 30px; padding: 0; border: 0; color: var(--derp-muted); background: transparent; }
+.derp-olda .derp-clock-options { top: calc(100% + 8px); width: min(330px,100%); min-width: 220px; max-height: 55dvh; overflow-y: auto; padding: 18px; box-shadow: 0 12px 30px color-mix(in srgb,var(--derp-ink) 12%,transparent); }
+.derp-olda .derp-source-banner { margin: 12px 24px 0; background: var(--dsw-alias-bg-module-platform); border-color: var(--derp-line); color: var(--derp-muted); }
+.derp-olda .derp-calendar .today { background: var(--dsw-alias-interactive-bg-active); }
+.derp-olda .derp-calendar .derp-button { color: var(--derp-blue); background: var(--dsw-alias-bg-module-platform); }
+.derp-olda .derp-card :is(.derp-product-hint,.derp-reference-steps,.derp-product-note,.derp-reference-toolbar) { background: var(--dsw-alias-bg-module-platform); }
+body:has(.derp-olda) .ecw-navigation .ecw-nav-row[aria-current="page"] { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,var(--dsw-specific-sidebar-fill)); box-shadow: inset 2px 0 var(--dsw-alias-brand-primary); }
+@media (hover:hover) {
+  .derp-olda .derp-button:hover:not(:disabled) { border-color: var(--derp-blue); filter: none; }
+  .derp-olda .derp-button.primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }
+  .derp-olda .derp-table tr:hover td { background: var(--dsw-alias-interactive-bg-hover); }
+}
+@media (max-width:1350px) {
+  .derp-olda .derp-home-filters { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .derp-olda .derp-header-description { display: none; }
+  .derp-olda .derp-home-grid { grid-template-columns: minmax(0,3fr) minmax(0,2fr); }
+  .derp-olda .derp-title-row { align-items: flex-start; }
+  .derp-olda .derp-heading-actions { margin-left: auto; }
+}
+@media (max-width:1000px) {
+  .derp-olda .derp-home-grid { grid-template-columns: minmax(0,1fr); }
+  .derp-olda .derp-kpis { grid-auto-flow: row; grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 18px; }
+  .derp-olda .derp-kpis section:nth-child(3n) { border-right: 0; }
+}
+@media (max-width:720px) {
+  .derp-olda .derp-header { padding: 16px 16px 8px; gap: 12px; }
+  .derp-olda .derp-brand { font-size: 22px; }
+  .derp-olda .derp-header > .derp-button { font-size: 13px; padding: 6px 10px; margin-left: auto; }
+  .derp-olda .derp-global-search { order: 3; flex: auto; width: 100%; min-width: 0; margin-left: 0; }
+  .derp-olda .derp-global-search input { font-size: 14px; }
+  .derp-olda .derp-search-results { right: 0; width: 100%; }
+  .derp-olda .derp-business-nav { margin: 0 16px; gap: 20px; }
+  .derp-olda .derp-content { padding: 20px 16px; }
+  .derp-olda h1 { font-size: 26px; }
+  .derp-olda .derp-heading-actions { width: 100%; gap: 12px; margin-left: 0; }
+  .derp-olda .derp-world-clock { width: 100%; }
+  .derp-olda .derp-clock-options { width: min(330px,100%); min-width: 0; }
+  .derp-olda .derp-home-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .derp-olda .derp-home-filter-panel { padding: 14px; }
+  .derp-olda .derp-home-filters .derp-field:last-child { grid-column: 1 / -1; }
+  .derp-olda .derp-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .derp-olda .derp-kpis section { padding: 0 14px; }
+  .derp-olda .derp-kpis section:nth-child(3n) { border-right: 1px solid var(--derp-line); }
+  .derp-olda .derp-kpis section:nth-child(2n) { border-right: 0; }
+  .derp-olda .derp-card { padding: 16px; }
+  .derp-olda .derp-page-tabs { padding-left: 16px; padding-right: 16px; }
+}

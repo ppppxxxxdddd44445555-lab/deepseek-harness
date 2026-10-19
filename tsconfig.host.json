@@ -7,6 +7,10 @@
     "noEmit": true,
     "rewriteRelativeImportExtensions": false
   },
+  "files": [
+    "packages/client/ui-settings-models/src/onboarding-config.ts",
+    "packages/client/ui-settings-models/src/provider-presets.ts"
+  ],
   "include": [
     "apps/web/tests/collapse-timing.e2e.ts",
     "apps/web/tests/notice-wake-tail.e2e.ts",
@@ -33,6 +37,7 @@
     "apps/web/tests/voice-download.e2e.ts",
     "apps/web/tests/prefix-proxy.ts",
     "apps/web/tests/developer-tools-settings.e2e.ts",
+    "apps/web/tests/legacy-presets.ts",
     "apps/web/tests/auto-review-fixture.ts",
     "apps/web/tests/auto-review-approval.e2e.ts",
     "apps/web/tests/auto-review-denial.e2e.ts",
@@ -53,6 +58,7 @@
     "apps/web/tests/live-interactions.e2e.ts",
     "apps/web/tests/question-composer.e2e.ts",
     "apps/web/tests/approval-composer.e2e.ts",
+    "apps/web/tests/request-approval-mode.e2e.ts",
     "apps/web/tests/plan-control-row.e2e.ts",
     "apps/web/tests/plan-review.e2e.ts",
     "apps/web/tests/steering.e2e.ts",

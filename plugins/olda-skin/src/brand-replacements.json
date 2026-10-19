@@ -1,0 +1,497 @@
+{
+  "plugins": [
+    {
+      "name": "@local/dsh-case-center",
+      "archive": "compatible/local-dsh-case-center-0.1.1-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "91f16062b1475384b9104a6e808e04e33352f9825a752b7da7002e89663ebd57",
+      "version": "0.1.1-olda.3+dsh.0.2.1-alpha.4",
+      "client": "client.js",
+      "replacements": [
+        {
+          "from": "'跟随 DSH 默认预设'",
+          "to": "\"跟随 OLDA AI 默认预设\"",
+          "count": 1
+        },
+        {
+          "from": "'选择 DSH 中已有的执行预设。角色与步骤作为本次任务的执行要求。'",
+          "to": "\"选择 OLDA AI 中已有的执行预设。角色与步骤作为本次任务的执行要求。\"",
+          "count": 1
+        },
+        {
+          "from": "'填写本机绝对路径；留空使用 DSH 默认目录。'",
+          "to": "\"填写本机绝对路径；留空使用 OLDA AI 默认目录。\"",
+          "count": 1
+        },
+        {
+          "from": "'打开 DSH 任务'",
+          "to": "\"打开 OLDA AI 任务\"",
+          "count": 1
+        },
+        {
+          "from": "'提交状态表示任务是否被接受。运行结果请在对应 DSH 任务中查看，再填写人工评价。'",
+          "to": "\"提交状态表示任务是否被接受。运行结果请在对应 OLDA AI 任务中查看，再填写人工评价。\"",
+          "count": 1
+        },
+        {
+          "from": "'这里读取 DSH 当前执行预设中的能力。先在 DSH 导入 Skill 或连接 MCP，再回来刷新。启动时还会核对实际任务中的依赖。'",
+          "to": "\"这里读取 OLDA AI 当前执行预设中的能力。先在 OLDA AI 导入 Skill 或连接 MCP，再回来刷新。启动时还会核对实际任务中的依赖。\"",
+          "count": 1
+        },
+        {
+          "from": "'尚未发现 Agent 预设，将使用 DSH 默认设置。'",
+          "to": "\"尚未发现 Agent 预设，将使用 OLDA AI 默认设置。\"",
+          "count": 1
+        },
+        {
+          "from": "'任务已创建，但当前界面没有任务导航入口。可在 DSH 任务列表中查找。'",
+          "to": "\"任务已创建，但当前界面没有任务导航入口。可在 OLDA AI 任务列表中查找。\"",
+          "count": 1
+        },
+        {
+          "from": "'Use the DSH default'",
+          "to": "\"Use the OLDA AI default\"",
+          "count": 1
+        },
+        {
+          "from": "'Choose an existing DSH preset. Roles and steps become task instructions.'",
+          "to": "\"Choose an existing OLDA AI preset. Roles and steps become task instructions.\"",
+          "count": 1
+        },
+        {
+          "from": "'Use an absolute path, or leave blank for the DSH default.'",
+          "to": "\"Use an absolute path, or leave blank for the OLDA AI default.\"",
+          "count": 1
+        },
+        {
+          "from": "'Open DSH task'",
+          "to": "\"Open OLDA AI task\"",
+          "count": 1
+        },
+        {
+          "from": "'Submission reports whether the task was accepted. Read the DSH task before evaluating the result.'",
+          "to": "\"Submission reports whether the task was accepted. Read the OLDA AI task before evaluating the result.\"",
+          "count": 1
+        },
+        {
+          "from": "'Reads capabilities from a DSH execution preset. Import Skills or connect MCP in DSH, then refresh. Dependencies are checked again in the actual task.'",
+          "to": "\"Reads capabilities from a OLDA AI execution preset. Import Skills or connect MCP in OLDA AI, then refresh. Dependencies are checked again in the actual task.\"",
+          "count": 1
+        },
+        {
+          "from": "'No Skills discovered. Import them in DSH first.'",
+          "to": "\"No Skills discovered. Import them in OLDA AI first.\"",
+          "count": 1
+        },
+        {
+          "from": "'No execution presets discovered; using the DSH default.'",
+          "to": "\"No execution presets discovered; using the OLDA AI default.\"",
+          "count": 1
+        },
+        {
+          "from": "'Task created; find it in the DSH task list.'",
+          "to": "\"Task created; find it in the OLDA AI task list.\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "@local/dsh-global-instructions",
+      "archive": "compatible/local-dsh-global-instructions-0.2.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "4c9df33f800f5e85ac1f5bd4566f33d1a904cd076f838b76b40d21c326c868c8",
+      "version": "0.2.0-olda.1+dsh.0.2.1-alpha.4",
+      "client": "client.js",
+      "replacements": [
+        {
+          "from": "\"当前无法读取设置，请重新连接本机 DSH 后再试。\"",
+          "to": "\"当前无法读取设置，请重新连接本机 OLDA AI 后再试。\"",
+          "count": 1
+        },
+        {
+          "from": "\"Settings are unavailable. Reconnect to your local DSH and try again.\"",
+          "to": "\"Settings are unavailable. Reconnect to your local OLDA AI and try again.\"",
+          "count": 1
+        }
+      ],
+      "locales": {
+        "locale/zh.json": [
+          {
+            "from": "\"当前无法读取设置，请重新连接本机 DSH 后再试。\"",
+            "to": "\"当前无法读取设置，请重新连接本机 OLDA AI 后再试。\"",
+            "count": 1
+          }
+        ],
+        "locale/en.json": [
+          {
+            "from": "\"Settings are unavailable. Reconnect to your local DSH and try again.\"",
+            "to": "\"Settings are unavailable. Reconnect to your local OLDA AI and try again.\"",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "@local/dsh-project-center",
+      "archive": "local-dsh-project-center-0.1.3.tgz",
+      "sha256": "9d0d2d86d5110c41c7438d6accea49fcf19f629ea4f2dd482ac8dbccec097d94",
+      "version": "0.1.3-olda.1+dsh.0.2.1-alpha.4",
+      "client": "client.js",
+      "replacements": [
+        {
+          "from": "'请在 DSH 插件页启用 Agent Teams。'",
+          "to": "\"请在 OLDA AI 插件页启用 Agent Teams。\"",
+          "count": 1
+        },
+        {
+          "from": "'为项目选择已经接入 DSH 的外部服务'",
+          "to": "\"为项目选择已经接入 OLDA AI 的外部服务\"",
+          "count": 1
+        },
+        {
+          "from": "'当前项目未发现可用技能。可先在 DSH 技能管理中添加。'",
+          "to": "\"当前项目未发现可用技能。可先在 OLDA AI 技能管理中添加。\"",
+          "count": 1
+        },
+        {
+          "from": "'尚未发现已经连接的服务。请先在 DSH 插件页配置连接器。'",
+          "to": "\"尚未发现已经连接的服务。请先在 OLDA AI 插件页配置连接器。\"",
+          "count": 1
+        },
+        {
+          "from": "'任务保存在 DSH 中，运行时会唤醒项目会话；DSH 需要保持运行。'",
+          "to": "\"任务保存在 OLDA AI 中，运行时会唤醒项目会话；OLDA AI 需要保持运行。\"",
+          "count": 1
+        },
+        {
+          "from": "\"请在 DSH 插件页启用 Agent Teams。\"",
+          "to": "\"请在 OLDA AI 插件页启用 Agent Teams。\"",
+          "count": 4
+        },
+        {
+          "from": "\"为项目选择已经接入 DSH 的外部服务\"",
+          "to": "\"为项目选择已经接入 OLDA AI 的外部服务\"",
+          "count": 4
+        },
+        {
+          "from": "\"当前项目未发现可用技能。可先在 DSH 技能管理中添加。\"",
+          "to": "\"当前项目未发现可用技能。可先在 OLDA AI 技能管理中添加。\"",
+          "count": 4
+        },
+        {
+          "from": "\"尚未发现已经连接的服务。请先在 DSH 插件页配置连接器。\"",
+          "to": "\"尚未发现已经连接的服务。请先在 OLDA AI 插件页配置连接器。\"",
+          "count": 4
+        },
+        {
+          "from": "\"任务保存在 DSH 中，运行时会唤醒项目会话；DSH 需要保持运行。\"",
+          "to": "\"任务保存在 OLDA AI 中，运行时会唤醒项目会话；OLDA AI 需要保持运行。\"",
+          "count": 4
+        }
+      ],
+      "locales": {
+        "locale/zh.json": [
+          {
+            "from": "\"请在 DSH 插件页启用 Agent Teams。\"",
+            "to": "\"请在 OLDA AI 插件页启用 Agent Teams。\"",
+            "count": 2
+          },
+          {
+            "from": "\"为项目选择已经接入 DSH 的外部服务\"",
+            "to": "\"为项目选择已经接入 OLDA AI 的外部服务\"",
+            "count": 2
+          },
+          {
+            "from": "\"当前项目未发现可用技能。可先在 DSH 技能管理中添加。\"",
+            "to": "\"当前项目未发现可用技能。可先在 OLDA AI 技能管理中添加。\"",
+            "count": 2
+          },
+          {
+            "from": "\"尚未发现已经连接的服务。请先在 DSH 插件页配置连接器。\"",
+            "to": "\"尚未发现已经连接的服务。请先在 OLDA AI 插件页配置连接器。\"",
+            "count": 2
+          },
+          {
+            "from": "\"任务保存在 DSH 中，运行时会唤醒项目会话；DSH 需要保持运行。\"",
+            "to": "\"任务保存在 OLDA AI 中，运行时会唤醒项目会话；OLDA AI 需要保持运行。\"",
+            "count": 2
+          }
+        ],
+        "locale/en.json": [
+          {
+            "from": "\"请在 DSH 插件页启用 Agent Teams。\"",
+            "to": "\"请在 OLDA AI 插件页启用 Agent Teams。\"",
+            "count": 2
+          },
+          {
+            "from": "\"为项目选择已经接入 DSH 的外部服务\"",
+            "to": "\"为项目选择已经接入 OLDA AI 的外部服务\"",
+            "count": 2
+          },
+          {
+            "from": "\"当前项目未发现可用技能。可先在 DSH 技能管理中添加。\"",
+            "to": "\"当前项目未发现可用技能。可先在 OLDA AI 技能管理中添加。\"",
+            "count": 2
+          },
+          {
+            "from": "\"尚未发现已经连接的服务。请先在 DSH 插件页配置连接器。\"",
+            "to": "\"尚未发现已经连接的服务。请先在 OLDA AI 插件页配置连接器。\"",
+            "count": 2
+          },
+          {
+            "from": "\"任务保存在 DSH 中，运行时会唤醒项目会话；DSH 需要保持运行。\"",
+            "to": "\"任务保存在 OLDA AI 中，运行时会唤醒项目会话；OLDA AI 需要保持运行。\"",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "@local/dsh-prompt-optimizer",
+      "archive": "compatible/local-dsh-prompt-optimizer-1.0.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "dba4e91d7be405d8f5d19473a5698eaf86576a217b3bfaafd3782521ea821070",
+      "version": "1.0.0-olda.1+dsh.0.2.1-alpha.4",
+      "client": "lib/client.js",
+      "replacements": [
+        {
+          "from": "\"\\u6A21\\u578B\\u7F3A\\u5C11\\u51ED\\u636E\\uFF0C\\u8BF7\\u5728 DSH \\u4E2D\\u5B8C\\u6210\\u914D\\u7F6E\\u3002\"",
+          "to": "\"模型缺少凭据，请在 OLDA AI 中完成配置。\"",
+          "count": 1
+        },
+        {
+          "from": "\"Configure the model credentials in DSH.\"",
+          "to": "\"Configure the model credentials in OLDA AI.\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "@local/dsh-skill-manager",
+      "archive": "compatible/local-dsh-skill-manager-1.0.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "007cf15c4cecc13a43f1a5de328f88f23f4306ec1350c231a992e5bd39babc43",
+      "version": "1.0.0-olda.1+dsh.0.2.1-alpha.4",
+      "client": "lib/client.js",
+      "replacements": [
+        {
+          "from": "\"\\u8BF7\\u5148\\u5728 DSH \\u4E2D\\u6DFB\\u52A0\\u6216\\u6253\\u5F00\\u4E00\\u4E2A\\u9879\\u76EE\\u3002\"",
+          "to": "\"请先在 OLDA AI 中添加或打开一个项目。\"",
+          "count": 1
+        },
+        {
+          "from": "\"Add or open a project in DSH first.\"",
+          "to": "\"Add or open a project in OLDA AI first.\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "@oldaai/dsh-content-studio",
+      "archive": "compatible/oldaai-dsh-content-studio-0.1.4-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "1fb58a1a08f0a894a8ab524731643713cc484e21ae953ceb9c755916a2565248",
+      "version": "0.1.4-olda.22+dsh.0.2.1-alpha.4",
+      "client": "client.js",
+      "replacements": [
+        {
+          "from": "function moduleContextControls(){return",
+          "to": "function moduleContextControls(){if(['images','video','assets'].includes(Studio.route))return '';return",
+          "count": 1
+        },
+        {
+          "from": "['image-single','单图与 A+ 创作','选择商品与模块，创作适合平台的商品单图与 A+ 内容。','image','images'],",
+          "to": "",
+          "count": 1
+        },
+        {
+          "from": "scope.H.route('单图与 A+ ' + scope.H.icon('arrow'), 'image-single')",
+          "to": "scope.H.route('商品图创作 ' + scope.H.icon('arrow'), 'images')",
+          "count": 1
+        },
+        {
+          "from": "function navigate(id){if(String(id).startsWith('retouch'))",
+          "to": "function navigate(id){if(id==='image-single'||String(id).startsWith('retouch'))",
+          "count": 1
+        },
+        {
+          "from": "if(String(id).startsWith('retouch')){id='images';",
+          "to": "if(id==='image-single'||String(id).startsWith('retouch')){id='images';",
+          "count": 1
+        },
+        {
+          "from": "'OLDAAI 内容工作室'",
+          "to": "\"OLDA AI 内容工作室\"",
+          "count": 3
+        },
+        {
+          "from": "'OLDAAI-文件'",
+          "to": "\"OLDA AI-文件\"",
+          "count": 1
+        },
+        {
+          "from": "'OLDAAI Content Studio'",
+          "to": "\"OLDA AI Content Studio\"",
+          "count": 1
+        }
+      ],
+      "contentStudio": true
+    },
+    {
+      "name": "@orld/dsh-agent-team",
+      "archive": "compatible/orld-dsh-agent-team-1.0.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "f7fbe4df43a48826ec748a63b02864d2df135cd6369a82ca07020579f3532c52",
+      "version": "1.0.0-olda.2+dsh.0.2.1-alpha.4",
+      "client": "lib/client.js",
+      "replacements": [
+        {
+          "from": "\"\\u51ED\\u8BC1\\u7531 ORLD MCP \\u7BA1\\u7406\\u5668\\u4FDD\\u7BA1\\uFF0C\\u6BCF\\u4E2A\\u89D2\\u8272\\u72EC\\u7ACB\\u8FDE\\u63A5\\u3002\"",
+          "to": "\"凭证由 OLDA AI MCP 管理器保管，每个角色独立连接。\"",
+          "count": 1
+        },
+        {
+          "from": "\"\\u8BF7\\u5148\\u542F\\u7528 ORLD MCP \\u7BA1\\u7406\\u5668\\uFF1B\\u4ECD\\u53EF\\u521B\\u5EFA\\u65E0 MCP \\u7684\\u89D2\\u8272\\u3002\"",
+          "to": "\"请先启用 OLDA AI MCP 管理器；仍可创建无 MCP 的角色。\"",
+          "count": 1
+        },
+        {
+          "from": "\"\\u8BF7\\u5148\\u5728 DSH \\u4E2D\\u521B\\u5EFA\\u5DE5\\u4F5C\\u7A7A\\u95F4\\u3002\"",
+          "to": "\"请先在 OLDA AI 中创建工作空间。\"",
+          "count": 1
+        },
+        {
+          "from": "\"Credentials remain in ORLD MCP Manager. Each role connects independently.\"",
+          "to": "\"Credentials remain in OLDA AI MCP Manager. Each role connects independently.\"",
+          "count": 1
+        },
+        {
+          "from": "\"Enable ORLD MCP Manager to select connectors. Roles without MCP remain available.\"",
+          "to": "\"Enable OLDA AI MCP Manager to select connectors. Roles without MCP remain available.\"",
+          "count": 1
+        },
+        {
+          "from": "\"Create a workspace in DSH first.\"",
+          "to": "\"Create a workspace in OLDA AI first.\"",
+          "count": 1
+        },
+        {
+          "from": "\"\\u4F7F\\u7528 DSH \\u9ED8\\u8BA4\\u6A21\\u578B\\u3002\\u751F\\u6210\\u53EA\\u8BFB\\u53D6\\u80FD\\u529B\\u76EE\\u5F55\\uFF0C\\u4E0D\\u6267\\u884C\\u4EFB\\u52A1\\u6216\\u8FDE\\u63A5 MCP\\u3002\"",
+          "to": "\"使用 OLDA AI 默认模型。生成只读取能力目录，不执行任务或连接 MCP。\"",
+          "count": 1
+        },
+        {
+          "from": "\"Uses the default DSH model. Generation reads capability catalogues without running tasks or connecting MCP.\"",
+          "to": "\"Uses the default OLDA AI model. Generation reads capability catalogues without running tasks or connecting MCP.\"",
+          "count": 1
+        },
+        {
+          "from": "\"ORLD \\xB7 AI WORKSPACE\"",
+          "to": "\"OLDA · AI WORKSPACE\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "@orld/dsh-automation",
+      "archive": "compatible/orld-dsh-automation-1.0.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "307c53e1f04bdbb45c6f28560c7ab78d6098b96f64a976d2e01674cb10ab6fcd",
+      "version": "1.0.0-olda.2+dsh.0.2.1-alpha.4",
+      "client": "lib/client.js",
+      "replacements": [
+        {
+          "from": "\"\\u8BF7\\u5148\\u5728 ORLD MCP \\u7BA1\\u7406\\u5668\\u914D\\u7F6E\\u8FDE\\u63A5\\u5668\"",
+          "to": "\"请先在 OLDA AI MCP 管理器配置连接器\"",
+          "count": 1
+        },
+        {
+          "from": "\"\\u6A21\\u578B\\u3001Agent \\u9884\\u8BBE\\u548C\\u6267\\u884C\\u6743\\u9650\\u6CBF\\u7528 DSH \\u65B0\\u4F1A\\u8BDD\\u9ED8\\u8BA4\\u8BBE\\u7F6E\\u3002\"",
+          "to": "\"模型、Agent 预设和执行权限沿用 OLDA AI 新会话默认设置。\"",
+          "count": 1
+        },
+        {
+          "from": "\"DSH \\u5BBF\\u4E3B\\u8FD0\\u884C\\u65F6\\u6267\\u884C\"",
+          "to": "\"OLDA AI 宿主运行时执行\"",
+          "count": 1
+        },
+        {
+          "from": "\"Configure connectors in ORLD MCP Manager first\"",
+          "to": "\"Configure connectors in OLDA AI MCP Manager first\"",
+          "count": 1
+        },
+        {
+          "from": "\"Uses DSH defaults for model, agent preset and permissions.\"",
+          "to": "\"Uses OLDA AI defaults for model, agent preset and permissions.\"",
+          "count": 1
+        },
+        {
+          "from": "\"Runs while the DSH host is open\"",
+          "to": "\"Runs while the OLDA AI host is open\"",
+          "count": 1
+        },
+        {
+          "from": "\" AUTOMATION\"",
+          "to": "\" OLDA · AI WORKSPACE\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "@orld/dsh-mcp-manager",
+      "archive": "compatible/orld-dsh-mcp-manager-1.1.1-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "e69f957170786dd7b89dd50d4140e4ed314ae3fd0d3f340de998ffb749e51f87",
+      "version": "1.1.1-olda.1+dsh.0.2.1-alpha.4",
+      "client": "lib/client.js",
+      "replacements": [
+        {
+          "from": "\"\\u4EC5\\u4FDD\\u5B58\\u5230 DSH \\u51ED\\u8BC1\\u670D\\u52A1\\u3002\\u586B\\u5199\\u7684\\u8BF7\\u6C42\\u5934\\u6216\\u73AF\\u5883\\u53D8\\u91CF\\u4F1A\\u66FF\\u6362\\u539F\\u6709\\u6574\\u7EC4\\u503C\\u3002\"",
+          "to": "\"仅保存到 OLDA AI 凭证服务。填写的请求头或环境变量会替换原有整组值。\"",
+          "count": 1
+        },
+        {
+          "from": "\"Stored in the DSH credential service. Supplied values replace the complete header or environment map.\"",
+          "to": "\"Stored in the OLDA AI credential service. Supplied values replace the complete header or environment map.\"",
+          "count": 1
+        },
+        {
+          "from": "\"ORLD \\xB7 MCP\"",
+          "to": "\"OLDA · MCP\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "@local/dsh-amazon-ads-workbench",
+      "archive": "compatible/local-dsh-amazon-ads-workbench-0.1.11+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "2f1058a4fc95fe0171bc7f267251acbb5f323ebcff04c7e82d0ba3966e53d414",
+      "version": "0.1.11-olda.1+dsh.0.2.1-alpha.4",
+      "client": "client.js",
+      "replacements": [
+        {
+          "from": "var dictionaries = { zh: Object.fromEntries(Object.keys(phrases).map((key) => [key, key])), en: phrases };",
+          "to": "phrases[\"OLDA AI\"] = \"OLDA AI\";\nphrases[\"OLDA AI / Amazon Ads\"] = \"OLDA AI / Amazon Ads\";\nvar dictionaries = { zh: Object.fromEntries(Object.keys(phrases).map((key) => [key, key])), en: phrases };\nObject.assign(dictionaries.zh, {\"DSH流水\":\"OLDA AI流水\",\"需要更新DSH源码版以使用原装模型菜单\":\"需要更新 OLDA AI 源码版以使用原装模型菜单\",\"打开DSH对话\":\"打开 OLDA AI 对话\"});",
+          "count": 1
+        },
+        {
+          "from": "\"DSH operation\"",
+          "to": "\"OLDA AI operation\"",
+          "count": 1
+        },
+        {
+          "from": "\"Update the DSH source build to use its native model menu\"",
+          "to": "\"Update the OLDA AI source build to use its native model menu\"",
+          "count": 1
+        },
+        {
+          "from": "\"Open DSH conversation\"",
+          "to": "\"Open OLDA AI conversation\"",
+          "count": 1
+        },
+        {
+          "from": "origin === \"DSH\" ? \"DSH\" :",
+          "to": "origin === \"DSH\" ? t(\"OLDA AI\") :",
+          "count": 1
+        },
+        {
+          "from": "\"DSH ERP / Amazon Ads\"",
+          "to": "t(\"OLDA AI / Amazon Ads\")",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for olda-branding.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/olda-branding.md
+/:
+  en: 88631836bcb936fe
+  zh: 4687edcca6d05548
+/olda-ai-product-frontend:
+  en: b66a9987b48dd03c
+  zh: 6aa502a2d506ae28
+/olda-ai-product-frontend/default-implementation:
+  en: fc43386b98ae1fb0
+  zh: ff5e9c56e4036f11
+/olda-ai-product-frontend/compatibility-and-distribution:
+  en: 877fc1fa9923be65
+  zh: 6b1b66e7a6a8a576
+/olda-ai-product-frontend/verification:
+  en: 03f6a144da9aab89
+  zh: ceb12a1be55a0e8d

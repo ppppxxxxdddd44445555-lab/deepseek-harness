@@ -1,4 +1,5 @@
 // Real PTC sandbox denial followed by one approved program execution.
+import { LEGACY_PRESET_PATCH } from './legacy-presets.ts'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -32,6 +33,7 @@ describe('web e2e: PTC program sandbox escalation', () => {
 
   beforeAll(async () => {
     scaffold = await launchWebScaffold({
+      extraOverlayPath: LEGACY_PRESET_PATCH,
       agentPresets: { default: 'ptc' },
       compareReplaySession: true,
       ...(MODE === 'record' ? {} : { replayFixture: FIXTURE, paceMs: 15 }),

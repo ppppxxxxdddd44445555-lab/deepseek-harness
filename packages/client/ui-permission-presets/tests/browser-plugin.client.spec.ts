@@ -196,16 +196,16 @@ describe('ui-permission browser plugin', () => {
     b.values.set(sid('s1'), { currentValue: 'custom' })
     expect(c.available(proj)).toBe(true)
     const options = await b.popup().options(proj, new AbortController().signal)
-    expect(options.map(option => option.id)).toEqual(['read-only', 'workspace-write', 'danger-full-access', 'auto'])
+    expect(options.map(option => option.id)).toEqual(['workspace-write', 'danger-full-access', 'auto'])
     expect(options.every(option => option.active !== true)).toBe(true)
     b.values.set(sid('s1'), { currentValue: 'workspace-write' })
     const again = await b.popup().options(proj, new AbortController().signal)
     expect(again.find(option => option.id === 'workspace-write')?.active).toBe(true)
-    expect(again.find(option => option.id === 'read-only')?.detail).toBe('Reads only.')
+    expect(again.some(option => option.id === 'read-only')).toBe(false)
     expect(again.find(option => option.id === 'auto')?.detail)
       .toBe('Run without a sandbox after an experimental same-model review of every native tool call and PTC inner call.')
     // English built-ins use product labels; other kebab-case names title-case.
-    expect(again.map(option => option.label)).toEqual(['Read Only', 'Workspace Write', 'Full access', 'Auto review'])
+    expect(again.map(option => option.label)).toEqual(['Request approval', 'Full access', 'Auto review'])
     expect(again.find(option => option.id === 'danger-full-access')?.confirmation).toEqual({
       title: 'Enable Full access?',
       description: accessEn['confirm.description'],
@@ -225,7 +225,7 @@ describe('ui-permission browser plugin', () => {
     })
     b.locale.setLocale('zh')
     const localized = await b.popup().options(proj, new AbortController().signal)
-    expect(localized.map(option => option.label)).toEqual(['仅可查看', '工作区内修改', '完全权限', '自动审查'])
+    expect(localized.map(option => option.label)).toEqual(['请求批准', '完全权限', '自动审查'])
     expect(localized.find(option => option.id === 'danger-full-access')?.confirmation).toEqual({
       title: '确认启用完全权限？',
       description: accessZh['confirm.description'],
@@ -270,7 +270,7 @@ describe('ui-permission browser plugin', () => {
     b.setCatalogFailure(undefined)
     const recovered = await b.popup().options(proj, new AbortController().signal)
     expect(recovered.map(option => option.id))
-      .toEqual(['read-only', 'workspace-write', 'danger-full-access', 'auto'])
+      .toEqual(['workspace-write', 'danger-full-access', 'auto'])
   })
 
   it('keeps the open picker and its retry through the real popup shell after a failed read', async () => {
@@ -289,7 +289,7 @@ describe('ui-permission browser plugin', () => {
     shell.retry()
     await vi.waitFor(() => { expect(shell.state.getSnapshot().status).toBe('ready') })
     expect(shell.state.getSnapshot().options.map(option => option.id))
-      .toEqual(['read-only', 'workspace-write', 'danger-full-access', 'auto'])
+      .toEqual(['workspace-write', 'danger-full-access', 'auto'])
   })
 
   it('closes an open picker only when the catalog is invalidated', async () => {

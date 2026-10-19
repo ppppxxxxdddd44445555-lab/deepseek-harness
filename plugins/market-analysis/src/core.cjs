@@ -170,11 +170,11 @@ function buildPrompt(input) {
   const region = REGIONS.find((item) => item.id === brief.region);
   const subtype = analysis.subtypes.find((item) => item.id === brief.subtype);
   const instructions = [
-    `你是 DSH 的 Amazon ${analysis.label} Agent。请用中文完成一份以证据为基础、可以执行的研究报告。`,
+    `你是 OLDA AI 的 Amazon ${analysis.label} Agent。请用中文完成一份以证据为基础、可以执行的研究报告。`,
     `本次重点：${subtype.label}。遵守研究输入中指定的站点、周期、品牌、卖家与检测范围；品牌/卖家为空时不要自行缩小范围。`,
     '',
     '数据与工具要求：',
-    '1. 先检查当前 DSH 会话实际可用的工具和 MCP。优先复用已连接的 Amazon/关键词/评论工具与浏览工具，不假定已拥有任何平台的数据访问权限。',
+    '1. 先检查当前 OLDA AI 会话实际可用的工具和 MCP。优先复用已连接的 Amazon/关键词/评论工具与浏览工具，不假定已拥有任何平台的数据访问权限。',
     '2. 时间相关事实应使用当前可取得的资料核验。说明本次检索日期、统计时间范围、币种、数据来源、采样方式和覆盖不足。历史周期没有对应历史数据时，不能用当前快照冒充。',
     '3. 不得编造销量、销售额、搜索量、增长率、广告费用、评论、认证结论或来源。清楚区分观测事实、第三方工具估算、分析推断和待验证假设。',
     '4. 关键结论紧邻标注可打开的来源 URL 与采集/发布日期；引用页面必须直接支持结论。来源冲突时说明差异与选择理由。',

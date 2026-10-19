@@ -30,6 +30,42 @@ test('shared product material selection keeps its exact reference and does not t
   assert.ok(!product.source.includes('product-library'));assert.ok(!Object.hasOwn(product,'asin'));
 });
 
+test('only blank Listing conversations use the compact creation layout', () => {
+  const client = loadClient({
+    createElement: (type, props, ...children) => ({ type, props: { ...props, children } }),
+    useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
+    useMemo: factory => factory(), useRef: current => ({ current }),
+    useEffect() {}, useState: initial => [initial, () => {}],
+  }, {
+    fetch: async () => { throw new Error('Rendering layout must not send a request'); },
+    document: { createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild() {} },
+  } });
+  let workspace;
+  const dispose = client.apply({
+    locale: { register: () => () => {} },
+    slots: { inject: (_name, setup) => setup(), register(options, component) {
+      if (options.name === 'listing.agent.workspace') workspace = component;
+      return () => {};
+    } },
+    uiWorkspace: { registerConversationPanel: () => () => {} },
+    uiConversation: { events: { register: () => () => {} } }, effect: setup => setup(),
+  });
+  let session = { blank: true, openState: 'open' };
+  const props = { sessionId: 'layout-test-session', t: key => key,
+    useSession: select => select(session), useConversation: select => select({ activeTargets: new Set() }),
+    useSessions: select => select({ byId: { 'layout-test-session': { blank: true } } }),
+    renderFactorySlot: () => null,
+  };
+  const native = () => workspace(props).props.children.find(node => node?.props?.className === 'la-columns').props.children[0];
+  try {
+    assert.equal(native().props['data-listing-empty'], true);
+    session = { blank: true, openState: 'open', running: true };
+    assert.equal(native().props['data-listing-empty'], false, 'generation retains the active transcript layout');
+    session = { blank: false, openState: 'open' };
+    assert.equal(native().props['data-listing-empty'], false, 'history retains the active transcript layout');
+  } finally { dispose(); }
+});
+
 test('Listing input controls appear only in the Listing panel when the same session changes pages', () => {
   const client = loadClient({
     createElement: (type, props, ...children) => ({ type, props: { ...props, children } }),

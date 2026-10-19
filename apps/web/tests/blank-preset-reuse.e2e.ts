@@ -1,5 +1,6 @@
-/** Blank Session reuse under the requested or default Agent preset through the shipped Web composition. */
+/** Blank Session reuse under explicit framework preset test compositions. */
 
+import { LEGACY_PRESET_PATCH } from './legacy-presets.ts'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium, type Browser, type Page } from 'playwright'
@@ -18,7 +19,7 @@ describe('web e2e: blank Session reuse under the requested preset', () => {
   const tripwires: ReturnType<typeof watchConsole>[] = []
 
   beforeAll(async () => {
-    scaffold = await launchWebScaffold({})
+    scaffold = await launchWebScaffold({ extraOverlayPath: LEGACY_PRESET_PATCH })
     browser = await chromium.launch()
   }, 120_000)
 

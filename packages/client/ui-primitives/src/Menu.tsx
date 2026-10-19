@@ -132,7 +132,8 @@ const MEASURE_STYLE: CSSProperties = { visibility: 'hidden', left: 0, top: 0 }
  * that moved focus into an iframe (the only signal a pointerdown inside a
  * cross-origin iframe leaves).
  * @param props.align - list alignment against the anchor (default 'start').
- * @param props.side - open below (`bottom`, default) or above (`top`) the anchor.
+ * @param props.side - open below (`bottom`, default), above (`top`), or beside (`right`) the anchor;
+ * right-side portals flip left when only that side fits.
  * @param props.portal - render the list into document.body, fixed-positioned
  * from the anchor rect (follows movement and resizing while open). Use when an
  * ancestor's overflow clipping would crop the in-place list; default false
@@ -263,6 +264,8 @@ export function Menu({ open, anchor, items = [], children, selectedId, selectedI
       let y: number
       if (side === 'right') {
         x = r.right + 4
+        const left = r.left - lw - 4
+        if (x + lw > vw - MARGIN && left >= MARGIN) x = left
         y = r.top
       } else if (align === 'start') {
         x = r.left

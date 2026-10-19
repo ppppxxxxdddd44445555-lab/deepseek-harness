@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/olda-skin/ads-style-scope/README.md
+/:
+  en: 6eb84820d5570bd1
+  zh: 4214ca4eeeb279ff
+/amazon-ads-appearance-scope:
+  en: 53315cc60f53e155
+  zh: eb2d228834e2b4ca
+/amazon-ads-appearance-scope/summary:
+  en: 52e93656ad403de9
+  zh: bf74959ec15a60c7
+/amazon-ads-appearance-scope/evidence:
+  en: 402d11e981424d8a
+  zh: 1ab70b4c55caad4d
+/amazon-ads-appearance-scope/functional-coverage:
+  en: fe962b8073d80cd8
+  zh: 8d49c45d0b7eae86
+/amazon-ads-appearance-scope/acceptance-and-unverified-items:
+  en: 539fa5a29518ec1d
+  zh: 20f7ce6c1ac50e18
+/amazon-ads-appearance-scope/dev-note:
+  en: a47c01c4ee78b40a
+  zh: fb8874b9b74f6067

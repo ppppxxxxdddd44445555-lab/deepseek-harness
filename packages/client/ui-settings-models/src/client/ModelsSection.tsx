@@ -26,7 +26,7 @@ import type { ReactNode } from 'react'
 import { Button, IconPlusOutlineRegular, Modal, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { InjectFace, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
 import type { LlmNativeAuth, SettingsNamespaceView } from '@deepseek-ai/dsh-api-remotes/client'
-// Type-only: pulls this package's SlotMap merge (the two Models child slots).
+// Type-only: pulls this package's Models SlotMap merge.
 import type {} from './slot-contract.ts'
 import { CustomProviderCard } from './CustomProviderCard.tsx'
 import { deriveKeyRef, protocolChoices, providerUsable, reasoningLevelChoices } from './store.ts'
@@ -36,9 +36,15 @@ import type { SettingsSchemaOperations } from './schema-operations.ts'
 import { ProviderEditor, type ProviderEditorProps } from './ProviderEditor.tsx'
 import type { en } from './locales.ts'
 import styles from './ModelsSection.module.css'
+import type { ModelProviderPreset } from '../provider-presets.ts'
+import { PresetProviders } from './PresetProviders.tsx'
 
 /** Injected dependencies of {@link ModelsSection} (slot `inject`). */
 export interface ModelsSectionInjected {
+  /** Deployment-selected providers, including dormant routes. */
+  providerPresets?: readonly ModelProviderPreset[]
+  /** Whether this deployment supplies the media-package add panel. */
+  modelPackages?: boolean
   /** The page store (loaded on mount, refreshed on pushed invalidations). */
   controller: ModelsSettingsStore
   hooks: {
@@ -57,10 +63,10 @@ export interface ModelsSectionInjected {
  * The two ways the add card gains a provider: adopt a directory row the
  * adapter already knows, or declare a route it does not.
  */
-type AddMode = 'catalog' | 'custom'
+type AddMode = 'catalog' | 'custom' | 'packages'
 
 /** The child slots this section declares and dispatches (see ./slot-contract.ts). */
-type ModelsChildSlots = 'settings.models.provider-card' | 'settings.models.footer'
+type ModelsChildSlots = 'settings.models.provider-card' | 'settings.models.footer' | 'settings.models.packages'
 
 /** The child-slot dispatch function the renderer binds for the section. */
 type ModelsRenderSlot = PropsRenderSlots<ModelsChildSlots>['renderSlot']
@@ -241,7 +247,13 @@ export function ModelsSection(props: ModelsSectionProps): ReactNode {
     controller === undefined || useSnapshot === undefined || operations === undefined
     || schema === undefined || t === undefined
   ) return null
-  return <Loaded injected={{ controller, useSnapshot, operations, schema, t }} renderSlot={renderSlot} />
+  return <Loaded
+    injected={{
+      controller, useSnapshot, operations, schema, t,
+      providerPresets: props.providerPresets ?? [], modelPackages: props.modelPackages ?? false,
+    }}
+    renderSlot={renderSlot}
+  />
 }
 
 function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderSlot: ModelsRenderSlot }): ReactNode {
@@ -261,6 +273,8 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
   /** Whether each add panel has a write or an interrogation in flight. */
   const [catalogBusy, setCatalogBusy] = useState(false)
   const [customBusy, setCustomBusy] = useState(false)
+  const [packagesBusy, setPackagesBusy] = useState(false)
+  const [presetBusy, setPresetBusy] = useState(false)
   /** Base of the add card's tab and panel ids. */
   const addId = useId()
   const [deleteTarget, setDeleteTarget] = useState<EditorTarget | undefined>(undefined)
@@ -365,7 +379,9 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
   // One fact decides both first-run postures on this page and the onboarding
   // step: whether the user already has a provider to talk to.
   const anyUsable = state.rows.some(providerUsable)
-  const configured = state.rows.filter(row => row.configured)
+  const presets = injected.providerPresets ?? []
+  const presetProviders = new Set(presets.filter(preset => state.namespaces.has(preset.settingsNs)).map(preset => preset.provider))
+  const configured = state.rows.filter(row => row.configured && !presetProviders.has(row.entry.provider))
   const configurable = state.rows.filter(row => state.namespaces.has(row.entry.settingsNs))
   const addable: AddableRow[] = state.rows.flatMap((row) => {
     const namespace = state.namespaces.get(row.entry.settingsNs)
@@ -387,10 +403,11 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
   const catalogEnabled = addable.length > 0
   const customOffered = piAi !== undefined
   const customEnabled = protocols.length > 0
-  const bothOffered = catalogOffered && customOffered
+  const packagesOffered = injected.modelPackages === true
+  const bothOffered = (catalogOffered && customOffered) || packagesOffered
   const mode: AddMode = bothOffered ? addMode : customOffered ? 'custom' : 'catalog'
   const mounted = (candidate: AddMode): boolean => mode === candidate || visited.has(candidate)
-  const switchLocked = catalogBusy || customBusy
+  const switchLocked = catalogBusy || customBusy || packagesBusy
   // The catalog draft: the row the user chose, kept through a refresh that
   // adopts or withdraws it elsewhere so a typed key is never discarded, for as
   // long as its namespace can still take the write; else the first row still
@@ -422,6 +439,12 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
             {providerCopy(t('savedProvider'), savedIdentity)}
           </p>
         )}
+      <PresetProviders presets={presets} state={state} operations={operations} schema={schema} t={t}
+        onBusyChange={setPresetBusy}
+        activeProvider={!addOpen ? editing?.provider : undefined}
+        onSelect={(target) => { setAddOpen(false); setEditing(target); setSavedTarget(undefined) }}
+        onClose={(changed, target) => { closeEditor(changed, target) }}
+        renderSlot={renderSlot} />
       <ul className={styles['rows']}>
         {configured.map((row) => {
           const target = targetOf(row)
@@ -509,7 +532,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                         type="button"
                         className={styles['secondaryButton']}
                         aria-label={providerCopy(t('editProvider'), target)}
-                        disabled={!open && state.status !== 'ready'}
+                        disabled={presetBusy || (!open && state.status !== 'ready')}
                         onClick={() => {
                           if (!open && controller.store.getSnapshot().status !== 'ready') return
                           setSavedTarget(undefined)
@@ -590,6 +613,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                           disabled: !customEnabled,
                           ...customEnabled ? {} : { title: t('addCustomUnavailable') },
                         },
+                        ...packagesOffered ? [{ value: 'packages' as const, label: t('addPackages') }] : [],
                       ]}
                       onChange={(next) => {
                         setAddMode(next)
@@ -605,7 +629,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                     </div>
                   )}
                 <p className={styles['advancedHint']}>
-                  {t(mode === 'catalog' ? 'addCatalogHint' : 'addCustomHint')}
+                  {t(mode === 'catalog' ? 'addCatalogHint' : mode === 'packages' ? 'addPackagesHint' : 'addCustomHint')}
                 </p>
               </div>
               {mounted('catalog') && draft !== undefined
@@ -663,6 +687,12 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                   </div>
                 )
                 : null}
+              {mounted('packages') && packagesOffered
+                ? <div id={`${addId}-packages-panel`} role="tabpanel" aria-labelledby={`${addId}-packages`}
+                  hidden={mode !== 'packages'} className={styles['addPanel']}>
+                  {renderSlot('settings.models.packages', { readOnly: !state.writable, onBusyChange: setPackagesBusy })}
+                </div>
+                : null}
               {mounted('custom') && piAi !== undefined
                 ? (
                   <div
@@ -690,7 +720,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                 : null}
             </div>
           )
-          : catalogOffered || customOffered
+          : catalogOffered || customOffered || packagesOffered
             ? (
               // One entry for both ways to gain a provider; the card behind it
               // splits them. Full width, so it lines up with the rows above.
@@ -698,11 +728,11 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                 <button
                   type="button"
                   className={styles['addButton']}
-                  disabled={!state.writable || state.status !== 'ready' || (!catalogEnabled && !customEnabled)}
+                  disabled={presetBusy || !state.writable || state.status !== 'ready' || (!catalogEnabled && !customEnabled && !packagesOffered)}
                   onClick={() => {
                     if (controller.store.getSnapshot().status !== 'ready') return
                     const first = addable[0]
-                    const initial: AddMode = catalogEnabled ? 'catalog' : 'custom'
+                    const initial: AddMode = presets.length > 0 && customEnabled ? 'custom' : catalogEnabled ? 'catalog' : 'custom'
                     setSavedTarget(undefined)
                     setEditing(first === undefined ? undefined : targetOf(first.row))
                     setAddMode(initial)
@@ -711,7 +741,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                   }}
                 >
                   <IconPlusOutlineRegular size={14} />
-                  {t('add')}
+                  {t(presets.length > 0 ? 'addCustomInterface' : 'add')}
                 </button>
               </div>
             )

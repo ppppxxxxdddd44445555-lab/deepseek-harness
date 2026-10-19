@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 `dsh-client-ui-theme` lets Web GUI users choose `light`, `dark`, or `system`, and set the font and font size of text, code, and the terminal separately in Settings. Every authenticated browser stores these values in the `ui-theme` settings namespace, which the local provider persists in `$DSH_HOME/cordis.patch.yml` by default. The plugin resolves `system` through `prefers-color-scheme` and publishes immutable `ThemeSnapshot`s; ui-layout applies each snapshot to the document. The package also ships the `--dsw-*` token stylesheets and injects a synchronous bootstrap so the selected palette, font size, and fonts apply before the shell loads. Third-party themes can register alias-token overrides through `ctx.theme`.
 
+Product-page banners share the advertising workbench's compact header: a 32px icon tile, a 17px title, an 11px secondary line, a 76px minimum height and 36px controls. Existing actions, selections and status labels retain their owners. Controls wrap at narrow widths; the palette follows the selected theme. Listing, product research and followed markets omit their repeated body headings and descriptions; product research also omits its current-session strip and central welcome illustration and guidance. Local new-conversation buttons remain available. Content Studio embeds the matching header rules inside its isolated stylesheet.
+
 ## Table of Contents
 
 - [Use this package](#use-this-package)
@@ -37,6 +39,10 @@ Desktop's fixed `Cmd`/`Ctrl` + `+` (or `=`) and `Cmd`/`Ctrl` + `-` shortcuts cha
 
 Three rows set the text font (interface and conversation text), the code font (code blocks, inline code, and other `--ds-font-family-code` text), and the sidebar terminal font independently. Each field takes comma-separated family names and commits on blur or Enter; an empty field restores the built-in stack. The service normalizes each list by dropping quotes, backslashes, angle brackets, and control characters and double-quoting every name except CSS generic families, then stores it in `textFontFamily`, `codeFontFamily`, or `terminalFontFamily`. The user list precedes the role's built-in stack, so a font missing on the machine falls back to the default. The field accepts any installed font name; it does not enumerate local fonts.
 
+### Dropdown menus
+
+The default application styles single-choice dropdowns and shared custom menus with rounded surfaces, soft elevation and an accent-filled selected row. Supporting browsers use customizable native select pickers, retaining form values, disabled options, groups, validation and keyboard behavior. Multiple-selection and expanded list controls keep their existing presentation; browsers without customizable-select support retain their native picker. Picker widths remain inside the viewport, and menu colors follow the active theme. Content Studio owns its equivalent styling inside its shadow root.
+
 ### Registering a theme
 
 A composition can register a third-party theme id with alias-token overrides through `ctx.theme`; the override layer folds into the active snapshot's tokens in registration order. Removing one never overwrites the last durable built-in preference. Third-party theme ids remain an in-process extension and do not cross the built-in settings schema.
@@ -58,6 +64,8 @@ Shared menus use `--dsw-menu-surface-fill` and blur through `MenuSurface`; platf
 The service owns theme, font-size, and font-family state and publishes snapshots. The ui-layout presenter applies those snapshots, and the token sheets own the color and conversation text scales.
 
 ### Stylesheets
+
+The default palettes use OLDA AI ivory and terracotta in light mode and warm charcoal in dark mode, including the pre-plugin canvas. Product page styles and the appearance marker for isolated legacy pages are owned by this package; they remain active without an optional skin bundle. Agent Team uses a separate workspace bar, status filters with live counts, grouped search actions and a compact creation guide; narrow content wraps the controls.
 
 `base.css` owns the shared radius scale, the font tokens, and settings-card material aliases. `--dsh-font-family-text-default` and `--dsh-font-family-code-default` hold the built-in stacks on `:root`; on `body`, `--dsw-font-family` and `--ds-font-family-code` place `--dsh-font-family-text` and `--dsh-font-family-code` ahead of those stacks, and an unset list resolves to the built-in stack (repeated once, which font matching ignores). The material aliases resolve on `body`, alongside the active palette. Follow [Web styling](../../../docs/web-styling.md#corner-radii-and-settings-cards) when choosing component radii.
 

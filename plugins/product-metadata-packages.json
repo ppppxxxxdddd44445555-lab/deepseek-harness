@@ -1,0 +1,51 @@
+{
+  "plugins": [
+    {
+      "name": "@local/dsh-prompt-optimizer",
+      "version": "1.0.0-olda.1.native.1+dsh.0.2.1-alpha.4",
+      "archive": "local-dsh-prompt-optimizer-1.0.0-olda.1.native.1+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "344c477062dbc2a7cd2cdf15f34321829fcb586ed22d9782671160a84ed9b314",
+      "baselineArchive": "local-dsh-prompt-optimizer-1.0.0-olda.1+dsh.0.2.1-alpha.4.tgz",
+      "baselineSha256": "52ab35c4ceefae6c6cae0910900094e9ed5859ad50debe8c5f1d2b9e32e4a8bc",
+      "changedFiles": [
+        "package/locale/en.json",
+        "package/locale/zh.json",
+        "package/package.json"
+      ],
+      "addedFiles": [],
+      "preservedFiles": 10
+    },
+    {
+      "name": "@nanmicoder/dsh-agent-teams",
+      "version": "0.1.23-olda.native.1+dsh.0.2.1-alpha.4",
+      "archive": "nanmicoder-dsh-agent-teams-0.1.23-olda.native.1+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "8e82c14b16d02f13004109cf28be8b305c4dd7d710fffb5381d35ab1bd4558e8",
+      "baselineArchive": "compatible/nanmicoder-dsh-agent-teams-0.1.23-dsh-0.2.1-alpha.4.tgz",
+      "baselineSha256": "74bd416e645bddde72e6056f4c4e0950b6e77d73e3fc5adc43c35470a5cef97c",
+      "changedFiles": [
+        "package/package.json"
+      ],
+      "addedFiles": [
+        "package/locale/en.json",
+        "package/locale/zh.json"
+      ],
+      "preservedFiles": 122
+    },
+    {
+      "name": "@oldaai/dsh-content-studio",
+      "version": "0.1.4-olda.22.native.1+dsh.0.2.1-alpha.4",
+      "archive": "oldaai-dsh-content-studio-0.1.4-olda.22.native.1+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "49a6c3d45896749709bcad0c1f741f8fad3fab236310ac64d92c1d4d8e2a3a3e",
+      "baselineArchive": "oldaai-dsh-content-studio-0.1.4-olda.22+dsh.0.2.1-alpha.4.tgz",
+      "baselineSha256": "0b29210b17a30c1366f812b87c5008d1f8dda329966869fb6ee08e7dc570adf5",
+      "changedFiles": [
+        "package/package.json"
+      ],
+      "addedFiles": [
+        "package/locale/en.json",
+        "package/locale/zh.json"
+      ],
+      "preservedFiles": 19
+    }
+  ]
+}

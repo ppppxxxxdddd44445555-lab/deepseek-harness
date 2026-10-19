@@ -1,0 +1,56 @@
+[
+  {
+    "id": "doubao-seedance-2-5-260628",
+    "name": "Seedance 2.5",
+    "provider": "seedance",
+    "kind": "video"
+  },
+  {
+    "id": "doubao-seedance-2-0-260128",
+    "name": "Seedance 2.0",
+    "provider": "seedance",
+    "kind": "video"
+  },
+  {
+    "id": "doubao-seedance-2-0-fast-260128",
+    "name": "Seedance 2.0 Fast",
+    "provider": "seedance",
+    "kind": "video"
+  },
+  {
+    "id": "doubao-seedance-2-0-mini-260615",
+    "name": "Seedance 2.0 Mini",
+    "provider": "seedance",
+    "kind": "video"
+  },
+  {
+    "id": "doubao-seedream-5-0-pro-260628",
+    "name": "Seedream 5.0 Pro",
+    "provider": "seedream",
+    "kind": "image"
+  },
+  {
+    "id": "doubao-seedream-5-0-flash-260915",
+    "name": "Seedream 5.0 Flash",
+    "provider": "seedream",
+    "kind": "image"
+  },
+  {
+    "id": "doubao-seedream-5-0-lite-260128",
+    "name": "Seedream 5.0 Lite",
+    "provider": "seedream",
+    "kind": "image"
+  },
+  {
+    "id": "doubao-seedream-4-5-251128",
+    "name": "Seedream 4.5",
+    "provider": "seedream",
+    "kind": "image"
+  },
+  {
+    "id": "seed-audio-1.0",
+    "name": "Seed-Audio 1.0",
+    "provider": "seed-audio",
+    "kind": "audio"
+  }
+]

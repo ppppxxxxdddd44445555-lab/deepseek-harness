@@ -1,0 +1,154 @@
+{
+  "capturedAt": "2026-10-19",
+  "profile": "web",
+  "port": 3211,
+  "dshHome": ".dsh-local",
+  "oldaaiDataDirectory": ".dsh-local/oldaai-data",
+  "packages": [
+    {
+      "name": "@local/dsh-amazon-ads-workbench",
+      "kind": "archive",
+      "path": "plugins/local-dsh-amazon-ads-workbench-0.2.0-olda.2.tgz",
+      "sha256": "3bd5b423b3ee5bd5ee689d45a55a481fb3178dc9f1c3ec966913d876f616991f"
+    },
+    {
+      "name": "@local/dsh-case-center",
+      "kind": "archive",
+      "path": "plugins/local-dsh-case-center-0.1.1-olda.3+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "48db88430284621592da2c0c18d4553fdfa4bef0d34a628e9f2e576709238b18"
+    },
+    {
+      "name": "@local/dsh-erp",
+      "kind": "archive",
+      "path": "plugins/local-dsh-erp-1.0.1-olda.3.tgz",
+      "sha256": "e4903a67f384d11438f80683e0407d85033acb121f87ff82b2d3283422e5eb26"
+    },
+    {
+      "name": "@local/dsh-free-research",
+      "kind": "archive",
+      "path": "plugins/compatible/local-dsh-free-research-0.1.0-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "285bf1e45a806d7dc6080422aee4e4790a3bfbcf62fdf6ab2906bdc0d14b3977"
+    },
+    {
+      "name": "@local/dsh-global-instructions",
+      "kind": "archive",
+      "path": "plugins/local-dsh-global-instructions-0.2.0-olda.1+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "7050ab528b8e2bbff0a0fdd9d4e1e278037d87e45eaad6d5c307f0b87645dde4"
+    },
+    {
+      "name": "@local/dsh-listing-agent",
+      "kind": "archive",
+      "path": "plugins/local-dsh-listing-agent-0.2.9.tgz",
+      "sha256": "c4c9a4d2fedd19747a417b37c08469edf618e80d8a71f182a846b64a4c99fb91"
+    },
+    {
+      "name": "@local/dsh-market-analysis",
+      "kind": "archive",
+      "path": "plugins/local-dsh-market-analysis-0.4.12.tgz",
+      "sha256": "1bf33c16d9ffb837428e956736b5390699d09b4edce28f8c57bf4750ac2ee6a7"
+    },
+    {
+      "name": "@local/dsh-platform-workbench",
+      "kind": "directory",
+      "path": "plugins/platform-workbench"
+    },
+    {
+      "name": "@local/dsh-project-center",
+      "kind": "archive",
+      "path": "plugins/local-dsh-project-center-0.1.3-olda.2+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "dae3fc5082b6727d3842560408c10010988b9afe99fb3e0980b2dc64d531e058"
+    },
+    {
+      "name": "@local/dsh-prompt-optimizer",
+      "kind": "archive",
+      "path": "plugins/local-dsh-prompt-optimizer-1.0.0-olda.1.native.1+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "344c477062dbc2a7cd2cdf15f34321829fcb586ed22d9782671160a84ed9b314"
+    },
+    {
+      "name": "@local/dsh-selection-agent",
+      "kind": "archive",
+      "path": "plugins/local-dsh-selection-agent-1.1.8.tgz",
+      "sha256": "a0f5fc9e6f74f74e0b9d651ea9a72bd7dd3acd12b1d484a27c7126f17cd6a213"
+    },
+    {
+      "name": "@local/dsh-skill-manager",
+      "kind": "archive",
+      "path": "plugins/local-dsh-skill-manager-1.0.0-olda.2+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "fa83f45784249901fa89233220b96793a25bdc04182d13246578bd009b6b5ce7"
+    },
+    {
+      "name": "@nanmicoder/dsh-agent-teams",
+      "kind": "archive",
+      "path": "plugins/nanmicoder-dsh-agent-teams-0.1.23-olda.native.1+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "8e82c14b16d02f13004109cf28be8b305c4dd7d710fffb5381d35ab1bd4558e8"
+    },
+    {
+      "name": "@oldaai/dsh-content-studio",
+      "kind": "archive",
+      "path": "plugins/oldaai-dsh-content-studio-0.1.4-olda.25.native.1+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "b87e1d208af79fe09fbef0f5ebd42bad6fa3598b4a6bf8723cb6094c7c69a2b9"
+    },
+    {
+      "name": "@orld/dsh-agent-team",
+      "kind": "archive",
+      "path": "plugins/orld-dsh-agent-team-1.0.0-olda.2+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "8ffcde4e289f0e44c2500641ac74eb62d7a95b55a94e53597e8909c2c068c87e"
+    },
+    {
+      "name": "@orld/dsh-automation",
+      "kind": "archive",
+      "path": "plugins/orld-dsh-automation-1.0.0-olda.2+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "c35d7759805fc7e89c85121d6b2572b013e3c0441b195be772cd17f070ed0d35"
+    },
+    {
+      "name": "@orld/dsh-mcp-manager",
+      "kind": "archive",
+      "path": "plugins/orld-dsh-mcp-manager-1.1.1-olda.1+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "9d4d7a3da6d6c59655f39667a9060db8e2a30665e757a5d06d156ade794a8f39"
+    },
+    {
+      "name": "ecommerce-agent-router",
+      "kind": "archive",
+      "path": "plugins/compatible/ecommerce-agent-router-0.4.2-dsh-0.2.1-alpha.4.tgz",
+      "sha256": "e4d88b836a2733741e4900b4c079c0e0e090065c363df1767978da3ee951ba20"
+    }
+  ],
+  "bundles": [
+    "@deepseek-ai/dsh-base",
+    "@deepseek-ai/dsh-web-app",
+    "@local/dsh-market-analysis",
+    "@local/dsh-amazon-ads-workbench",
+    "@local/dsh-erp",
+    "@oldaai/dsh-content-studio",
+    "@local/dsh-platform-workbench",
+    "@orld/dsh-agent-team",
+    "@nanmicoder/dsh-agent-teams",
+    "@orld/dsh-automation",
+    "@local/dsh-case-center",
+    "ecommerce-agent-router",
+    "@local/dsh-free-research",
+    "@local/dsh-listing-agent",
+    "@orld/dsh-mcp-manager",
+    "@local/dsh-global-instructions",
+    "@local/dsh-project-center",
+    "@local/dsh-skill-manager",
+    "@local/dsh-selection-agent",
+    "@local/dsh-prompt-optimizer",
+    "@deepseek-ai/dsh-experimental-auto-review",
+    "@deepseek-ai/dsh-experimental-agent-team-profile",
+    "@deepseek-ai/dsh-experimental-tool-worktree",
+    "@deepseek-ai/dsh-experimental-terminal-bundle",
+    "@deepseek-ai/dsh-experimental-cot-translation-bundle",
+    "@deepseek-ai/dsh-experimental-session-search"
+  ],
+  "launchPatches": [
+    "apps/web/tests/pin-browse-picker.overlay.yml",
+    "plugins/development/current-web/launch.patch.yml"
+  ],
+  "profileOverrides": "plugins/development/current-web/profile.patch.yml",
+  "externalDataDirectories": [
+    "E:/codex项目/项目板块/data/projects",
+    "E:/codex项目/dsh插件/子智能体/runtime-state/projects",
+    "C:/Users/80412/Documents/deepseek-harness/default-workspace"
+  ]
+}

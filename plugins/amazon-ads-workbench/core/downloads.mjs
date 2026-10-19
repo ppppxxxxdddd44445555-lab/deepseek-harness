@@ -11,7 +11,8 @@ export function buildDownloadReports(data, { scope, range, currency }) {
   const daily = [...new Set(facts.map(row => row.date))].sort().map(date => ({ date, ...aggregate(facts.filter(row => row.date === date)) }));
   const metrics = aggregate(campaigns);
   const moneyFields = rows => rows.map(row => ({ ...row, ...aggregate([row]) }));
-  const types = ['SP', 'SB', 'SD'].map(adType => ({ adType, ...aggregate(campaigns.filter(row => row.adType === adType)) }));
+  const adTypes = data.live ? [...new Set(campaigns.map(row => row.adType))] : ['SP', 'SB', 'SD'];
+  const types = adTypes.map(adType => ({ adType, ...aggregate(campaigns.filter(row => row.adType === adType)) }));
   const monthly = scope.storeId === 'us' && !scope.adType && !scope.campaignId && !scope.adGroupId && data.monthlyBudget != null
     ? [{ currency: 'USD', month: data.range.end.slice(0, 7), monthlyBudget: data.monthlyBudget, monthlySpend: data.monthlySpend, monthlyProjection: data.monthlyProjection }] : [];
   return [

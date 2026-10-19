@@ -453,6 +453,7 @@ export function apply(ctx: Context, config: Config = Config({})): void {
       'conversation.input.overlay': { kind: 'list', scope: 'session' },
       'conversation.input.permission': { kind: 'single', scope: 'session' },
       'conversation.input.left': { kind: 'list', scope: 'session' },
+      'conversation.input.add': { kind: 'single', scope: 'session' },
       'conversation.input.plan': { kind: 'single', scope: 'session' },
       'conversation.input.right': { kind: 'list', scope: 'session' },
       'conversation.input.model': { kind: 'single', scope: 'session' },
@@ -467,7 +468,7 @@ export function apply(ctx: Context, config: Config = Config({})): void {
           removeAttachment: undefined,
           resolveDraftAttachments: undefined,
           retryFileUpload: undefined,
-          toggleCommandMenu: undefined,
+          openReferenceMenu: undefined,
           stop: undefined,
           hooks: {
             stopShortcut,
@@ -531,13 +532,13 @@ export function apply(ctx: Context, config: Config = Config({})): void {
         retryFileUpload: (id) => {
           if (sessions.binding(sessionId) !== undefined) conversation.retryFileUpload(sessionId, id)
         },
-        toggleCommandMenu: inputTriggers === undefined
+        openReferenceMenu: inputTriggers === undefined
           ? undefined
           : (selection) => {
             shell.dismissPopup()
             const snapshot = shell.snapshot
-            inputTriggers.toggleSource('command', {
-              trigger: '/',
+            inputTriggers.toggleSource('reference', {
+              trigger: '@',
               query: '',
               quoted: false,
               position: snapshot.draft.slice(0, selection.start).trim() === '' ? 'leading' : 'inline',

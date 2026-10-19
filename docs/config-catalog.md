@@ -146,6 +146,8 @@ export type Config = PresetDefinition
 export interface Config {
   /** Deployment default when the caller omits a preset. */
   default: string
+  /** Retired preset ids mapped directly to a registered replacement; aliases are absent from the roster. */
+  aliases?: Record<string, string>
   /** User-selected default; edited through Settings. */
   selectedDefault: Volatile<string | undefined>
 }
@@ -166,7 +168,7 @@ export interface Config {
 export interface Config {
   /**
    * The form this agent's model sees. `native` sends every visible schema,
-   * `ptc` sends only `run_code` plus a generated SDK.
+   * `ptc` sends only `run_code` plus a generated SDK; `hybrid` sends both.
    * Required rather than defaulted: the deployment default is what a preset
    * without this row already gets, so an omitted value would mean the row was
    * composed for nothing.
@@ -531,6 +533,22 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-client-shortcuts -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-client-ui-agent-preset -->
+<a id="deepseek-aidsh-client-ui-agent-preset"></a>
+
+## `@deepseek-ai/dsh-client-ui-agent-preset`
+
+- `source`: [`packages/client/ui-agent-preset/src/config.ts:5`](../packages/client/ui-agent-preset/src/config.ts)
+
+```ts config-catalog
+/** Preset surface configuration shared by Host and Client. */
+export interface Config {
+  /** Show the composer picker, header label, settings section and Creator actions. */
+  showControls: boolean
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-client-ui-agent-preset -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-client-ui-plugin-manager -->
 <a id="deepseek-aidsh-client-ui-plugin-manager"></a>
 
@@ -580,9 +598,9 @@ export interface Config extends ContactConfig {
 
 /** Questionnaire destination and bonus notice timings shared by Host and Client. */
 export interface ContactConfig {
-  /** HTTPS questionnaire URL; override for a test form. */
+  /** HTTPS feedback URL; empty keeps feedback unavailable. */
   contactFormUrl: string
-  /** Questionnaire source option; empty until Harness is supported by the form. */
+  /** Questionnaire source option accepted by the configured form. */
   contactSource: string
   /** First delay before retrying a failed bonus acknowledgement. */
   bonusAckRetryDelayMs: number
@@ -606,13 +624,81 @@ export type OnboardingProcess = 'compact' | 'standard' | 'detailed'
 
 ## `@deepseek-ai/dsh-client-ui-settings-models`
 
-- `source`: [`packages/client/ui-settings-models/src/onboarding-config.ts:6`](../packages/client/ui-settings-models/src/onboarding-config.ts)
+- `source`: [`packages/client/ui-settings-models/src/onboarding-config.ts:8`](../packages/client/ui-settings-models/src/onboarding-config.ts)
 
 ```ts config-catalog
 /** Onboarding options after schema defaults are applied. */
 export interface Config {
   /** Offer the browser API-key step when no native shell owns credential onboarding. */
   credentialOnboarding: boolean
+  /** Ordered non-secret templates shown above other configured providers. */
+  providerPresets: ModelProviderPreset[]
+  /** Offer the deployment's media-package extension beside the existing add forms. */
+  modelPackages: boolean
+}
+
+/** One deployment-selected provider offered before it has a saved profile. */
+export interface ModelProviderPreset {
+  /** Stable route id and provider-profile key. */
+  provider: string
+  /** Public provider name displayed on its card. */
+  name: string
+  /** Bundled decorative brand artwork. */
+  brand: 'deepseek' | 'kimi' | 'qwen' | 'minimax'
+  /** Settings namespace owning the provider profile. */
+  settingsNs: 'llm-deepseek' | 'llm-pi-ai'
+  /** Official HTTPS page where users manage API keys. */
+  keyURL: string
+  /** Non-secret defaults copied only when creating the provider profile. */
+  profile?: PresetProfile
+  /** Model-list endpoint when inference uses a different protocol prefix. */
+  verificationBaseURL?: string
+  /** Optional official regional endpoints, offered outside advanced settings. */
+  regions?: {
+    /** Localized region choice shown to the user. */
+    region: 'cn' | 'international'
+    /** HTTPS inference prefix used by this region. */
+    baseURL: string
+  }[]
+}
+
+/** Non-secret profile fields a provider template supplies before the first save. */
+export interface PresetProfile {
+  /** Inference wire protocol used by this route. */
+  api?: 'openai-completions' | 'openai-responses' | 'anthropic-messages'
+  /** HTTPS inference endpoint prefix. */
+  baseURL?: string
+  /** Provider label saved into a new profile. */
+  displayName?: string
+  /** Initial model catalog for a route absent from the installed adapter catalog. */
+  models?: PresetModel[]
+  /** Wire compatibility defaults applied to the route's models. */
+  compat?: {
+    /** Provider-specific thinking parameter format. */
+    thinkingFormat?: 'qwen'
+    /** Whether the endpoint accepts the developer message role. */
+    supportsDeveloperRole?: boolean
+    /** Whether the endpoint accepts the store request field. */
+    supportsStore?: boolean
+    /** Whether reasoning depth is selected with reasoning_effort. */
+    supportsReasoningEffort?: boolean
+  }
+}
+
+/** Model metadata copied into a new, hand-declared provider profile. */
+export interface PresetModel {
+  /** Model id accepted by the upstream endpoint. */
+  id: string
+  /** Label shown in the model picker. */
+  name?: string
+  /** Maximum total context tokens. */
+  contextWindow?: number
+  /** Maximum output tokens, including reasoning where the provider counts it. */
+  maxTokens?: number
+  /** Request modalities accepted by this model. */
+  input?: ('text' | 'image')[]
+  /** Per-model reasoning levels mapped to upstream values; null disables a level. */
+  reasoningEfforts?: Partial<Record<'off' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max', string | null>>
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-client-ui-settings-models -->
@@ -2337,11 +2423,13 @@ export interface Config {
 
 - `inject`: `shell` · `approval` · `sessions` · `sessionProjections`
 - `refs`: [`ApprovalPolicy`](subsystems/approval.md) · [`SandboxMode`](subsystems/sandbox.md) · `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/interaction/permission-presets/src/index.ts:159`](../packages/interaction/permission-presets/src/index.ts)
+- `source`: [`packages/interaction/permission-presets/src/index.ts:162`](../packages/interaction/permission-presets/src/index.ts)
 
 ```ts config-catalog
 /** The {@link PermissionPresetService} config: preset table and composition default. */
 export interface Config {
+  /** File and command calls requiring approval under the `workspace-write` preset. */
+  approvalTools: ToolApprovalRule[]
   /**
    * The preset table: name → knob bundle. Defaults to `workspace-write`
    * (workspace-write + ask) and `danger-full-access` (danger-full-access +
@@ -2354,6 +2442,14 @@ export interface Config {
    * sandbox and approval defaults is used.
    */
   defaultPreset: Volatile<string | undefined>
+}
+
+/** A tool requiring approval, optionally limited to named editor commands. */
+export interface ToolApprovalRule {
+  /** Registered tool name. */
+  tool: string
+  /** Matching `command` arguments; omitted or empty covers every call of the tool. */
+  commands?: string[]
 }
 
 /** One preset's sandbox/approval bundle and optional client presentation. */
@@ -4226,7 +4322,8 @@ export interface Config {
 /** Plugin config: how the registered tools are presented to the model. */
 export interface Config {
   /**
-   * Model presentation. `native` (default) sends every visible schema; `ptc`
+   * Model presentation. `native` (default) sends every visible schema; `hybrid`
+   * adds `run_code` and its generated SDK while retaining direct tool calls. `ptc`
    * sends only `run_code` plus a generated SDK prompt and collapses the
    * executor to the same surface (a model-direct call may only name
    * `run_code`; `run_code` SDK sub-dispatches keep every visible tool).
@@ -4247,7 +4344,7 @@ export interface Config {
 }
 
 /** How the registry presents its tools to the model (see {@link Config.mode}). */
-export type ToolPresentationMode = 'native' | 'ptc'
+export type ToolPresentationMode = 'native' | 'ptc' | 'hybrid'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-tools -->
 
@@ -4572,7 +4669,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-locale` | — | [`packages/client/locale/src/index.ts`](../packages/client/locale/src/index.ts) |
 | `@deepseek-ai/dsh-client-modules` | `loader` | [`packages/client/modules/src/index.ts`](../packages/client/modules/src/index.ts) |
 | `@deepseek-ai/dsh-client-resources` | — | [`packages/client/resources/src/index.ts`](../packages/client/resources/src/index.ts) |
-| `@deepseek-ai/dsh-client-ui-agent-preset` | — | [`packages/client/ui-agent-preset/src/index.ts`](../packages/client/ui-agent-preset/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-approval` | — | [`packages/client/ui-approval/src/index.ts`](../packages/client/ui-approval/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-attachment` | — | [`packages/client/ui-attachment/src/index.ts`](../packages/client/ui-attachment/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-brand-official` | — | [`packages/client/ui-brand-official/src/index.ts`](../packages/client/ui-brand-official/src/index.ts) |
