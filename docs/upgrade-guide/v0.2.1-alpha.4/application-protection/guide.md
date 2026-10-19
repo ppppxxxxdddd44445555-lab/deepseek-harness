@@ -9,7 +9,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-Base-backed profiles and SDK minimal enable application protection. Chat, Session permission changes and approvals cannot authorize software changes. Arbitrary scripts, terminals, plugin/package management and unaudited tools are denied. Filesystem writes use dedicated business/output directories instead of the Session workspace and host temp grants. Business storage and product settings retain their service-owned writes. This affects coding workflows and extensions that depended on unrestricted tools. An enabled sandbox-policy plugin must activate for startup to succeed.
+Base-backed profiles and SDK minimal enable application protection. Chat, Session permission changes and approvals cannot authorize software changes. Arbitrary scripts, terminals, plugin/package management and unaudited non-MCP tools are denied. Configured MCP tools and the shared resource list, template list, and read tools remain callable without additional `allowedTools` entries, subject to existing connection and approval controls. MCP server permissions determine their effects; a local server can modify host files, so this protection does not guarantee application immutability through MCP. Filesystem writes use dedicated business/output directories instead of the Session workspace and host temp grants. Business storage and product settings retain their service-owned writes. This affects coding workflows and extensions that depended on unrestricted tools. An enabled sandbox-policy plugin must activate for startup to succeed.
 
 ## Migration
 

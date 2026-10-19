@@ -47,6 +47,26 @@ async function boot(withExternalOutput = false) {
 }
 
 describe('OLDA application protection', () => {
+  it.each([
+    'mcp__business__search_products', 'mcp__orld_seller__query',
+    'mcp__orld_sif__ping', 'mcp__orld_sif__sif_catalog',
+    'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource',
+  ])(
+    'allows configured MCP tool %s without a separate business-tool grant', async (name) => {
+      const { ctx } = await boot()
+      let called = false
+      ctx.tools.register(defineContentToolFixture({ name, description: '', parameters: {}, async execute() {
+        called = true
+        return []
+      } }))
+      const result = await ctx.tools.execute({
+        name, arguments: {}, callId: ToolCallId('mcp-business'), signal: new AbortController().signal,
+      })
+      expect(result.isError).not.toBe(true)
+      expect(called).toBe(true)
+    },
+  )
+
   it('denies program writes even with an explicit full-access grant, while saving reports', async () => {
     const { ctx, business, protectedFile } = await boot()
     const full = { mode: 'danger-full-access' as const, workspaceRoot: business }

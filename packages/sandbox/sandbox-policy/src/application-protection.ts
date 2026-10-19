@@ -66,6 +66,7 @@ function installationPaths(root: string, dataRoot: string | undefined): string[]
 
 const FILE_TOOLS = ['read', 'read_image', 'write', 'edit', 'glob', 'grep', 'working_directory']
 const COORDINATION_TOOLS = ['subagent', 'subagent_fork', 'send_message', 'interrupt_agent', 'list_agents', 'todo_write', 'ask_user']
+const MCP_RESOURCE_TOOLS = ['list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource']
 
 /** Deployment-owned authority; model execution has no mutator or escalation operation. */
 export class ApplicationProtection {
@@ -90,7 +91,7 @@ export class ApplicationProtection {
       mkdirSync(root, { recursive: true })
       if (!statSync(root).isDirectory()) throw new Error(`application protection requires a directory: ${root}`)
     }
-    this.allowedTools = new Set([...FILE_TOOLS, ...COORDINATION_TOOLS, ...config.allowedTools ?? []])
+    this.allowedTools = new Set([...FILE_TOOLS, ...COORDINATION_TOOLS, ...MCP_RESOURCE_TOOLS, ...config.allowedTools ?? []])
   }
 
   private assertSeparate(root: string): void {
@@ -124,10 +125,10 @@ export class ApplicationProtection {
   /**
    * Reject execution routes whose effects are not authorized by the deployment.
    * @param name - Exact registered tool name, including scoped and nested calls.
-   * @returns Denial reason, or undefined for an audited tool.
+   * @returns Denial reason, or undefined for an audited tool or configured MCP tool.
    */
   denial(name: string): string | undefined {
-    if (this.allowedTools.has(name)) return undefined
+    if (this.allowedTools.has(name) || name.startsWith('mcp__')) return undefined
     return `OLDA.AI application protection blocks tool ${JSON.stringify(name)}. Arbitrary code, installation, configuration mutation, and unaudited tools can replace protected software. Use authorized business tools and save deliverables under ${this.writableRoots.join(', ')}. Software maintenance requires the trusted product maintenance workflow; chat cannot enable developer access.`
   }
 }
