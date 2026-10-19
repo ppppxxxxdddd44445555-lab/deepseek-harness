@@ -1,0 +1,47 @@
+/* Reference images authorize palette, button/icon appearance and brand only.
+   This layer deliberately sets no layout, spacing, columns or control dimensions. */
+.olda-cw{
+ --olda-accent:#b95732;--olda-accent-hover:#a34a29;--olda-accent-soft:#faeee7;
+ --olda-bg:#fcfbf9;--olda-surface:#ffffff;--olda-subtle:#f7f6f4;
+ --olda-border:#e2dfda;--olda-border-strong:#cec8bf;
+ --olda-text:#192330;--olda-muted:#73766f;--olda-faint:#8d9089;
+ --olda-success:#209864;--olda-danger:#b65358;
+ color:var(--olda-text);background:var(--olda-bg);color-scheme:light;
+}
+.olda-cw .site-header{background:#fcfbf9f5;border-color:var(--olda-border)}
+.olda-cw .brand strong{color:#192330;font-weight:600}
+.olda-cw .brand img{border-radius:0;object-fit:contain}
+.olda-cw .btn,.olda-cw input,.olda-cw select,.olda-cw textarea{border-color:var(--olda-border);color:var(--olda-text);border-radius:6px;box-shadow:none}
+.olda-cw .btn{background:var(--olda-surface)}
+.olda-cw .btn:hover{background:var(--olda-subtle);border-color:var(--olda-border-strong)}
+.olda-cw .btn.primary{background:var(--olda-accent);border-color:var(--olda-accent);color:#fff;box-shadow:none}
+.olda-cw .btn.primary:hover{background:var(--olda-accent-hover);border-color:var(--olda-accent-hover)}
+.olda-cw .btn.soft{background:var(--olda-accent-soft);color:var(--olda-accent);border-color:#ecd6ca}
+.olda-cw .btn.danger{background:#fbf0ef;color:var(--olda-danger);border-color:#e9cbcb}
+.olda-cw .pill,.olda-cw .date-controls button,.olda-cw .pager button,.olda-cw .toggle-group button{border-radius:6px}
+.olda-cw .pill.active,.olda-cw .date-controls .active,.olda-cw .pager button.active{background:var(--olda-accent-soft);color:var(--olda-accent);border-color:#dec2b4}
+.olda-cw .nav-link.active{color:var(--olda-accent);border-bottom-color:var(--olda-accent)}
+.olda-cw .nav-link:hover,.olda-cw .nav-group.is-open>.nav-link,.olda-cw .menu-item:hover,.olda-cw .menu-item.active{color:var(--olda-accent);background:var(--olda-accent-soft)}
+.olda-cw .menu-item:hover .icon,.olda-cw .menu-item.active .icon{color:var(--olda-accent)}
+.olda-cw .card,.olda-cw .mega-menu,.olda-cw .modal{border-color:var(--olda-border)}
+.olda-cw th{background:var(--olda-subtle);color:var(--olda-muted)}
+.olda-cw td,.olda-cw th,.olda-cw .card-head,.olda-cw .panel-person,.olda-cw .panel-footer{border-color:#eeece8}
+.olda-cw .muted,.olda-cw .tiny,.olda-cw .eyebrow{color:var(--olda-faint)}
+.olda-cw .demo,.olda-cw .user-avatar,.olda-cw .glyph{color:var(--olda-accent);background:var(--olda-accent-soft);border-color:#ecd6ca}
+.olda-cw .funnel .funnel-step{background:var(--olda-subtle);border-color:var(--olda-border-strong);color:var(--olda-text)}
+.olda-cw .funnel .funnel-step span{color:#555d60}
+.olda-cw .funnel .funnel-step.active{background:var(--olda-accent-soft);border-color:var(--olda-accent);color:var(--olda-accent);box-shadow:0 0 0 3px #f6e7df}
+.olda-cw .funnel .funnel-step.active span{color:var(--olda-accent)}
+.olda-cw .funnel .flow-arrow{color:#7a8583}
+.olda-cw .funnel .void-step{color:var(--olda-danger);background:#fcf7f6;border-color:#d9b7b5}
+.olda-cw .funnel .void-step span{color:#9e6262}
+.olda-cw .shop-switch,.olda-cw .owner-name{background:var(--olda-subtle);border-color:var(--olda-border);color:#606862}
+.olda-cw .detail-nav a.active{color:var(--olda-accent);border-bottom-color:var(--olda-accent)}
+.olda-cw .icon{stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.olda-cw .btn .icon{stroke-width:1.7}
+.olda-cw .searchbox{border-color:var(--olda-border)}
+.olda-cw .searchbox:focus-within{border-color:var(--olda-accent)}
+.olda-cw .selected-tags .link{color:var(--olda-accent)}
+.olda-cw .backtop{background:#68736f;color:#fff}
+.olda-cw .link,.olda-cw .price{color:var(--olda-accent)}
+.olda-cw input:focus,.olda-cw textarea:focus,.olda-cw select:focus{border-color:var(--olda-accent);box-shadow:0 0 0 3px #f7eae3}

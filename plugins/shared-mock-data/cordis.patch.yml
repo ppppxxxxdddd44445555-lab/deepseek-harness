@@ -1,0 +1,43 @@
+- insert:
+    - id: olda-shared-mock-data
+      name: '@local/dsh-shared-mock-data'
+      config: {}
+- id: local-dsh-erp
+  name: '@local/dsh-erp'
+  config:
+    sharedMock: true
+- id: olda-creator-workbench
+  name: '@olda/dsh-creator-workbench'
+  config:
+    demo: false
+    dataSource: shared
+    clearLegacyDemo: true
+- id: dsh-amazon-ads-workbench
+  name: '@local/dsh-amazon-ads-workbench'
+  config:
+    mode: demo
+    sharedMock: true
+- id: '@oldaai/dsh-content-studio'
+  name: '@oldaai/dsh-content-studio'
+  config:
+    sharedMock: true
+    dataDir: !!js dshHomePath('oldaai-data')
+    ffmpegPath: !!js process.env.OLDAAI_FFMPEG_PATH ?? ''
+    providers:
+      minimax:
+        enabled: true
+        keyEnv: MINIMAX_API_KEY
+        imageModel: !!js process.env.OLDAAI_MINIMAX_IMAGE_MODEL ?? ''
+        textModel: !!js process.env.OLDAAI_MINIMAX_TEXT_MODEL ?? ''
+        visionModel: !!js process.env.OLDAAI_MINIMAX_VISION_MODEL ?? ''
+        speechModel: !!js process.env.OLDAAI_MINIMAX_SPEECH_MODEL ?? ''
+        voiceId: !!js process.env.OLDAAI_MINIMAX_VOICE_ID ?? ''
+        videoModel: !!js process.env.OLDAAI_MINIMAX_VIDEO_MODEL ?? ''
+      ark:
+        enabled: true
+        keyEnv: ARK_API_KEY
+        imageModel: !!js process.env.OLDAAI_SEEDREAM_MODEL ?? ''
+        videoModel: !!js process.env.OLDAAI_SEEDANCE_MODEL ?? ''
+        imageProfile: !!js process.env.OLDAAI_SEEDREAM_PROFILE ?? ''
+        avatars: !!js process.env.OLDAAI_ARK_ACTORS_JSON ?? ''
+        approvedAssets: !!js process.env.OLDAAI_ARK_APPROVED_ASSETS_JSON ?? ''

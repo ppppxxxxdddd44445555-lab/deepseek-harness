@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { DailyScheduleRecord, ScheduleCatalogEntry } from '@deepseek-ai/dsh-schedule'
 import { expect, it } from 'vitest'
-import { withDefaultWeb, webGet, webRequest } from './default-web-process.ts'
+import { withBaseWeb, webGet, webRequest } from './default-web-process.ts'
 
 const id = 'retained-remote-task' as DailyScheduleRecord['id']
 const sessionId = 'unloaded-owner' as ScheduleCatalogEntry['sessionId']
@@ -59,7 +59,7 @@ it('edits a retained task through built Remote bindings and preserves its identi
       earlierRecordsPruned: false, retention: { days: 30, records: 200 },
     },
   }
-  await withDefaultWeb(test, async ({ root, url }) => {
+  await withBaseWeb(test, async ({ root, url }) => {
     const rpc = await connect(url, test.signal)
     expect(await rpc('schedule/catalog', {})).toEqual({ ok: true, value: [{ ...record, sessionId, status: 'active', lastDelivery }] })
     expect(await rpc('schedule/history', historyRequest)).toEqual(expectedHistory)
@@ -84,7 +84,7 @@ it('edits a retained task through built Remote bindings and preserves its identi
     expect(await readFile(taskPath(root), 'utf8')).toBe(persisted)
   }, { prepare: root => seed(root, persisted) })
 
-  await withDefaultWeb(test, async ({ root, url }) => {
+  await withBaseWeb(test, async ({ root, url }) => {
     const rpc = await connect(url, test.signal)
     expect(await rpc('schedule/catalog', {})).toEqual({ ok: true, value: [{ ...updated, sessionId, status: 'active', lastDelivery }] })
     expect(await rpc('schedule/history', historyRequest)).toEqual(expectedHistory)
@@ -105,7 +105,7 @@ it('creates and idempotently adopts the explicit Session id bound to seeded task
       earlierRecordsPruned: false, retention: { days: 30, records: 200 },
     },
   }
-  await withDefaultWeb(test, async ({ root, url }) => {
+  await withBaseWeb(test, async ({ root, url }) => {
     const rpc = await connect(url, test.signal)
     const create = { request: { sessionId, cwd: root } }
     const expectedCreate = { ok: true, value: { sessionId, agentPreset: 'standard' } }

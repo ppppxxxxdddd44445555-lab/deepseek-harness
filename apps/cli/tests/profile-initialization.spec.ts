@@ -15,6 +15,7 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { execa } from 'execa'
 import { initializeProfileFromDefault } from '../src/profile-boot.ts'
+import { BUILTIN_WEB_BUNDLES } from '../src/builtin-web.generated.ts'
 
 /** Replaces one `renameSync` call when it returns true; the real rename runs otherwise. */
 const renameHook = vi.hoisted(() => ({ current: undefined as ((from: string, to: string) => boolean) | undefined }))
@@ -73,9 +74,11 @@ describe('initializeProfileFromDefault', () => {
           name: 'dsh-profile-custom',
           private: true,
           dependencies: {},
-          dsh: { profile: { bundles: [...template.bundles] } },
+          dsh: { profile: { bundles: [...(source === 'web' ? BUILTIN_WEB_BUNDLES : template.bundles)] } },
         })
-        expect(readFileSync(join(dir, PROFILE_PATCH_FILENAME), 'utf8')).toContain('[]')
+        const patch = readFileSync(join(dir, PROFILE_PATCH_FILENAME), 'utf8')
+        if (source === 'web') expect(patch).toContain('projectsRoot')
+        else expect(patch).toContain('[]')
         expect(readFileSync(join(dir, 'pnpm-workspace.yaml'), 'utf8')).toContain('nodeLinker: hoisted')
       })
     },
@@ -96,7 +99,7 @@ describe('initializeProfileFromDefault', () => {
       const target = readProfileManifest('test', targetDir)
       expect(target.dependencies).toEqual({})
       expect(target.dsh?.profile).toEqual({
-        bundles: [...PROFILE_TEMPLATES.web!.bundles],
+        bundles: [...BUILTIN_WEB_BUNDLES],
       })
       expect(readFileSync(join(targetDir, PROFILE_PATCH_FILENAME), 'utf8')).not.toContain('local-only')
     })
@@ -118,7 +121,7 @@ describe('initializeProfileFromDefault', () => {
         name: 'dsh-profile-rescue',
         private: true,
         dependencies: {},
-        dsh: { profile: { bundles: [...PROFILE_TEMPLATES.web!.bundles] } },
+        dsh: { profile: { bundles: [...BUILTIN_WEB_BUNDLES] } },
       })
       expect(readFileSync(join(dir, PROFILE_PATCH_FILENAME), 'utf8')).not.toContain('existing')
       expect(existsSync(join(dir, 'node_modules'))).toBe(false)
@@ -135,7 +138,7 @@ describe('initializeProfileFromDefault', () => {
       initializeProfileFromDefault('rescue', 'web', home)
 
       expect(existsSync(join(dir, 'residual'))).toBe(false)
-      expect(readProfileManifest('test', dir).dsh?.profile).toEqual(PROFILE_TEMPLATES.web)
+      expect(readProfileManifest('test', dir).dsh?.profile).toEqual({ bundles: [...BUILTIN_WEB_BUNDLES] })
     })
   })
 
@@ -253,7 +256,7 @@ describe('initializeProfileFromDefault', () => {
         expect(result.stderr).toContain('was recreated concurrently')
       }
       const dir = resolveProfileDir('rescue', home)
-      expect(readProfileManifest('test', dir).dsh?.profile).toEqual(PROFILE_TEMPLATES.web)
+      expect(readProfileManifest('test', dir).dsh?.profile).toEqual({ bundles: [...BUILTIN_WEB_BUNDLES] })
       expect(readdirSync(dirname(dir))).toEqual(['rescue'])
     } finally {
       for (const child of children) child.kill('SIGKILL')

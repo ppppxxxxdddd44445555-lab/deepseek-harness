@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/business-skills/README.md
+/:
+  en: e074ebd0293c1582
+  zh: 6366d98828603161
+/olda-business-skills:
+  en: 1547233aab003d72
+  zh: 227c0e51d916c3ea
+/olda-business-skills/usage:
+  en: b30a4ba52a24a484
+  zh: e381002cb3a1518c
+/olda-business-skills/output-styles:
+  en: 51039f4aaa109334
+  zh: 7b37347bed94fe51
+/olda-business-skills/development:
+  en: 2a4492ae6966b3d0
+  zh: 1a5fd45b399cafc5

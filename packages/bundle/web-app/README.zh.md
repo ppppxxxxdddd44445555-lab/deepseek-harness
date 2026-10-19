@@ -9,6 +9,8 @@ kind: "package-bundle"
 
 OLDA 在默认 Web 与桌面组合中停用桌面产品统计、其采集端、反馈控件及 Session Log 上传设置。保留停用行标识以兼容现有偏好；历史反馈记录、本地会话与手动导出保持可用。
 
+Web 和 Desktop profile 停用账号设置与账号控制器，模型使用提供方配置的 API Key；本地启动 token 和会话 cookie 鉴权保持启用。
+
 ## 概述
 
 运行 `dsh --profile web`，获得浏览器内的聊天、模型与设置管理以及会话历史，并与其他 dsh 表层共用同一套模型访问、工具与安全默认值。启动时会打印带 token 的 URL，通常还会在默认浏览器中打开；SSH 会话和 `--no-open` 需要手动打开。你可以更改端口、允许额外 authority、绑定一个具体的本机 IP，并用自己提供的证书直接提供 HTTPS；通配地址会被拒绝。跨机访问使用剥离前缀代理后公告的 HTTP(S) URL、监听器 TLS，或非 loopback 绑定上的明文 HTTP。一次性的命令行任务应使用 headless 配置。

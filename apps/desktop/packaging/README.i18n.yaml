@@ -12,8 +12,8 @@
   en: e98e516b9e1bd0f4
   zh: 1a2abd7d89ef78a1
 /desktop-packaging/table-of-contents:
-  en: a6203dc2e690c7e1
-  zh: 07b516549b8e3328
+  en: a6a5f370a30774c2
+  zh: b572d8330c05c055
 /desktop-packaging/choose-a-build-path:
   en: 17c6bcdefa05a8f8
   zh: 4ee18f832276144d
@@ -21,8 +21,8 @@
   en: 3f38ab26ee195b39
   zh: f00eddafa8f3b9ca
 /desktop-packaging/configuration-and-local-builds:
-  en: f5dc36baf414ecc5
-  zh: 8984741b356ac1d3
+  en: b46bba8db605ce79
+  zh: 4e9a3e97e3c18e8e
 /desktop-packaging/windows-actions-packaging:
   en: e3f51e7130a0fe05
   zh: 70fd6a40d5899871
@@ -30,8 +30,11 @@
   en: a3af9523fdc60036
   zh: 5e18d4740e9b7f57
 /desktop-packaging/unsigned-windows-test-installer:
-  en: 6843a0fdc03ead58
-  zh: 957f92fc8126e23e
+  en: 90a5382eebf4eef5
+  zh: 07f37ef1042c3072
+/desktop-packaging/github-updates-on-windows:
+  en: 3f2d0fe7b32325f1
+  zh: 914847f2ad172a75
 /desktop-packaging/local-macos-dmg-without-release-signing:
   en: 6d45d47f3169f8cb
   zh: 6638715c90818ff1

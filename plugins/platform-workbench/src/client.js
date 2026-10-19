@@ -94,16 +94,6 @@ export function createWorkbenchClient(React, primitives, stores, dictionaries, c
           h('span', { className: 'ecw-menu-entry' }, h(panelIcons[panel.id] ?? IconFolderOpenOutlineRegular, { size: 18 }), h('span', null, panel.label)), h('span', { 'aria-hidden': true }, '›')))));
   }
 
-  function Shortcuts({ usePanels, useSession, navigate, t }) {
-    const blank = useSession(session => !session || session.blank && !session.running && !session.promptAttempted);
-    const panels = usePanels(value => value);
-    if (!blank) return null;
-    const choices = [['orld-agent-team', 'team', IconUsersOutlineRegular], ['schedules', 'automation', IconClockOutlineRegular], ['dsh-skill-manager', 'skills', glyphs.skills]];
-    return h('nav', { className: 'ecw-home-shortcuts', 'aria-label': t('quick') },
-      ...choices.filter(([id]) => [...panels.platform, ...panels.common].some(panel => panel.id === id)).map(([id, label, Icon]) =>
-        h('button', { key: id, type: 'button', onClick: () => navigate(id) }, h(Icon, { size: 18 }), t(label))));
-  }
-
   function PanelNewChat({ useWorkbenchPanel, startPanelChat, t }) {
     const panel = useWorkbenchPanel(value => value.activePanelId);
     if (!['listing-agent', '@local/dsh-selection-agent', 'market-analysis'].includes(panel)) return null;
@@ -192,7 +182,6 @@ export function createWorkbenchClient(React, primitives, stores, dictionaries, c
       }
       ctx.slots.inject('sidebar.header', () => ctx.slots.register({ name: 'sidebar.header', locale: NS, inject: injectFace }, Header));
       ctx.slots.inject('sidebar.navigation', () => ctx.slots.register({ name: 'sidebar.navigation', locale: NS, inject: injectFace }, Navigation));
-      ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({ name: 'conversation.input.dock', id: 'olda-shortcuts', order: 80, locale: NS, inject: injectFace }, Shortcuts));
       ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({ name: 'conversation.input.dock', id: 'olda-panel-new-chat', order: 10, locale: NS,
         inject: () => ({ startPanelChat: () => ctx.uiWorkspace.startSession(), hooks: { workbenchPanel: ctx.layout.panelInfo } }),
       }, PanelNewChat));

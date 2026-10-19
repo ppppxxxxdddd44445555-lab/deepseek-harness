@@ -44,6 +44,13 @@ describe('desktop package target', () => {
       .toThrow(/at most one target/u)
   })
 
+  it('accepts an explicit private GitHub Windows update repository and rejects incomplete selections', () => {
+    expect(parseDesktopPackageInvocation(['win-x64', '--unsigned', '--github-repository', 'owner/releases', '--github-private'], 'win32', 'x64'))
+      .toMatchObject({ githubRepository: 'owner/releases', githubPrivate: true })
+    expect(() => parseDesktopPackageInvocation(['win-x64', '--github-private'], 'win32', 'x64')).toThrow(/repository/u)
+    expect(() => parseDesktopPackageInvocation(['mac-arm64', '--github-repository', 'owner/releases'], 'darwin', 'arm64')).toThrow(/Windows/u)
+  })
+
   it('parses a build version, including the separator a pnpm run script forwards', () => {
     expect(parseDesktopPackageInvocation(['mac-arm64'], 'darwin', 'arm64').requestedBuildVersion).toBeUndefined()
     expect(parseDesktopPackageInvocation(['mac-arm64', '--build-version', '0.1.6-alpha.2.20260921.1'], 'darwin', 'arm64')
@@ -139,6 +146,8 @@ describe('desktop package target', () => {
       DOWNLOAD_PROD_COS_BUCKET: 'production-download-bucket',
       DOWNLOAD_PROD_COS_SECRET_ID: 'production-id',
       DOWNLOAD_PROD_COS_SECRET_KEY: 'production-key',
+      GH_TOKEN: 'publish-token', GITHUB_TOKEN: 'ci-token', GITHUB_RELEASE_TOKEN: 'release-token',
+      OLDA_DESKTOP_GITHUB_TOKEN: 'private-update-token',
       DSH_DESKTOP_AUTO_UPDATE_ENV: 'production',
     })).toEqual({
       DOWNLOAD_TEST_ORIGIN: 'https://desktop-updates.example.com',

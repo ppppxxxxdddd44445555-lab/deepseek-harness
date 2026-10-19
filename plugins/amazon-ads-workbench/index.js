@@ -13,6 +13,7 @@ import {createRpcHandler,registerTools} from './lib/bridge.mjs';
 export const name='dsh-amazon-ads-workbench';
 export const inject=['connection','storageDomain','tools','llm','agentDefaultModel'];
 export const Config=Schema.object({
+ sharedMock:Schema.boolean().default(false).description('读取共享模拟数据，仅用于本地联调；不打开原广告数据域。'),
  assistantTimeoutMs:Schema.number().min(1000).max(3600000).step(1).default(300000).description('临时问答请求及空闲超时，毫秒。'),
  assistantMaxChats:Schema.number().min(1).max(128).step(1).default(16).description('同时打开的临时问答面板上限。'),
  assistantMaxResponseChars:Schema.number().min(1000).max(200000).step(1).default(60000).description('单次临时回答最大字符数。'),
@@ -42,27 +43,39 @@ function upgradeDemo(previous) {
 
 /** Mount demo or live services and temporary AI; drain consumers before closing their storage. */
 export async function apply(ctx, input) {
-  const config = resolveConfig(input), live = config.mode === 'live';
-  const domain = await ctx.storageDomain.open(defineDomain({
+  const config = resolveConfig(input);
+  if(config.sharedMock){
+    if(config.mode!=='demo')throw Error('sharedMock requires demo mode');
+    ctx.inject(['sharedMockData'],bound=>mount(bound,config,bound.sharedMockData));
+    return;
+  }
+  return mount(ctx,config);
+}
+
+/** Mount one data owner; shared mock mode opens no formal or private demo storage. */
+async function mount(ctx,config,sharedOwner){
+  const live=config.mode==='live';
+  const domain = sharedOwner?null:await ctx.storageDomain.open(defineDomain({
     name: live ? 'amazon_ads_workbench_live_v1' : 'amazon_ads_workbench_demo', version: 1,
     tables: { state: domainTable(z.object({ version: z.literal(1), data: z.json() }).strict()) },
   }));
-  const table = domain.table('state'), previous = table.get('main'), active = new Set();
+  const table = domain?.table('state'), previous = table?.get('main'), active = new Set();
   let service, assistant, timer, closing = false;
   ctx.effect(() => async () => {
     closing = true;
     clearInterval(timer);
     const stopping = [assistant?.dispose(), service?.close?.()];
     await Promise.allSettled([...stopping, ...active]);
-    await domain.close();
+    await domain?.close();
   }, 'amazon-ads-workbench: storage');
-  const persist = data => table.put('main', { version: 1, data: JSON.parse(JSON.stringify(data)) });
+  const persist = data => sharedOwner?sharedOwner.replaceAdvertising(data):table.put('main', { version: 1, data: JSON.parse(JSON.stringify(data)) });
   if (live) {
     service = new LiveAdsService({ api: new AmazonApi(config), config, record: previous?.data, operator: config.operator, persist });
     await service.ready;
   } else {
     service = new AdsService({ mode: config.mode, operator: config.operator,
-      dataset: config.mode === 'demo' ? upgradeDemo(previous?.data) : undefined, persist });
+      dataset: sharedOwner?sharedOwner.advertisingCatalog():config.mode === 'demo' ? upgradeDemo(previous?.data) : undefined, persist,
+      ...(sharedOwner?{catalogSource:()=>sharedOwner.advertisingCatalog()}: {}) });
   }
   assistant = new TemporaryAssistantService({ llm: ctx.llm, selection: () => ctx.agentDefaultModel.currentSelection(),
     context: args => service.dispatch('context', args, 'ui'), timeoutMs: config.assistantTimeoutMs,

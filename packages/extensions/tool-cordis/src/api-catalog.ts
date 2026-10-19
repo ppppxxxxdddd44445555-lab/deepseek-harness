@@ -1996,6 +1996,11 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         parameters: [],
       },
       {
+        signature: 'readonly applicationProtection: ApplicationProtection | undefined',
+        description: 'Immutable deployment protection, independent of per-session sandbox mode.',
+        parameters: [],
+      },
+      {
         signature: 'resolve(request: SandboxPolicyRequest = {}): SandboxExecutionPolicy',
         description: 'Resolve the complete policy for one capability call. An approved explicit mode outranks the session\'s last `sandbox/mode` event, which outranks the deployment default. A session cwd is its workspace-write boundary; the configured root is the fallback for agentless calls and sessions without a cwd.',
         parameters: [{ name: 'request', description: 'optional session and approved mode override.' }],
@@ -4792,6 +4797,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ApiSessionAgentResult',
     declaration: 'export type ApiSessionAgentResult = {\n    readonly agent: Agent;\n} | {\n    readonly error: ApiSessionAgentError;\n};',
+  },
+  {
+    name: 'ApplicationProtection',
+    declaration: 'export class ApplicationProtection {\n    readonly writableRoots: readonly string[];\n    constructor(config: ApplicationProtectionConfig);\n    authorizeWrite(path: string): string;\n    denial(name: string): string | undefined;\n}',
+  },
+  {
+    name: 'ApplicationProtectionConfig',
+    declaration: 'export interface ApplicationProtectionConfig {\n    writableRoots: string[];\n    protectedRoots: string[];\n    dataRoot?: string;\n    allowedTools?: string[];\n}',
   },
   {
     name: 'ApprovalOutcome',

@@ -1,0 +1,20 @@
+---
+description: "Creator Workbench usage and reference navigation."
+kind: "reference"
+---
+
+# Creator Workbench
+
+English | [中文](README.zh.md)
+
+## Summary
+
+The plugin provides store products, creator cooperation and native conversations for creator research. Model credentials are managed by DSH. Platform invitations and paid model workflows require separate acceptance.
+
+## Table of Contents
+
+- [Reference](#reference)
+
+## Reference
+
+The [full reference](reference.md) retains the supplied Chinese implementation and usage notes. Its local verification records describe the recorded environment and do not establish acceptance on another computer.

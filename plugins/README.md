@@ -24,7 +24,7 @@ OLDA AI branding, the warm conversation home and consistent business-page stylin
 <a id="install-and-launch"></a>
 ## Install and launch
 
-For the current OLDA instance, follow the [current Web configuration](development/current-web/README.md): `pnpm run start:olda` restores eighteen plugins into a fresh repository-local profile, including platform navigation. `pnpm run setup:olda` updates an existing profile. The catalog installer below selects the separate nineteen-package catalog and can install older versions.
+The [builtin Web catalog](builtin-web.json) supplies the current business plugins through application dependencies. Run `pnpm install --frozen-lockfile`, `pnpm run build`, then `pnpm run start:web --no-open`; no plugin-install step is required. `pnpm run start:olda --no-open` uses the same application defaults under `.dsh-local`. The [upgrade guide](../docs/upgrade-guide/v0.2.1-alpha.4/builtin-web-plugins/guide.md) covers existing configurations. The installer below and `setup:olda` are explicit legacy-catalog repair tools and can install older versions.
 
 From the repository root in PowerShell, after installing dependencies and building the checkout:
 
@@ -35,9 +35,9 @@ From the repository root in PowerShell, after installing dependencies and buildi
 
 The installer verifies archive SHA256 values and the checkout version, then uses `dsh plugin --profile web add` to install and select the catalog. A nonzero exit stops installation. Launch uses `dsh web` and prints the local browser address.
 
-Both scripts select the repository's `.dsh-local` as `DSH_HOME` and restore the caller's environment on exit. This independent Web profile contains local sessions, credentials and runtime data; its `.gitignore` excludes the entire home from commits. A normal `pnpm start:web` uses the caller's home instead. Remove individual plugins from this profile's Plugins page; retain the home when preserving its data.
+Both scripts select the repository's `.dsh-local` as `DSH_HOME` and restore the caller's environment on exit. This independent Web profile contains local sessions, credentials and runtime data; its `.gitignore` excludes the entire home from commits. A normal `pnpm start:web` uses the caller's home instead. Enable or disable application-owned plugins from this profile's Plugins page; retain the home when preserving its data.
 
-The optional [platform workbench](platform-workbench/README.md) adds Amazon/TikTok Shop navigation while preserving existing plugin pages. Install it separately into the same profile; it is not part of `installation.json`. For browser automation, `dev.ps1 Start -Patch apps/web/tests/pin-browse-picker.overlay.yml` selects the in-page directory picker without changing the saved profile.
+The built-in [platform workbench](platform-workbench/README.md) adds Amazon/TikTok Shop navigation while preserving existing plugin pages. It is part of the application defaults and is not part of legacy `installation.json`. For browser automation, `dev.ps1 Start -Patch apps/web/tests/pin-browse-picker.overlay.yml` selects the in-page directory picker without changing the saved profile.
 
 For new Amazon, TikTok Shop or shared business plugins, read the [platform plugin development reference](platform-workbench/development/README.md) before defining navigation, conversation owners, business data scope or store operations.
 

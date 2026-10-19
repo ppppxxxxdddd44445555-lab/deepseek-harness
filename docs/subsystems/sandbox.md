@@ -6,6 +6,8 @@ The process-sandbox seam of [dsh-sandbox](../../packages/sandbox/sandbox) wraps 
 
 Source: [`packages/sandbox/sandbox/src/index.ts`](../../packages/sandbox/sandbox/src/index.ts)
 
+The shipped OLDA.AI profiles also enable [application protection](../../packages/sandbox/sandbox-policy/README.md#application-protection). Its deployment configuration, `ApplicationProtectionConfig`, defines dedicated writable roots, protected program/configuration paths and audited business tools. This policy restricts the filesystem provider independently of Session modes, and denies arbitrary code routes through the tool registry because file-only process confinement cannot prevent indirect host management.
+
 ## Modes and enforcement
 
 `SandboxMode` governs filesystem effects only. `read-only` asks the backend to deny writes — the POSIX runners additionally grant the `/dev/null` sink their shells require, while the Windows ACL runner grants no explicit writable root and reports partial enforcement for its ambient ACL gaps; `workspace-write` permits writes under the workspace root and the backend's promised temp area; `danger-full-access` bypasses confinement. Network and process visibility are outside this vocabulary.

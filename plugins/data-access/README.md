@@ -116,7 +116,7 @@ The registered tool contributes its schema to ordinary tool assembly. It adds no
 <a id="known-limitations-and-deferred-work"></a>
 
 - The default package has no business provider. The opt-in development directory supplies TEST DATA from a fixed file and resets memory on restart; it is excluded from production packaging.
-- The existing Web profile does not include this bundle. Actual mock UI evidence belongs to the isolated development profile; it does not establish production installation or real model/API behavior.
+- The separate [shared mock bundle](../shared-mock-data/README.md) can explicitly supply mock facts in a local Web profile. The `./mock-owner` export exposes `MemoryProducts` for that composition; it does not activate a provider. Mock verification does not establish real model/API behavior.
 - Browser platform navigation is not trusted Host authorization. Providers must resolve necessary platform, site, store, and task scope or return an explicit failure.
 - The passive read service does not acquire or write. A separate development owner coordinates simulated updates, caches verification and handles content-time conflicts. Real acquisition, durable update jobs and database schema remain deferred. Saved AI results retain native ownership and are exposed only through selected-result adapters.
 

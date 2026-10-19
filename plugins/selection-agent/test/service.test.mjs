@@ -52,7 +52,7 @@ test('quota and multi-id validation fail atomically and deletes are repeatable',
   await service.dispatch('deleteCandidates',{ids:['candidate-1']});await service.dispatch('deleteCandidates',{ids:['candidate-1']});
   assert.deepEqual((await service.dispatch('snapshot',{})).candidates,[]);
 });
-test('updates preserve provenance and reject library writes, identity conflicts and invalid metrics',async()=>{
+test('updates preserve source identifiers and reject library writes, identity conflicts and invalid metrics',async()=>{
   const {service}=fixture();await service.dispatch('saveCandidate',{candidate,scope});
   await assert.rejects(service.dispatch('updateCandidate',{id:'candidate-1',patch:{sessionId:'forged'}}),{code:'VALIDATION'});
   await assert.rejects(service.dispatch('updateCandidate',{id:'candidate-1',patch:{transferStatus:'已入库'}}),{code:'VALIDATION'});

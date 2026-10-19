@@ -1,0 +1,20 @@
+// Offline OpenXML export, ZIP entries are stored without compression.
+export function xlsxBytes(rows) {
+ const enc=new TextEncoder(),entries=[],keys=rows.length?Object.keys(rows[0]):['结果'];
+ const xml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+ const column=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s;};
+ const table=[keys,...rows.map(r=>keys.map(k=>r[k]))];
+ const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+keys.map((_,i)=>`<col min="${i+1}" max="${i+1}" width="24" customWidth="1"/>`).join('')+'</cols><sheetData>'+table.map((row,i)=>`<row r="${i+1}">${row.map((v,j)=>typeof v==='number'&&Number.isFinite(v)?`<c r="${column(j)}${i+1}"><v>${v}</v></c>`:`<c r="${column(j)}${i+1}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`).join('')}</row>`).join('')+'</sheetData><autoFilter ref="A1:'+column(keys.length-1)+Math.max(1,table.length)+'"/></worksheet>';
+ const files={
+ '[Content_Types].xml':'<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+ '_rels/.rels':'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+ 'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="模拟数据" sheetId="1" r:id="rId1"/></sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+ 'xl/worksheets/sheet1.xml':sheet};
+ let offset=0;const chunks=[];const crc=data=>{let c=0xffffffff;for(const b of data){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;};
+ const bytes=(size,values)=>{const a=new Uint8Array(size),v=new DataView(a.buffer);for(const [at,value,width]of values)width===2?v.setUint16(at,value,true):v.setUint32(at,value,true);return a;};
+ for(const [name,text]of Object.entries(files)){const path=enc.encode(name),data=enc.encode(text),checksum=crc(data);const local=bytes(30,[[0,0x04034b50,4],[4,20,2],[6,0x800,2],[10,0,2],[12,0x5d52,2],[14,checksum,4],[18,data.length,4],[22,data.length,4],[26,path.length,2]]);chunks.push(local,path,data);entries.push({path,size:data.length,checksum,offset});offset+=local.length+path.length+data.length;}
+ const centralOffset=offset;for(const e of entries){const h=bytes(46,[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x800,2],[14,0x5d52,2],[16,e.checksum,4],[20,e.size,4],[24,e.size,4],[28,e.path.length,2],[42,e.offset,4]]);chunks.push(h,e.path);offset+=h.length+e.path.length;}
+ chunks.push(bytes(22,[[0,0x06054b50,4],[8,entries.length,2],[10,entries.length,2],[12,offset-centralOffset,4],[16,centralOffset,4]]));
+ const output=new Uint8Array(chunks.reduce((s,c)=>s+c.length,0));let pos=0;for(const c of chunks){output.set(c,pos);pos+=c.length;}return output;
+}

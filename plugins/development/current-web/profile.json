@@ -111,6 +111,12 @@
       "kind": "archive",
       "path": "plugins/compatible/ecommerce-agent-router-0.4.2-dsh-0.2.1-alpha.4.tgz",
       "sha256": "e4d88b836a2733741e4900b4c079c0e0e090065c363df1767978da3ee951ba20"
+    },
+    {
+      "name": "@olda/dsh-creator-workbench",
+      "kind": "archive",
+      "path": "plugins/olda-dsh-creator-workbench-1.2.1-olda.7+dsh.0.2.1-alpha.4.tgz",
+      "sha256": "cb9f7e7968b4320b44b783763339ea05ed1d2dd7de316a6f688722bbd0904983"
     }
   ],
   "bundles": [
@@ -139,7 +145,8 @@
     "@deepseek-ai/dsh-experimental-tool-worktree",
     "@deepseek-ai/dsh-experimental-terminal-bundle",
     "@deepseek-ai/dsh-experimental-cot-translation-bundle",
-    "@deepseek-ai/dsh-experimental-session-search"
+    "@deepseek-ai/dsh-experimental-session-search",
+    "@olda/dsh-creator-workbench"
   ],
   "launchPatches": [
     "apps/web/tests/pin-browse-picker.overlay.yml",

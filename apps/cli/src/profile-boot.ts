@@ -23,6 +23,7 @@ import {
   installFailLoud,
   loadOverlayPatches,
   loadProfile,
+  loadProfileDirectory,
   reportSkippedBundles,
   PluginPackages,
   PROFILE_PATCH_FILENAME,
@@ -37,6 +38,8 @@ import { installProxyFromEnvironment } from '@deepseek-ai/dsh-http-proxy'
 import { DSH_LAUNCH_ENVIRONMENT_KEY, type LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
 import { provideCmdline, type AppReady } from '@deepseek-ai/dsh-cmdline'
 import { createProcessShutdown, type ProcessShutdown } from './process-shutdown.ts'
+import { assertBuiltinWebInstallation, prepareBuiltinWebProfile, writeBuiltinWebDefaults } from './builtin-web.ts'
+import { BUILTIN_WEB_BUNDLES } from './builtin-web.generated.ts'
 
 const NAME = 'dsh'
 
@@ -134,7 +137,8 @@ export function initializeProfileFromDefault(
   const previous = join(staging, 'previous')
   try {
     const fresh = join(staging, 'new', name)
-    initProfile(fresh, template.bundles)
+    initProfile(fresh, fromDefaultProfile === 'web' ? BUILTIN_WEB_BUNDLES : template.bundles)
+    if (fromDefaultProfile === 'web') writeBuiltinWebDefaults(fresh, home)
     let moved = false
     try {
       renameSync(dir, previous)
@@ -193,9 +197,25 @@ export function initializeProfileFromDefault(
  */
 export function prepareProfile(name: string, userLayer = true, fromDefaultProfile?: string): Profile {
   if (fromDefaultProfile !== undefined) initializeProfileFromDefault(name, fromDefaultProfile)
+  if (name === 'web') prepareBuiltinWebProfile()
   const profile = loadProfile(NAME, name, INSTALL_ANCHOR, undefined, { userLayer })
+  if (name === 'web') assertBuiltinWebInstallation(profile, INSTALL_ANCHOR)
   reportSkippedBundles(NAME, profile)
   writeFileSync(join(profile.dir, PROFILE_ROOT_FILENAME), PROFILE_ROOT_CONFIG)
+  return profile
+}
+
+/**
+ * Prepare Desktop's reserved profile with the application's Web business defaults.
+ * Existing custom selections, disabled bundles and user patches are preserved.
+ * @param projectDir - Electron-owned profile directory.
+ * @param installAnchor - Bundled CLI package.json used to resolve application dependencies.
+ * @returns Loaded profile whose selected builtin packages match this installation.
+ */
+export function prepareDesktopProfile(projectDir: string, installAnchor: string): Profile {
+  prepareBuiltinWebProfile(resolveDshHome(), projectDir)
+  const profile = loadProfileDirectory(NAME, projectDir, installAnchor)
+  assertBuiltinWebInstallation(profile, installAnchor)
   return profile
 }
 

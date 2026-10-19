@@ -120,6 +120,19 @@ export class SandboxedFileSystem extends LocalFileSystem {
    * and the escalation hint.
    */
   private async checkedTarget(target: FsTarget, sandboxPolicy?: SandboxExecutionPolicy): Promise<FsTarget> {
+    const protection = this.ctx.sandboxPolicy.applicationProtection
+    if (protection !== undefined) {
+      if ((sandboxPolicy ?? this.ctx.sandboxPolicy.resolve()).mode === 'read-only') {
+        throw new FsError(`cannot write "${target.displayPath}": file access denied under read-only mode; save through an authorized business tool or change the permitted user setting`, 'FS_SANDBOX_DENIED')
+      }
+      const fresh = await this.resolve(target.displayPath)
+      try {
+        protection.authorizeWrite(fresh.targetKey)
+      } catch (error) {
+        throw new FsError(error instanceof Error ? error.message : String(error), 'FS_SANDBOX_DENIED')
+      }
+      return fresh
+    }
     const policy = sandboxPolicy ?? this.ctx.sandboxPolicy.resolve()
     const { mode } = policy
     if (mode === 'danger-full-access') return target

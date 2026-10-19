@@ -5,12 +5,12 @@ import type { WebBootGraph } from '@deepseek-ai/dsh-client-modules/client'
 import { expect, it } from 'vitest'
 import { modulePackage } from './runtime-roster.ts'
 import { experimentalRuntimeReferences } from './runtime-roster-isolation.ts'
-import { withDefaultWeb, webGet } from './default-web-process.ts'
+import { withBaseWeb, webGet } from './default-web-process.ts'
 
 const experimentalName = '@deepseek-ai/dsh-experimental-client-ui-agent-team'
 
-it('boots default Web with the shipped Schedule rows, without experimental modules, time context, or an active built-in Browser', async (test) => {
-  await withDefaultWeb(test, async ({ url, request }) => {
+it('boots base Web with the shipped Schedule rows, without experimental modules, time context, or an active built-in Browser', async (test) => {
+  await withBaseWeb(test, async ({ url, request }) => {
     const auth = await webGet(url, test.signal)
     const cookie = auth.headers['set-cookie']?.[0]?.split(';', 1)[0]
     expect(cookie).toBeDefined()

@@ -1013,7 +1013,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'StartSessionOptions',
-    declaration: 'export interface StartSessionOptions extends DraftInitializationOptions {\n    readonly agentPreset?: string;\n}',
+    declaration: 'export interface StartSessionOptions extends DraftInitializationOptions {\n    readonly conversation?: \'ordinary\' | \'current-panel\';\n    readonly agentPreset?: string;\n}',
   },
   {
     name: 'StoreDecl',

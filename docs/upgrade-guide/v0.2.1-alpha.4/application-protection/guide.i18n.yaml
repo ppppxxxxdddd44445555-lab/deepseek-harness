@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.4/application-protection/guide.md
+/:
+  en: ef06fcf85ee02a87
+  zh: 4ae720f9db03ff21
+/olda-ai-application-protection:
+  en: f87c1d3fa48945b9
+  zh: f6ce6abb88d8cdcd
+/olda-ai-application-protection/change:
+  en: 843b87d0228fceb9
+  zh: 476ea3df85e98959
+/olda-ai-application-protection/migration:
+  en: 7433607bd9d7f5da
+  zh: e7cf6331e59a8416

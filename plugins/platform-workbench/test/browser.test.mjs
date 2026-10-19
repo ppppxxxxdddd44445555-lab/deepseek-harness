@@ -94,7 +94,7 @@ test('OLDA home preserves native controls and platform drafts across desktop and
     await theme('浅色');
     assert.match(await page.title(), /OLDA AI$/);
     assert.ok((await page.locator('.ecw-home [data-composer-card]').boundingBox()).width <= 740, 'welcome input stays capped on wide screens');
-    assert.equal(await page.locator('.ecw-home-shortcuts').count(), 1);
+    assert.equal(await page.locator('.ecw-home-shortcuts').count(), 0);
     await capture('home-light.png');
     await theme('深色');
     await capture('home-dark.png');

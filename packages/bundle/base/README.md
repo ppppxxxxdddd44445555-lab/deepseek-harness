@@ -25,6 +25,8 @@ Every base-backed `dsh --profile` surface runs on `dsh-base`, so those surfaces 
 <a id="use-this-package"></a>
 ## Use this package
 
+The shipped composition enables [OLDA.AI application protection](../../sandbox/sandbox-policy/README.md#application-protection); program maintenance and arbitrary scripts require the trusted maintenance workflow.
+
 You get the dsh core automatically: the shipped `web`, `headless`, `sdk`, and `acp` profiles already include it, and a custom profile names it as its first bundle. After that, everything works with no further configuration.
 
 ### A minimal custom profile
@@ -145,4 +147,4 @@ None.
 
 </details>
 
-The base composition mounts authorization and the platform account provider alongside credentials. The provider opens a callback listener only during an explicit login attempt. The Web profile disables both account rows, so account sign-in is assembled only in the Desktop and CLI profiles.
+The base composition mounts authorization and the platform account provider alongside credentials. The provider opens a callback listener only during an explicit login attempt. Web and Desktop profiles disable both account rows; account sign-in remains available to CLI profiles.

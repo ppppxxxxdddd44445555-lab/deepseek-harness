@@ -24,7 +24,7 @@ OLDA AI 品牌、暖色对话首页与统一业务页面样式属于应用默认
 <a id="install-and-launch"></a>
 ## 安装和启动
 
-当前 OLDA 实例按[当前 Web 配置](development/current-web/README.zh.md)启动：`pnpm run start:olda` 会在新的仓库本地配置中恢复十八个插件，包括平台导航；`pnpm run setup:olda` 用于更新已有配置。下方清单安装器选择的是另一份十九包清单，可能安装旧版本。
+[内置 Web 清单](builtin-web.json)通过应用依赖提供当前业务插件。执行 `pnpm install --frozen-lockfile`、`pnpm run build`，再执行 `pnpm run start:web --no-open`，无需安装插件。`pnpm run start:olda --no-open` 在 `.dsh-local` 下使用相同的应用默认组合；已有配置参见[升级指南](../docs/upgrade-guide/v0.2.1-alpha.4/builtin-web-plugins/guide.zh.md)。下方安装器和 `setup:olda` 是显式的旧清单修复工具，可能安装旧版本。
 
 安装依赖并构建源码后，在仓库根目录的 PowerShell 中执行：
 
@@ -35,9 +35,9 @@ OLDA AI 品牌、暖色对话首页与统一业务页面样式属于应用默认
 
 安装脚本核对安装包的 SHA256 和源码版本，再通过 `dsh plugin --profile web add` 安装并选用清单中的插件。非零退出码会中止安装。启动脚本使用 `dsh web`，并输出本地浏览器地址。
 
-两个脚本均使用仓库中的 `.dsh-local` 作为 `DSH_HOME`，退出时恢复调用者的环境。这个独立 Web 配置存放本机会话、凭据和运行数据，其 `.gitignore` 将整个运行目录排除在提交之外。普通 `pnpm start:web` 使用调用者的 home。可在此配置的插件页面移除单个插件；需要保留数据时保留该运行目录。
+两个脚本均使用仓库中的 `.dsh-local` 作为 `DSH_HOME`，退出时恢复调用者的环境。这个独立 Web 配置存放本机会话、凭据和运行数据，其 `.gitignore` 将整个运行目录排除在提交之外。普通 `pnpm start:web` 使用调用者的 home。可在此配置的插件页面启用或停用应用自带插件；需要保留数据时保留该运行目录。
 
-可选的[平台工作台](platform-workbench/README.zh.md)提供 Amazon/TikTok Shop 导航，同时保留现有插件页面。它不属于 `installation.json`，需要单独安装到同一配置。浏览器自动化可用 `dev.ps1 Start -Patch apps/web/tests/pin-browse-picker.overlay.yml` 选择页内目录选择器，不修改保存的配置。
+内置的[平台工作台](platform-workbench/README.zh.md)提供 Amazon/TikTok Shop 导航，同时保留现有插件页面。它属于应用默认组合，不属于旧版 `installation.json`。浏览器自动化可用 `dev.ps1 Start -Patch apps/web/tests/pin-browse-picker.overlay.yml` 选择页内目录选择器，不修改保存的配置。
 
 新增 Amazon、TikTok Shop 或共享业务插件时，先阅读[平台插件开发说明](platform-workbench/development/README.zh.md)，再确定导航、会话归属、业务数据范围和店铺操作。
 

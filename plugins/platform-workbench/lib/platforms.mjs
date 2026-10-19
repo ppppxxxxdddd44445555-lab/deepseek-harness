@@ -28,7 +28,7 @@ export function organizePanels(panels) {
     ['research', ['market-analysis', '@local/dsh-selection-agent', 'product-library', 'local-dsh-erp', 'erp']],
     ['content', ['listing-agent', 'oldaai-content-studio']],
     ['advertising', ['amazon-ads-workbench']],
-    ['team', ['orld-agent-team', 'agent-teams', 'schedules', 'case-center', 'project-center']],
+    ['team', ['orld-agent-team', 'agent-teams', 'schedules', 'olda-creator-workbench', 'case-center', 'project-center']],
   ];
   const configuration = new Set(['plugins', 'orld-mcp-manager', 'dsh-skill-manager', 'global-instructions', 'dsh-global-instructions', 'prompt-optimizer']);
   const groups = categories.map(([id, ids]) => ({ id, panels: panels.filter(panel => ids.includes(panel.id)) }));

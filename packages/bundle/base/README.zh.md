@@ -25,6 +25,8 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
+随产品提供的组合启用 [OLDA.AI 应用保护](../../sandbox/sandbox-policy/README.zh.md#application-protection)；程序维护与任意脚本执行必须使用可信维护流程。
+
 你会自动获得 dsh 核心：随发行版交付的 `web`、`headless`、`sdk` 与 `acp` profile 已包含它，自定义 profile 则把它列为第一个组合包。之后一切无需任何额外配置即可工作。
 
 ### 最小自定义 profile
@@ -145,4 +147,4 @@ patch 在自身上按平台门控两个 shell 栈：`bash-sandbox` 与 `tool-bas
 
 </details>
 
-基础组合在凭证服务旁挂载授权服务和平台账号提供者。提供者只在显式登录尝试期间打开回调监听器。Web profile 会禁用这两条账号行，因此账号登录只在 Desktop 与各 CLI profile 中装配。
+基础组合在凭证服务旁挂载授权服务和平台账号提供者。提供者只在显式登录尝试期间打开回调监听器。Web 和 Desktop profile 会禁用这两条账号行；各 CLI profile 仍可使用账号登录。

@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Portable decision report context v1.0",
+  "type": "object",
+  "required": ["version", "title", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "string", "const": "1.0"},
+    "title": {"type": "string", "minLength": 1},
+    "subtitle": {"type": "string"},
+    "summary": {"type": "string", "minLength": 1},
+    "snapshot_date": {"type": "string"},
+    "historical_decision_date": {"type": "string"},
+    "keyword": {"type": "string"},
+    "sample_notice": {"type": "string"},
+    "constraint_bindings": {"type": "object", "additionalProperties": {"type": "string"}},
+    "sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["label", "kind"],
+        "properties": {
+          "label": {"type": "string"},
+          "kind": {"type": "string", "enum": ["uploaded", "mcp", "skill", "web", "computed", "reconstructed"]},
+          "tool": {"type": "string"}, "path": {"type": "string"},
+          "query": {"type": "object"}, "marketplace": {"type": "string"},
+          "observed_at": {"type": "string"}, "data_date": {"type": "string"},
+          "sample_scope": {"type": "string"}, "method": {"type": "string"}
+        }, "additionalProperties": false
+      }
+    },
+    "section_sources": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+    "source_checks": {
+      "type": "array", "items": {
+        "type": "object", "required": ["capability", "status", "detail"],
+        "properties": {
+          "capability": {"type": "string"},
+          "status": {"type": "string", "enum": ["ok", "unavailable", "empty", "auth_failed", "partial", "historical", "not_requested"]},
+          "detail": {"type": "string"}, "tool": {"type": "string"}
+        }, "additionalProperties": false
+      }
+    },
+    "supporting_evidence": {
+      "type": "array", "items": {
+        "type": "object", "required": ["title", "text", "source"],
+        "properties": {"title": {"type": "string"}, "text": {"type": "string"}, "source": {"type": "string"}},
+        "additionalProperties": false
+      }
+    },
+    "counter_evidence": {
+      "type": "array", "items": {
+        "type": "object", "required": ["condition", "dimension", "importance", "frequency", "source"],
+        "properties": {
+          "condition": {"type": "string"}, "dimension": {"type": "string"},
+          "importance": {"type": "string", "enum": ["high", "medium", "low"]},
+          "frequency": {"type": "string"}, "source": {"type": "string"}
+        }, "additionalProperties": false
+      }
+    },
+    "actions": {
+      "type": "array", "items": {
+        "type": "object", "required": ["priority", "timeframe", "text", "source"],
+        "properties": {
+          "priority": {"type": "integer", "minimum": 1, "maximum": 3},
+          "timeframe": {"type": "string"}, "text": {"type": "string"}, "source": {"type": "string"}
+        }, "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "type": "array", "items": {
+        "type": "object", "required": ["issue", "impact", "mitigation", "source"],
+        "properties": {
+          "issue": {"type": "string"}, "impact": {"type": "string"},
+          "mitigation": {"type": "string"}, "source": {"type": "string"}
+        }, "additionalProperties": false
+      }
+    },
+    "conflicts": {
+      "type": "object", "properties": {
+        "support": {"type": "array", "items": {"type": "string"}},
+        "against": {"type": "array", "items": {"type": "string"}},
+        "resolution": {"type": "string"}
+      }, "additionalProperties": false
+    },
+    "charts": {
+      "type": "array", "items": {
+        "type": "object", "required": ["kind", "title", "section", "source"],
+        "properties": {
+          "kind": {"type": "string", "enum": ["bar", "line", "donut"]},
+          "title": {"type": "string"}, "section": {"type": "integer", "minimum": 1, "maximum": 7},
+          "source": {"type": "string"},
+          "labels": {"type": "array", "items": {"type": "string"}},
+          "series": {"type": "array", "items": {
+            "type": "object", "required": ["label", "data"],
+            "properties": {"label": {"type": "string"}, "data": {"type": "array", "items": {"type": "number"}}},
+            "additionalProperties": false
+          }},
+          "data": {"type": "array", "items": {
+            "type": "object", "required": ["label", "value"],
+            "properties": {"label": {"type": "string"}, "value": {"type": "number", "minimum": 0}},
+            "additionalProperties": false
+          }}
+        }, "additionalProperties": false
+      }
+    }
+  }
+}

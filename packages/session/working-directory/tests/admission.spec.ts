@@ -58,8 +58,8 @@ describe.each(['pre-step', 'prepareCall'] as const)('%s context changes', (phase
       const snapshots = first?.messages.filter(message => message.role === 'user' && message.source?.kind === 'runtime-context') ?? []
       expect(snapshots).toHaveLength(1)
       const body = snapshots.flatMap(message => message.content).map(block => block.type === 'text' ? block.text : '').join('')
-      expect(body).toContain(`Current working directory: ${JSON.stringify(selected)}.`)
-      expect(body).not.toContain(`Current working directory: ${JSON.stringify(root)}.`)
+      expect(body).toContain(`Current working directory: ${JSON.stringify(selected.replaceAll('\\', '/'))}.`)
+      expect(body).not.toContain(`Current working directory: ${JSON.stringify(root.replaceAll('\\', '/'))}.`)
       expect(body.includes('Current DSH file policy: danger-full-access')).toBe(optional)
       expect(body.includes('Approval policy: ask.')).toBe(optional)
       expect(body).not.toContain('Current DSH file policy: read-only')

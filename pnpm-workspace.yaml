@@ -7,6 +7,9 @@ packages:
   - native/system/packages/*
   # Product assemblies over the package tier; apps/cli owns the `dsh` bin.
   - apps/*
+  - plugins/platform-workbench
+  - plugins/creator-workbench
+  - plugins/business-skills
   # Private package owning repository-level benchmark dependencies.
   - benchmarks
   - website
@@ -15,6 +18,11 @@ packages:
   - python/sdk-runtime
 
 overrides:
+  '@deepseek-ai/dsh': 'link:apps/cli'
+  '@deepseek-ai/cordis': 'link:vendor/cordis'
+  '@deepseek-ai/dsh-storage-domain': 'link:packages/storage/storage-domain'
+  '@deepseek-ai/dsh-scope': 'link:packages/core/scope'
+  '@deepseek-ai/dsh-credentials': 'link:packages/credentials/credentials'
   'extract-zip>yauzl': '3.4.0'
   '@deepseek-ai/cosmokit': 'link:vendor/cosmokit'
   '@deepseek-ai/schemastery': 'link:vendor/schemastery'

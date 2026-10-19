@@ -140,17 +140,30 @@ describe('desktop macOS release signature', () => {
     const { createElectronBuilderConfig } = await import('../electron-builder.config.mjs')
     const config = createElectronBuilderConfig({
       DSH_DESKTOP_APP_ID: RELEASE_ENVIRONMENT.DSH_DESKTOP_APP_ID,
-      DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://policy.example.com',
-      DSH_DESKTOP_MANDATORY_UPDATE_CONFIG: JSON.stringify({ allowedAuthOrigins: ['https://login.example.com'] }),
       DSH_DESKTOP_TARGET_PLATFORM: 'win32',
       DSH_DESKTOP_UNSIGNED: '1',
     }, 'win32', 'x64')
     expect(portablePath(config.directories.output)).toContain('/targets/win-x64/unsigned-artifacts')
+    expect(config.extraMetadata).not.toHaveProperty('dshMandatoryUpdatePolicy')
     expect(portablePath(config.nsis.include)).toMatch(/\/scripts\/installer\.nsh$/u)
     expect(config).toMatchObject({
       win: { forceCodeSigning: false, signtoolOptions: { sign: undefined } },
       publish: null,
     })
+  })
+
+  it('prepares private GitHub Windows update metadata without COS, policy or embedded tokens', async () => {
+    const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
+    const config = createElectronBuilderConfig({
+      DSH_DESKTOP_APP_ID: 'com.example.desktop', DSH_DESKTOP_UNSIGNED: '1',
+      OLDA_DESKTOP_GITHUB_REPOSITORY: 'owner/releases', OLDA_DESKTOP_GITHUB_PRIVATE: '1',
+      OLDA_DESKTOP_GITHUB_TOKEN: 'must-not-be-embedded',
+    }, 'win32', 'x64')
+    expect(config.publish).toEqual([{ provider: 'github', owner: 'owner', repo: 'releases', private: true, channel: 'latest', releaseType: 'prerelease' }])
+    expect(config.extraMetadata).toMatchObject({ oldaDesktopGithubRepository: 'owner/releases', oldaDesktopGithubPrivate: true })
+    expect(config.extraMetadata).not.toHaveProperty('dshMandatoryUpdatePolicy')
+    expect(JSON.stringify(config)).not.toContain('must-not-be-embedded')
+    await expect(validateConfiguration(config, { isEnabled: false })).resolves.toBeUndefined()
   })
 
   it.each(['arm64', 'x64'])('builds local macOS %s DMGs without release credentials or update metadata', async (arch) => {

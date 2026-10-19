@@ -6,9 +6,9 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { currentPluginSources, missingCurrentPlugins } from './current-web.mjs'
 
-test('the current catalog includes all eighteen sources, including platform navigation', async () => {
+test('the current catalog includes all nineteen sources, including platform navigation', async () => {
   const sources = await currentPluginSources()
-  assert.equal(sources.length, 18)
+  assert.equal(sources.length, 19)
   assert.ok(sources.some(source => source.name === '@local/dsh-platform-workbench'))
   assert.ok(sources.some(source => source.path.endsWith('local-dsh-amazon-ads-workbench-0.2.0-olda.2.tgz')))
 })
@@ -16,7 +16,7 @@ test('the current catalog includes all eighteen sources, including platform navi
 test('a checkout without an installed profile reports every missing plugin', async () => {
   const home = await mkdtemp(join(tmpdir(), 'olda-profile-'))
   try {
-    assert.equal((await missingCurrentPlugins(home)).length, 18)
+    assert.equal((await missingCurrentPlugins(home)).length, 19)
   } finally {
     await rm(home, { recursive: true, force: true })
   }

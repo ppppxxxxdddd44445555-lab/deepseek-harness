@@ -1,6 +1,7 @@
 import { managementPhrases } from './management-locale.js';
 import { livePhrases } from './live-locale.js';
 const phrases = {
+  "共享模拟数据 · 仅供联调，重启恢复固定样例": "Shared mock data · For integration testing; resets on restart",
   ...managementPhrases,
   ...livePhrases,
   "所选模型或推理等级不可用，请重新选择": "Selected model or reasoning effort is unavailable. Choose again.",

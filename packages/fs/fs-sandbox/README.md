@@ -25,6 +25,8 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
+Application protection, when configured on `sandboxPolicy`, takes precedence over every per-call mode. It permits only configured business/output directories, rejects protected targets and hard-linked files, and does not grant host temporary directories. See [application protection](../../sandbox/sandbox-policy/README.md#application-protection).
+
 Mount this backend instead of `fs-local` when the model's file writes and edits must be confined by the session's sandbox mode, while reads stay unconfined. The fence applies per call: the tool layer resolves the calling session's mode and workspace root into the same policy the bash runner receives, so the filesystem and shell families never confine to different roots.
 
 ### Minimal composition

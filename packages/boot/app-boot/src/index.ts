@@ -950,6 +950,7 @@ const FIBER_DISPOSED = 4 as FiberState.DISPOSED
  */
 const requiredStartupEntryIds = new Set<string>([
   'agent-loop',
+  'sandbox-policy',
   'webserver',
   'web-runtime',
   'modules',

@@ -6,13 +6,15 @@ import { buildGates, parseBuildArguments } from './build.ts'
 const root = resolve(import.meta.dirname, '..')
 
 const artifactGraph = {
-  'native': [],
+  'builtin-catalog': [],
+  'native': ['builtin-catalog'],
   'host-src': ['native'],
   'host-bundle': ['host-src'],
   'desktop-bundle': ['host-bundle'],
   'client-src': ['desktop-bundle'],
   'client-bundle': ['client-src'],
   'web': ['client-bundle'],
+  'builtin-plugins': ['host-bundle'],
 }
 
 function graph(gates: ReturnType<typeof buildGates>): Record<string, string[] | undefined> {

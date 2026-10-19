@@ -90,11 +90,13 @@ export function buildGates(
   const env = { ...environment }
   const gates: Gate[] = []
   if (scope === 'complete' || scope === 'artifacts') {
-    gates.push(pnpmGate('native', 'native addon', ['run', 'build:native-system'], [], env))
+    gates.push(pnpmGate('builtin-catalog', 'builtin Web catalog', ['run', 'verify:builtins'], [], env))
+    gates.push(pnpmGate('native', 'native addon', ['run', 'build:native-system'], ['builtin-catalog'], env))
     for (const step of libraryBuildSteps(root, 'all')) {
       gates.push(libraryGate(step, step.id === 'host-src' ? ['native'] : step.needs, env))
     }
     gates.push(pnpmGate('web', 'Web build', ['run', 'build:web'], ['client-bundle'], env))
+    gates.push(pnpmGate('builtin-plugins', 'builtin Web plugins', ['run', 'build:plugins'], ['host-bundle'], env))
   }
   if (scope === 'typecheck') {
     for (const step of contractSteps(root, 'all')) gates.push(libraryGate(step, step.needs, env))

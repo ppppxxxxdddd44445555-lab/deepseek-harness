@@ -1,0 +1,128 @@
+[
+  {
+    "name": "@local/dsh-amazon-ads-workbench",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-case-center",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-erp",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-free-research",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-global-instructions",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-listing-agent",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-market-analysis",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-olda-business-skills",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-platform-workbench",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-project-center",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-prompt-optimizer",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-selection-agent",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@local/dsh-skill-manager",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@nanmicoder/dsh-agent-teams",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@olda/dsh-creator-workbench",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@olda/dsh-mail",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@oldaai/dsh-content-studio",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@orld/dsh-agent-team",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@orld/dsh-automation",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "@orld/dsh-mcp-manager",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  },
+  {
+    "name": "ecommerce-agent-router",
+    "enabled": true,
+    "availability": "installation",
+    "removable": false
+  }
+]

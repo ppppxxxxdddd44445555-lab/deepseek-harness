@@ -24,3 +24,7 @@ From the repository root, set `DSH_HOME` to this checkout's `.dsh-local`, then i
 `node --test tests/*.test.mjs` runs the package tests. The recorded navigation output covers both locales; route tests retain local/overseas separation. Browser checks cover filters, routes, draft tabs, search, clocks, both themes and 390 px layouts without invoking connectors or changing business records.
 
 The packer also creates `plugins/local-dsh-erp-1.0.0+dsh.0.2.1-alpha.4.tgz`, retaining the original browser and Host entries with compatibility metadata for the current runtime. Install it through the same plugin-manager command to restore the original interface. Keep the pinned original archive for repeatable builds; the package's development-data build is a separate delivery.
+
+## Shared mock data
+
+`node scripts/pack-mock.mjs` packages olda.5 from the pinned olda.3 archive, adds `./mock` and a default entry dispatcher, and verifies that the release Host implementation, Client, and Cordis patch bytes are retained. The [shared mock bundle](../../shared-mock-data/README.md) selects mock mode with `sharedMock: true` only when enabled. Mock edits enter shared memory without opening formal ERP storage; restarting restores the fixed seed.

@@ -3,5 +3,5 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write plugins/development/current-web/README.md
 /current-local-web-configuration:
-  en: c48cd80dbe7935a9
-  zh: d984b6600eb7efaf
+  en: 3fc487aa4baee01c
+  zh: 44cd3649e242ad1b

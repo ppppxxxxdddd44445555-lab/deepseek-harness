@@ -1,4 +1,4 @@
-/** Built-process owner shared by the Host and browser default-Web isolation smokes. */
+/** Built-process owner for base Web composition and browser isolation checks. */
 
 import { spawn } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { request as httpRequest } from 'node:http'
 import type { IncomingHttpHeaders } from 'node:http'
 import { resolveExampleLaunch } from '@deepseek-ai/dsh-loader-smoke'
+import { initProfile, PROFILE_TEMPLATES } from '@deepseek-ai/dsh-app-boot'
 import ts from 'typescript'
 import { expect } from 'vitest'
 import type { TestContext } from 'vitest'
@@ -24,12 +25,12 @@ interface DefaultWeb {
 }
 
 /**
- * Boot the built Web profile under plain Node and dispose it to quiescence after an assertion callback.
+ * Boot an explicit base-plus-Web profile under plain Node and dispose it after the assertion callback.
  * @param test - owning Vitest case, including its timeout, cancellation, and cleanup hooks.
  * @param inspect - assertions against the running process and its ephemeral loopback URL.
  * @param options - additional profile patches and test data prepared before startup.
  */
-export async function withDefaultWeb(
+export async function withBaseWeb(
   test: TestContext,
   inspect: (app: DefaultWeb) => Promise<void>,
   options: { patches?: readonly string[]; prepare?: (root: string) => Promise<void> } = {},
@@ -39,6 +40,7 @@ export async function withDefaultWeb(
   const removeRoot = (): Promise<void> => removal ??= rm(root, { recursive: true, force: true })
   test.onTestFinished(removeRoot)
   try {
+    initProfile(join(root, 'home/profiles/base-web'), PROFILE_TEMPLATES.web!.bundles)
     await options.prepare?.(root)
     await writeFile(join(root, 'package.json'), JSON.stringify({ type: 'module' }) + '\n')
     for (const relative of ['runtime-roster.ts', 'fixtures/runtime-roster-observer.ts']) {
@@ -61,7 +63,8 @@ export async function withDefaultWeb(
       srcBin: join(repoRoot, 'apps/cli/src/bin.ts'),
       mode: 'lib',
       configArgs: [
-        '--profile', 'web', ...options.patches?.flatMap(path => ['--patch', path]) ?? [],
+        '--profile', 'base-web', ...options.patches?.flatMap(path => ['--patch', path]) ?? [],
+        '--patch', join(repoRoot, 'apps/web/tests/pin-browse-picker.overlay.yml'),
         '--patch', patch, '--host', '127.0.0.1', '--port', '0', '--no-open',
       ],
       env: {

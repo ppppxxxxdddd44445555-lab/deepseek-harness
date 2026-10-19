@@ -50,6 +50,7 @@ const harness = await vi.hoisted(async () => {
   let policyBlocked = deferred()
   let embeddedPolicy: unknown
   let productUpdateUrl: string | undefined = 'https://updates.example.com/olda/'
+  let productUpdateGithubRepository: string | undefined
   let updateEnabled: (() => boolean) | undefined
   let closeWindowsOnQuit = false
   let updateState: DesktopUpdateState = { phase: 'idle' }
@@ -233,6 +234,8 @@ const harness = await vi.hoisted(async () => {
     set embeddedPolicy(value: unknown) { embeddedPolicy = value },
     get productUpdateUrl() { return productUpdateUrl },
     set productUpdateUrl(value: string | undefined) { productUpdateUrl = value },
+    get productUpdateGithubRepository() { return productUpdateGithubRepository },
+    set productUpdateGithubRepository(value: string | undefined) { productUpdateGithubRepository = value },
     get updateEnabled() { return updateEnabled },
     set updateEnabled(value: (() => boolean) | undefined) { updateEnabled = value },
     nextNavigation() { navigated = deferred(); return navigated.promise },
@@ -266,6 +269,7 @@ const harness = await vi.hoisted(async () => {
       policyBlocked = deferred()
       embeddedPolicy = undefined
       productUpdateUrl = 'https://updates.example.com/olda/'
+      productUpdateGithubRepository = undefined
       updateEnabled = undefined
       platformDisposeDeferred = undefined
       platformCloseDeferred = undefined
@@ -316,7 +320,10 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   return { ...original, readFile: vi.fn((path: Parameters<typeof original.readFile>[0], encoding?: 'utf8') => {
     if (path === join('desktop-test-app', 'package.json')) {
       return Promise.resolve(JSON.stringify({ dshDesktopAppId: 'com.deepseek.dsh',
-        oldaDesktopUpdateUrl: harness.productUpdateUrl, dshMandatoryUpdatePolicy: harness.embeddedPolicy }))
+        oldaDesktopUpdateUrl: harness.productUpdateUrl, dshMandatoryUpdatePolicy: harness.embeddedPolicy,
+        ...harness.productUpdateGithubRepository === undefined ? {} : {
+          oldaDesktopGithubRepository: harness.productUpdateGithubRepository, oldaDesktopGithubPrivate: true,
+        } }))
     }
     return encoding === undefined ? original.readFile(path) : original.readFile(path, encoding)
   }) }
@@ -454,6 +461,18 @@ afterEach(async () => {
 })
 
 describe('desktop main startup', () => {
+  it('starts private GitHub updates without exposing the token to Host or enabling inherited mandatory policy', async () => {
+    harness.productUpdateUrl = undefined
+    harness.productUpdateGithubRepository = 'owner/releases'
+    harness.embeddedPolicy = { origin: 'https://harness-test.deepseek.com', authentication: 'anonymous' }
+    vi.stubEnv('OLDA_DESKTOP_GITHUB_TOKEN', 'local-update-token')
+    await readyForUpdate()
+    expect(harness.updateEnabled?.()).toBe(true)
+    expect(harness.hosts[0]!.environment).not.toHaveProperty('OLDA_DESKTOP_GITHUB_TOKEN')
+    expect(harness.loginShell.mock.calls[0]![0]).not.toHaveProperty('OLDA_DESKTOP_GITHUB_TOKEN')
+    expect(testAuth.login).not.toHaveBeenCalled()
+    expect(harness.windows).toHaveLength(1)
+  })
   it('starts without enabling an inherited upstream updater or mandatory policy', async () => {
     harness.productUpdateUrl = undefined
     harness.embeddedPolicy = { origin: 'https://harness-test.deepseek.com', authentication: 'anonymous' }
@@ -2349,7 +2368,8 @@ describe('desktop main startup', () => {
   })
 })
 
-it.each(['failed', 'expired'] as const)('focuses DSH once when browser authorization becomes %s', async (phase) => {
+it.each(['failed', 'expired'] as const)('does not subscribe or steal focus for obsolete account state %s', async (phase) => {
+  const watch = vi.spyOn(harness, 'watchAccount')
   await import('../src/main.ts')
   await harness.preparing.promise
   harness.prepared.resolve()
@@ -2364,10 +2384,12 @@ it.each(['failed', 'expired'] as const)('focuses DSH once when browser authoriza
   }
   harness.publishAccount(state)
   harness.publishAccount(state)
-  expect(window.focus).toHaveBeenCalledTimes(1)
+  expect(watch).not.toHaveBeenCalled()
+  expect(window.focus).not.toHaveBeenCalled()
 })
 
-it.each([['light', false], ['dark', true]] as const)('opens Platform authorization in the effective %s palette', async (theme, shouldUseDarkColors) => {
+it.each([['light', false], ['dark', true]] as const)('never opens account authorization in the %s palette', async (_theme, shouldUseDarkColors) => {
+  const watch = vi.spyOn(harness, 'watchAccount')
   await import('../src/main.ts')
   await harness.preparing.promise
   harness.prepared.resolve()
@@ -2382,7 +2404,8 @@ it.each([['light', false], ['dark', true]] as const)('opens Platform authorizati
   }
   harness.publishAccount(state)
   harness.publishAccount(state)
-  expect(harness.openExternal).toHaveBeenCalledExactlyOnceWith(`https://platform.deepseek.com/dsh/authorize?state=state-1&theme=${theme}`)
+  expect(watch).not.toHaveBeenCalled()
+  expect(harness.openExternal).not.toHaveBeenCalled()
 })
 
 it('disables native product events for a disabled Desktop launch', async () => {

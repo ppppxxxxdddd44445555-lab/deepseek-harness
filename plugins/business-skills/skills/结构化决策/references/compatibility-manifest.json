@@ -1,0 +1,7 @@
+{
+  "profile": "legacy-strict",
+  "engine_sha256": "14d611a7ab6c9c840adae0471a3331a835f30a9b4031996d1af5d324cf63704a",
+  "source_template_sha256": "f6485bff7b6a85597e78a1cc6b628ab7665ed1d3cda7d8bcb59c3122a8080f9a",
+  "engine_source": "user-provided structured-decision-block",
+  "template_source": "user-provided report template; original component CSS and Canvas helpers retained"
+}

@@ -1,6 +1,8 @@
 import { EventEmitter } from 'node:events'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { AppUpdater } from 'electron-updater'
+import electronUpdater from 'electron-updater'
+import type { DesktopProductUpdateSource } from '../src/product-update-source.ts'
 import { DESKTOP_HOST_PROTOCOL_VERSION } from '../src/host-protocol.ts'
 import { parseDesktopRelease } from '../src/release.ts'
 import type { DesktopUpdateState } from '../src/ipc.ts'
@@ -8,9 +10,12 @@ import { DesktopUpdatePreparationError } from '../src/update-error.ts'
 import { zh } from '../src/locale.ts'
 
 vi.mock('electron', () => ({ app: { isPackaged: false } }))
-vi.mock('electron-updater', () => ({
-  default: { autoUpdater: { autoDownload: true, autoInstallOnAppQuit: true } },
-}))
+vi.mock('electron-updater', async () => {
+  const { EventEmitter } = await import('node:events')
+  return { default: { autoUpdater: Object.assign(new EventEmitter(), {
+    autoDownload: true, autoInstallOnAppQuit: true, setFeedURL: vi.fn(),
+  }) } }
+})
 
 const { DesktopUpdateCoordinator } = await import('../src/update-coordinator.ts')
 
@@ -47,7 +52,7 @@ describe('desktop release metadata', () => {
 const coordinators: InstanceType<typeof DesktopUpdateCoordinator>[] = []
 afterEach(() => { for (const item of coordinators.splice(0)) item.dispose() })
 
-function fixture(channel: 'nightly' | 'latest' = 'nightly', version = '1.1.0-alpha.1') {
+function fixture(channel: 'nightly' | 'latest' = 'nightly', version = '1.1.0-alpha.1', source?: DesktopProductUpdateSource, token?: string) {
   const events = new EventEmitter()
   const checkForUpdates = vi.fn(async () => ({
     isUpdateAvailable: true,
@@ -66,13 +71,39 @@ function fixture(channel: 'nightly' | 'latest' = 'nightly', version = '1.1.0-alp
   const updater = Object.assign(events, { checkForUpdates, downloadUpdate, quitAndInstall }) as unknown as AppUpdater
   const coordinator = new DesktopUpdateCoordinator(
     (state) => { states.push(state); return state },
-    beforeRestart, updater, () => true, () => version, downloadResult, channel,
+    beforeRestart, updater, () => true, () => version, downloadResult, channel, source, token,
   )
   coordinators.push(coordinator)
   return { coordinator, updater, events, states, checkForUpdates, downloadUpdate, quitAndInstall, beforeRestart, downloadResult }
 }
 
 describe('desktop update coordinator', () => {
+  it('keeps missing private GitHub credentials inside update failure without contacting a server', async () => {
+    const f = fixture('nightly', '0.3.0-beta.1', { provider: 'github', owner: 'owner', repo: 'releases', private: true })
+    const result = await f.coordinator.check(true)
+    expect(result).toMatchObject({ phase: 'error', failedOperation: 'check' })
+    if (result.phase === 'error') expect(result.message).toContain('OLDA_DESKTOP_GITHUB_TOKEN')
+    expect(f.checkForUpdates).not.toHaveBeenCalled()
+  })
+
+  it('redacts the local GitHub credential from observable check errors', async () => {
+    const f = fixture('nightly', '0.3.0-beta.1', { provider: 'github', owner: 'owner', repo: 'releases', private: true }, 'private-token')
+    f.checkForUpdates.mockRejectedValueOnce(new Error('authorization failed: private-token'))
+    expect(await f.coordinator.check(true)).toMatchObject({ phase: 'error', message: 'authorization failed: [redacted]' })
+  })
+
+  it('configures the private GitHub provider with main-process credentials and the owned HTTP executor', () => {
+    const configure = vi.spyOn(electronUpdater.autoUpdater, 'setFeedURL')
+    onTestFinished(() => { configure.mockRestore() })
+    const coordinator = new DesktopUpdateCoordinator(state => state, async () => false, undefined,
+      () => true, () => '0.3.0-beta.1', undefined, 'nightly',
+      { provider: 'github', owner: 'owner', repo: 'releases', private: true }, 'local-token')
+    coordinators.push(coordinator)
+    expect(configure).toHaveBeenCalledWith({ provider: 'github', owner: 'owner', repo: 'releases', token: 'local-token' })
+    expect(electronUpdater.autoUpdater.channel).toBe('beta')
+    expect(electronUpdater.autoUpdater.allowDowngrade).toBe(false)
+    expect(electronUpdater.autoUpdater.autoDownload).toBe(false)
+  })
   it('does not contact an inherited update feed without product authorization', async () => {
     const f = fixture()
     const coordinator = new DesktopUpdateCoordinator(state => state, f.beforeRestart, f.updater)

@@ -170,7 +170,7 @@ export class WorkingDirectoryService extends Service {
   }
 
   private contextText(session: Session): string {
-    return `Current working directory: ${JSON.stringify(this.get(session))}.`
+    return `Current working directory: ${JSON.stringify(this.get(session).replaceAll('\\', '/'))}.`
   }
 
   private async directory(path: string, cwd: string, signal: AbortSignal): Promise<string> {

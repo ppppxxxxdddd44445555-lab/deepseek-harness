@@ -1,0 +1,46 @@
+import {STAGES,BUTTONS,PRODUCTS_MENU,CREATORS_MENU} from './model.mjs';
+export const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const e=escapeHtml;
+const button=(label,action,attrs='',kind='')=>`<button type="button" class="btn ${kind}" data-action="${action}" ${attrs}>${label}</button>`;
+const time=v=>e((v||'').replace('T',' ').slice(0,16));
+export const INVITE_STATUS={queued:'待发送',sending:'发送中',success:'模拟发送成功',failed:'发送失败',partial:'部分成功',unknown:'结果待确认',processing:'平台处理中',cancelled:'已取消'};
+export function renderHeader(route,db={shops:[]},ui={}){
+ const item=(label,path)=>`<button class="nav-link ${route===path?'active':''}" data-action="nav" data-route="${path}">${label}</button>`;
+ const group=(label,key,items)=>`<div class="nav-group" data-nav-group="${key}"><button class="nav-link ${route.startsWith(key)?'active':''}" data-action="nav-toggle" data-key="${key}" aria-haspopup="true" aria-expanded="false" aria-controls="menu-${key}">${label}<span class="chev">⌄</span></button><div class="mega-menu" id="menu-${key}" aria-label="${label}功能"><div class="menu-label">${label}<span>选择功能</span></div><div class="menu-grid">${items.map(([l,path,desc])=>`<button class="menu-item ${route===path?'active':''}" data-action="nav" data-route="${path}"><span><strong>${l}</strong><small>${desc}</small></span></button>`).join('')}</div><div class="menu-foot"><span class="status-dot"></span>达人合作 · DSH 业务插件</div></div></div>`;
+ const countries=[...new Set(db.shops.map(s=>s.market))],shops=db.shops.filter(s=>!ui.country||s.market===ui.country);
+ return `<header class="site-header v3-header"><div class="brand-row workspace-heading"><div class="cw-brand"><span class="cw-brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 21v-2a6 6 0 0 1 12 0v2M16 4a4 4 0 0 1 0 8M18 15a5 5 0 0 1 4 5"/></svg></span><div><a class="brand workspace-title" href="#" data-action="nav" data-route="dashboard">达人合作</a><small>${db.testData?e(db.provider.label):'OLDA AI / TikTok Shop'}</small></div></div><div class="global-controls"><label><span>国家</span><select aria-label="国家" data-global-country><option value="">全部国家</option>${countries.map(c=>`<option value="${e(c)}" ${ui.country===c?'selected':''}>${e(c)}</option>`).join('')}</select></label><label><span>店铺</span><select aria-label="店铺" data-global-shop><option value="">全部店铺</option>${shops.map(s=>`<option value="${e(s.id)}" ${ui.shopId===s.id?'selected':''}>${e(s.name)}</option>`).join('')}</select></label></div></div><nav class="top-nav" aria-label="主导航">${item('工作台','dashboard')}${group('达人合作','co',[['合作工作台','co','推进邀约、寄样与发布流程'],['合作列表','co/list','查看合作记录与达人历史']])}${item('店铺商品','store-products')}${item('AI选达人','ai-creators')}</nav></header>`;
+}
+function groupByShop(db,ui,items,render){
+ const shops=db.shops.filter(s=>(!ui.shopId||s.id===ui.shopId)&&items.some(item=>item.shopId===s.id));
+ return shops.map(s=>{const rows=items.filter(v=>v.shopId===s.id),unread=rows.reduce((n,r)=>n+(r.unreadCount||0),0);return `<div class="shop-group" data-group-shop="${e(s.id)}"><h3>${e(s.name)} <span class="muted">${rows.length}项${unread?' · '+unread+'条未读':''}</span></h3>${rows.map(render).join('')}</div>`;}).join('')||'<div class="empty"><p>暂无记录</p></div>';
+}
+export function renderFollowups(db,ui,limit=200){
+ const rows=(db.followups||[]).map(f=>({...f,deal:db.deals.find(d=>d.id===f.dealId)})).filter(r=>r.deal&&(!ui.shopId||r.deal.shopId===ui.shopId)).map(r=>({...r,shopId:r.deal.shopId}));
+ return groupByShop(db,ui,rows.slice(0,limit),r=>{const c=db.creators.find(c=>c.id===r.deal.creatorId),p=db.products.find(p=>p.id===r.deal.productId);return `<div class="follow-item"><div class="copy"><strong>${e(r.text)}</strong><p>${e(c?.handle)} · ${e(p?.name||'待关联商品')}</p><time>${time(r.updated)}</time></div>${button('去处理','select-deal',`data-id="${e(r.deal.id)}"`,'small soft')}</div>`;});
+}
+export function renderInbox(db,ui,limit=100){
+ const convos=db.conversations||[],inbound=db.messages.filter(m=>m.direction==='in'&&(!ui.shopId||m.shopId===ui.shopId));
+ const rows=convos.map(c=>{const messages=inbound.filter(m=>m.conversationId===c.id).sort((a,b)=>b.at.localeCompare(a.at));return {...c,latest:messages[0],unreadCount:messages.filter(m=>m.unread).length};}).filter(c=>c.latest).sort((a,b)=>b.latest.at.localeCompare(a.latest.at)).slice(0,limit);
+ return groupByShop(db,ui,rows,c=>{const creator=db.creators.find(v=>v.id===c.creatorId),normal=db.deals.filter(d=>d.conversationId===c.id&&d.stage!=='已作废');return `<button type="button" class="follow-item inbox-message ${c.unreadCount?'has-unread':''}" data-action="open-chat" data-conversation="${e(c.id)}" data-message="${e(c.latest.id)}" ${!normal.length?'disabled':''}><span class="copy"><strong>${e(creator?.handle)}</strong><span class="message-preview">${e(c.latest.text.slice(0,140))}</span><span>${time(c.latest.at)}${c.unreadCount?' · '+c.unreadCount+'条未读':''}${!normal.length?' · 历史会话（只读）':''}</span></span></button>`;});
+}
+export function renderPanel(db,ui,assets,d){
+ const convo=ui.panelTab==='chat'&&ui.conversationId?(db.conversations||[]).find(c=>c.id===ui.conversationId):null;
+ const related=convo?db.deals.filter(v=>v.conversationId===convo.id&&v.stage!=='已作废'):[];
+ if(convo&&!related.length)ui.panelTab='details';
+ if(!d&&!convo)return '<div class="card panel-body">请选择一条合作记录</div>';
+ const c=db.creators.find(c=>c.id===(convo?.creatorId||d.creatorId)),shop=db.shops.find(s=>s.id===(convo?.shopId||d.shopId));
+ const chat=ui.panelTab==='chat'&&d?.stage!=='已作废';
+ const head=`<div class="panel-person"><img class="avatar" src="${e(assets[c?.avatar]||'')}" alt=""><div><strong>${e(c?.handle)}</strong><p>${e(shop?.name)}</p></div></div>`;
+ const tabs=`<div class="tabs panel-tabs">${button('详情','panel-tab',`data-tab="details" data-id="${e(d?.id||'')}"`,!chat?'active':'')}${d?.stage!=='已作废'?button('聊天','panel-tab',`data-tab="chat" data-id="${e(d?.id||'')}"`,chat?'active':''):''}</div>`;
+ if(chat){
+  const conversationId=convo?.id||d.conversationId,messages=db.messages.filter(m=>m.conversationId===conversationId).sort((a,b)=>a.at.localeCompare(b.at));
+  const deals=db.deals.filter(v=>v.conversationId===conversationId&&v.stage!=='已作废');
+  return `<div class="card creator-panel">${head}${tabs}<div class="panel-body"><p class="notice">模拟聊天；发送消息不推进合作阶段。</p>${deals.length>1?`<label class="field">关联合作（可选）<select data-chat-deal><option value="">未指定商品</option>${deals.map(v=>`<option value="${e(v.id)}">${e(db.products.find(p=>p.id===v.productId)?.name||'待关联商品')} · ${e(v.stage)}</option>`).join('')}</select></label>`:''}<div class="chat-history" data-chat-history>${messages.map(m=>`<article class="message ${m.direction==='out'?'out':''}" data-message-id="${e(m.id)}"><p>${e(m.text)}</p><time>${m.direction==='out'?'我':'达人'} · ${time(m.at)} · ${m.status==='failed'?'发送失败':'模拟消息'}</time></article>`).join('')||'<p class="muted">暂无聊天记录</p>'}</div><label class="field"><span>消息</span><textarea data-chat-compose data-conversation="${e(conversationId)}" rows="4" placeholder="输入消息"></textarea></label><div class="flex">${button('模拟收到回信','chat-incoming',`data-conversation="${e(conversationId)}"`,'small')}${button('发送（模拟）','chat-send',`data-conversation="${e(conversationId)}"`,'primary')}</div></div></div>`;
+ }
+ const p=db.products.find(p=>p.id===d.productId),readonly=d.stage==='已作废',attr=`data-id="${e(d.id)}"`;
+ return `<div class="card creator-panel">${head}${tabs}<div class="panel-body"><p class="monospace">${e(d.id)}</p><p>阶段：${e(d.stage)}</p>${p?`<div class="product-box"><img class="product-img" src="${e(assets[p.image]||'')}" alt=""><strong>${e(p.name)}</strong><span class="price">$${e(p.price)}</span></div>`:`<div class="notice">待关联商品 ${!readonly?button('关联商品','associate',attr,'small soft'):''}</div>`}<label class="field"><span>语言</span><select data-draft="language" ${attr} ${readonly?'disabled':''}>${['英语（美式）','中文','泰语','印尼语','越南语'].map(x=>`<option ${d.language===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="field"><span>邀请内容草稿</span><textarea data-draft="draft" ${attr} rows="5" ${readonly?'readonly':''}>${e(d.draft)}</textarea></label><div class="field"><span>合作条款</span>${(d.terms||'').split('\n').map(t=>`<p class="terms">${e(t)}</p>`).join('')}${!readonly?button('编辑条款','terms',attr,'small'):''}</div>${d.invitationBatchId?`<p class="notice">邀请已发送 · ${e(d.platformInvitationId)}<br>当前仍为${e(d.stage)}</p>`:''}${readonly?`<div class="notice">作废原因：${e(d.reason)}<br>作废时间：${time(d.voidAt)}</div>`:''}</div><div class="panel-footer">${button('合作详情','deal-detail',attr,'small')}${!readonly&&d.productId&&d.stage!=='已授权'?button(BUTTONS[STAGES.indexOf(d.stage)],'advance',attr,'primary'):''}${!readonly&&STAGES.slice(0,4).includes(d.stage)?button('作废','void',attr,'danger small'):''}${!readonly&&d.stage==='候选'&&p?button('邀请达人','invite-existing',attr,'soft'):''}</div></div>`;
+}
+export function invitationSummary(){return '';}
+export function decorateMarkup(html){
+ return html.replace(/<div class="eyebrow">[\s\S]*?<\/div>/g,'').replace(/<button\b[^>]*data-action="(?:top|translate)"[^>]*>[\s\S]*?<\/button>/g,'').replace(/font-size:\s*(\d+(?:\.\d+)?)px/g,(m,n)=>Number(n)<14?'font-size:14px':m);
+}

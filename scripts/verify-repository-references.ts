@@ -49,7 +49,11 @@ export function findRepositoryReferences(
     if (organizationUrl.test(canonicalReferenceText(line).replace(kitRepositoryUrl, ''))) {
       references.push({ file, line: index + 1, kind: 'organization-url' })
     }
-    if ([...line.matchAll(commitCandidate)].some(match => commits.has(match[0].toLowerCase()))) {
+    // uv records artifact byte counts as decimal integers, not Git object identifiers.
+    const commitText = file.endsWith('/uv.lock')
+      ? line.replace(/(\bsize\s*=\s*)\d+(?=\s*[,}])/gu, '$1')
+      : line
+    if ([...commitText.matchAll(commitCandidate)].some(match => commits.has(match[0].toLowerCase()))) {
       references.push({ file, line: index + 1, kind: 'commit-hash' })
     }
   }

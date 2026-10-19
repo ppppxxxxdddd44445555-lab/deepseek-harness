@@ -1,4 +1,4 @@
-/** Install the recorded OLDA plugins through dsh and launch their repository-local profile. */
+/** Legacy snapshot repair and repository-local launch of application-owned Web plugins. */
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -66,8 +66,7 @@ async function main() {
       child.once('exit', (code, signal) => code === 0 ? accept() : reject(new Error(`dsh failed (${signal ?? code}); see diagnostics above`)))
     })
   }
-  const fresh = !existsSync(join(home, 'profiles/web/package.json'))
-  if (command === 'install' || fresh) {
+  if (command === 'install') {
     const sources = await currentPluginSources()
     await mkdir(home, { recursive: true })
     if (!existsSync(join(home, '.gitignore'))) await writeFile(join(home, '.gitignore'), '*\n')
@@ -77,9 +76,11 @@ async function main() {
     const bundles = [...new Set([...snapshot.bundles, ...manifest.dsh.profile.bundles])]
     await dsh(['plugin', '--profile', 'web', 'pkg', 'set', `dsh.profile.bundles=${JSON.stringify(bundles)}`, '--json'])
   }
-  const missing = await missingCurrentPlugins(home)
-  if (missing.length) throw new Error(`Plugins missing or disabled: ${missing.join(', ')}. Run pnpm run setup:olda --home "${home}" to restore them.`)
-  console.log(`OLDA profile ready: ${home} (18 plugins)`)
+  if (command === 'install') {
+    const missing = await missingCurrentPlugins(home)
+    if (missing.length) throw new Error(`Snapshot repair incomplete: ${missing.join(', ')}. See the plugin manager diagnostics.`)
+    console.log(`Legacy OLDA snapshot repaired: ${home} (${snapshot.packages.length} plugins)`)
+  }
   if (command === 'start') await dsh(['web', ...arguments_])
 }
 

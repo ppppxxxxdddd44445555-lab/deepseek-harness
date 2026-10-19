@@ -1,0 +1,440 @@
+{
+  "source_name": "B0DFCLRVPP_keyword_library.xlsx",
+  "source_sha256": "b8d60ed3d753673d6ab4d4569e8f05f33889a89f3777a791660fabd53c66fa20",
+  "sheets": {
+    "打标主表": {
+      "headers": [
+        "Keyword",
+        "词性",
+        "流量层级",
+        "相关度",
+        "优先级",
+        "建议位置",
+        "Search Volume / ABA Rank",
+        "Notes",
+        "Source"
+      ],
+      "columns": [
+        {
+          "width": "50",
+          "customWidth": "1",
+          "min": "1",
+          "max": "1"
+        },
+        {
+          "width": "7",
+          "customWidth": "1",
+          "min": "2",
+          "max": "2"
+        },
+        {
+          "width": "6",
+          "customWidth": "1",
+          "min": "3",
+          "max": "3"
+        },
+        {
+          "width": "5",
+          "customWidth": "1",
+          "min": "4",
+          "max": "4"
+        },
+        {
+          "width": "5",
+          "customWidth": "1",
+          "min": "5",
+          "max": "5"
+        },
+        {
+          "width": "17",
+          "customWidth": "1",
+          "min": "6",
+          "max": "6"
+        },
+        {
+          "width": "39",
+          "customWidth": "1",
+          "min": "7",
+          "max": "7"
+        },
+        {
+          "width": "50",
+          "customWidth": "1",
+          "min": "8",
+          "max": "8"
+        },
+        {
+          "width": "40",
+          "customWidth": "1",
+          "min": "9",
+          "max": "9"
+        }
+      ],
+      "pane": {
+        "ySplit": "1",
+        "topLeftCell": "A2",
+        "activePane": "bottomLeft",
+        "state": "frozen"
+      },
+      "sheetFormatPr": {
+        "baseColWidth": "8",
+        "defaultRowHeight": "15"
+      },
+      "body_style": 0,
+      "header_style": 1
+    },
+    "摘要": {
+      "headers": [
+        "维度",
+        "分类",
+        "数量"
+      ],
+      "columns": [
+        {
+          "width": "36",
+          "customWidth": "1",
+          "min": "1",
+          "max": "1"
+        },
+        {
+          "width": "39",
+          "customWidth": "1",
+          "min": "2",
+          "max": "2"
+        },
+        {
+          "width": "6",
+          "customWidth": "1",
+          "min": "3",
+          "max": "3"
+        }
+      ],
+      "pane": {
+        "ySplit": "1",
+        "topLeftCell": "A2",
+        "activePane": "bottomLeft",
+        "state": "frozen"
+      },
+      "sheetFormatPr": {
+        "baseColWidth": "8",
+        "defaultRowHeight": "15"
+      },
+      "body_style": 0,
+      "header_style": 1
+    },
+    "肯定词库": {
+      "headers": [
+        "Keyword",
+        "词性",
+        "流量层级",
+        "相关度",
+        "优先级",
+        "建议位置",
+        "Search Volume / ABA Rank",
+        "Notes",
+        "Source"
+      ],
+      "columns": [
+        {
+          "width": "50",
+          "customWidth": "1",
+          "min": "1",
+          "max": "1"
+        },
+        {
+          "width": "7",
+          "customWidth": "1",
+          "min": "2",
+          "max": "2"
+        },
+        {
+          "width": "6",
+          "customWidth": "1",
+          "min": "3",
+          "max": "3"
+        },
+        {
+          "width": "5",
+          "customWidth": "1",
+          "min": "4",
+          "max": "4"
+        },
+        {
+          "width": "5",
+          "customWidth": "1",
+          "min": "5",
+          "max": "5"
+        },
+        {
+          "width": "17",
+          "customWidth": "1",
+          "min": "6",
+          "max": "6"
+        },
+        {
+          "width": "39",
+          "customWidth": "1",
+          "min": "7",
+          "max": "7"
+        },
+        {
+          "width": "50",
+          "customWidth": "1",
+          "min": "8",
+          "max": "8"
+        },
+        {
+          "width": "40",
+          "customWidth": "1",
+          "min": "9",
+          "max": "9"
+        }
+      ],
+      "pane": {
+        "ySplit": "1",
+        "topLeftCell": "A2",
+        "activePane": "bottomLeft",
+        "state": "frozen"
+      },
+      "sheetFormatPr": {
+        "baseColWidth": "8",
+        "defaultRowHeight": "15"
+      },
+      "body_style": 0,
+      "header_style": 1
+    },
+    "否定词库": {
+      "headers": [
+        "Keyword",
+        "词性",
+        "流量层级",
+        "相关度",
+        "Notes",
+        "Source"
+      ],
+      "columns": [
+        {
+          "width": "50",
+          "customWidth": "1",
+          "min": "1",
+          "max": "1"
+        },
+        {
+          "width": "7",
+          "customWidth": "1",
+          "min": "2",
+          "max": "2"
+        },
+        {
+          "width": "6",
+          "customWidth": "1",
+          "min": "3",
+          "max": "3"
+        },
+        {
+          "width": "5",
+          "customWidth": "1",
+          "min": "4",
+          "max": "4"
+        },
+        {
+          "width": "50",
+          "customWidth": "1",
+          "min": "5",
+          "max": "5"
+        },
+        {
+          "width": "33",
+          "customWidth": "1",
+          "min": "6",
+          "max": "6"
+        }
+      ],
+      "pane": {
+        "ySplit": "1",
+        "topLeftCell": "A2",
+        "activePane": "bottomLeft",
+        "state": "frozen"
+      },
+      "sheetFormatPr": {
+        "baseColWidth": "8",
+        "defaultRowHeight": "15"
+      },
+      "body_style": 0,
+      "header_style": 1
+    },
+    "词根词频_肯定": {
+      "headers": [
+        "类型",
+        "词根",
+        "频次",
+        "示例关键词"
+      ],
+      "columns": [
+        {
+          "width": "8",
+          "customWidth": "1",
+          "min": "1",
+          "max": "1"
+        },
+        {
+          "width": "24",
+          "customWidth": "1",
+          "min": "2",
+          "max": "2"
+        },
+        {
+          "width": "5",
+          "customWidth": "1",
+          "min": "3",
+          "max": "3"
+        },
+        {
+          "width": "60",
+          "customWidth": "1",
+          "min": "4",
+          "max": "4"
+        }
+      ],
+      "pane": {
+        "ySplit": "1",
+        "topLeftCell": "A2",
+        "activePane": "bottomLeft",
+        "state": "frozen"
+      },
+      "sheetFormatPr": {
+        "baseColWidth": "8",
+        "defaultRowHeight": "15"
+      },
+      "body_style": 0,
+      "header_style": 1
+    },
+    "词根词频_否定": {
+      "headers": [
+        "类型",
+        "词根",
+        "频次",
+        "示例关键词"
+      ],
+      "columns": [
+        {
+          "width": "8",
+          "customWidth": "1",
+          "min": "1",
+          "max": "1"
+        },
+        {
+          "width": "24",
+          "customWidth": "1",
+          "min": "2",
+          "max": "2"
+        },
+        {
+          "width": "5",
+          "customWidth": "1",
+          "min": "3",
+          "max": "3"
+        },
+        {
+          "width": "60",
+          "customWidth": "1",
+          "min": "4",
+          "max": "4"
+        }
+      ],
+      "pane": {
+        "ySplit": "1",
+        "topLeftCell": "A2",
+        "activePane": "bottomLeft",
+        "state": "frozen"
+      },
+      "sheetFormatPr": {
+        "baseColWidth": "8",
+        "defaultRowHeight": "15"
+      },
+      "body_style": 0,
+      "header_style": 1
+    },
+    "否定词根建议": {
+      "headers": [
+        "词根/短语",
+        "类型",
+        "否定频次",
+        "肯定频次",
+        "否定强度",
+        "支持度",
+        "示例",
+        "优先级",
+        "建议操作"
+      ],
+      "columns": [
+        {
+          "width": "60",
+          "customWidth": "1",
+          "min": "1",
+          "max": "1"
+        },
+        {
+          "width": "8",
+          "customWidth": "1",
+          "min": "2",
+          "max": "2"
+        },
+        {
+          "width": "6",
+          "customWidth": "1",
+          "min": "3",
+          "max": "3"
+        },
+        {
+          "width": "6",
+          "customWidth": "1",
+          "min": "4",
+          "max": "4"
+        },
+        {
+          "width": "43",
+          "customWidth": "1",
+          "min": "5",
+          "max": "5"
+        },
+        {
+          "width": "14",
+          "customWidth": "1",
+          "min": "6",
+          "max": "6"
+        },
+        {
+          "width": "60",
+          "customWidth": "1",
+          "min": "7",
+          "max": "7"
+        },
+        {
+          "width": "6",
+          "customWidth": "1",
+          "min": "8",
+          "max": "8"
+        },
+        {
+          "width": "30",
+          "customWidth": "1",
+          "min": "9",
+          "max": "9"
+        }
+      ],
+      "pane": {
+        "ySplit": "1",
+        "topLeftCell": "A2",
+        "activePane": "bottomLeft",
+        "state": "frozen"
+      },
+      "sheetFormatPr": {
+        "baseColWidth": "8",
+        "defaultRowHeight": "15"
+      },
+      "body_style": 0,
+      "header_style": 1
+    }
+  }
+}

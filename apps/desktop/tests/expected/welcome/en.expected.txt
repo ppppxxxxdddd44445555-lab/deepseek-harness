@@ -2,5 +2,5 @@ OLDA AI
 OLDA AI
 Welcome to OLDA AI
 Turn ideas into work.
-Sign in
 Add API Key
+Set up later

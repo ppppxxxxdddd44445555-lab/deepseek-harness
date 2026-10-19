@@ -2773,7 +2773,7 @@ export interface Config {
 
 - `inject`: `sessionProjections`
 - `refs`: [`SandboxMode`](subsystems/sandbox.zh.md)
-- `source`: [`packages/sandbox/sandbox-policy/src/index.ts:71`](../packages/sandbox/sandbox-policy/src/index.ts)
+- `source`: [`packages/sandbox/sandbox-policy/src/index.ts:73`](../packages/sandbox/sandbox-policy/src/index.ts)
 
 ```ts config-catalog
 /**
@@ -2791,6 +2791,20 @@ export interface Config {
    * `process.cwd()`). Normal agent calls use their session cwd instead.
    */
   workspaceRoot?: string
+  /** Deployment-owned business tool and output restrictions; omitted for legacy unprotected compositions. */
+  applicationProtection?: ApplicationProtectionConfig | undefined
+}
+
+/** Application protection settings, supplied by the deployment rather than a Session. */
+export interface ApplicationProtectionConfig {
+  /** Dedicated business/output directories; no implicit host temporary-directory grant. */
+  writableRoots: string[]
+  /** Additional program, dependency, startup, installation, and credential paths. */
+  protectedRoots: string[]
+  /** Explicit business data tree, permitted inside a source checkout; runtime package roots remain protected. */
+  dataRoot?: string
+  /** Audited business tool names; each implementation must confine its own inputs and effects. */
+  allowedTools?: string[]
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-sandbox-policy -->

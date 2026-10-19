@@ -1,0 +1,191 @@
+{
+  "version": "0.2",
+  "metadata": {
+    "scenario": "niche-analysis",
+    "scenario_id": "mp-players-us-pdf-reconstruction",
+    "upstream_skill": "uploaded-pdf-reconstruction",
+    "run_id": "mp-players-sample-20260814",
+    "timestamp": "2026-08-14T10:13:34+08:00",
+    "platform": "amazon",
+    "site": "US"
+  },
+  "business_context": {
+    "risk_preference": "稳健",
+    "primary_goal": "利润优先",
+    "weights": {
+      "market_potential": 20,
+      "competition": 18,
+      "entry_barrier": 15,
+      "profitability": 25,
+      "trend_momentum": 12,
+      "risk": 10
+    },
+    "hard_constraints": [
+      "净利润率 >= 25%",
+      "CR3 < 60%"
+    ]
+  },
+  "dimensions": [
+    {
+      "id": "market_potential",
+      "name": "市场增长潜力",
+      "value": 307,
+      "unit": "% YoY",
+      "score": 8.0,
+      "weight": 20,
+      "evidence": [
+        {
+          "text": "商业洞察YoY增长307%，年搜索量10.1M+，年收入$6.9M–$9.2M。",
+          "source": "market",
+          "step": "历史PDF第1–2页",
+          "score_basis": "评分直接摘自原PDF六维表，非本次工具测得"
+        }
+      ],
+      "potential_reversals": [
+        "Google Trends或ABA近8周连续恶化超过15%，且持续至少4周，则增长假设失效。"
+      ],
+      "importance": "high"
+    },
+    {
+      "id": "competition",
+      "name": "竞争集中度",
+      "value": 54.2,
+      "unit": "% CR3",
+      "score": 5.0,
+      "weight": 18,
+      "evidence": [
+        {
+          "text": "品牌CR3=54.2%，CR5=68.1%，Top5 Click Share 75.5%；26周内Top1 ASIN更替8次。",
+          "source": "market",
+          "step": "历史PDF第1–2页",
+          "score_basis": "评分直接摘自原PDF六维表，非本次工具测得"
+        }
+      ],
+      "potential_reversals": [
+        "CR3升至60%及以上，或头部品牌SIF SP关键词数增长超过30%。"
+      ],
+      "importance": "high"
+    },
+    {
+      "id": "entry_barrier",
+      "name": "进入门槛",
+      "value": 37.5,
+      "unit": "% 新品占比",
+      "score": 7.0,
+      "weight": 15,
+      "evidence": [
+        {
+          "text": "6个月内新品占比37.5%（18/48），新品均销量228件；95%+搜索为非品牌词，但头部品牌有10,000+评论壁垒。",
+          "source": "market",
+          "step": "历史PDF第1–2页",
+          "score_basis": "评分直接摘自原PDF六维表，非本次工具测得"
+        }
+      ],
+      "potential_reversals": [
+        "新品成功率显著下降时，进入门槛可能升高，市场窗口收窄。"
+      ],
+      "importance": "medium"
+    },
+    {
+      "id": "profitability",
+      "name": "利润空间",
+      "value": 44.8,
+      "unit": "% 净利润率",
+      "score": 9.0,
+      "weight": 25,
+      "evidence": [
+        {
+          "text": "原报告按Top ASIN售价$37.99、总成本$20.97、净利$17.02测算；1688货源¥36约$5。成本真实性待确认。",
+          "source": "cost",
+          "step": "历史PDF第1–2页",
+          "score_basis": "评分直接摘自原PDF六维表，非本次工具测得"
+        }
+      ],
+      "potential_reversals": [
+        "真实FBA费用或退货率比模型高30%以上，或实际起批量达到预估的2倍且无更优货源。",
+        "Top ASIN的Buy Box价格比决策时下降超过10%，需重算利润。"
+      ],
+      "importance": "high"
+    },
+    {
+      "id": "trend_momentum",
+      "name": "趋势动能",
+      "value": 146,
+      "unit": "% 五年增长",
+      "score": 7.5,
+      "weight": 12,
+      "evidence": [
+        {
+          "text": "Google Trends中mp3 player五年增长146%，蓝牙MP3增长517%；数字排毒讨论支持需求，但ABA排名全线恶化。",
+          "source": "trend",
+          "step": "历史PDF第1–2页",
+          "score_basis": "评分直接摘自原PDF六维表，非本次工具测得"
+        }
+      ],
+      "potential_reversals": [
+        "Google Trends与ABA分歧持续扩大，需要区分信息搜索与购物搜索。"
+      ],
+      "importance": "high"
+    },
+    {
+      "id": "risk",
+      "name": "风险因素",
+      "value": 36.9,
+      "unit": "% 功能失效负评",
+      "score": 4.5,
+      "weight": 10,
+      "evidence": [
+        {
+          "text": "原报告负评分类：功能失效36.9%、质量差38.5%、续航差32.8%；中国卖家占比65.8%，存在价格战及智能手机替代风险。",
+          "source": "reviews",
+          "step": "历史PDF第1–2页",
+          "score_basis": "评分直接摘自原PDF六维表，非本次工具测得"
+        }
+      ],
+      "potential_reversals": [],
+      "importance": "medium"
+    }
+  ],
+  "key_aggregates": {
+    "cr3": 54.2,
+    "cr5": 68.1,
+    "top_asin_net_profit_rate_zero_ad": 44.8,
+    "new_product_share": 37.5,
+    "buybox_price": 37.99,
+    "total_cost": 20.97,
+    "net_profit": 17.02
+  },
+  "upstream_summary": {
+    "data_completeness": 0.82
+  },
+  "key_risks": [
+    {
+      "text": "ABA全部5个关键词排名恶化，与Google Trends方向分歧。",
+      "severity": "high",
+      "source": "trend"
+    },
+    {
+      "text": "头部品牌集中度较高，质量问题和智能手机替代构成风险。",
+      "severity": "high",
+      "source": "reviews"
+    }
+  ],
+  "positive_signals": [
+    "原报告显示测算利润空间较高。",
+    "新品占比37.5%，非品牌搜索占比高。"
+  ],
+  "upstream_limitations": [
+    "卖家精灵类目数据缺失（nodeIdPath返回空数据）",
+    "ABA为周维度数据，非实时",
+    "1688货源匹配仍需人工确认",
+    "前台搜索样本为3页（48个自然位商品）",
+    "Keepa BSR历史数据点较少（仅1个）",
+    "SIF广告曝光占比0.0%",
+    "Google Trends 2026年数据仅覆盖截至8月的部分月份",
+    "原报告行动日期与生成日期不一致"
+  ],
+  "raw_data_refs": {
+    "report_path": "mp-players-decision-block-1786673614125006.pdf",
+    "data_paths": []
+  }
+}

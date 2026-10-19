@@ -66,6 +66,14 @@ test('default configuration excludes cached sample data and refuses advertising 
   assert.equal((await env.call('manage', { operation: 'create' })).error.message, 'NOT_CONNECTED');
 });
 
+test('shared mock mode obtains its catalog from the shared owner without opening private or formal storage',async t=>{
+ const env=environment();t.after(()=>env.dispose());let reads=0,initialization;
+ env.ctx.inject=(names,apply)=>{assert.deepEqual(names,['sharedMockData']);initialization=apply({...env.ctx,sharedMockData:{advertisingCatalog(){reads++;return createDemoData();},replaceAdvertising(){}}});return {fiber:'injection'};};
+ assert.equal(await plugin.apply(env.ctx,plugin.Config({mode:'demo',sharedMock:true})),undefined);await initialization;
+ const result=await env.call('snapshot');assert.equal(result.ok,true);assert.ok(reads>=2);
+ assert.equal(env.events.some(event=>event.startsWith('open:')),false);
+});
+
 test('demo management and temporary AI share RPC without creating or storing a Session', async () => {
   const env = environment();
   try {

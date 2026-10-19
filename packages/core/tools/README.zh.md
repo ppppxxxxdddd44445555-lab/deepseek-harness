@@ -25,6 +25,8 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
+注册表通过全局单向拒绝检查落实部署的[应用保护](../../sandbox/sandbox-policy/README.zh.md#application-protection)，覆盖无 Agent、局部作用域及嵌套调用。策略重载失败时，已生效的保护保留至注册表释放。
+
 每个 `run_code` 程序启动时会固定使用 Session 当时的工作目录。嵌套目录切换会影响后续工具调用，而运行中的程序仍保留启动目录。
 
 在任何 agent 调用工具的地方挂载 `dsh-tools`：它提供 `ctx.tools`，即每个工具插件注册进去、循环分发所经过的注册表。注册一个工具就足以让它可见——注册表会自动把其 schema 送入系统提示词组装。

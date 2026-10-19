@@ -2,11 +2,8 @@
  * Source CLI tool execution with the native addon and generated typert contributors
  * prepared by the build-backed smoke lane; core workspace modules must stay in src.
  *
- * The assertion accepts a real tool result or an explicit SandboxUnavailableError: the
- * subject is that a source-profile tool call reaches tool/result through one Tools instance,
- * not that the host can confine the shell. keyless-smoke.e2e.ts in the same gate owns the
- * confinement round trip and stays strict; on CI prepare-ci-bubblewrap.sh makes both paths
- * succeed, so the error branch only runs on hosts whose sandbox probe fails.
+ * The default business policy rejects the shell call before execution. The durable
+ * result must still pass through the source Tools instance without mixing lib modules.
  */
 
 import { existsSync } from 'node:fs'
@@ -24,7 +21,7 @@ const dshSourceBin = 'apps/cli/src/bin.ts'
 const sourceToolTimeoutMs = 90_000
 
 describe.skipIf(!existsSync(join(repoRoot, 'apps/cli/lib/bin.js')))('dsh SOURCE tools with prepared runtime artifacts', () => {
-  it('dispatches a source-profile shell call to a result, including sandbox-unavailable hosts, without mixing tools src/lib', async () => {
+  it('records application protection denial through source tools without mixing src/lib', async () => {
     const root = await mkdtemp(join(tmpdir(), 'dsh-source-tool-'))
     try {
       const cwd = join(root, 'workspace')
@@ -88,14 +85,9 @@ describe.skipIf(!existsSync(join(repoRoot, 'apps/cli/lib/bin.js')))('dsh SOURCE 
       const toolResult = results[0]!.data
       const message = toolResult.message
       expect(message).toMatchObject({ role: 'tool', toolCallId: 'cli-smoke-call' })
-      if (toolResult.error !== undefined) {
-        expect(toolResult.error).toMatchObject({ name: 'SandboxUnavailableError', code: 'SANDBOX_UNAVAILABLE' })
-        expect(message.isError).toBe(true)
-      } else {
-        expect(message.isError).not.toBe(true)
-        expect(message.content.filter(part => part.type === 'text').map(part => part.text).join(''))
-          .toContain('CLI_TOOL_ROUND_TRIP')
-      }
+      expect(message.isError).toBe(true)
+      expect(message.content.filter(part => part.type === 'text').map(part => part.text).join(''))
+        .toContain('OLDA.AI application protection blocks tool')
       expect(evidence.events.filter(event => event.type === 'turn/end').map(event => event.data.reason))
         .toEqual([{ kind: 'completed' }])
     } finally {

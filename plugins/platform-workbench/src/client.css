@@ -27,8 +27,6 @@
 .ecw-nav-row.ecw-active { background: var(--dsw-alias-bg-multi-select); color: var(--dsw-alias-brand-primary); font-weight: 500; }
 .ecw-home { display: flex; flex: 1; height: 100%; min-height: 0; padding: var(--dsh-frame-top-clearance,0px) 0 0; box-sizing: border-box; background: var(--dsw-alias-bg-base); }
 .ecw-native { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
-.ecw-home-shortcuts { order: 90; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
-.ecw-home-shortcuts button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 9px 17px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; }
 .ecw-integrations { padding: 24px; }
 .ecw-integrations h2 { margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 500; }
 .ecw-integrations p { margin: 0 0 24px; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 22px; }
@@ -42,9 +40,9 @@
 .ecw-more-menu [role="menuitem"] { min-height: 36px; padding: 7px 10px; border-radius: var(--dsw-radius-sm); font-size: 14px; font-weight: 400; }
 .ecw-more-menu .ecw-menu-entry { gap: 10px; }
 @media (hover: hover) { .ecw-more-menu [role="menuitem"]:hover { background: var(--dsw-specific-sidebar-nav-item-active); } }
-.ecw-switch:focus-visible,.ecw-nav-row:focus-visible,.ecw-home-shortcuts button:focus-visible,.ecw-settings-list button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+.ecw-switch:focus-visible,.ecw-nav-row:focus-visible,.ecw-settings-list button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
 @media (hover:hover) {
-  .ecw-nav-row:hover,.ecw-home-shortcuts button:hover,.ecw-settings-list button:hover { background: var(--dsw-alias-interactive-bg-hover); }
+  .ecw-nav-row:hover,.ecw-settings-list button:hover { background: var(--dsw-alias-interactive-bg-hover); }
   .ecw-switch:hover { border-color: var(--dsw-alias-brand-primary); }
   .ecw-platform-menu [role="menuitem"]:not(:has([data-platform-selected="true"])):hover { background: var(--dsw-alias-interactive-bg-hover); }
 }
@@ -55,8 +53,6 @@
 .ecw-navigation[data-sidebar-mode="collapsed"] .ecw-nav-row { justify-content: center; min-height: 38px; padding: 8px; }
 .ecw-navigation[data-sidebar-mode="collapsed"] .ecw-nav-group + .ecw-nav-group { margin-top: 4px; }
 @media (max-width:760px) {
-  .ecw-home-shortcuts { gap: 8px; margin-top: 16px; }
-  .ecw-home-shortcuts button { min-height: 36px; padding: 7px 10px; font-size: 12px; }
   .ecw-integrations { padding: 18px; }
 }
 

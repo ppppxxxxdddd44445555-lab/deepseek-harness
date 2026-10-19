@@ -29,6 +29,8 @@ import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandb
 import type { Session } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-session-projection'
 import type {} from '@deepseek-ai/dsh-system-prompt'
+import { ApplicationProtection, BUSINESS_INSTRUCTIONS } from './application-protection.ts'
+import type { ApplicationProtectionConfig } from './application-protection.ts'
 
 export { SANDBOX_MODES, setSandboxMode } from './session-mode.ts'
 
@@ -76,6 +78,8 @@ export interface Config {
    * `process.cwd()`). Normal agent calls use their session cwd instead.
    */
   workspaceRoot?: string
+  /** Deployment-owned business tool and output restrictions; omitted for legacy unprotected compositions. */
+  applicationProtection?: ApplicationProtectionConfig | undefined
 }
 
 /** Inputs that select the sandbox policy for one capability call. */
@@ -114,6 +118,12 @@ export class SandboxPolicyService extends Service {
     // No schema default: process.cwd() is resolved in the constructor so the
     // stored root is always absolute regardless of how it was supplied.
     workspaceRoot: z.string(),
+    applicationProtection: z.union([z.const(undefined), z.object({
+      writableRoots: z.array(z.string()).required(),
+      protectedRoots: z.array(z.string()).required(),
+      dataRoot: z.string(),
+      allowedTools: z.array(z.string()),
+    })]),
   })
 
   static inject = ['sessionProjections']
@@ -122,6 +132,8 @@ export class SandboxPolicyService extends Service {
   readonly defaultMode: SandboxMode
   /** The absolute `workspace-write` fallback root for calls without a session cwd. */
   readonly workspaceRoot: string
+  /** Immutable deployment protection, independent of per-session sandbox mode. */
+  readonly applicationProtection: ApplicationProtection | undefined
   constructor(ctx: Context, config: Config) {
     super(ctx, 'sandboxPolicy')
     // schemastery (static Config) already filled `mode`; the cast records that
@@ -129,6 +141,8 @@ export class SandboxPolicyService extends Service {
     // the process cwd is real branching, resolved absolute either way.
     this.defaultMode = config.mode as SandboxMode
     this.workspaceRoot = resolveWorkspaceRoot(config.workspaceRoot ?? process.cwd())
+    this.applicationProtection = config.applicationProtection === undefined
+      ? undefined : new ApplicationProtection(config.applicationProtection)
 
     ctx.sessionProjections.register({
       key: 'sandboxMode',
@@ -139,10 +153,18 @@ export class SandboxPolicyService extends Service {
     })
 
     ctx.inject(['systemPrompt'], (scope: Context) => {
+      if (this.applicationProtection !== undefined) {
+        scope.systemPrompt.context({
+          name: 'olda:application-protection', required: true,
+          order: scope.systemPrompt.getContextOrder('SANDBOX_POLICY'),
+          text: `${BUSINESS_INSTRUCTIONS}\n允许的交付目录：${this.applicationProtection.writableRoots.map(root => JSON.stringify(root.replaceAll('\\', '/'))).join(', ')}。任意脚本、终端、插件管理和未授权工具已由执行层禁用。`,
+        })
+      }
       scope.systemPrompt.context({
         name: 'sandbox:policy',
         order: scope.systemPrompt.getContextOrder('SANDBOX_POLICY'),
         text: (context) => {
+          if (this.applicationProtection !== undefined) return 'OLDA.AI application protection is active. File writes are restricted to the configured business/output directories; session modes and approvals cannot widen this protection.'
           const session = context.agent?.session
           return session === undefined
             ? ''
@@ -163,6 +185,14 @@ export class SandboxPolicyService extends Service {
    */
   resolve(request: SandboxPolicyRequest = {}): SandboxExecutionPolicy {
     const { session } = request
+    if (this.applicationProtection !== undefined) {
+      const mode = request.mode ?? (session === undefined ? undefined : this.overrideOf(session)) ?? this.defaultMode
+      return {
+        mode: mode === 'read-only' ? 'read-only' : 'workspace-write',
+        workspaceRoot: this.applicationProtection.writableRoots[0] as string,
+        ...session === undefined ? {} : { sessionId: session.id },
+      }
+    }
     return {
       mode: request.mode ?? (session === undefined ? undefined : this.overrideOf(session)) ?? this.defaultMode,
       workspaceRoot: resolveWorkspaceRoot(session?.header.cwd ?? this.workspaceRoot),

@@ -18,6 +18,7 @@ Build Desktop installers locally or through Windows or macOS Actions, choose dep
 - [Windows Actions packaging](#windows-actions)
 - [macOS self-hosted packaging](#macos-actions)
 - [Unsigned Windows test installer](#unsigned-windows-test-installer)
+- [GitHub updates on Windows](#github-updates)
 - [Local macOS DMG without release signing](#local-macos-dmg-without-release-signing)
 - [macOS release signing and diagnostics](#macos-release-signing)
 - [Directory builds and preparation](#directory-and-preparation)
@@ -101,6 +102,8 @@ Each target owns its packed package inputs, prepared runtime, package set, dsh t
 
 <a id="windows-actions"></a>
 
+The package-set collector reads npm tar headers in JavaScript, including PAX records for Chinese asset paths. It replaces `+` with `-` in copied archive filenames to satisfy the Desktop descriptor's filename rules; package names, versions and archive bytes remain unchanged.
+
 ## Windows Actions packaging
 
 The `Package Desktop · Windows` [manual workflow](../../../.github/workflows/windows-package.yml) selects the dedicated Windows x64 runner label `dsh-win-package-trial` and the machine preset `test` or `production`. Choose `unsigned` (default) or `signed`; signed mode uses the existing EV token preflight, signature cache and failure interlock. It does not publish or upload a release. `build_version` defaults to `auto`, using the CI identifier in [Release versions](#release-versions); an explicit value may be the checkout's product version or an extended build version such as `0.2.1-alpha.1.20261009.1` for product `0.2.1-alpha.1`. The version prefix must match the selected checkout; validation errors show its current example. Manifests remain unchanged.
@@ -142,9 +145,27 @@ On Windows x64, use the complete unsigned packaging command for local installati
 pnpm run package:desktop:win:x64:unsigned
 ```
 
-The command reads `.env.windows` and requires `DSH_DESKTOP_APP_ID` and the [mandatory-update policy settings](../README.md#mandatory-update-policy), including a real HTTPS service origin. The local run and CI use Node 24; the remaining tools are the root `packageManager` version of pnpm, Git, PowerShell, tar, Python, Visual C++ Build Tools and a Windows SDK. Set `PYTHON` when Python is absent from `PATH`. It writes the installer to `.desktop-build/targets/win-x64/unsigned-artifacts/`, omits ordinary automatic-update configuration, strips signing credentials, and creates no release completion record. EV and upload credentials are unnecessary. Signed packaging and upload retain their release requirements.
+The command ignores `.env.windows`, machine presets and inherited release settings, uses `com.deepseek.harness` as the app ID, and omits automatic-update and mandatory-update configuration. Install newer test versions manually. The local run and CI use Node 24; the remaining build tools are the root `packageManager` version of pnpm, Git, PowerShell, tar, Python, Visual C++ Build Tools and a Windows SDK. Set `PYTHON` when Python is absent from `PATH`. It writes the installer to `.desktop-build/targets/win-x64/unsigned-artifacts/` and creates no release completion record. EV and upload credentials are unnecessary. Signed packaging and upload retain their release requirements.
+
+The installed application carries Electron, the dsh production dependencies, and the primary runtime with Node, pnpm and Python. Users do not need these build tools installed. Model requests and connected services still require network access and their own account configuration. Qualify installation and first launch on a clean supported Windows x64 machine before distributing the installer; a build on the development machine does not establish that result.
 
 Run `pnpm install --frozen-lockfile`, then `pnpm run package:desktop:win:x64:unsigned --check` to validate configuration and tooling before the full command above. Packaging performs its own complete build and isolated runtime smoke without an online model. Stage logs remain under `.desktop-build/packaging-runs/`; a successful build alone does not qualify the installer. Dependency installation and runtime preparation need access to npm, GitHub release assets and nodejs.org; use the existing registry and proxy configuration when the network requires it. Caches and tool locations belong to the build machine, not tracked personal paths.
+
+<a id="github-updates"></a>
+
+## GitHub updates on Windows
+
+Select a GitHub Releases repository explicitly when packaging Windows x64. Source pushes do not publish application updates. After confirming the version and finishing code changes, replace `owner/repo` and run:
+
+```sh
+pnpm run package:desktop:win:x64:unsigned --github-repository owner/repo --github-private
+```
+
+Omit `--github-private` for public releases. Add `--check` to validate configuration and tools without building. This explicit selection adds update metadata to an unsigned test installer; unsigned builds without it retain manual updates. GitHub mode needs no COS destination or mandatory-policy service and never uploads automatically. Signed Windows builds can select the same flags, or set `OLDA_DESKTOP_GITHUB_REPOSITORY=owner/repo` and `OLDA_DESKTOP_GITHUB_PRIVATE=1` in their local packaging file; signing requirements remain in force. macOS GitHub packaging is not supported by this path.
+
+For a private repository, create a fine-grained personal access token restricted to that repository with Contents read access ([GitHub release API permissions](https://docs.github.com/en/rest/releases/releases)). Supply it only on the installed computer through `OLDA_DESKTOP_GITHUB_TOKEN`. Do not place the token in a packaging file, source, command argument or release asset. Windows launches must inherit the variable: launch from a terminal where it is set, or refresh the login session after setting a user environment variable. The application removes the dedicated variable before creating its Host and tool processes; `GH_TOKEN` and `GITHUB_TOKEN` do not select the runtime credential. Missing or expired credentials leave normal workspace use available and make update checks fail visibly on request.
+
+Install the first GitHub-enabled package manually. For each subsequent higher version, qualify the installer, then upload its EXE, accompanying blockmap and `latest.yml` from the target artifact directory to one GitHub Release with the matching version tag. GitHub mode emits `latest.yml` even for prereleases because the pinned private provider reads that filename. Mark preview versions as prereleases and publish the Release after all assets are present; drafts are not update candidates. Preview installations allow prereleases, while stable installations request formal releases. Preserve the feed's filenames and checksums. Validate an actual installed upgrade with the intended repository and token before treating this delivery path as qualified.
 
 <a id="local-macos-dmg-without-release-signing"></a>
 

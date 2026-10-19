@@ -1,0 +1,9 @@
+- insert:
+    - id: olda-creator-workbench
+      name: '@olda/dsh-creator-workbench'
+      config:
+        demo: true
+        dataSource: legacy
+- id: local-platform-workbench
+  name: "@local/dsh-platform-workbench"
+  config: {"amazonPanels":["market-analysis","listing-agent","amazon-ads-workbench","local-dsh-erp","erp"],"tiktokPanels":["olda-creator-workbench"],"sharedPanels":["oldaai-content-studio","@local/dsh-selection-agent"]}

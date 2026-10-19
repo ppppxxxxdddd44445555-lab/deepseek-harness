@@ -48,6 +48,8 @@ export default defineConfig([
   },
   {
     entry: ['lib/types/main.js'],
+    // The compiler emits src into lib/types; packaging scripts retain their source location.
+    alias: { '../scripts/github-update-source.mjs': fileURLToPath(new URL('./scripts/github-update-source.mjs', import.meta.url)) },
     plugins: [packagedImportsPlugin(mainProcessImports)],
     define: clientVersionDefine,
     onSuccess: async () => {

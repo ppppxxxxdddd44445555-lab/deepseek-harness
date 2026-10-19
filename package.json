@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-root",
-  "version": "0.2.1-alpha.4",
+  "version": "0.3.0-beta.1",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -218,7 +218,12 @@
     "verify-official-bundle-catalog": "tsx scripts/gen-official-bundle-catalog.ts --check",
     "gen-provider-data": "tsx packages/llm/llm-pi-ai/scripts/gen-provider-data.ts",
     "verify-provider-data": "tsx packages/llm/llm-pi-ai/scripts/gen-provider-data.ts --check",
-    "verify-product-use": "tsx scripts/verify-product-use.ts"
+    "verify-product-use": "tsx scripts/verify-product-use.ts",
+    "sync:builtins": "node plugins/builtin-web.mjs --write",
+    "verify:builtins": "node plugins/builtin-web.mjs --check",
+    "build:plugins": "node plugins/builtin-web.mjs --build",
+    "test:builtins": "node --test plugins/builtin-web.test.mjs plugins/builtin-web.runtime.test.mjs",
+    "migrate:builtins": "node plugins/migrate-builtin-web.mjs"
   },
   "devDependencies": {
     "@deepseek-ai/dsh-hooks-claude-code": "workspace:*",

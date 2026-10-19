@@ -15,6 +15,7 @@ import {
 import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import * as yaml from 'js-yaml'
+import { t as listTar } from 'tar'
 import {
   DESKTOP_HOST_PACKAGE,
   DESKTOP_HOST_RUNTIME_FILES,
@@ -23,7 +24,6 @@ import {
   parseDesktopCorePackageSet,
   type DesktopCorePackageRecord,
 } from '../src/core-package-set.ts'
-import { capture } from '../../../scripts/release/process.ts'
 import { tarballFiles } from '../../../scripts/release/tarball.ts'
 import { resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
 
@@ -71,7 +71,8 @@ export function selectDesktopPackageClosure(
     for (const section of REQUIRED_DEPENDENCY_SECTIONS) {
       for (const dependency of dependencyNames(packed.manifest, section)) {
         if (available.has(dependency)) visit(dependency)
-        else if (workspaceNames.has(dependency)) {
+        else if (workspaceNames.has(dependency)
+          || /^(?:file:|link:|workspace:)/u.test(String((packed.manifest[section] as Record<string, unknown>)[dependency]))) {
           throw new Error(`desktop package set: ${name} requires unpacked package ${dependency}`)
         }
       }
@@ -88,7 +89,17 @@ export function selectDesktopPackageClosure(
 }
 
 function packedManifest(tarball: string): Record<string, unknown> {
-  const value: unknown = JSON.parse(capture('tar', ['-xOzf', tarball, 'package/package.json']))
+  let manifest = ''
+  let count = 0
+  listTar({ file: tarball, sync: true, strict: true, onReadEntry(entry) {
+    if (entry.path !== 'package/package.json' || entry.type !== 'File') return
+    count++
+    const chunks: Buffer[] = []
+    entry.on('data', (chunk: Buffer) => { chunks.push(chunk) })
+    entry.on('end', () => { manifest = Buffer.concat(chunks).toString('utf8') })
+  } })
+  if (count !== 1) throw new Error(`desktop package set: ${tarball} has no unique package manifest`)
+  const value: unknown = JSON.parse(manifest)
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(`desktop package set: ${tarball} has no package manifest`)
   }
@@ -142,7 +153,7 @@ export function prepareDesktopPackageSet(inputs: readonly string[], output: stri
     if (typeof name !== 'string' || typeof version !== 'string') {
       throw new Error(`desktop package set: ${packed.tarball} has no package identity`)
     }
-    const file = basename(packed.tarball)
+    const file = basename(packed.tarball).replaceAll('+', '-')
     const destination = join(packageDir, file)
     copyFileSync(packed.tarball, destination, constants.COPYFILE_EXCL)
     const body = readFileSync(destination)

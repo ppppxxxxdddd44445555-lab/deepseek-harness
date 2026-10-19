@@ -2,11 +2,11 @@
 
 import { app } from 'electron'
 import electronUpdater, { type AppUpdater, type ProgressInfo, type UpdateInfo } from 'electron-updater'
-import { gt, valid } from 'semver'
+import { gt, prerelease, valid } from 'semver'
 import type { DesktopUpdateState } from './ipc.ts'
 import { DesktopUpdateHttpExecutor } from './update-http-executor.ts'
 import { DesktopUpdatePreparationError } from './update-error.ts'
-import { DESKTOP_UPDATE_SOURCE_NOT_CONFIGURED } from './product-update-source.ts'
+import { DESKTOP_UPDATE_SOURCE_NOT_CONFIGURED, type DesktopProductUpdateSource } from './product-update-source.ts'
 
 const { autoUpdater } = electronUpdater
 
@@ -47,6 +47,7 @@ export class DesktopUpdateCoordinator {
    * @param channel - Installed package channel; omitted test/local callers retain nightly.
    * @param downloadResult - Once per completed download attempt, including platform preparation failures.
    * @param productSource - Explicit publisher feed; the application supplies no upstream fallback.
+   * @param githubToken - Target-computer credential for a private GitHub source; omitted makes its checks fail without a network request.
    */
   constructor(
     private readonly publish: (state: DesktopUpdateState) => DesktopUpdateState,
@@ -56,10 +57,10 @@ export class DesktopUpdateCoordinator {
     private readonly currentVersion: () => string = () => app.getVersion(),
     private readonly downloadResult?: (success: boolean, reason?: string) => void,
     private readonly channel: 'nightly' | 'latest' = 'nightly',
-    productSource?: string,
+    private readonly productSource?: DesktopProductUpdateSource,
+    private readonly githubToken?: string,
   ) {
     if (updater === autoUpdater) {
-      if (productSource !== undefined) updater.setFeedURL({ provider: 'generic', url: productSource })
       // electron-updater omits this internal transport property from its public declarations.
       // Real-Electron qualification exercises the pinned dependency integration.
       const transportOwner = updater as AppUpdater & { httpExecutor: DesktopUpdateHttpExecutor }
@@ -67,10 +68,18 @@ export class DesktopUpdateCoordinator {
         Number(process.env.DSH_DESKTOP_UPDATE_HTTP_IDLE_TIMEOUT_MS ?? 60_000),
         (authInfo, callback) => { updater.emit('login', authInfo, callback) },
       )
+      if (typeof productSource === 'string') updater.setFeedURL({ provider: 'generic', url: productSource })
+      else if (productSource !== undefined && (!productSource.private || githubToken !== undefined)) {
+        // The pinned provider prefers ambient GH_TOKEN when private=true; an explicit token
+        // without that flag selects its private provider without borrowing another credential.
+        const { private: privateRepository, ...repository } = productSource
+        updater.setFeedURL({ ...repository, ...privateRepository ? { token: githubToken } : {} })
+      }
     }
     this.updater.autoDownload = false
     this.updater.autoInstallOnAppQuit = false
-    this.updater.channel = channel
+    this.updater.channel = typeof productSource === 'object'
+      ? String(prerelease(this.currentVersion())?.[0] ?? 'latest') : channel
     this.updater.allowPrerelease = channel === 'nightly'
     // Selecting a channel can enable downgrade in electron-updater.
     this.updater.allowDowngrade = false
@@ -171,11 +180,13 @@ export class DesktopUpdateCoordinator {
   }
 
   private failure(error: unknown, failedOperation: 'check' | 'download' | 'install'): DesktopUpdateState {
+    const redact = (value: string): string => this.githubToken === undefined
+      ? value : value.split(this.githubToken).join('[redacted]')
     return { phase: 'error', ...this.target(), failedOperation,
-      message: error instanceof Error ? error.message : String(error),
+      message: redact(error instanceof Error ? error.message : String(error)),
       ...(error instanceof DesktopUpdatePreparationError ? {
         preparationFailure: error.kind,
-        ...(error.technicalDetails === undefined ? {} : { technicalDetails: error.technicalDetails }),
+        ...(error.technicalDetails === undefined ? {} : { technicalDetails: redact(error.technicalDetails) }),
       } : {}) }
   }
 
@@ -187,6 +198,9 @@ export class DesktopUpdateCoordinator {
     try {
       this.assertLive()
       if (!this.enabled()) throw new Error(DESKTOP_UPDATE_SOURCE_NOT_CONFIGURED)
+      if (typeof this.productSource === 'object' && this.productSource.private && this.githubToken === undefined) {
+        throw new Error('desktop update: configure OLDA_DESKTOP_GITHUB_TOKEN on this computer to read private GitHub releases')
+      }
       const result = await this.updater.checkForUpdates()
       if (result === null) throw new Error('desktop update: no check result was returned')
       const version = result.updateInfo.version

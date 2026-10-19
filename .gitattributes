@@ -10,6 +10,11 @@
 
 # Preserve bundled dependency template literals in the local ERP artifact.
 plugins/erp/lib/index.js whitespace=-blank-at-eol
+# Retained generated modules contain whitespace inside dependency template literals.
+plugins/content-studio/client.js whitespace=-blank-at-eol
+plugins/creator-workbench/lib/index.js whitespace=-blank-at-eol
+plugins/mail-import-0.2.3-olda.5/package/lib/index.js whitespace=-blank-at-eol
+plugins/mail-import-0.2.3-olda.5/package/src/host.js whitespace=-blank-at-eol
 
 # The persistence catalog is the readable projection of these generated schemas.
 docs/persistence-schema.json linguist-generated=true

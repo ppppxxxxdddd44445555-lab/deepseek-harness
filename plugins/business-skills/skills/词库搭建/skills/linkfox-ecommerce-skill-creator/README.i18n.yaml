@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/business-skills/skills/词库搭建/skills/linkfox-ecommerce-skill-creator/README.md
+/:
+  en: 015faee4d6d16ea1
+  zh: 5489aed0eecbdf53
+/ecommerce-skill-authoring:
+  en: e64bc748f96d6cf1
+  zh: bde11ed00c12ba52
+/ecommerce-skill-authoring/summary:
+  en: 79d6a394c8998900
+  zh: b2ffd4a8d05d6c5b
+/ecommerce-skill-authoring/table-of-contents:
+  en: f7987dcb3d5037d2
+  zh: 9215e1c81298cd5b
+/ecommerce-skill-authoring/reference:
+  en: e05024b8eca44bc1
+  zh: 2b2767f461343ee2

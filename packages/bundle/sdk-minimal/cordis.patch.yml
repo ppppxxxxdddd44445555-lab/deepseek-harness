@@ -39,7 +39,7 @@
     # Shared projection registry: sandbox-policy and terminal-bash fold
     # sandbox-mode state through its units and require it as a hard injection.
     - id: filesystem
-      name: '@deepseek-ai/dsh-fs-local'
+      name: '@deepseek-ai/dsh-fs-sandbox'
 
     - id: attachment-local
       name: '@deepseek-ai/dsh-attachment-local'
@@ -75,6 +75,10 @@
       config:
         mode: danger-full-access
         workspaceRoot: !!js process.cwd()
+        applicationProtection:
+          dataRoot: !!js dshHomePath('oldaai-data')
+          writableRoots: !!js "[dshHomePath('oldaai-data/workspace')]"
+          protectedRoots: !!js "[dshHomePath('profiles'), dshHomePath('cordis.patch.yml'), dshHomePath('.credentials.yaml'), ...(ctx.get('pluginPackages')?.resolution?.entries.map(entry => entry.packageDir) ?? []), ...(ctx.get('pluginPackages')?.resolution?.linkedRoots.map(root => root.realPath) ?? [])]"
 
     - id: subprocess
       name: '@deepseek-ai/dsh-subprocess-local'

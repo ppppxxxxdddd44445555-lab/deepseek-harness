@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-platform-workbench",
-  "version": "0.1.5",
+  "version": "0.1.5-olda.beta.1",
   "private": true,
   "type": "module",
   "description": "Amazon 与 TikTok Shop 平台导航和 AI 对话工作台。",
@@ -28,10 +28,13 @@
     "test": "node --test test/*.test.mjs"
   },
   "peerDependencies": {
-    "@deepseek-ai/schemastery": "~3.18.4"
+    "@deepseek-ai/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@deepseek-ai/schemastery": "workspace:~"
   },
   "engines": {
-    "dsh": ">=0.2.1-alpha.4 <0.3.0"
+    "dsh": ">=0.2.1-alpha.4 <0.3.0 || 0.3.0-beta.1"
   },
   "dsh": {
     "manifestVersion": 1,

@@ -12,6 +12,8 @@ Record each externally perceptible breaking change immediately in an [upgrade gu
 
 **Application launch.** Only `dsh` profiles launch supported Node apps; package bins, demos, and public SDK argv escapes are forbidden ([rule](docs/architecture.md#application-launch)).
 
+**OLDA Desktop delivery.** Follow the user-approved workflow in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). While the user is editing, prepare dependencies and tools only; wait for their explicit completion instruction before building or packaging their current code. Uploading or publishing remains a separate instruction.
+
 ## Repository layout
 
 ```

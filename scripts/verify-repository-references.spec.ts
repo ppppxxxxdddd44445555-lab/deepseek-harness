@@ -72,6 +72,17 @@ describe('unique object-name prefix search', () => {
 })
 
 describe('maintained repository reference policy', () => {
+  it('treats uv artifact sizes as decimal quantities while checking explicit commit strings', () => {
+    const identifier = String(6_344_383)
+    const commits = new Set([identifier])
+    expect(findRepositoryReferences('python/sdk/uv.lock',
+      `{ url = "https://files.pythonhosted.org/file.whl", size = ${identifier}, upload-time = "2026-07-01" }`, commits)).toEqual([])
+    expect(findRepositoryReferences('python/sdk/uv.lock', `git = "${identifier}"`, commits))
+      .toEqual([{ file: 'python/sdk/uv.lock', line: 1, kind: 'commit-hash' }])
+    expect(findRepositoryReferences('reference.md', `size = ${identifier}, upload-time = "2026-07-01"`, commits))
+      .toEqual([{ file: 'reference.md', line: 1, kind: 'commit-hash' }])
+  })
+
   it('permits only the independent kit repository and its source URLs', () => {
     for (const suffix of ['', '.git', '/tree/main/packages/entry']) {
       expect(findRepositoryReferences('package.json', `${organizationUrl}/libreoffice-kit${suffix}`, new Set())).toEqual([])

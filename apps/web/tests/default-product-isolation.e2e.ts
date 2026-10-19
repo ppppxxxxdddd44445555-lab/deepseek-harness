@@ -6,7 +6,7 @@ import type { ClientModuleLoader, ClientModuleLoaderTarget } from '@deepseek-ai/
 import { chromium } from 'playwright'
 import { hasExperimentalPackageReference } from '../../../scripts/experimental-package-policy.ts'
 import { expect, it } from 'vitest'
-import { withDefaultWeb } from '../../cli/tests/profiles/web/tests/default-web-process.ts'
+import { withBaseWeb } from '../../cli/tests/profiles/web/tests/default-web-process.ts'
 import { newEnglishPage } from './support.ts'
 
 interface ClientObservation {
@@ -48,8 +48,8 @@ function experimentalClientReferences(roster: Awaited<ReturnType<typeof readClie
   ].filter(hasExperimentalPackageReference)
 }
 
-it('activates the actual default Client registry without experimental packages', async (test) => {
-  await withDefaultWeb(test, async ({ url, request }) => {
+it('activates the base Web Client registry without experimental packages', async (test) => {
+  await withBaseWeb(test, async ({ url, request }) => {
     const browser = await chromium.launch({ timeout: test.task.timeout })
     test.onTestFinished(async () => { await browser.close() })
     try {

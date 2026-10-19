@@ -1,0 +1,7 @@
+[
+  { "label": "结构化决策", "messageToken": "/structured-decision-mcp" },
+  { "label": "词库搭建", "messageToken": "/amazon-keyword-mining-mcp" },
+  { "label": "广告优化和搭建", "messageToken": "/amazon-ad-structure-intelligent-builder" },
+  { "label": "合同审查助手", "messageToken": "/legal-contract-reviewer" },
+  { "label": "库存分析与预测", "messageToken": "/amazon-fba-inventory-planner" }
+]

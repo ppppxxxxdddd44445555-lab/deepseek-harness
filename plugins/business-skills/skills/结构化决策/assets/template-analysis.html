@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>{{TITLE}}</title>
+<style>{{COMPONENT_CSS}}
+{{PRINT_CSS}}</style>
+</head>
+<body>
+<main class="report-container"><article class="report-main">
+{{CONTENT}}
+</article></main>
+<script>{{LOCAL_CHARTS}}</script>
+<script type="application/json" id="chart-data">{{CHART_DATA}}</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var charts = JSON.parse(document.getElementById('chart-data').textContent);
+  charts.forEach(function (c, i) {
+    if (c.kind === 'bar') drawBar('chart-' + i, c.labels, c.series);
+    if (c.kind === 'line') drawLine('chart-' + i, c.labels, c.series);
+    if (c.kind === 'donut') drawDonut('chart-' + i, c.data);
+  });
+});
+</script>
+</body>
+</html>

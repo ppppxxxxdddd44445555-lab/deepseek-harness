@@ -9,9 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`dsh-client-ui-theme` 让 Web GUI 用户在设置中选择 `light`、`dark` 或 `system`，并分别设置正文、代码与终端的字体和字号。每个已认证浏览器都把这些值存入 `ui-theme` 设置命名空间，本地提供方默认将其持久化到 `$DSH_HOME/cordis.patch.yml`。插件通过 `prefers-color-scheme` 解析 `system` 并发布不可变的 `ThemeSnapshot`；ui-layout 把每份快照应用到文档。本包还提供 `--dsw-*` token 样式表，并注入同步引导，使所选调色板、字号与字体在外壳加载前生效。第三方主题可通过 `ctx.theme` 注册别名 token 覆盖。
-
-产品页 Banner 采用广告工作台的紧凑页头：32px 图标底座、17px 标题、11px 次级文字、76px 最小高度和 36px 控件。现有操作、选择与状态标签保持原有归属。窄窗口允许控件换行，颜色跟随当前主题。Listing、选品调研和关注市场不显示重复的正文标题及说明，选品调研也不显示当前会话栏及中央欢迎图标、引导文字；各板块的新对话按钮继续可用。内容工作室在隔离样式表中嵌入配套页头规则。
+`dsh-client-ui-theme` 为 Web 客户端提供配色、字体和字号设置、共享 CSS token，以及在外壳加载前应用所选外观的引导。第三方主题通过 `ctx.theme` 注册别名 token 覆盖。
 
 ## 目录
 
@@ -28,6 +26,10 @@ kind: "package-reference"
 ## 使用本包
 
 用户从设置（「通用」分区）的各行中切换配色方案、字号与字体；在每个已认证浏览器中，这些选择都会跨重启持久化。功能插件通过 `ctx.theme` 消费当前快照，并在 CSS 中读取 `--dsw-*` token；它们不自行管理主题状态。
+
+`dsh-client-ui-theme` 让 Web GUI 用户在设置中选择 `light`、`dark` 或 `system`，并分别设置正文、代码与终端的字体和字号。每个已认证浏览器都把这些值存入 `ui-theme` 设置命名空间，本地提供方默认将其持久化到 `$DSH_HOME/cordis.patch.yml`。插件通过 `prefers-color-scheme` 解析 `system` 并发布不可变的 `ThemeSnapshot`；ui-layout 把每份快照应用到文档。本包还提供 `--dsw-*` token 样式表，并注入同步引导，使所选调色板、字号与字体在外壳加载前生效。第三方主题可通过 `ctx.theme` 注册别名 token 覆盖。
+
+产品页 Banner 采用广告工作台的紧凑页头：32px 图标底座、17px 标题、11px 次级文字、76px 最小高度和 36px 控件。现有操作、选择与状态标签保持原有归属。窄窗口允许控件换行，颜色跟随当前主题。Listing、选品调研和关注市场不显示重复的正文标题及说明，选品调研也不显示当前会话栏及中央欢迎图标、引导文字；各板块的新对话按钮继续可用。内容工作室在隔离样式表中嵌入配套页头规则。
 
 ### 外观与字号
 

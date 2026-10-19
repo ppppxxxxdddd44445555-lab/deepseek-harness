@@ -1,0 +1,104 @@
+/* Approved v2 layout and readability. Every selector stays inside the plugin. */
+.olda-cw{font-size:15px;line-height:1.65;--nav-height:132px;--olda-faint:#626962;--olda-muted:#5e665f}
+.olda-cw .site-header{height:auto;min-height:132px;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0 30px;backdrop-filter:none}
+.olda-cw .workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:74px}
+.olda-cw .workspace-title{font-size:28px;font-weight:650;color:var(--olda-text);text-decoration:none}
+.olda-cw .workspace-heading .top-right{display:flex;align-items:center;gap:12px;margin:0}
+.olda-cw .top-nav{height:58px;min-height:58px;display:flex;flex:0 0 auto;gap:16px;margin:0;justify-content:flex-start;width:100%}
+.olda-cw .nav-link{font-size:16px;min-height:54px;padding:0 18px}
+.olda-cw .mega-menu{width:560px;max-width:calc(100cqw - 40px);padding:22px}
+.olda-cw .menu-item{min-height:80px;padding:14px 16px}
+.olda-cw .menu-label,.olda-cw .menu-item strong{font-size:16px}
+.olda-cw .menu-item small,.olda-cw .menu-label span,.olda-cw .menu-foot{font-size:14px;color:#626962;white-space:normal}
+.olda-cw .main{padding:28px 30px 40px;min-width:0}
+.olda-cw h1,.olda-cw .page-head h1{font-size:28px;line-height:1.4}
+.olda-cw h2,.olda-cw .card-head h2,.olda-cw .section-label h2{font-size:20px}
+.olda-cw h3{font-size:16px}
+.olda-cw p,.olda-cw td,.olda-cw th,.olda-cw label,.olda-cw button,.olda-cw .filter-row,.olda-cw .selected-tags{font-size:15px}
+.olda-cw .btn,.olda-cw .btn.small,.olda-cw input:not([type=checkbox]):not([type=radio]),.olda-cw select{font-size:15px;min-height:44px;padding:9px 12px}
+.olda-cw textarea{font-size:15px;line-height:1.7;padding:12px;min-height:100px}
+.olda-cw input[type=checkbox],.olda-cw input[type=radio]{width:18px;height:18px;accent-color:var(--olda-accent);flex-shrink:0}
+.olda-cw .tiny,.olda-cw .muted,.olda-cw small,.olda-cw time,.olda-cw .tag,.olda-cw .demo,.olda-cw .owner-name,.olda-cw .shop-name,.olda-cw .pager,.olda-cw .notice,.olda-cw .terms,.olda-cw .detail-footer,.olda-cw .chip-number{font-size:14px;line-height:1.65}
+.olda-cw .entity strong,.olda-cw .name-link strong{font-size:16px;max-width:240px}
+.olda-cw .entity .muted,.olda-cw .entity .tiny{font-size:14px}
+.olda-cw .entity{min-width:170px}
+.olda-cw .label,.olda-cw .filter-row>.label{font-size:14px;color:#5e665f;min-width:90px}
+.olda-cw .pills,.olda-cw .selects,.olda-cw .toolbar,.olda-cw .date-controls{flex-wrap:wrap;gap:10px}
+.olda-cw .selects>label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.olda-cw .pills .pill,.olda-cw .pill{font-size:15px;min-height:38px;padding:7px 12px}
+.olda-cw .searchbar{gap:12px;flex-wrap:wrap}
+.olda-cw .searchbox{min-height:48px;flex-wrap:wrap}
+.olda-cw .searchbox input{min-width:180px;flex:1}
+.olda-cw .filter-row{gap:12px;margin:16px 0;align-items:flex-start}
+.olda-cw .selects select,.olda-cw .filter-row input[type=date]{min-width:150px}
+.olda-cw .date-range{flex-wrap:wrap;gap:10px}
+.olda-cw .table-wrap{overflow:auto;max-width:100%}
+.olda-cw table{font-size:15px}
+.olda-cw td,.olda-cw th,.olda-cw .co-layout td,.olda-cw .co-layout th{padding:15px 12px;font-size:15px}
+.olda-cw tr.selectable:hover{background:#fbede3}
+.olda-cw tr.selectable.selected,.olda-cw tr.selectable.selected:hover{background:#efd0ba;box-shadow:inset 4px 0 #a94a27}
+.olda-cw tr.selectable.selected td{color:#192330;background:transparent}
+.olda-cw .co-layout{grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.olda-cw .right-panel{min-width:0}
+.olda-cw .panel-body{padding:20px;max-height:70vh;overflow:auto}
+.olda-cw .panel-person{padding:20px;gap:12px;align-items:center}
+.olda-cw .panel-person p{margin:3px 0 0}
+.olda-cw .panel-tabs{padding:0 14px;gap:8px}
+.olda-cw .panel-tabs button{flex:1;min-height:48px;font-size:16px}
+.olda-cw .panel-tabs .active,.olda-cw .invite-steps .active{background:var(--olda-accent-soft);color:var(--olda-accent);border-bottom:2px solid var(--olda-accent)}
+.olda-cw .panel-footer{display:flex;flex-wrap:wrap;gap:10px;padding:16px}
+.olda-cw .product-box{flex-wrap:wrap;gap:12px}
+.olda-cw .product-box strong{flex:1;min-width:100px;font-size:16px}
+.olda-cw .chat-history{max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:12px;margin:18px 0;scrollbar-gutter:stable}
+.olda-cw .message{max-width:95%;padding:14px 16px;overflow-wrap:anywhere;white-space:pre-wrap}
+.olda-cw .message.out{align-self:flex-end;background:#f6e5d9}
+.olda-cw .message p{margin:0 0 6px;font-size:15px}
+.olda-cw .message time{display:block;color:#5e665f}
+.olda-cw .follow-inbox-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.olda-cw .communication-scroll{max-height:520px;overflow:auto;scrollbar-gutter:stable}
+.olda-cw .shop-group{margin:0 0 20px}
+.olda-cw .shop-group h3{font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.olda-cw .follow-item{min-height:100px;gap:14px;align-items:center;padding:16px;background:#f7f6f4}
+.olda-cw .follow-item .copy{min-width:0;flex:1}
+.olda-cw .follow-item p,.olda-cw .follow-item .copy span{display:block;white-space:normal;overflow-wrap:anywhere;margin:5px 0}
+.olda-cw button.inbox-message{width:100%;text-align:left;border:1px solid var(--olda-border);border-radius:8px;display:flex;cursor:pointer}
+.olda-cw button.inbox-message.has-unread{border-left:4px solid var(--olda-accent);background:#faeee7}
+.olda-cw button.inbox-message:hover{background:#f3e0d1}
+.olda-cw .invitation-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px;color:#5e665f}
+.olda-cw .modal{width:min(720px,calc(100cqw - 40px));max-height:92vh;border-radius:12px;display:flex;flex-direction:column}
+.olda-cw .modal.wide{width:min(980px,calc(100cqw - 40px))}
+.olda-cw .modal-head,.olda-cw .modal-footer{flex-shrink:0;padding:20px 24px}
+.olda-cw .modal-head h2{font-size:20px}
+.olda-cw .modal-head button{min-width:44px;min-height:44px;font-size:24px}
+.olda-cw .modal-body{overflow:auto;padding:24px}
+.olda-cw .modal-footer{display:flex;flex-wrap:wrap;gap:10px}
+.olda-cw .field{margin-bottom:18px;min-width:0;gap:8px}
+.olda-cw .field>span{font-size:15px}
+.olda-cw .form-grid{gap:18px 20px}
+.olda-cw .field-error,.olda-cw .date-error{color:#ad2737;font-size:14px;margin:6px 0;white-space:normal}
+.olda-cw .date-error{flex-basis:100%}
+.olda-cw [aria-invalid=true]{border:2px solid #ba3547!important;outline:2px solid #ba354715}
+.olda-cw .invite-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 24px}
+.olda-cw .invite-steps button{font-size:15px;min-height:48px;white-space:normal}
+.olda-cw .invite-product-list{max-height:400px;overflow:auto}
+.olda-cw .invite-product{border:1px solid var(--olda-border);padding:18px;margin-bottom:12px;border-radius:8px}
+.olda-cw .invite-product.is-chosen{background:#faeee7;border-color:#c98361}
+.olda-cw .invite-product>label{display:flex;align-items:center;gap:12px}
+.olda-cw .invite-product .selects{display:flex;margin-top:14px}
+.olda-cw .invite-product input[type=number]{width:100px}
+.olda-cw .invite-creators{max-height:350px;overflow:auto;margin-bottom:18px}
+.olda-cw .matching{font-size:15px;min-height:70px;gap:14px;padding:14px}
+.olda-cw .check-option{display:flex;align-items:center;gap:12px;min-height:46px;font-size:15px}
+.olda-cw .sample-options{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.olda-cw .sample-options label{padding:20px;border:1px solid var(--olda-border);border-radius:8px}
+.olda-cw .chart-box{overflow:auto}
+.olda-cw svg.chart{min-width:720px}
+.olda-cw .chart text,.olda-cw svg text{font-size:14px}
+.olda-cw .legend,.olda-cw .bar-row,.olda-cw .chart-top,.olda-cw .notice,.olda-cw .toast,.olda-cw [data-connection-status]{font-size:14px}
+.olda-cw .quick strong{font-size:16px}
+.olda-cw .quick small{font-size:14px}
+.olda-cw .funnel .funnel-step span{font-size:15px}
+.olda-cw .shop-switch,.olda-cw .shop-switch select{font-size:15px}
+@container olda (max-width:1250px){.olda-cw .co-layout{grid-template-columns:1fr}.olda-cw .co-layout>.right-panel{position:static}.olda-cw .panel-body{max-height:none}.olda-cw .chat-history{max-height:420px}}
+@container olda (max-width:850px){.olda-cw .follow-inbox-grid{grid-template-columns:1fr}.olda-cw .main{padding:22px 18px}.olda-cw .site-header{padding:0 18px}.olda-cw .menu-grid{grid-template-columns:1fr 1fr}.olda-cw .workspace-heading{gap:10px;flex-wrap:wrap;padding:12px 0}.olda-cw .top-right{flex-wrap:wrap}.olda-cw .invite-steps{grid-template-columns:1fr 1fr}}
+@container olda (max-width:600px){.olda-cw .workspace-title{font-size:26px}.olda-cw .nav-link{font-size:16px;padding:0 12px}.olda-cw .mega-menu{position:fixed;top:132px;left:12px!important;right:12px!important;width:auto;max-width:none;max-height:65vh;overflow:auto}.olda-cw .menu-grid{grid-template-columns:1fr}.olda-cw .menu-item strong{font-size:16px}.olda-cw .menu-item small,.olda-cw .site-header .demo{font-size:14px}.olda-cw .form-grid,.olda-cw .sample-options{grid-template-columns:1fr}.olda-cw .modal-body{padding:18px}.olda-cw .searchbox{width:100%}.olda-cw .main{padding:20px 12px}}

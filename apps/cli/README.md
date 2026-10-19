@@ -4,6 +4,8 @@ English | [中文](README.zh.md)
 
 The `dsh` command is the sole supported Node application launcher: profiles are ordered stacks of plugin-bundle patch layers under the user's own overrides. SDK and ACP are profiles, not separate public bins. The Python runtime wheel packages this same command; the SDK defaults to `sdk`, and the minimal example selects `sdk-minimal`. [`src/args.ts`](src/args.ts) owns the command grammar, and [`src/bin.ts`](src/bin.ts) loads only the selected runner. Invalid commands, options from another mode, and fatal configuration or boot failures exit nonzero.
 
+New Web profiles include the [OLDA business bundles](../../plugins/builtin-web.json) supplied by application dependencies. Startup loads them without installing packages; custom selections and disabled bundles persist. See the [Web upgrade guide](../../docs/upgrade-guide/v0.2.1-alpha.4/builtin-web-plugins/guide.md) for initialization, data folders and legacy profiles.
+
 ## Entry modes
 
 | Command | Purpose |

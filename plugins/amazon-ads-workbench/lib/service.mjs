@@ -4,12 +4,14 @@ import { aggregateMetrics, rowsForRange, mergeLogs, buildAiContext } from '../co
 import { applyManagement } from './prototype-management.mjs';
 
 export class AdsService {
-  constructor({ dataset, mode = 'demo', operator = '本机操作者', persist = async () => {} } = {}) {
+  constructor({ dataset, mode = 'demo', operator = '本机操作者', persist = async () => {}, catalogSource } = {}) {
     this.mode = mode; this.operator = operator; this.persist = persist;
     this.data = structuredClone(dataset || (mode === 'demo' ? createDemoData() : emptyData()));
+    this.catalogSource=catalogSource;
     this.drafts = new Map(); this.results = new Map(); this.queue = Promise.resolve();
   }
   async dispatch(action, args = {}, caller = 'ui') {
+    if(this.catalogSource)this.data=this.catalogSource();
     if(action==='connection')return{mode:this.mode,configured:false,source:this.mode==='demo'?'fictional_sample_data':'not_connected'};
     if(action==='prepare'){
       if(this.mode!=='demo')throw Error('NOT_CONNECTED');

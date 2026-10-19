@@ -1,0 +1,17 @@
+.olda-cw .ai-view main>.workspace{--ai-chat-default:44%;--ai-chat-min:360px}
+.olda-cw .ai-view .workspace>.native-chat-panel{display:flex;flex-direction:column;background:transparent;border:0;overflow:hidden}
+.olda-cw .native-chat-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 0 12px;flex:none}
+.olda-cw [data-native-chat]{display:flex;flex:1;min-height:0;min-width:0}
+.creator-native{display:flex;flex:1;flex-direction:column;min-height:0;min-width:0;height:100%;width:100%;font:var(--dsw-font-size-base,14px)/1.5 var(--dsw-font-family,sans-serif);color:var(--dsw-alias-label-primary)}
+.creator-native>div:last-child{flex:1;min-height:0}
+.creator-native-shortcuts{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}
+.creator-native-shortcuts button{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border:1px solid var(--dsw-alias-border-l2,#ded8cd);border-radius:8px;background:var(--dsw-alias-bg-layer-1,#fff);font:inherit;color:var(--dsw-alias-label-primary);cursor:pointer}
+.creator-native-shortcuts button:hover{background:var(--dsw-alias-bg-multi-select,#faeee7);color:var(--dsw-alias-brand-primary,#b75b3b)}
+.creator-native-error{flex:none;border:1px solid var(--dsw-alias-border-l2,#ded8cd);border-radius:8px;padding:8px 12px;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-1,#fff)}
+@container olda (max-width:740px){.olda-cw .ai-view main>.workspace{--ai-chat-min:0px}.creator-native-shortcuts button{padding:8px 10px}}
+
+.creator-native-views{display:flex;flex-direction:column;flex:1 0 auto;min-height:120px}
+.creator-native [data-conversation-content]{--dsh-composer-side-clearance:8px;--dsh-composer-dock-inset:8px;--dsh-composer-card-max-width:100%}
+.creator-native [data-composer-card]{min-height:180px;border:1px solid var(--dsw-alias-border-l2,#ded8cd);border-radius:var(--dsw-radius-panel,14px);background:var(--dsw-alias-bg-layer-1,#fff)}
+.creator-native [data-composer-card]:focus-within{border-color:var(--dsw-alias-brand-primary,#b75b3b)}
+.creator-native [data-input-scroll]{flex:1;min-height:120px;padding-top:14px}

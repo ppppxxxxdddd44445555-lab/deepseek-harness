@@ -18,6 +18,7 @@ description: "在本地或 Windows／macOS Actions 中生成 Desktop 安装包�
 - [Windows Actions 打包](#windows-actions)
 - [macOS 自托管打包](#macos-actions)
 - [未签名 Windows 测试安装包](#unsigned-windows-test-installer)
+- [Windows GitHub 更新](#github-updates)
 - [无发布签名的本地 macOS DMG](#local-macos-dmg-without-release-signing)
 - [macOS 发布签名与诊断](#macos-release-signing)
 - [目录构建与准备](#directory-and-preparation)
@@ -101,6 +102,8 @@ macOS 正式发布和本地未签名 DMG 都通过 [electron-builder 配置](../
 
 <a id="windows-actions"></a>
 
+资源包收集器通过 JavaScript 读取 npm tar 文件头，包括中文素材路径的 PAX 记录。复制归档时将文件名中的 `+` 替换为 `-`，以符合 Desktop 描述文件的命名规则；包名、版本与归档字节保持不变。
+
 ## Windows Actions 打包
 
 `Package Desktop · Windows` [手动工作流](../../../.github/workflows/windows-package.yml) 选择专用 Windows x64 runner 标签 `dsh-win-package-trial`，并使用机器 preset `test` 或 `production`。选择 `unsigned`（默认）或 `signed`；签名模式复用现有 EV token 预检、签名缓存与失败 interlock，不发布或上传 release。`build_version` 默认为 `auto`，使用[发布版本](#release-versions)中的 CI 标识；显式值可以是源码产品版本，或扩展构建版本，例如产品 `0.2.1-alpha.1` 对应 `0.2.1-alpha.1.20261009.1`。版本前缀必须匹配所选源码；校验错误显示其当前示例。manifest 保持不变。
@@ -142,9 +145,27 @@ bash apps/desktop/scripts/macos-runner-service.sh status "$HOME/dsh-ci/runner"
 pnpm run package:desktop:win:x64:unsigned
 ```
 
-该命令读取 `.env.windows`，要求设置 `DSH_DESKTOP_APP_ID` 和[强制更新策略配置](../README.zh.md#mandatory-update-policy)，包括真实的 HTTPS 服务 origin。本机验收和 CI 使用 Node 24；其他工具为根 `packageManager` 固定版本的 pnpm、Git、PowerShell、tar、Python、Visual C++ Build Tools 和 Windows SDK。Python 不在 `PATH` 中时设置 `PYTHON`。命令将安装包写入 `.desktop-build/targets/win-x64/unsigned-artifacts/`，省略普通自动更新配置，清除签名凭据，且不生成发布完成记录。无需 EV 或上传凭据。签名打包和上传仍遵循正式发布要求。
+命令忽略 `.env.windows`、机器 preset 和继承的发布设置，使用 `com.deepseek.harness` 作为应用 ID，不包含自动更新和强制更新配置。新版测试包需要手动安装。本机验收和 CI 使用 Node 24；其他构建工具为根 `packageManager` 固定版本的 pnpm、Git、PowerShell、tar、Python、Visual C++ Build Tools 和 Windows SDK。Python 不在 `PATH` 中时设置 `PYTHON`。命令将安装包写入 `.desktop-build/targets/win-x64/unsigned-artifacts/`，且不生成发布完成记录。无需 EV 或上传凭据。签名打包和上传仍遵循正式发布要求。
+
+安装后的应用携带 Electron、dsh 生产依赖，以及包含 Node、pnpm 和 Python 的 primary runtime，用户无需预装这些构建工具。模型请求和已连接服务仍需要网络与各自的账号配置。分发前应在干净的受支持 Windows x64 电脑上验证安装和首次启动；开发机器构建成功不能代替这项验证。
 
 先运行 `pnpm install --frozen-lockfile`，再运行 `pnpm run package:desktop:win:x64:unsigned --check` 校验配置和工具，最后执行上面的完整命令。打包自行执行完整构建和隔离的运行时 smoke，不调用在线模型。阶段日志保留在 `.desktop-build/packaging-runs/`；仅构建成功不代表安装包验证通过。依赖安装和运行时准备需要访问 npm、GitHub release 资源和 nodejs.org；网络需要时使用现有 registry 和代理配置。缓存与工具位置属于构建机器配置，不在跟踪文件中固定个人路径。
+
+<a id="github-updates"></a>
+
+## Windows GitHub 更新
+
+打包 Windows x64 时显式选择 GitHub Releases 仓库。推送源码不会发布应用更新。确认版本并完成代码修改后，替换 `owner/repo` 再运行：
+
+```sh
+pnpm run package:desktop:win:x64:unsigned --github-repository owner/repo --github-private
+```
+
+公开仓库省略 `--github-private`。添加 `--check` 可仅校验配置与工具，不执行构建。显式选择 GitHub 会为未签名测试包添加更新元数据；未选择时仍为手动更新。GitHub 模式无需 COS 目标或强制更新策略服务，不自动上传。Windows 签名构建可使用相同参数，或在本地打包文件设置 `OLDA_DESKTOP_GITHUB_REPOSITORY=owner/repo` 和 `OLDA_DESKTOP_GITHUB_PRIVATE=1`；签名要求仍然生效。此流程不支持 macOS GitHub 打包。
+
+私有仓库使用仅授权该仓库、具有 Contents 读取权限的细粒度个人访问令牌（[GitHub Release API 权限](https://docs.github.com/en/rest/releases/releases)）。仅在安装后的目标电脑通过 `OLDA_DESKTOP_GITHUB_TOKEN` 提供令牌，不放进打包文件、源码、命令参数或 Release 附件。Windows 启动需要继承该变量：从已设置变量的终端启动，或设置用户环境变量后刷新登录会话。应用在创建 Host 和工具进程前移除该专用变量；`GH_TOKEN` 和 `GITHUB_TOKEN` 不用于选择运行时凭据。凭据缺失或过期不影响工作区正常使用，手动检查更新时会明确报告失败。
+
+首个支持 GitHub 的包需要手动安装。此后每个更高版本先验收安装包，再把目标产物目录中的 EXE、配套 blockmap 和 `latest.yml` 上传至同一个 GitHub Release，版本标签与安装包一致。GitHub 模式即使是预发布版也生成 `latest.yml`，因为固定版本的私有仓库提供器读取该文件名。预览版标记为 prerelease，附件齐全后再发布 Release；草稿不参与更新。预览版安装允许预发布，稳定版安装只请求正式发布。保留更新文件的原始名称与校验值。在目标仓库与令牌条件下验证一次实际安装升级后，才能确认此交付流程通过验收。
 
 <a id="local-macos-dmg-without-release-signing"></a>
 

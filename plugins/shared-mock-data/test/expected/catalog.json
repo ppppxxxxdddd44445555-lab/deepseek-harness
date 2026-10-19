@@ -1,0 +1,60 @@
+{
+  "testData": true,
+  "products": [
+    {
+      "id": "mock-product-1",
+      "name": "【模拟】便携随行补水杯",
+      "sku": "MOCK-001",
+      "material": "不锈钢",
+      "testData": true
+    },
+    {
+      "id": "mock-product-2",
+      "name": "【模拟】智能循环宠物饮水机",
+      "sku": "MOCK-002",
+      "material": "ABS",
+      "testData": true
+    },
+    {
+      "id": "mock-product-3",
+      "name": "【模拟】LED 环形补光化妆镜",
+      "sku": "MOCK-003",
+      "material": "硅胶",
+      "testData": true
+    }
+  ],
+  "shops": [
+    {
+      "id": "mock-amazon-us",
+      "name": "【模拟】Amazon 美国测试店",
+      "platform": "amazon",
+      "site": "US"
+    },
+    {
+      "id": "mock-tiktok-us",
+      "name": "【模拟】TikTok 美国测试店",
+      "platform": "tiktok",
+      "site": "US"
+    }
+  ],
+  "creators": [
+    {
+      "id": "mock-creator-1",
+      "name": "【模拟】小林开箱",
+      "handle": "@mock.creator.1",
+      "testData": true
+    },
+    {
+      "id": "mock-creator-2",
+      "name": "【模拟】家居体验官",
+      "handle": "@mock.creator.2",
+      "testData": true
+    },
+    {
+      "id": "mock-creator-3",
+      "name": "【模拟】生活好物推荐",
+      "handle": "@mock.creator.3",
+      "testData": true
+    }
+  ]
+}

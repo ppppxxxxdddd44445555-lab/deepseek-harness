@@ -1,0 +1,54 @@
+{
+  "name": "@local/dsh-olda-business-skills",
+  "version": "0.1.7-olda.beta.1",
+  "private": true,
+  "type": "module",
+  "description": "OLDA 五项业务技能、首页引导与橙色文档模板。",
+  "engines": {
+    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1",
+    "node": ">=22.19.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "catalog.json",
+    "src",
+    "skills",
+    "STYLE.md",
+    "build.mjs",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md"
+  ],
+  "meta": {
+    "title": "OLDA 业务技能",
+    "description": "结构化决策、词库、广告、合同与库存分析。"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-input-trigger",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.3.2"
+  }
+}

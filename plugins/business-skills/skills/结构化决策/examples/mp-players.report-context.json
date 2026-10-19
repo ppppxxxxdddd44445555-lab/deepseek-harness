@@ -1,0 +1,299 @@
+{
+  "version": "1.0",
+  "title": "MP3 & MP4 Players 美国站 — 结构化决策块",
+  "subtitle": "基于品类市场洞察报告的多维决策合成 · 稳健型 · 利润优先",
+  "snapshot_date": "2026-08-06",
+  "historical_decision_date": "2026-08-14",
+  "keyword": "mp3 player",
+  "sample_notice": "样例重建：数值、评分与建议摘自用户提供的2026-08-14历史PDF，用于验证迁移兼容性。不是原始findings，也不是本次实时调研；其他产品和数据必须重新计算。",
+  "summary": "MP3 Player美国站市场呈现高利润、高增长、高集中度与趋势分歧并存的格局。原报告测算利润率44.8%、YoY增长307%，但品牌CR3为54.2%、ABA排名恶化，且Google Trends与ABA走势分歧。原报告建议先以小批量测试验证转化，优先考察蓝牙MP3和Kids WiFi流媒体细分。",
+  "constraint_bindings": {
+    "净利润率 >= 25%": "top_asin_net_profit_rate_zero_ad",
+    "CR3 < 60%": "cr3"
+  },
+  "sources": {
+    "pdf": {
+      "label": "用户上传历史PDF",
+      "kind": "reconstructed",
+      "path": "mp-players-decision-block-1786673614125006.pdf",
+      "marketplace": "US",
+      "data_date": "2026-08-06",
+      "sample_scope": "全文五页",
+      "method": "仅摘录与重建，未获得原始findings"
+    },
+    "market": {
+      "label": "历史PDF：商业洞察与前台搜索",
+      "kind": "reconstructed",
+      "path": "mp-players-decision-block-1786673614125006.pdf",
+      "marketplace": "US",
+      "data_date": "2026-08-06",
+      "sample_scope": "3页48个自然位商品；另有44个在售产品样本",
+      "method": "原报告统计摘录，类目统计存在空数据"
+    },
+    "cost": {
+      "label": "历史PDF：Keepa与1688成本测算",
+      "kind": "reconstructed",
+      "path": "mp-players-decision-block-1786673614125006.pdf",
+      "marketplace": "US",
+      "data_date": "2026-08-06",
+      "sample_scope": "Top ASIN B0DFCLRVPP",
+      "method": "原报告报价和假设，非本次实时验证"
+    },
+    "trend": {
+      "label": "历史PDF：Google Trends、ABA与社媒",
+      "kind": "reconstructed",
+      "path": "mp-players-decision-block-1786673614125006.pdf",
+      "marketplace": "US",
+      "data_date": "2026-08-06",
+      "sample_scope": "原报告所述关键词和时间范围",
+      "method": "排名、指数、需求规模分开解释"
+    },
+    "reviews": {
+      "label": "历史PDF：评论痛点",
+      "kind": "reconstructed",
+      "path": "mp-players-decision-block-1786673614125006.pdf",
+      "marketplace": "US",
+      "data_date": "2026-08-06",
+      "sample_scope": "原报告未提供完整评论样本与分类细则",
+      "method": "多标签占比，仅引用历史结果"
+    },
+    "traffic": {
+      "label": "历史PDF：SIF流量结构",
+      "kind": "reconstructed",
+      "path": "mp-players-decision-block-1786673614125006.pdf",
+      "marketplace": "US",
+      "data_date": "2026-08-06",
+      "sample_scope": "原报告所述ASIN",
+      "method": "0.0%可能为覆盖不足"
+    }
+  },
+  "section_sources": {
+    "1": [
+      "pdf"
+    ],
+    "2": [
+      "market",
+      "trend",
+      "cost",
+      "reviews"
+    ],
+    "3": [
+      "market",
+      "cost",
+      "trend"
+    ],
+    "4": [
+      "pdf"
+    ],
+    "5": [
+      "pdf"
+    ],
+    "6": [
+      "pdf"
+    ],
+    "7": [
+      "pdf"
+    ]
+  },
+  "source_checks": [
+    {
+      "capability": "卖家精灵类目统计",
+      "status": "historical",
+      "detail": "原PDF记载查询为空；本次仅摘录历史材料，未调用在线工具。"
+    },
+    {
+      "capability": "Keepa与1688货源",
+      "status": "historical",
+      "detail": "仅使用原PDF中列出的历史指标；未验证当前接口、SKU或报价。"
+    },
+    {
+      "capability": "SIF、ABA与Google Trends",
+      "status": "historical",
+      "detail": "历史报告证据，未刷新至当前时间。"
+    }
+  ],
+  "supporting_evidence": [
+    {
+      "title": "利润测算空间",
+      "text": "原报告以Top ASIN B0DFCLRVPP的Buy Box最高价$37.99核算，总成本$20.97、净利$17.02，利润率44.8%。1688货源¥36约$5、头程$2.50、FBA费$4.20；实际成本与货源待验证。",
+      "source": "cost"
+    },
+    {
+      "title": "需求增长信号",
+      "text": "原报告列出Google Trends中mp3 player五年增长146%、蓝牙MP3增长517%，并引用数字排毒相关社媒及新闻报道；商业洞察YoY增长307%。",
+      "source": "trend"
+    },
+    {
+      "title": "新品窗口",
+      "text": "6个月内新品18/48，占37.5%；新品均销量228件、均评分4.06。95%+搜索为非品牌词；原报告称过去360天有16款成功新品，具体成功标准未提供。",
+      "source": "market"
+    }
+  ],
+  "counter_evidence": [
+    {
+      "condition": "Google Trends或ABA近8周连续恶化超过15%，且持续4周以上，增长假设失效。",
+      "dimension": "市场增长潜力 / 趋势动能",
+      "importance": "high",
+      "frequency": "每周",
+      "source": "pdf"
+    },
+    {
+      "condition": "Google Trends与ABA分歧持续扩大，需确认增长来自信息搜索还是购物搜索。",
+      "dimension": "趋势动能",
+      "importance": "high",
+      "frequency": "每周",
+      "source": "pdf"
+    },
+    {
+      "condition": "真实FBA费用或退货率比模型高30%以上，或1688实际起批量达到预估2倍且无更优货源。",
+      "dimension": "利润空间",
+      "importance": "high",
+      "frequency": "每两周",
+      "source": "pdf"
+    },
+    {
+      "condition": "品牌CR3升至60%及以上，或头部品牌SIF SP关键词数增长超过30%。",
+      "dimension": "竞争集中度",
+      "importance": "high",
+      "frequency": "每周",
+      "source": "pdf"
+    },
+    {
+      "condition": "Top ASIN的Buy Box价格较决策时下降超过10%，需重新测算利润。",
+      "dimension": "利润空间",
+      "importance": "medium",
+      "frequency": "每两周",
+      "source": "pdf"
+    },
+    {
+      "condition": "新品成功率显著下降，可能意味着进入门槛提高；原报告未给出量化阈值。",
+      "dimension": "进入门槛",
+      "importance": "medium",
+      "frequency": "每月",
+      "source": "pdf"
+    },
+    {
+      "condition": "距上次扫描超过14天，趋势数据可能已失效，建议重新扫描。",
+      "dimension": "全局",
+      "importance": "low",
+      "frequency": "每14天",
+      "source": "pdf"
+    }
+  ],
+  "actions": [
+    {
+      "priority": 1,
+      "timeframe": "原报告：立即可执行",
+      "text": "评估蓝牙MP3播放器细分，以$30–$60价格带为测试范围，核对1688货源成本与目标SKU是否匹配。",
+      "source": "pdf"
+    },
+    {
+      "priority": 1,
+      "timeframe": "原报告：立即可执行",
+      "text": "准备3–5个变体，进行7–10天小预算测试；原报告关注mp3 player with bluetooth、mp3 player for kids等高意图词。",
+      "source": "pdf"
+    },
+    {
+      "priority": 1,
+      "timeframe": "原报告：立即可执行",
+      "text": "围绕功能失效、充电、说明书问题设计品质差异化：出厂充电测试、TYPE-C接口、图解说明与教程。",
+      "source": "pdf"
+    },
+    {
+      "priority": 2,
+      "timeframe": "原报告：本周内",
+      "text": "对Top ASIN的1688货源做二次核实，至少对比3家工厂的MOQ、质量、供货与样品。",
+      "source": "pdf"
+    },
+    {
+      "priority": 2,
+      "timeframe": "原报告：本周内",
+      "text": "在用户要求时建立SIF、Google Trends及主要竞品价格监控；本次样例未创建任务。",
+      "source": "pdf"
+    },
+    {
+      "priority": 2,
+      "timeframe": "原报告：本周内",
+      "text": "评估$59–$75的Kids WiFi流媒体播放器方向，另行确认相关软件与内容授权条件。",
+      "source": "pdf"
+    },
+    {
+      "priority": 3,
+      "timeframe": "原报告：观察2–4周",
+      "text": "原报告提出测试7天后，转化率大于3%且ACOS低于市场均值再扩大预算；实际需取得同口径基准后判断。",
+      "source": "pdf"
+    },
+    {
+      "priority": 3,
+      "timeframe": "历史日期待重排",
+      "text": "原报告提出6月发货、7月底入仓、8月返校季销售，该安排早于8月14日生成时间；仅作为历史样例，不是当前执行计划。",
+      "source": "pdf"
+    }
+  ],
+  "limitations": [
+    {
+      "issue": "卖家精灵类目数据缺失（nodeIdPath返回空数据）",
+      "impact": "部分指标使用前台搜索3页48个自然位商品降级计算，不能视为全量类目。",
+      "mitigation": "新分析补查节点并注明样本；上架前重新确认真实成本。",
+      "source": "market"
+    },
+    {
+      "issue": "ABA为周维度数据，非实时",
+      "impact": "趋势判断有1–2周延迟。",
+      "mitigation": "结合Google Trends周数据交叉验证。",
+      "source": "trend"
+    },
+    {
+      "issue": "1688货源匹配仍需人工确认",
+      "impact": "起批量、质量和稳定供货能力未验证。",
+      "mitigation": "至少对比3家工厂，索取样品测试。",
+      "source": "cost"
+    },
+    {
+      "issue": "前台搜索样本为3页（48个自然位商品）",
+      "impact": "代表性有限，可能遗漏长尾商品。",
+      "mitigation": "与商业洞察报告44个在售产品交叉验证并区分样本。",
+      "source": "market"
+    },
+    {
+      "issue": "Keepa BSR历史数据点较少（仅1个）",
+      "impact": "原报告的BSR趋势判断可靠性低。",
+      "mitigation": "获得更多真实时间点后复评。",
+      "source": "cost"
+    },
+    {
+      "issue": "SIF广告曝光占比0.0%",
+      "impact": "原报告流量结构可能不完整，不能把缺失当成没有广告。",
+      "mitigation": "核对工具覆盖范围和前台实际广告展示。",
+      "source": "traffic"
+    },
+    {
+      "issue": "Google Trends 2026年数据仅覆盖截至8月的部分月份",
+      "impact": "年度均值可能受到覆盖范围影响。",
+      "mitigation": "比较相同覆盖窗口，完整年度后复评。",
+      "source": "trend"
+    },
+    {
+      "issue": "原报告行动日期与生成日期不一致",
+      "impact": "8月14日生成的报告仍提出6月发货、7月底到仓；属于历史样例局限。",
+      "mitigation": "新业务按实际当前日期制定时间表，不复制过期计划。",
+      "source": "pdf"
+    }
+  ],
+  "conflicts": {
+    "support": [
+      "原报告测算利润率44.8%，高于25%门槛。",
+      "YoY增长307%，Google Trends五年增长146%。",
+      "新品占比37.5%，95%+非品牌词搜索。",
+      "数字排毒讨论为复古需求提供定性支持。"
+    ],
+    "against": [
+      "品牌CR3为54.2%，接近60%约束阈值。",
+      "5个ABA关键词排名均恶化，变幅约10%–50.9%。",
+      "Google Trends与ABA存在信息搜索和购物需求的口径分歧。",
+      "头部品牌10,000+评论壁垒，且质量痛点较多。",
+      "中国卖家占比65.8%，存在价格竞争风险。"
+    ],
+    "resolution": "原报告在利润和增长优势，与高集中度、趋势分歧及质量风险之间权衡。冻结引擎对本案例给出谨慎进入；需通过真实小批量测试验证需求转化，再依据新证据重新评分。案例分数与完整度不适用于其他产品。"
+  }
+}

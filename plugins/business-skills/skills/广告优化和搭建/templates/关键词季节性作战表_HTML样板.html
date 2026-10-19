@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>亚马逊关键词季节性作战表</title>
+<style>
+:root{--red:#b91c1c;--red2:#fee2e2;--blue:#9b4b30;--blue2:#f6e5d9;--green:#15803d;--green2:#dcfce7;--orange:#c2410c;--orange2:#ffedd5;--gray:#64748b;--line:#e2e8f0;--bg:#f8fafc;--text:#0f172a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif}.top{background:#b65b3b;color:#fff;padding:28px 32px}.top h1{margin:0 0 8px;font-size:28px}.top p{margin:0;opacity:.9}.wrap{max-width:1600px;margin:0 auto;padding:22px}.notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:12px 16px;margin-bottom:18px}.cards{display:grid;grid-template-columns:repeat(6,minmax(160px,1fr));gap:12px;margin-bottom:18px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(15,23,42,.04)}.card small{display:block;color:var(--gray);margin-bottom:8px}.card strong{font-size:20px}.tag{display:inline-flex;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700}.tag.green{background:var(--green2);color:var(--green)}.tag.orange{background:var(--orange2);color:var(--orange)}.tag.red{background:var(--red2);color:var(--red)}.tag.blue{background:var(--blue2);color:var(--blue)}.section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}.section h2{font-size:18px;margin:0 0 14px}.matrix{display:grid;grid-template-columns:170px repeat(4,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}.matrix div{padding:12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px}.matrix .head{background:#fbede5;font-weight:700;text-align:center}.matrix .side{background:#f8fafc;font-weight:700}.matrix .active{background:#fff7ed;box-shadow:inset 0 0 0 2px #fb923c}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select,.toolbar button{height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;background:#fff}.toolbar input{min-width:230px}.toolbar button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;cursor:pointer}.tablebox{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:640px}table{border-collapse:separate;border-spacing:0;min-width:2500px;width:100%;font-size:12px}th{position:sticky;top:0;background:#b65b3b;color:#fff;z-index:2;padding:10px 8px;border-right:1px solid rgba(255,255,255,.2);white-space:nowrap}td{padding:9px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;background:#fff}tbody tr:hover td{background:#f8fafc}.num{text-align:right;white-space:nowrap}.kw{font-weight:700;color:#0f172a;min-width:190px}.bar{height:7px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:#22c55e}.foot{font-size:12px;color:var(--gray);padding:8px 0 18px}.action{font-weight:700;color:#9b4b30}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}.matrix{grid-template-columns:130px repeat(4,220px);overflow:auto}.wrap{padding:12px}.top{padding:22px 16px}}
+@media print{.toolbar,.notice{display:none}.wrap{max-width:none;padding:0}.section{border:0}.tablebox{max-height:none;overflow:visible}th{position:static}}
+</style>
+</head>
+<body>
+<header class="top"><h1>亚马逊产品生命周期广告架构生成器</h1><p>关键词季节性作战表 · 最终HTML输出样板</p></header>
+<main class="wrap">
+<div class="notice">本页面为结构样板，表中数字仅用于展示字段和交互，不代表任何真实ASIN或市场结论。正式运行时由卖家精灵、SIF和客户经营数据填充。</div>
+<div class="cards">
+  <div class="card"><small>产品生命周期</small><strong>成长期前段</strong></div>
+  <div class="card"><small>产品季节阶段</small><span class="tag orange">旺季爬坡期</span></div>
+  <div class="card"><small>历史旺季</small><strong>8—9月</strong></div>
+  <div class="card"><small>距离旺季</small><strong>约20天</strong></div>
+  <div class="card"><small>季节预算系数</small><strong>1.20×</strong></div>
+  <div class="card"><small>当前首要动作</small><span class="tag blue">推进低中SPR成长词</span></div>
+</div>
+<section class="section"><h2>生命周期 × 季节阶段决策矩阵</h2>
+<div class="matrix">
+<div class="head">生命周期</div><div class="head">淡季</div><div class="head">旺季前/爬坡</div><div class="head">旺季高峰</div><div class="head">旺季回落/尾声</div>
+<div class="side">新品期</div><div>低成本验证，不强冲大词</div><div>提前21—60天建立首批排名</div><div>集中高意图词，控制高SPR数量</div><div>验证盈利词，快速收缩低效流量</div>
+<div class="side">成长期</div><div>守核心词、优化TACOS</div><div class="active"><b>当前策略：</b>重点推进排名11—50位、已出单且SPR可承受的词</div><div>放大精准、竞品、视频和再营销</div><div>从扩量切换为收割与利润</div>
+<div class="side">成熟期</div><div>利润、防守、减少自然替代</div><div>提前防守核心位并建立增量词</div><div>核心流量防守与品牌占位</div><div>削减高价低增量广告</div>
+<div class="side">衰退期</div><div>清库存和回收现金</div><div>仅对可售库存的盈利词短期加速</div><div>不重建高成本完整架构</div><div>长尾、再营销和退出</div>
+</div></section>
+<section class="section"><h2>关键词季节性作战表</h2>
+<div class="toolbar">
+<input id="q" placeholder="搜索关键词、意图或广告类型" oninput="filterRows()" />
+<select id="season" onchange="filterRows()"><option value="">全部季节阶段</option><option>常青词</option><option>淡季词</option><option>旺季前蓄水词</option><option>旺季爬坡词</option><option>旺季高峰词</option><option>旺季回落词</option><option>季节尾声词</option></select>
+<select id="pool" onchange="filterRows()"><option value="">全部作战池</option><option>快速突破池</option><option>核心成长池</option><option>盈利收割池</option><option>战略大词池</option><option>高风险词池</option></select>
+<button onclick="exportCSV()">导出当前筛选CSV</button>
+</div>
+<div class="tablebox"><table id="tbl"><thead><tr>
+<th>关键词</th><th>分类</th><th>搜索意图</th><th>当前搜索量</th><th>12月均值</th><th>历史峰值</th><th>峰值月份</th><th>环比</th><th>同比</th><th>季节指数</th><th>峰值接近度</th><th>关键词季节阶段</th><th>距离旺季</th><th>SPR</th><th>预计CPC</th><th>预计CVR</th><th>最大CPC</th><th>SPR预计花费</th><th>承载率</th><th>自然排名</th><th>关键词生命周期</th><th>机会评分</th><th>作战池</th><th>推荐广告</th><th>匹配</th><th>基础日预算</th><th>季节系数</th><th>调整后日预算</th><th>启动窗口</th><th>退出条件</th>
+</tr></thead><tbody>
+<tr data-season="旺季爬坡词" data-pool="核心成长池"><td class="kw">girls school shoes</td><td>KW</td><td>核心产品需求</td><td class="num">18,000</td><td class="num">14,000</td><td class="num">26,000</td><td>8月</td><td class="num">+18%</td><td class="num">+12%</td><td class="num">129</td><td class="num">69%</td><td><span class="tag orange">旺季爬坡词</span></td><td>约20天</td><td class="num">88</td><td class="num">$1.20</td><td class="num">12%</td><td class="num">$1.08</td><td class="num">$880</td><td class="num">68%</td><td class="num">18</td><td>成长中</td><td><b>86</b><div class="bar"><i style="width:86%"></i></div></td><td>核心成长池</td><td class="action">SPWE-KW</td><td>精准</td><td class="num">$35</td><td class="num">1.25</td><td class="num">$43.75</td><td>旺季前30—45天</td><td>连续2周期超目标且排名无改善</td></tr>
+<tr data-season="旺季爬坡词" data-pool="快速突破池"><td class="kw">black mary jane shoes for girls</td><td>LW</td><td>款式+颜色+人群</td><td class="num">6,500</td><td class="num">5,200</td><td class="num">9,000</td><td>8月</td><td class="num">+10%</td><td class="num">+20%</td><td class="num">125</td><td class="num">72%</td><td><span class="tag orange">旺季爬坡词</span></td><td>约20天</td><td class="num">36</td><td class="num">$0.88</td><td class="num">15%</td><td class="num">$1.35</td><td class="num">$211</td><td class="num">142%</td><td class="num">32</td><td>已验证</td><td><b>90</b><div class="bar"><i style="width:90%"></i></div></td><td>快速突破池</td><td class="action">SPWE-LW</td><td>精准</td><td class="num">$18</td><td class="num">1.20</td><td class="num">$21.60</td><td>旺季前21—30天</td><td>点击达到阈值无订单</td></tr>
+<tr data-season="旺季回落词" data-pool="盈利收割池"><td class="kw">flower girl shoes</td><td>take</td><td>婚礼场景</td><td class="num">11,000</td><td class="num">9,500</td><td class="num">17,000</td><td>5月</td><td class="num">-16%</td><td class="num">-8%</td><td class="num">116</td><td class="num">65%</td><td><span class="tag red">旺季回落词</span></td><td>已过峰值</td><td class="num">60</td><td class="num">$1.10</td><td class="num">10%</td><td class="num">$0.90</td><td class="num">$660</td><td class="num">38%</td><td class="num">24</td><td>衰退中</td><td><b>62</b><div class="bar"><i style="width:62%"></i></div></td><td>盈利收割池</td><td class="action">SPWE-take</td><td>精准</td><td class="num">$12</td><td class="num">0.75</td><td class="num">$9.00</td><td>立即但限预算</td><td>搜索量与订单同步下降</td></tr>
+<tr data-season="常青词" data-pool="战略大词池"><td class="kw">girls shoes</td><td>DW</td><td>宽泛大词</td><td class="num">95,000</td><td class="num">88,000</td><td class="num">108,000</td><td>8月</td><td class="num">+4%</td><td class="num">+2%</td><td class="num">108</td><td class="num">88%</td><td><span class="tag green">常青词</span></td><td>全年稳定</td><td class="num">420</td><td class="num">$2.10</td><td class="num">5%</td><td class="num">$0.45</td><td class="num">$17,640</td><td class="num">7%</td><td class="num">86</td><td>待测试</td><td><b>45</b><div class="bar"><i style="width:45%"></i></div></td><td>战略大词池</td><td class="action">SPWP-DW</td><td>词组</td><td class="num">$8</td><td class="num">1.00</td><td class="num">$8.00</td><td>仅低价观察</td><td>预算承载率不足，不作为主攻词</td></tr>
+</tbody></table></div>
+</section>
+<div class="foot">正式版还会与广告搭建明细表联动：关键词季节阶段变化后，自动调整预算系数、上线优先级、竞价、广告位加价和退出日期。</div>
+</main>
+<script>
+function filterRows(){const q=document.getElementById('q').value.toLowerCase();const s=document.getElementById('season').value;const p=document.getElementById('pool').value;document.querySelectorAll('#tbl tbody tr').forEach(r=>{const okQ=!q||r.innerText.toLowerCase().includes(q);const okS=!s||r.dataset.season===s;const okP=!p||r.dataset.pool===p;r.style.display=okQ&&okS&&okP?'':'none'})}
+function exportCSV(){const rows=[...document.querySelectorAll('#tbl tr')].filter((r,i)=>i===0||r.style.display!=='none');const csv=rows.map(r=>[...r.querySelectorAll('th,td')].map(c=>'"'+c.innerText.replaceAll('"','""').replaceAll('\n',' ')+'"').join(',')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='关键词季节性作战表.csv';a.click();URL.revokeObjectURL(a.href)}
+</script>
+</body></html>

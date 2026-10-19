@@ -16,7 +16,7 @@ import type { UserMessage } from '@deepseek-ai/dsh-session'
 import { assertNever, deepFreeze, snapshotJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
 import type { PromptSection, ToolProviderResult } from '@deepseek-ai/dsh-system-prompt'
 import type { PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
+import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
 // Type-only: makes `ctx.get('approval')` resolve to the ApprovalService
 // augmentation. The seam stays optional at runtime — see `serviceAsk`.
 import type {} from '@deepseek-ai/dsh-user-approval'
@@ -847,6 +847,8 @@ export class ToolRuntime extends Service {
    */
   private ptcTransport: ToolDefinition | undefined
   private readonly ptcContext: Context
+  /** Deployment protection retained through policy reload failures. */
+  private applicationProtection: SandboxPolicyService['applicationProtection']
 
   constructor(ctx: Context, config: Config = {}) {
     super(ctx, 'tools')
@@ -855,6 +857,11 @@ export class ToolRuntime extends Service {
     // optional-input type for direct (non-Loader) construction in tests.
     this.defaultMode = config.mode ?? 'native'
     this.maxParallelSubCalls = resolveMaxParallelSubCalls(config.maxParallelSubCalls)
+    // Retain protection across policy reload failures until this registry is disposed.
+    ctx.inject(['sandboxPolicy'], (scope) => {
+      if (scope.sandboxPolicy.applicationProtection !== undefined) this.applicationProtection = scope.sandboxPolicy.applicationProtection
+    })
+    this.guard(exec => this.applicationProtection?.denial(exec.name))
     ctx.systemPrompt.tools(context => this.wireSchemas(context.scope))
     if (this.defaultMode !== 'native') {
       ctx.systemPrompt.section(this.collapseSection())
@@ -1511,10 +1518,13 @@ export class ToolRuntime extends Service {
     }
     try {
       const carrier = scopeTarget(this, exec.agent)
-      const gate = await this.ctx.waterfall(
-        carrier, 'tools/pre-execute', exec,
-        () => Promise.resolve<PreToolDecision>({ kind: 'allow' }),
-      )
+      const protectionReason = this.applicationProtection?.denial(exec.name)
+      const gate: PreToolDecision = protectionReason !== undefined
+        ? { kind: 'deny', reason: protectionReason }
+        : await this.ctx.waterfall(
+          carrier, 'tools/pre-execute', exec,
+          () => Promise.resolve<PreToolDecision>({ kind: 'allow' }),
+        )
       const askResolution = gate.kind === 'ask'
         ? await this.serviceAsk(exec, gate)
         : { decision: gate, approvalCancelled: false }

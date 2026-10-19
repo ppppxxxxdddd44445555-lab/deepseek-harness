@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.4/local-windows-installer/guide.md
+/:
+  en: d1bfa466e20f7eb0
+  zh: 7bacd1bac721164e
+/local-windows-test-installers-without-update-services:
+  en: 9e622259d2356006
+  zh: d3b7fe2bc099772c
+/local-windows-test-installers-without-update-services/change:
+  en: 9bb607205d96d45a
+  zh: eff57fd4660ade34
+/local-windows-test-installers-without-update-services/migration:
+  en: 760502dd1975b4c6
+  zh: b2af3adff43e7282

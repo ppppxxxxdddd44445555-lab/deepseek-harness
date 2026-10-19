@@ -1,0 +1,15 @@
+- id: sandbox-policy
+  config:
+    mode: danger-full-access
+    workspaceRoot: !!js process.cwd()
+    applicationProtection:
+      writableRoots: !!js "[process.cwd() + '/business']"
+      protectedRoots: !!js "[process.cwd() + '/program']"
+- id: approval
+  config:
+    policy: never
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: false
+    personaPrefix: OLDA.AI business assistant.

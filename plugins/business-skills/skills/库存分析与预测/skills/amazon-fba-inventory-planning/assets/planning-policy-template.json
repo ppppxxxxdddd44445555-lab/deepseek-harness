@@ -1,0 +1,9 @@
+{
+  "confirmed": false,
+  "modules": ["basic"],
+  "parameters": {
+    "lead_time_days": null,
+    "std_lead": null,
+    "service_level": null
+  }
+}

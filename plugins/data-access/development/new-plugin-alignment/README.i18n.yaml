@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/data-access/development/new-plugin-alignment/README.md
+/:
+  en: 2d68db6ceb5474a8
+  zh: 2fef5bb87fd2487d
+/new-plugin-data-alignment:
+  en: 1074ac90ceb394ea
+  zh: 7de58c3771dd2d72
+/new-plugin-data-alignment/summary:
+  en: 01d991155cb589b1
+  zh: 3a724f4081de5ca8
+/new-plugin-data-alignment/required-work:
+  en: 795205829979f9b2
+  zh: 2bbac3364a9a5c07
+/new-plugin-data-alignment/product-identity-and-pairing:
+  en: 295e0fae1ffa0e46
+  zh: a7b769c99a33491a
+/new-plugin-data-alignment/fields-sources-and-states:
+  en: 755ee5d57dc625a4
+  zh: b1a290fef22b48f0
+/new-plugin-data-alignment/reads-edits-and-scope:
+  en: f6ec89eddb8eb64e
+  zh: b698c54a4281f152
+/new-plugin-data-alignment/existing-data-interfaces:
+  en: f435f6b2156e0792
+  zh: 34168d0988727a86
+/new-plugin-data-alignment/completion-criteria:
+  en: 6fcdf1f24a532974
+  zh: 9225e2d3b44bc148

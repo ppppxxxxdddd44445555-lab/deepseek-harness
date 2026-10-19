@@ -143,7 +143,7 @@ describe('Session working directories', () => {
     await f.ctx.workingDirectory.set(f.agent, child)
     await rm(child, { recursive: true })
     const assembly = await f.ctx.systemPrompt.assemble({ agent: f.agent, scope: f.agent })
-    expect(renderContextSnapshot(assembly)).toContain(`Current working directory: ${JSON.stringify(f.root)}.`)
+    expect(renderContextSnapshot(assembly)).toContain(`Current working directory: ${JSON.stringify(f.root.replaceAll('\\', '/'))}.`)
     expect(renderPrompt(assembly)).not.toContain(f.root)
     expect(renderContextSnapshot(await f.ctx.systemPrompt.assemble())).toBe('')
   })
@@ -188,7 +188,7 @@ describe('Session working directories', () => {
     })
     const assembled = await f.ctx.systemPrompt.assemble({ agent: f.agent, scope: f.agent })
     expect(assembled.contexts).toEqual([{
-      name: 'working-directory:current', text: `Current working directory: ${JSON.stringify(f.root)}.`, interpolate: false,
+      name: 'working-directory:current', text: `Current working directory: ${JSON.stringify(f.root.replaceAll('\\', '/'))}.`, interpolate: false,
     }])
     expect(renderPrompt(assembled)).not.toContain(f.root)
   })
@@ -203,7 +203,7 @@ describe('Session working directories', () => {
     }
     await f.ctx.workingDirectory.set(f.agent, directory)
     const assembly = await f.ctx.systemPrompt.assemble({ agent: f.agent, scope: f.agent })
-    expect(renderContextSnapshot(assembly)).toContain(`Current working directory: ${JSON.stringify(directory)}.`)
+    expect(renderContextSnapshot(assembly)).toContain(`Current working directory: ${JSON.stringify(directory.replaceAll('\\', '/'))}.`)
     expect(renderContextSnapshot(assembly)).not.toContain('wrong-directory')
   })
 
@@ -330,7 +330,7 @@ describe('Session working directories', () => {
       })
       try {
         expect(renderContextSnapshot(await f.ctx.systemPrompt.assemble({ agent: restored.agent, scope: restored.agent })))
-          .toContain(`Current working directory: ${JSON.stringify(child)}.`)
+          .toContain(`Current working directory: ${JSON.stringify(child.replaceAll('\\', '/'))}.`)
       } finally {
         await restored.dispose()
       }

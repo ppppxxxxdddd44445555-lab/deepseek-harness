@@ -164,7 +164,8 @@ export function buildAiContext({ data, scope = {}, view = 'campaigns', range, mo
   const rows = view === 'logs' ? mergeLogs(dated) : dated;
   const allowed = ['id', 'name', 'text', 'storeId', 'adType', 'campaignId', 'adGroupId', 'status', 'spend', 'sales',
     'impressions', 'clicks', 'orders', 'budget', 'bid', 'currency', 'field', 'before', 'after', 'occurredAt',
-    'actor', 'origin', 'method', 'linkStatus', 'source', 'asin', 'sku', 'available', 'dailyUnits', 'breakEvenAcos', 'sourceAds'];
+    'actor', 'origin', 'method', 'linkStatus', 'source', 'asin', 'sku', 'available', 'dailyUnits', 'breakEvenAcos', 'sourceAds',
+    'productId','brand','material','description','productDimensions','dimensionUnit','testData'];
   const selected = Array.isArray(selectedIds) ? rows.filter(row => selectedIds.includes(row.id)) : rows;
   const scopeLabels = [data.stores?.find(row => row.id === scope.storeId)?.name || '全部店铺', scope.adType,
     data.campaigns?.find(row => row.storeId === scope.storeId && row.id === scope.campaignId)?.name,

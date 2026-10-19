@@ -25,6 +25,8 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
+`sandboxPolicy` 配置应用保护后，该保护优先于所有单次权限模式。仅允许配置的业务或输出目录，拒绝受保护目标与多硬链接文件，不授权宿主临时目录。参见[应用保护](../../sandbox/sandbox-policy/README.zh.md#application-protection)。
+
 当模型的文件写入与编辑必须受会话沙箱模式约束、而读取保持不受约束时，挂载此后端以替代 `fs-local`。围栏按调用生效：工具层把调用会话的模式与工作区根目录解析为与 bash runner 收到的相同策略，因此文件系统与 shell 两个能力族绝不会约束到不同根目录。
 
 ### 最小组合

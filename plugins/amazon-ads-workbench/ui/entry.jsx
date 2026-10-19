@@ -70,7 +70,7 @@ export function App({ t, rpc: hostRpc, assistant, renderFactorySlot, panelInfo }
   useEffect(() => { setPage(0); setSelected(new Set()); }, [query, status, segment, origin, actor, rawLogs, logRange]);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 4500); return () => clearTimeout(timer); }, [toast]);
   const data = snapshot?.data, demo = snapshot?.mode === 'demo', live=snapshot?.mode==='live';
-  useEffect(()=>{if(live && data?.stores.length && !data.stores.some(s=>s.id===storeId) && storeId!=='all'){const first=data.stores[0].id;setStoreId(first);setScope({storeId:first});}},[live,data?.stores,storeId]);
+  useEffect(()=>{if(data?.stores.length && !data.stores.some(s=>s.id===storeId) && storeId!=='all'){const first=data.stores[0].id;setStoreId(first);setScope({storeId:first});}},[live,data?.stores,storeId]);
   const range = data?.range ? { start: days === '3' ? new Date(Date.parse(data.range.end)-2*86400000).toISOString().slice(0,10) : data.range.start, end: data.range.end } : null;
   const currency = storeId === 'all' ? 'USD' : data?.stores.find(store => store.id === storeId)?.currency || 'USD';
   const nodes = useMemo(() => data && (!live || data.stores.length) ? buildTree(data, { storeId }) : [], [data, storeId]);
@@ -190,7 +190,7 @@ export function App({ t, rpc: hostRpc, assistant, renderFactorySlot, panelInfo }
     const targeted = ['keywords', 'targets', 'searchTerms', 'negatives'].includes(view), searchTerms = view === 'searchTerms';
     const toggle = id => setSelected(old => { const next = new Set(old); next.has(id) ? next.delete(id) : next.add(id); return next; });
     return <><Metrics metrics={metrics} currency={currency} t={t}/>{live&&!data.range&&<div className="ads-info">{t("尚未导入效果报表，指标保持未知。请在“授权与同步”创建报表任务。")}</div>}
-      {['campaigns', 'adGroups', 'keywords', 'targets', 'placements'].includes(view) && <div className="ads-edit-guide"><span className="ads-edit-guide-icon">✎</span><div><strong>{t('表格内直接修改')}</strong><span>{live?t("输入修改值后点击保存，将生成真实执行计划。核对并确认后才提交Amazon。"):t('修改输入框后点击保存；Enter保存，Esc取消。仅影响示例数据，刷新页面后重置。')}</span>{isPlacement && <small>{t('广告位加价按活动设置；本原型可输入0–900的整数，不保证展示位置。')}</small>}{isGroup && <small>{t('修改默认竞价不会覆盖关键词或投放对象的独立出价。')}</small>}</div><Tag tone="blue">{live?t("真实账户 · SP"):t('演示模式')}</Tag></div>}
+      {['campaigns', 'adGroups', 'keywords', 'targets', 'placements'].includes(view) && <div className="ads-edit-guide"><span className="ads-edit-guide-icon">✎</span><div><strong>{t('表格内直接修改')}</strong><span>{live?t("输入修改值后点击保存，将生成真实执行计划。核对并确认后才提交Amazon。"):t(data.sharedMock?'共享模拟数据 · 仅供联调，重启恢复固定样例':'修改输入框后点击保存；Enter保存，Esc取消。仅影响示例数据，刷新页面后重置。')}</span>{isPlacement && <small>{t('广告位加价按活动设置；本原型可输入0–900的整数，不保证展示位置。')}</small>}{isGroup && <small>{t('修改默认竞价不会覆盖关键词或投放对象的独立出价。')}</small>}</div><Tag tone="blue">{live?t("真实账户 · SP"):t('演示模式')}</Tag></div>}
 
       {view === 'targets' && <div className="ads-tabs ads-target-type-tabs">{[['all',t("全部投放")],[t("ASIN定投"),t("ASIN定投")],[t("类目投放"),t("类目投放")],[t("自动投放"),t("自动投放")],[t("受众投放"),t("受众投放")]].map(([value,label]) => <button key={value} aria-pressed={segment === value} onClick={() => setSegment(value)}>{t(label)}</button>)}</div>}
       {searchTerms && <div className="ads-tabs">{[['all', t("全部搜索词")], ['waste', t("无转化高花费")], ['harvest', t("高效词待收割")]].map(([value, label]) => <button key={value} aria-pressed={segment === value} onClick={() => setSegment(value)}>{t(label)}</button>)}</div>}

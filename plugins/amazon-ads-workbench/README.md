@@ -77,3 +77,7 @@ The assistant receives the selected demo or live business context and in-memory 
 ## Known limitations
 
 Live integration covers SP settings, asynchronous reports, execution receipts, conflict checks, and schedules. SB/SD, full product catalogs, stock, total store sales, and hourly conversion data are unavailable. Missing metrics remain unknown. Authorization uses an existing Refresh Token, without an OAuth callback server. Real account permissions, responses, attribution and report availability still need authorized integration testing. Mock transport tests and isolated browser checks do not establish live activation or real Amazon access.
+
+## Shared mock data
+
+With `sharedMock: true, mode: demo`, Ads reads SP fixtures and current product metadata from the shared mock owner. Store IDs and product/listing associations match ERP and Listing; refreshing the snapshot reads later ERP edits. Simulated budget and creation operations update the same in-memory advertising owner without opening the original advertising database. Private demo and live modes retain their own stores. The shared fixtures contain no SB/SD data, competitor products, product ratings, or external API responses. Exports and AI context remain marked as fictional data.

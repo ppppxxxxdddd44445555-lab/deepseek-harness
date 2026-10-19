@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 OLDA disables desktop product analytics, its collector, feedback controls, and the Session Log upload setting in the default Web and Desktop composition. Disabled row ids remain compatible with existing preferences. Historical feedback records, local sessions, and manual exports are retained.
 
+Web and Desktop profiles disable account settings and the account controller. Models use configured provider API keys; local launch-token and session-cookie authentication remains enabled.
+
 ## Summary
 
 Run `dsh --profile web` for browser chat, model and settings management, and session history, with the same model access, tools, and safety defaults as other dsh surfaces. Startup prints a tokenized URL and normally opens the default browser; SSH sessions and `--no-open` require manual opening. You can change the port, allow extra authorities, bind one concrete local IP, and serve HTTPS from a certificate you supply; wildcard addresses are rejected. Remote access uses an advertised HTTP(S) URL behind a prefix-stripping proxy, listener TLS, or plain HTTP on a non-loopback bind. Use the headless profile for one-shot command-line tasks.

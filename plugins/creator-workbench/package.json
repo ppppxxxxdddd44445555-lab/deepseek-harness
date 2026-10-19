@@ -1,0 +1,101 @@
+{
+  "name": "@olda/dsh-creator-workbench",
+  "version": "1.2.1-olda.9.beta.1",
+  "private": true,
+  "type": "module",
+  "description": "店铺商品、AI选达人与多店铺达人合作；原生模型接入及平台接口预留",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src",
+    "assets",
+    "scripts/build.mjs",
+    "tests/*.test.mjs",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "INSTALL.md",
+    "测试报告.md",
+    "制作方案-确认版.md",
+    "本轮修改方案.md",
+    "方案自查补充.md",
+    "接口接入说明.md",
+    "THIRD_PARTY_NOTICES.md",
+    "全部修改总方案.md",
+    "verification/v3/*.png",
+    "tests/live-v3.mjs",
+    "tests/start-v3-host.mjs",
+    "tests/migrate-v3-copy.mjs",
+    "verification/v3/browser-report.json",
+    "verification/v3/restart-report.json",
+    "verification/v3/migration-copy-report.json",
+    "verification/v3/model-capabilities.json",
+    "verification/v3/model-probe.json",
+    "verification/v3/geometry.json",
+    "verification/v3/native-computed.json",
+    "verification/v3/reference-computed.json",
+    "verification/v3/unit-report.json",
+    "测试报告-1.1.1.md",
+    "verification/v3/pixel-comparison.json",
+    "verification/v3/build-match.json",
+    "原生对话与数据对齐.md",
+    "README.zh.md",
+    "reference.md"
+  ],
+  "icon": "./icon.svg",
+  "meta": {
+    "title": "达人合作",
+    "description": "共享模拟商品与达人目录，原生选达人及多店铺合作管理"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "slots",
+        "locale",
+        "connection",
+        "layout",
+        "uiWorkspace"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-storage-domain": "workspace:*",
+    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepseek-ai/dsh-tools": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-storage-domain": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-storage-domain": "workspace:*",
+    "@deepseek-ai/dsh-tools": "workspace:*",
+    "@deepseek-ai/schemastery": "workspace:~",
+    "jsdom": "29.1.1",
+    "esbuild": "0.27.2",
+    "postcss": "8.5.6",
+    "zod": "4.3.5"
+  }
+}

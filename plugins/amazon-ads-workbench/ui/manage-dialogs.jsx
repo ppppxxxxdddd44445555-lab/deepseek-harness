@@ -8,7 +8,7 @@ const validMoney = value => value !== '' && Number.isFinite(Number(value)) && Nu
 const draftKey = 'dsh-ads-html-sp-draft-v1';
 const titleFor = { campaign: '新建广告活动', group: '新建广告组', products: '添加推广商品', keywords: '添加关键词', targets: '添加商品投放', negatives: '添加否定投放', copy: '复制广告活动', bulk: '批量调整' };
 const errorFor = error => /^DUPLICATE/.test(error.message) ? '存在重复商品或投放，请检查后重试' : error.message === 'STALE_DRAFT' ? '数据已变化，请重新打开预览' : /^INVALID/.test(error.message) ? '请检查必填项、商品、投放类型和数值' : '保存失败，请重试';
-const productsFor = (data, storeId) => [...new Map([...(data.catalog||[]).filter(row=>row.owner==='advertiser'&&row.storeId===storeId).map(row=>({...row,id:'catalog:'+row.storeId+':'+row.sku,available:data.live?row.available:120})),...data.ads.filter(row=>row.storeId===storeId)].map(row=>[row.sku,row])).values()];
+const productsFor = (data, storeId) => [...new Map([...(data.catalog||[]).filter(row=>row.owner==='advertiser'&&row.storeId===storeId).map(row=>({...row,id:'catalog:'+row.storeId+':'+row.sku,available:data.live||data.sharedMock?row.available:120})),...data.ads.filter(row=>row.storeId===storeId)].map(row=>[row.sku,row])).values()];
 const campaignRows = data => data.campaigns.filter(row => row.adType === 'SP' && row.status !== 'archived');
 const numberInput = (label, value, onChange, t, props = {}) => <label className="ads-field"><span>{t(label)}</span><input type="number" min="0.01" max="1000000" step="0.01" value={value} aria-label={t(label)} onChange={event => onChange(event.target.value)} {...props}/></label>;
 function ProductPicker({ data, storeId, selected, onChange, t }) {

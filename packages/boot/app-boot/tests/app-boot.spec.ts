@@ -1208,6 +1208,13 @@ describe('boot', () => {
     expect(disposed).toBe(true)
   })
 
+  it('refuses startup when the application protection policy cannot activate', async () => {
+    const dir = tmp()
+    writeFileSync(join(dir, 'policy.mjs'), 'export function apply() { throw new Error("application protection unavailable") }\n')
+    writeFileSync(join(dir, 'cordis.yml'), '- id: sandbox-policy\n  name: ./policy.mjs\n')
+    await expect(boot(NAME, join(dir, 'cordis.yml'))).rejects.toThrow('application protection unavailable')
+  })
+
   it('falls back to the deepest cause message when its stack was erased', async () => {
     const dir = tmp()
     const deepest = new Error('stackless deep failure')

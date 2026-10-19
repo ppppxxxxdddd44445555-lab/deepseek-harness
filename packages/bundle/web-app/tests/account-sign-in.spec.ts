@@ -1,11 +1,11 @@
-/** The Web profile's account-sign-in rows: mounted on Desktop and the CLI profiles, absent on Web. */
+/** The Web profile's account-sign-in rows: absent on Web and Desktop, retained on CLI profiles. */
 import { fileURLToPath } from 'node:url'
 import { evaluate, isJsExpr, type EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
 import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
 import { loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
 import { expect, it } from 'vitest'
 
-/** Rows that together make up DeepSeek account sign-in; the Web profile mounts none of them. */
+/** Rows that together make up DeepSeek account sign-in; GUI profiles mount none of them. */
 const ACCOUNT_ROWS = ['deepseek-account', 'llm-deepseek-account', 'ui-settings-account', 'account-controller'] as const
 
 /** The base bundle declares the provider and route rows; this bundle declares the UI and Remote rows. */
@@ -34,6 +34,6 @@ function disabledFor(id: string, name: string): boolean {
   return Boolean(evaluate({ get: (lookup: string) => lookup === 'profileContext' ? { name } : undefined }, value.__jsExpr))
 }
 
-it.each(['web', 'desktop', 'headless'])('%s mounts the account sign-in rows only outside the Web profile', (name) => {
-  for (const id of ACCOUNT_ROWS) expect(disabledFor(id, name), id).toBe(name === 'web')
+it.each(['web', 'desktop', 'headless'])('%s mounts the account sign-in rows only outside GUI profiles', (name) => {
+  for (const id of ACCOUNT_ROWS) expect(disabledFor(id, name), id).toBe(name === 'web' || name === 'desktop')
 })

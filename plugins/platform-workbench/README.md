@@ -21,11 +21,13 @@ This optional bundle adds Amazon and TikTok Shop navigation to this DSH 0.2.1-al
 
 Build the checkout, run `node plugins/platform-workbench/build.mjs`, then install this directory through the Plugins page or the supported `dsh plugin --profile web add` command with this checkout's `.dsh-local` home. Restart after installation. Use the sidebar's New session button to start a conversation; the platform menu switches between Amazon and TikTok Shop. Running work is preserved.
 
-The platform choice is stored in this window's session storage. Unavailable browser storage leaves navigation usable in memory. Opening a known platform-specific page from history selects its platform. Navigation groups enabled pages by research, content, advertising and teamwork; unclassified pages remain visible under More. Configuration pages remain reachable through Settings → Connections & extensions. Homepage shortcuts appear only for enabled pages. Markets and stores remain inside their existing business pages.
+The platform choice is stored in this window's session storage. Unavailable browser storage leaves navigation usable in memory. Opening a known platform-specific page from history selects its platform. Navigation groups enabled pages by research, content, advertising and teamwork; unclassified pages remain visible under More. Configuration pages remain reachable through Settings → Connections & extensions. Markets and stores remain inside their existing business pages.
 
-Projects, cases, skills, connectors, plugins and advertising use matching line icons. Market analysis uses a trend chart, distinct from the ERP database. Skills and connectors share their glyphs across Settings, homepage shortcuts and the Add menu; icon colors follow the active theme and selection state.
+Projects, cases, skills, connectors, plugins and advertising use matching line icons. Market analysis uses a trend chart, distinct from the ERP database. Skills and connectors share their glyphs across Settings and the Add menu; icon colors follow the active theme and selection state.
 
 More opens a rounded 176px menu beside the sidebar, with 36px rows, matching icon spacing, and the sidebar's surface and hover colors. The menu remains inside the viewport and supports keyboard navigation and dismissal.
+
+Creator Collaboration appears directly in the teamwork sidebar group when its plugin is enabled for the selected platform.
 
 The switcher shows each platform's brand icon and seller or merchant mode. Its menu marks the selected platform with a tinted row and circular check. Local SVG artwork is adapted from [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/brands), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); paths retain their attribution in `src/brands/`. Brand colors remain fixed while icon ink, cards and selection colors follow the light or dark theme.
 

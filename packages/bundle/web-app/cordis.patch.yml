@@ -140,15 +140,14 @@
 
     # Configuration-surface reads and writes over Typert Remote. Each method
     # reports an actionable error when its settings-domain provider is absent.
-    # The Web profile ships no account sign-in, so neither the account settings
-    # UI nor its Remote controller mounts here; Desktop keeps both.
+    # GUI profiles do not mount account settings or the Remote sign-in controller.
     - id: ui-settings-account
       name: '@deepseek-ai/dsh-client-ui-settings-account'
-      disabled: !!js "ctx.get('profileContext')?.name === 'web'"
+      disabled: !!js "['web', 'desktop'].includes(ctx.get('profileContext')?.name)"
 
     - id: account-controller
       name: '@deepseek-ai/dsh-api-account-controller'
-      disabled: !!js "ctx.get('profileContext')?.name === 'web'"
+      disabled: !!js "['web', 'desktop'].includes(ctx.get('profileContext')?.name)"
 
     - id: settings-controller
       name: '@deepseek-ai/dsh-api-settings-controller'
