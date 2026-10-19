@@ -24,6 +24,8 @@ OLDA AI 品牌、暖色对话首页与统一业务页面样式属于应用默认
 <a id="install-and-launch"></a>
 ## 安装和启动
 
+当前 OLDA 实例按[当前 Web 配置](development/current-web/README.zh.md)启动：`pnpm run start:olda` 会在新的仓库本地配置中恢复十八个插件，包括平台导航；`pnpm run setup:olda` 用于更新已有配置。下方清单安装器选择的是另一份十九包清单，可能安装旧版本。
+
 安装依赖并构建源码后，在仓库根目录的 PowerShell 中执行：
 
 ```powershell

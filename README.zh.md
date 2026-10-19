@@ -44,6 +44,8 @@ pnpm dsh web
 
 `pnpm run build` 会准备仓库产物。`pnpm dsh web` 会直接使用这些已构建产物，不会重新构建。
 
+使用本仓库的 OLDA 插件时，将 `pnpm dsh web` 换成 `pnpm run start:olda`。首次启动会在仓库本地配置中安装并启用记录的插件，详见[当前 OLDA Web 配置](plugins/development/current-web/README.zh.md)。
+
 ## 社区与支持
 
 - 通过 [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions) 提交反馈或 bug 报告。

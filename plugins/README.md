@@ -24,6 +24,8 @@ OLDA AI branding, the warm conversation home and consistent business-page stylin
 <a id="install-and-launch"></a>
 ## Install and launch
 
+For the current OLDA instance, follow the [current Web configuration](development/current-web/README.md): `pnpm run start:olda` restores eighteen plugins into a fresh repository-local profile, including platform navigation. `pnpm run setup:olda` updates an existing profile. The catalog installer below selects the separate nineteen-package catalog and can install older versions.
+
 From the repository root in PowerShell, after installing dependencies and building the checkout:
 
 ```powershell

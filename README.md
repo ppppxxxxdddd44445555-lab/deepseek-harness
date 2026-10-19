@@ -40,6 +40,8 @@ pnpm dsh web
 
 `pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
 
+For this checkout's OLDA plugins, use `pnpm run start:olda` instead of `pnpm dsh web`. The first launch installs and enables the recorded plugins in the repository-local profile; see [current OLDA Web setup](plugins/development/current-web/README.md).
+
 ## Community and support
 
 - Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
