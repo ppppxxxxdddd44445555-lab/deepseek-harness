@@ -47,7 +47,7 @@ async function go(path,{preserveScroll=false,historyAction=''}={}){
  return render(false);
 }
 
-function pageHead(title,sub='',actions=''){return `<div class="page-head"><div><h1>${esc(title)}</h1><p>${sub}</p></div><div class="flex">${actions}</div></div>`;}
+function pageHead(title,sub='',actions=''){return `<div class="page-head ${/^(product|creator)-detail\//.test(route)?'detail-actions':''}"><div><h1>${esc(title)}</h1><p>${sub}</p></div><div class="flex">${actions}</div></div>`;}
 function section(title,body,tools='',id=''){return `<section ${id?`id="${id}"`:''} class="card detail-section"><div class="card-head"><h2>${title}</h2>${tools}</div><div class="card-body">${body}</div></section>`;}
 function nav(){return renderHeader(route,db,ui);}
 function navItem(label,path,glyph){return `<button class="nav-link ${route===path?'active':''}" data-action="nav" data-route="${path}">${icon(glyph)}${label}</button>`;}

@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+Module navigation and detail return/action controls remain visible while scrolling. Anchor positioning accounts for their measured heights; returning restores the source list state and scroll.
+
 Cooperation details display invitation terms and contacts, shipment, publication, authorization, messages, stage times and before/after edit history. Consolidated originals remain inspectable.
 
 Entering pending publication requires address, carrier and tracking number; marking published requires a valid HTTP(S) work link. Failed validation preserves input and stage, and chronological errors show the previous stage time.

@@ -1258,7 +1258,7 @@ function mountDetailNavigation(root, { onActive = () => {
   const view = root.ownerDocument.defaultView, controller = new view.AbortController(), options = { signal: controller.signal };
   let nav, items = [], frame = 0, current = "";
   const observer = new view.ResizeObserver(() => update());
-  const inset = () => nav.getBoundingClientRect().height + 12;
+  const inset = () => nav.getBoundingClientRect().height + (root.querySelector(".site-header")?.getBoundingClientRect().height || 0) + (root.querySelector(".detail-actions")?.getBoundingClientRect().height || 0) + 12;
   function select2(id) {
     for (const { link } of items) {
       const active = link.dataset.scroll === id;
@@ -1275,6 +1275,8 @@ function mountDetailNavigation(root, { onActive = () => {
     }
   }
   function update() {
+    root.style.setProperty("--cw-header-height", (root.querySelector(".site-header")?.getBoundingClientRect().height || 0) + "px");
+    root.style.setProperty("--cw-actions-height", (root.querySelector(".detail-actions")?.getBoundingClientRect().height || 0) + "px");
     if (!nav || !items.length) return;
     const offset = inset();
     nav.parentElement.style.setProperty("--detail-anchor-offset", offset + "px");
@@ -1302,11 +1304,11 @@ function mountDetailNavigation(root, { onActive = () => {
     refresh() {
       const next = root.querySelector(".detail-nav");
       if (next !== nav) {
-        observer.disconnect();
         nav = next;
         current = "";
-        if (nav) observer.observe(nav);
       }
+      observer.disconnect();
+      for (const el of [nav, root.querySelector(".site-header"), root.querySelector(".detail-actions")]) if (el) observer.observe(el);
       const sections = [...root.querySelectorAll(".detail-section[id]")];
       items = nav ? [...nav.querySelectorAll("[data-scroll]")].map((link) => ({ link, section: sections.find((section) => section.id === link.dataset.scroll) })).filter((item) => item.section) : [];
       update();
@@ -2576,7 +2578,7 @@ function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
     return render(false);
   }
   function pageHead(title, sub = "", actions = "") {
-    return `<div class="page-head"><div><h1>${esc(title)}</h1><p>${sub}</p></div><div class="flex">${actions}</div></div>`;
+    return `<div class="page-head ${/^(product|creator)-detail\//.test(route) ? "detail-actions" : ""}"><div><h1>${esc(title)}</h1><p>${sub}</p></div><div class="flex">${actions}</div></div>`;
   }
   function section(title, body, tools = "", id = "") {
     return `<section ${id ? `id="${id}"` : ""} class="card detail-section"><div class="card-head"><h2>${title}</h2>${tools}</div><div class="card-body">${body}</div></section>`;
@@ -4036,6 +4038,10 @@ var styles = `@scope (.olda-cw) to (.creator-native){:scope *{box-sizing:border-
 @container olda (max-width:650px){:scope .ct-grid{grid-template-columns:1fr}:scope .ct-directions{grid-template-columns:repeat(2,minmax(0,1fr))}:scope .ct-category-layout{grid-template-columns:1fr}:scope [data-ct-category-list]{height:240px}:scope [data-ct-selected]{height:150px}:scope .ct-footer-note{flex-basis:100%}}
 
 /* OLDA business-page typography, surfaces and controls inherit the active host theme. */
+:scope #app>.site-header.v3-header{position:sticky;top:0;z-index:60}
+:scope .main>.detail-actions{position:sticky;top:var(--cw-header-height,122px);z-index:40;background:var(--olda-bg);padding:12px 0;margin-bottom:16px;border-bottom:1px solid var(--olda-border);flex-wrap:wrap;gap:10px}
+:scope .main>.detail-nav{top:calc(var(--cw-header-height,122px) + var(--cw-actions-height,0px))}
+:scope .detail-actions h1{margin:0}:scope .detail-actions p:empty{display:none}
 :scope {
  --olda-accent:var(--dsw-alias-brand-primary,#b75b3b);
  --olda-accent-hover:var(--dsw-alias-button-primary-hover,#a44e32);
