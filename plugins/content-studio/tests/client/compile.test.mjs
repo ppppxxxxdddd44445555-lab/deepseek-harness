@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import vm from 'node:vm';
+import { compilePrototype } from '../../scripts/build-client.mjs';
+
+const prototype = await fs.readFile(new URL('../../src/client/prototype-source.html', import.meta.url), 'utf8');
+
+function environment() {
+  const scope = { timers: 0, dirty: false, submitted: null, addEventListener() {} };
+  const document = { addEventListener() {}, getElementById() { return { addEventListener() {} }; }, querySelector() { return null; }, querySelectorAll() { return []; } };
+  return { window: scope, document, bridge: {
+    initialState(seed) { return { ...structuredClone(seed), context: { region: '全部', platform: '全部', brand: '全部' }, assets: [], tasks: [], assetProducts: [], assetFolders: {}, productSchemaVersion: 2, videoProjects: [] }; },
+    markDirty() { scope.dirty = true; return true; },
+    effect(callback) { callback(); },
+    pickerProducts() { return []; },
+    pickerProductProxy() { return []; },
+    editorImageProxy(samples) { return samples; },
+    pickerProduct() { return { name: '', sku: '', spec: '', materials: [] }; },
+    submitImages(config) { scope.submitted = config; return 'host-task'; },
+  }, setTimeout() { scope.timers++; }, setInterval() { scope.timers++; }, clearTimeout() {}, clearInterval() {}, location: { hash: '' }, history: {}, innerWidth: 1200, innerHeight: 900, localStorage: { getItem() { throw new Error('DSH localStorage must not be read'); } } };
+}
+
+test('the compiled prototype keeps eleven routes in separate runtime scopes', () => {
+  const { javascript } = compilePrototype(prototype);
+  const ctx = vm.createContext({ structuredClone, console, crypto });
+  vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
+  const first = environment(), second = environment();
+  ctx.runPrototype(first); ctx.runPrototype(second);
+  assert.equal(first.window.Studio.routes.length, 11);
+  assert.equal(first.window.Studio.routes.filter(route => !route.parent).length, 5);
+  assert.notEqual(first.window.ViewActions, second.window.ViewActions);
+  first.window.Studio.state.assetProducts.push({ id: 'only-first' });
+  assert.deepEqual(second.window.Studio.state.assetProducts, []);
+  assert.equal(ctx.Studio, undefined);
+});
+
+test('the compiled image action submits through the host without scheduling fake completion', () => {
+  const { javascript } = compilePrototype(prototype);
+  const ctx = vm.createContext({ structuredClone, console, crypto });
+  vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
+  const env = environment(); ctx.runPrototype(env);
+  assert.equal(env.window.ViewActions['image-studio-generate'](), 'host-task');
+  assert.equal(env.window.submitted.resolution, '2K');
+  assert.equal(env.window.timers, 0);
+  assert.deepEqual(env.window.Studio.state.tasks, []);
+});
+
+test('styles inside an exported HTML string do not overwrite the native studio layout', () => {
+  const fixture = '<html><head><style>body{color:red}</style></head><body>' +
+    '<script>const exportHtml = `<style>main{display:grid}</style>`;</script>' + '<script>void 0;</script>'.repeat(4) + '</body></html>';
+  assert.equal(compilePrototype(fixture).css, '.oldaai-root{color:red}');
+});
+
+test('library view styles remain available to views that replace example data with real files', () => {
+  const fixture = '<style>body{color:red}</style><script>void 0;</script>' +
+    '<script>const style = `<style>.gallery{display:grid}</style>`;</script>' + '<script>void 0;</script>'.repeat(3);
+  assert.equal(compilePrototype(fixture).css, '.oldaai-root{color:red}\n.gallery{display:grid}');
+});
+
+test('a pending single-image revision does not insert a duplicate card ahead of existing batch images', () => {
+  const { javascript } = compilePrototype(prototype);
+  const ctx = vm.createContext({ structuredClone, console, crypto });
+  vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
+  const env = environment(); ctx.runPrototype(env);
+  env.window.Studio.state.assets = [
+    { id: 'revision', type: '图片', taskId: 'edit', parentAssetId: 'original', name: '新版本.jpg', image: '/revision' },
+    { id: 'original', type: '图片', taskId: 'batch', name: '原图.jpg', image: '/original' },
+    { id: 'neighbor', type: '图片', taskId: 'batch', name: '第二张.jpg', image: '/neighbor' },
+  ];
+  const markup = env.window.Views.images();
+  const ids = [...markup.matchAll(/data-action="is-image-open" data-id="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(ids, ['original', 'neighbor']);
+});

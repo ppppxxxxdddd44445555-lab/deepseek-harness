@@ -545,8 +545,8 @@ importers:
         specifier: workspace:*
         version: link:../../plugins/mail
       '@oldaai/dsh-content-studio':
-        specifier: file:../../plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz
-        version: file:plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh@apps+cli)
+        specifier: workspace:*
+        version: link:../../plugins/content-studio
       '@orld/dsh-agent-team':
         specifier: file:../../plugins/compatible/beta/orld-dsh-agent-team-1.0.0-olda.2+dsh.0.3.0-beta.1.tgz
         version: file:plugins/compatible/beta/orld-dsh-agent-team-1.0.0-olda.2+dsh.0.3.0-beta.1.tgz
@@ -15604,6 +15604,16 @@ importers:
         specifier: ^4.3.2
         version: 4.3.2
 
+  plugins/content-studio:
+    dependencies:
+      '@deepseek-ai/dsh':
+        specifier: link:../../apps/cli
+        version: link:../../apps/cli
+    devDependencies:
+      acorn:
+        specifier: 8.15.0
+        version: 8.15.0
+
   plugins/creator-workbench:
     dependencies:
       '@deepseek-ai/dsh-storage-domain':
@@ -18569,13 +18579,6 @@ packages:
     resolution: {integrity: sha512-da6KbdNCV5sr1/txD896V+6W0iamFWrvVl8cHkBSPT+YlvmT3DwXa4jxZnQc+gnuTEqSWbBeoSZYTayXH9wXcw==}
     engines: {node: '>= 20'}
 
-  '@oldaai/dsh-content-studio@file:plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz':
-    resolution: {integrity: sha512-GyqsxHPp5/z0xWrPozgePxfRzuybaTiYb6/1cxLi3X9l5ctFrqN9rq24v6LoEC6W+j11J5Yyd4Uk3qlMYG95WQ==, tarball: file:plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz}
-    version: 0.1.4-olda.28.native.1
-    engines: {dsh: 0.2.1-alpha.4 || 0.3.0-beta.1, node: '>=22.13.0'}
-    peerDependencies:
-      '@deepseek-ai/dsh': 0.2.1-alpha.4
-
   '@openai/codex@0.153.4':
     resolution: {integrity: sha512-wbHDmit7S/YvBGVX1DQmk13xtWblZ2cApeJ/pB7xDZ10Cna+DZc5ij7f0F4OxdsXN4FW1oLT48OpogUI1+8Y2w==}
     engines: {node: '>=16'}
@@ -20082,8 +20085,8 @@ packages:
     peerDependencies:
       acorn: ^6.0.0 || ^7.0.0 || ^8.0.0
 
-  acorn@8.17.0:
-    resolution: {integrity: sha512-xRQbDb9BnwDafYNn6Vwl839DYVjqXYb1XVGtWAZ1kcDc6iwAL4hg3B1dZlRiuENFeO2H53gFG3in621AdERVAg==}
+  acorn@8.15.0:
+    resolution: {integrity: sha512-NZyJarBfL7nWwIq+FDL6Zp/yHEhePMNnnJ0y3qfieCrmNvYct8uvtiV41UvlSe6apAfk0fY1FbWx+NwfmpvtTg==}
     engines: {node: '>=0.4.0'}
     hasBin: true
 
@@ -26314,10 +26317,6 @@ snapshots:
       '@octokit/request-error': 7.1.1
       '@octokit/webhooks-methods': 6.0.0
 
-  '@oldaai/dsh-content-studio@file:plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh@apps+cli)':
-    dependencies:
-      '@deepseek-ai/dsh': link:apps/cli
-
   '@openai/codex@0.153.4':
     optionalDependencies:
       '@openai/codex-darwin-arm64': '@openai/codex@0.153.4-darwin-arm64'
@@ -27646,15 +27645,11 @@ snapshots:
       mime-types: 3.0.2
       negotiator: 1.1.0
 
-  acorn-jsx@5.3.2(acorn@8.17.0):
-    dependencies:
-      acorn: 8.17.0
-
   acorn-jsx@5.3.2(acorn@8.18.0):
     dependencies:
       acorn: 8.18.0
 
-  acorn@8.17.0: {}
+  acorn@8.15.0: {}
 
   acorn@8.18.0: {}
 
@@ -29005,8 +29000,8 @@ snapshots:
 
   espree@10.4.0:
     dependencies:
-      acorn: 8.17.0
-      acorn-jsx: 5.3.2(acorn@8.17.0)
+      acorn: 8.18.0
+      acorn-jsx: 5.3.2(acorn@8.18.0)
       eslint-visitor-keys: 4.2.1
 
   espree@11.2.0:

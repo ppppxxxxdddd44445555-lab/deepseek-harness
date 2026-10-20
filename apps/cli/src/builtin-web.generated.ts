@@ -87,7 +87,7 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@oldaai/dsh-content-studio',
-    version: '0.1.4-olda.28.native.1+dsh.0.3.0-beta.1',
+    version: '0.1.4-olda.28.native.1',
   },
   {
     name: '@orld/dsh-agent-team',

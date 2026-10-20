@@ -119,7 +119,7 @@
     "@local/dsh-selection-agent": "workspace:*",
     "@local/dsh-skill-manager": "file:../../plugins/compatible/beta/local-dsh-skill-manager-1.0.0-olda.2+dsh.0.3.0-beta.1.tgz",
     "@nanmicoder/dsh-agent-teams": "file:../../plugins/compatible/beta/nanmicoder-dsh-agent-teams-0.1.23-olda.native.1+dsh.0.3.0-beta.1.tgz",
-    "@oldaai/dsh-content-studio": "file:../../plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz",
+    "@oldaai/dsh-content-studio": "workspace:*",
     "@orld/dsh-agent-team": "file:../../plugins/compatible/beta/orld-dsh-agent-team-1.0.0-olda.2+dsh.0.3.0-beta.1.tgz",
     "@orld/dsh-automation": "file:../../plugins/compatible/beta/orld-dsh-automation-1.0.0-olda.2+dsh.0.3.0-beta.1.tgz",
     "@orld/dsh-mcp-manager": "file:../../plugins/compatible/beta/orld-dsh-mcp-manager-1.1.1-olda.1+dsh.0.3.0-beta.1.tgz",

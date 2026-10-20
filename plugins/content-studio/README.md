@@ -13,7 +13,14 @@ The plugin provides local product, brand and media management, with image and vi
 
 ## Table of Contents
 
+- [Source maintenance](#source-maintenance)
 - [Reference](#reference)
+
+## Source maintenance
+
+`node scripts/build-client.mjs` builds the browser from the prototype HTML, controller, actions, mount and entry modules in `src/client`. Branding, model packages, native selectors and shared-product transformations reuse the maintained repository patches; styles come from the application theme. The build reads neither the old `client.js` nor a plugin archive, and generates the prototype module in memory. Host and storage implementations remain in `index.js` and `src`; persistence versions and table definitions are unchanged.
+
+Run `node --test tests/*.test.mjs tests/providers/*.test.mjs tests/client/*.test.mjs` from the package directory. Tests use isolated temporary data and simulated provider responses; the source rebuild test compares the retained archive and verifies that source edits change the output. Real accounts and paid generation require separate acceptance. Desktop development loads source through the builtin catalog; restart after Host or composition changes.
 
 ## Reference
 

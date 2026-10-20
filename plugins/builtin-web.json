@@ -94,10 +94,10 @@
     },
     {
       "name": "@oldaai/dsh-content-studio",
-      "kind": "archive",
-      "path": "plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz",
-      "sha256": "2597396bb3c0848c37600458429ca6aa7ab60fc1c438761060e24f1b906d081a",
-      "version": "0.1.4-olda.28.native.1+dsh.0.3.0-beta.1"
+      "kind": "workspace",
+      "path": "plugins/content-studio",
+      "version": "0.1.4-olda.28.native.1",
+      "build": "scripts/build-client.mjs"
     },
     {
       "name": "@orld/dsh-agent-team",

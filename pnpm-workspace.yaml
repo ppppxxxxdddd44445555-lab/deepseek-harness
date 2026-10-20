@@ -15,6 +15,7 @@ packages:
   - plugins/market-analysis
   - plugins/selection-agent
   - plugins/data-access
+  - plugins/content-studio
   - plugins/erp
   - plugins/mail
   # Private package owning repository-level benchmark dependencies.

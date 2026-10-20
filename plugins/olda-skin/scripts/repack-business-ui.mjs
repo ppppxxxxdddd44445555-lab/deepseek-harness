@@ -46,7 +46,14 @@ function replaceExpected(source, replacements, label) {
   return patched;
 }
 
-async function patchClient(source, specification) {
+/**
+ * Apply the declared business renderer transformations to freshly built source.
+ * @param source Browser renderer before branding and native control integration.
+ * @param specification Catalog entry with expected replacements and plugin identity.
+ * @param options Optional content stylesheet for callers that append banner styles separately.
+ * @returns Validated browser renderer retaining the current business integrations.
+ */
+export async function patchBusinessClient(source, specification, {contentStylesheet} = {}) {
   let patched = replaceExpected(source, specification.replacements, specification.name);
   if (specification.name === '@local/dsh-case-center') patched = await patchCaseGallery(patched);
   if (specification.name === '@orld/dsh-automation') patched = patchAutomationLayout(patched);
@@ -64,7 +71,7 @@ async function patchClient(source, specification) {
     ], 'Content studio new-content removal');
     const declarations = [...patched.matchAll(/^const prototypeCss = ("[^\r\n]+");\r?$/gm)];
     if (declarations.length !== 1) throw new Error('Content studio prototypeCss literal count differs');
-    const css = await readFile(new URL('../../../packages/client/ui-theme/src/styles/product/content-studio.css', import.meta.url), 'utf8');
+    const css = contentStylesheet ?? await readFile(new URL('../../../packages/client/ui-theme/src/styles/product/content-studio.css', import.meta.url), 'utf8');
     if (!css.includes(shadowMarker)) throw new Error('Content studio shadow style marker is missing');
     const scoped = css.split(shadowMarker).join(shadowScope);
     const [declaration, original] = declarations[0];
@@ -99,7 +106,7 @@ export async function repackAdapter(specification, { outputDirectory = plugins }
     throw new Error(specification.name + ': declared client export differs from the pinned archive');
   }
   const clientPath = 'package/' + specification.client;
-  const client = await patchClient(before.get(clientPath).toString('utf8'), specification);
+  const client = await patchBusinessClient(before.get(clientPath).toString('utf8'), specification);
   const changed = new Map([[clientPath, Buffer.from(client)]]);
   if (specification.contentStudio) for (const [path, bytes] of patchContentHost(before)) changed.set(path, bytes);
   if (specification.contentStudio) await patchPackageHost(before, changed);

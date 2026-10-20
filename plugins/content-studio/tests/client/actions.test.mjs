@@ -1,0 +1,223 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createActions, applyCanvasVersion } from '../../src/client/actions.mjs';
+import { createController } from '../../src/client/controller.mjs';
+
+const config = () => ({ productInfo: '真实产品', referenceImages: ['/api/oldaai/file?id=f1'], resolution: '2K', ratio: '1:1', aplusEnabled: false, mainEnabled: true, mainCount: 2, countWhite: 1, countScene: 0, countSelling: 0, countDetail: 0, countCover: 0 });
+function setup(models) {
+  const state = { assets: [{ id: 'asset1', fileId: 'f1', type: '图片', image: '/api/oldaai/file?id=f1' }], tasks: [], assetProducts: [], context: {}, imageStudio: config() };
+  let sent;
+  const controller = createController({ snapshot: { revision: 1, state, capabilities: { models }, settings: {} }, call: async (operation, payload) => { sent = { operation, payload }; return { revision: 2, state: controller.state, task: { id: 'real-task', status: '等待中' } }; } });
+  const scope = { Studio: { state: controller.state, toast() {}, render() {} } };
+  const actions = createActions({ controller, scope, root: {}, realDocument: {}, uploadFile: async () => { throw new Error('unexpected upload'); }, download() {} });
+  return { controller, actions, get sent() { return sent; } };
+}
+
+test('product image batches reject MiniMax portrait-only references rather than promising product preservation', async () => {
+  const env = setup([{ id: 'image-01', provider: 'minimax', kind: 'image', configured: true, capabilities: { productReference: false } }]);
+  await assert.rejects(() => env.actions.submitImages(config(), {}), /商品参考/);
+  assert.deepEqual(env.controller.state.tasks, []);
+});
+
+test('Seedream batches submit real asset IDs and all selected output kinds to the host', async () => {
+  const env = setup([{ id: 'seedream', provider: 'seedream', kind: 'image', configured: true, capabilities: { productReference: true, editing: true } }]);
+  await env.actions.submitImages(config(), {});
+  assert.equal(env.sent.operation, 'submit');
+  assert.equal(env.sent.payload.kind, 'image.batch');
+  assert.deepEqual(env.sent.payload.referenceAssetIds, ['asset1']);
+  assert.deepEqual(env.sent.payload.params.outputSpecs.map(item => item.label), ['白底图 1', '商品主图 1', '商品主图 2']);
+});
+
+test('image regeneration sends the selected original and edit prompt without changing its file in advance', async () => {
+  const env = setup([{ id: 'seedream', provider: 'seedream', kind: 'image', configured: true, capabilities: { productReference: true, editing: true } }]);
+  env.actions.root.querySelector = () => ({ value: '改成白底，保留商品' });
+  env.actions.scope.Studio.closeModal = () => {};
+  await env.actions.action('is-image-regen', { dataset: { id: 'asset1' } });
+  assert.equal(env.sent.payload.kind, 'image.edit');
+  assert.equal(env.sent.payload.params.assetId, 'asset1');
+  assert.equal(env.sent.payload.params.prompt, '改成白底，保留商品');
+  assert.equal(env.controller.state.assets[0].fileId, 'f1');
+});
+
+test('an image batch uses its image product instead of the previously selected video product', async () => {
+  const env = setup([{ id: 'seedream', provider: 'seedream', kind: 'image', configured: true, capabilities: { productReference: true } }]);
+  env.controller.state.assetProducts = [{ id: 'video-product', name: '视频商品' }, { id: 'image-product', name: '图片商品' }];
+  env.controller.state.video = { productId: 'video-product' };
+  env.controller.state.imageStudio.productId = 'image-product';
+  await env.actions.submitImages(env.controller.state.imageStudio, {});
+  assert.equal(env.sent.payload.productId, 'image-product');
+});
+
+test('an explicitly selected MiniMax image model cannot silently submit product references through Seedream', async () => {
+  const env = setup([
+    { id: 'seedream', provider: 'seedream', kind: 'image', configured: true, capabilities: { productReference: true } },
+    { id: 'image-01', provider: 'minimax', kind: 'image', configured: true, capabilities: { productReference: false } },
+  ]);
+  const requested = { ...config(), modelId: 'image-01' };
+  await assert.rejects(() => env.actions.submitImages(requested, {}), /所选模型.*商品参考/);
+  assert.deepEqual(env.controller.state.tasks, []);
+});
+
+test('opening a video project loads that project script instead of a different active script', async () => {
+  const env = setup([]);
+  env.controller.state.video = { projectId: 'second' };
+  env.controller.state.script = [{ text: '第二项目' }];
+  env.controller.state.videoProjects = [{ id: 'first', name: '第一项目', mode: 'amazon', status: '草稿', script: [{ text: '第一项目' }] }];
+  await env.actions.action('video-project-open', { dataset: { id: 'first' } });
+  assert.equal(env.controller.state.script[0].text, '第一项目');
+  assert.equal(env.controller.state.video.projectId, 'first');
+  env.controller.dispose();
+});
+
+test('selecting an authorized actor card clears a previously uploaded unregistered portrait', async () => {
+  const env = setup([]);
+  env.controller.state.video = { avatarAssetId: 'unregistered-photo', avatar: 5 };
+  await env.actions.action('video-avatar', { dataset: { index: '0' } });
+  assert.equal(env.controller.state.video.avatar, 0);
+  assert.equal(env.controller.state.video.avatarAssetId, undefined);
+  env.controller.dispose();
+});
+
+test('video submission sends a numeric aspect ratio while preserving the existing labeled control', async () => {
+  const env = setup([{ provider: 'minimax', id: 'text', kind: 'text', configured: true, capabilities: {} }]);
+  env.controller.state.video = { productInfo: '商品资料', mode: 'amazon' };
+  env.actions.root.querySelector = selector => selector.includes('视频比例') ? { value: '9:16 竖屏' } : null;
+  env.actions.root.querySelectorAll = () => [];
+  await env.actions.action('video-plan');
+  assert.equal(env.sent.payload.params.video.ratio, '9:16');
+  env.controller.dispose();
+});
+
+test('adopting a generated version updates the canonical file while preserving identity and selection', async () => {
+  const env = setup([]);
+  const original = env.controller.state.assets[0];
+  Object.assign(original, { productId: 'p1', folderId: 'folder1', source: original.image, url: original.image });
+  env.controller.state.assets.push({ id: 'edited', fileId: 'f2', image: '/api/oldaai/file?id=f2', url: '/api/oldaai/file?id=f2', type: '图片' });
+  env.controller.state.imageStudio.pendingVersion = { id: 'asset1', assetId: 'edited', image: '/api/oldaai/file?id=f2', fileId: 'f2' };
+  env.controller.state.imageStudio.selectedImages = ['asset1'];
+  env.actions.scope.Studio.closeModal = () => {};
+  await env.actions.action('is-image-adopt-version');
+  const adopted = env.controller.state.assets[0];
+  assert.equal(adopted.id, 'asset1');
+  assert.equal(adopted.fileId, 'f2');
+  assert.equal(adopted.source, '/api/oldaai/file?id=f2');
+  assert.equal(adopted.versions[0].fileId, 'f1');
+  assert.equal(adopted.productId, 'p1');
+  assert.equal(adopted.folderId, 'folder1');
+  assert.deepEqual(env.controller.state.imageStudio.selectedImages, ['asset1']);
+  assert.deepEqual(env.controller.state.imageStudio.referenceImages, ['/api/oldaai/file?id=f2']);
+  env.controller.dispose();
+});
+
+test('export current product files respects the selected folder and current name filter', async () => {
+  const env = setup([]);
+  env.controller.state.assetProductId = 'p1';
+  env.controller.state.assetFolderFilter = 'folder1';
+  env.controller.state.assetProductQuery = '符合';
+  env.controller.state.assets = [
+    { id: 'wanted', productId: 'p1', folderId: 'folder1', name: '符合图片.jpg', fileId: 'f1' },
+    { id: 'other-name', productId: 'p1', folderId: 'folder1', name: '无关图片.jpg', fileId: 'f2' },
+    { id: 'other-folder', productId: 'p1', folderId: 'folder2', name: '符合但另文件夹.jpg', fileId: 'f3' },
+  ];
+  await env.actions.action('product-assets-export');
+  assert.deepEqual(env.sent.payload.assetIds, ['wanted']);
+  env.controller.dispose();
+});
+
+test('selecting an editor thumbnail changes the saved asset identity as well as its displayed index', async () => {
+  const env = setup([]);
+  env.controller.state.editor = { image: 0 };
+  env.controller.state.editorAssetId = 'asset1';
+  env.controller.state.assets.push({ id: 'second', fileId: 'f2', image: '/api/oldaai/file?id=f2', type: '图片' });
+  await env.actions.action('edit-image', { dataset: { index: '1' } });
+  assert.equal(env.controller.state.editor.image, 1);
+  assert.equal(env.controller.state.editorAssetId, 'second');
+  env.controller.dispose();
+});
+
+test('restoring a historical file preserves the current file as another recoverable version', async () => {
+  const env = setup([]);
+  const asset = env.controller.state.assets[0];
+  Object.assign(asset, { fileId: 'f2', image: '/api/oldaai/file?id=f2', url: '/api/oldaai/file?id=f2', productId: 'p1', folderId: 'folder1', versions: [{ fileId: 'f1', image: '/api/oldaai/file?id=f1', url: '/api/oldaai/file?id=f1' }] });
+  env.controller.state.imageStudio.selectedImages = ['asset1'];
+  env.actions.scope.Studio.closeModal = () => {};
+  await env.actions.action('restore-asset-version', { dataset: { id: 'asset1', index: '0' } });
+  assert.equal(asset.fileId, 'f1');
+  assert.equal(asset.source, '/api/oldaai/file?id=f1');
+  assert.equal(asset.versions.at(-1).fileId, 'f2');
+  assert.equal(asset.productId, 'p1');
+  assert.equal(asset.folderId, 'folder1');
+  assert.deepEqual(env.controller.state.imageStudio.selectedImages, ['asset1']);
+  env.controller.dispose();
+});
+
+test('new video content starts an independent draft without changing the saved project', async () => {
+  const env = setup([]);
+  env.controller.state.video = { projectId: 'saved', productId: 'p1', stage: 'generated', resultAssetId: 'old-result' };
+  env.controller.state.script = [{ text: '旧项目脚本' }];
+  env.controller.state.videoProjects = [{ id: 'saved', status: '已完成', script: [{ text: '旧项目脚本' }], resultAssetId: 'old-result' }];
+  env.controller.state.projectImages = ['/old-product.jpg']; env.controller.state.projectAssets = ['old-reference'];
+  env.actions.scope.Studio.navigate = route => { env.actions.scope.Studio.route = route; };
+  await env.actions.action('new-video');
+  assert.equal(env.controller.state.video.projectId, undefined);
+  assert.equal(env.controller.state.video.stage, 'draft');
+  assert.deepEqual(env.controller.state.script, []);
+  assert.deepEqual(env.controller.state.projectImages, []);
+  assert.deepEqual(env.controller.state.projectAssets, []);
+  assert.equal(env.controller.state.videoProjects[0].resultAssetId, 'old-result');
+  assert.equal(env.controller.state.videoProjects[0].script[0].text, '旧项目脚本');
+  assert.equal(env.actions.scope.Studio.route, 'video');
+  env.controller.dispose();
+});
+
+test('a saved canvas PNG replaces its original file metadata and retains the uploaded file as a derived version', () => {
+  const original = { id: 'original', name: '水杯.jpg', type: '图片', fileId: 'jpeg', image: '/jpeg', url: '/jpeg', source: '/jpeg', mime: 'image/jpeg', size: 100, productId: 'p1', folderId: 'f1' };
+  const uploaded = { id: 'upload', name: '水杯-编辑.png', type: '图片', fileId: 'png', image: '/png', url: '/png', source: '/png', mime: 'image/png', size: 400, productId: 'p1', folderId: 'f1' };
+  const state = { assets: [structuredClone(uploaded), structuredClone(original)], editor: { image: 0 }, imageStudio: { selectedImages: ['original'] } };
+  applyCanvasVersion(state, original, uploaded, { title: 'CANVAS VERSION', subtitle: 'PNG', size: 24, color: '#b55431', position: { x: .2, y: .3 } });
+  const saved = state.assets.find(asset => asset.id === 'original');
+  assert.equal(saved.fileId, 'png');
+  assert.equal(saved.mime, 'image/png');
+  assert.equal(saved.size, 400);
+  assert.equal(saved.source, '/png');
+  assert.equal(saved.versions.at(-1).fileId, 'jpeg');
+  assert.equal(saved.editorBase.fileId, 'jpeg');
+  assert.equal(saved.editorOverlay.title, 'CANVAS VERSION');
+  assert.equal(saved.productId, 'p1');
+  assert.equal(saved.folderId, 'f1');
+  assert.equal(state.assets.find(asset => asset.id === 'upload').parentAssetId, 'original');
+  assert.deepEqual(state.imageStudio.selectedImages, ['original']);
+  assert.equal(state.assets.filter(asset => !asset.parentAssetId).length, 1);
+});
+
+test('saving a second text edit keeps the unbaked base file and records the first composed PNG as history', () => {
+  const previous = { id: 'original', type: '图片', name: '水杯.png', fileId: 'png1', image: '/png1', url: '/png1', source: '/png1', mime: 'image/png', editorBase: { fileId: 'jpeg', image: '/jpeg', url: '/jpeg' }, editorOverlay: { title: 'First' }, versions: [{ fileId: 'jpeg', image: '/jpeg' }] };
+  const uploaded = { id: 'second', fileId: 'png2', image: '/png2', url: '/png2', mime: 'image/png' };
+  const state = { assets: [structuredClone(uploaded), structuredClone(previous)], editor: { image: 0 } };
+  applyCanvasVersion(state, previous, uploaded, { title: 'Second' });
+  const saved = state.assets.find(asset => asset.id === 'original');
+  assert.equal(saved.fileId, 'png2');
+  assert.equal(saved.editorBase.fileId, 'jpeg');
+  assert.equal(saved.versions.at(-1).fileId, 'png1');
+  assert.equal(saved.versions.at(-1).editorOverlay.title, 'First');
+});
+
+test('the rendered task banner shows Chinese phases and falls back to its Chinese status', () => {
+  const env = setup([]);
+  const banner = { innerHTML: '' };
+  env.actions.root.getElementById = id => id === 'task-banner' ? banner : null;
+  env.actions.scope.H = { icon: () => '', btn: label => `<button>${label}</button>` };
+  try {
+    for (const [phase, label] of [
+      ['queued', '等待'], ['processing', '处理中'], ['submitting', '提交中'],
+      ['upstream', '供应商生成中'], ['downloading', '下载中'], ['composing', '合成中'],
+      ['preflight', '准备检查'], ['composition-failed', '合成失败'], ['restore-review', '待核对'],
+      ['future-provider-phase', '生成中'], [undefined, '生成中'],
+    ]) {
+      env.controller.state.tasks = [{ id: 'task', title: '商品图任务', status: '生成中', phase }];
+      env.actions.updateTaskBanner();
+      assert.match(banner.innerHTML, new RegExp(`<span class="muted">${label}</span>`), `phase ${phase}`);
+      if (phase) assert.ok(!banner.innerHTML.includes(phase), `raw phase ${phase} must stay private`);
+    }
+  } finally { env.controller.dispose(); }
+});
