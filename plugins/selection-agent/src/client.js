@@ -160,8 +160,7 @@ export function createClient(React, modules) {
           onPointerUp:event=>{if(drag.current===event.pointerId){drag.current=null;if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);}},onPointerCancel:()=>{drag.current=null;},
           onKeyDown:event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();setWidth(event.key==='Home'?minimum:event.key==='End'?maximum:clamp(visibleWidth+(event.key==='ArrowRight'?2:-2)));}}});
         return h('div',{className:'dsa-root dsa-workbench',style:{height:'100%'}},h('style',null,css),
-          h('header',{className:'dsa-app-header'},h('div',{className:'dsa-brand'},h('h1',null,t('选品工作台')),h('span',{className:'dsa-header-context'},t('商品调研与候选整理'))),
-            button('返回对话',()=>ctx.layout.selectPanel(null),{className:'dsa-button dsa-back'})),
+          h('header',{className:'dsa-app-header'},h('div',{className:'dsa-brand'},h('h1',null,t('选品工作台')),h('span',{className:'dsa-header-context'},t('商品调研与候选整理')))),
           h('nav',{className:'dsa-mobile-switch','aria-label':t('工作台视图')},...['chat','candidates'].map(key=>h('button',{key,type:'button',className:view===key?'active':'','aria-pressed':view===key,onClick:()=>{setView(key);setExpanded(false);}},t(key==='chat'?'调研对话':'候选产品')))),
           h('main',{ref:workspace,className:'dsa-workspace'+(expanded?' dsa-expanded':'')+' dsa-mobile-'+view,style:{'--dsa-agent-width':visibleWidth+'%'}},
             h('aside',{className:'dsa-agent-panel','data-region':'research',hidden:expanded},

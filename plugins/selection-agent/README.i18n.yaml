@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write plugins/selection-agent/README.md
 /selection-agent:
-  en: 54c095c0530755d0
+  en: 7686977de255fe39
   zh: d80b64a8750e13fb
 /selection-agent/conversations:
   en: ed1f9dc632e29540
-  zh: d577a5d9501ca75f
+  zh: 7c917f6545c0effe
 /selection-agent/build-and-install:
   en: f3ec34d6b6a5248b
   zh: 58d31ef267103e8d

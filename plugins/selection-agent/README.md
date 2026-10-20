@@ -6,6 +6,8 @@ OLDA AI selection workbench, package `@local/dsh-selection-agent`, version `1.1.
 
 The workbench inherits the application’s light or dark theme. Research starts in the left 44% of the page, with candidates on the right; pointer and keyboard resizing preserve at least 520px for research and 480px for candidates. Workbenches at most 1040px wide use Research chat and Candidate products tabs. Search, date, status and platform filters remain available alongside advanced filters and column settings. Candidate counts describe stored records; unavailable library transfer is identified in the footer.
 
+The page banner contains New chat. The candidate panel keeps its refresh and expansion controls without a repeated title or description.
+
 ## Conversations
 
 Research tools, Benchmark and Methods sit above the composer and share the market-analysis shortcut style: 30px buttons, 12px text, 14px icons and a transparent background. No resource row sits below it, so the native layout places the composer near the bottom of the research pane.
