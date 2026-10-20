@@ -187,6 +187,16 @@ window.__ModuleLoader__.load({
       return found ? JSON.parse(JSON.stringify(found.content)) : null;
     }
 
+    // A completed result is revealed once; refreshes retain the user's selected view.
+    function completedResultSelection(current, tasks) {
+      if (current.resultDirty) return null;
+      const previous = new Map((current.bootstrap?.tasks ?? []).map(task => [task.id, task]));
+      const completed = (tasks ?? []).filter(task => task.status === 'completed'
+        && (previous.get(task.id)?.status !== 'completed' || previous.get(task.id)?.completedSeq !== task.completedSeq));
+      const latest = completed.reduce((selected, task) => !selected || task.completedSeq > selected.completedSeq ? task : selected, null);
+      return latest ? { activeTaskId: latest.id, materialsTab: 'history', mobileTab: 'materials' } : null;
+    }
+
     function createResultDefinition() {
       return {
         kind: NODE, target: 'chat',
@@ -368,9 +378,9 @@ window.__ModuleLoader__.load({
       if (!stores.has(key)) {
         let state = { loading: false, error: '', bootstrap: null, scenario: '', site: 'US', language: 'en-US', fields: {},
           products: [], attachments: [], formErrors: {}, workbenchApplied: false, formOpen: false, inputMode: 'guide', materialsTab: 'library', query: '', library: [], libraryTotal: 0, offset: 0,
-          libraryLoading: false, libraryError: '', notice: '', prepared: null, mobileTab: 'conversation', activeTaskId: '' };
+          libraryLoading: false, libraryError: '', notice: '', prepared: null, mobileTab: 'conversation', activeTaskId: '', resultDirty: false };
         const listeners = new Set();
-        stores.set(key, { getSnapshot: () => state, lastSaved: undefined,
+        stores.set(key, { getSnapshot: () => state, lastSaved: undefined, editingResults: new Set(),
           subscribe: listener => { listeners.add(listener); return () => listeners.delete(listener); },
           update(patch, options = {}) { state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) }; for (const listener of listeners) listener(); if (!options.local) scheduleWorkbenchSave(key); },
           dispose() { listeners.clear(); clearTimeout(workbenchTimers.get(key)); workbenchTimers.delete(key); } });
@@ -421,7 +431,7 @@ window.__ModuleLoader__.load({
           if (controller.signal.aborted) return;
           store.update(current => {
             const refreshed = value.tasks?.find(task => task.id === (current.prepared?.task?.id ?? current.prepared?.task?.taskId));
-            const base = { bootstrap: value, loading: false,
+            const base = { ...completedResultSelection(current, value.tasks), bootstrap: value, loading: false,
               scenario: current.scenario || value.scenarios?.[0]?.id || '',
               site: current.bootstrap ? current.site : value.preferences?.site ?? 'US', language: current.bootstrap ? current.language : value.preferences?.language ?? 'en-US',
               prepared: refreshed && refreshed.status !== 'prepared' ? null : current.prepared };
@@ -750,9 +760,9 @@ window.__ModuleLoader__.load({
             ...(state.bootstrap?.tasks ?? []).map(task => h('article', { key: task.id, className: 'la-task-row' }, h('div', null, h('strong', null, task.scenarioName ?? (typeof task.scenario === 'object' ? task.scenario.name : task.scenario)), h('p', { className: 'la-muted' }, new Date(task.createdAt).toLocaleString())),
               h('span', { className: 'la-status' }, t(task.status in zh ? task.status : 'unknown')),
               h(Button, { onClick: () => store.update({ ...restoreTaskMaterials(task), notice: t('restored') }) }, t('restore')),
-              task.status === 'completed' ? h(Button, { onClick: () => store.update({ activeTaskId: task.id }) }, t('showDetails')) : null)),
+               task.status === 'completed' ? h(Button, { disabled: state.resultDirty && state.activeTaskId !== task.id, onClick: () => store.update({ activeTaskId: task.id }) }, t('showDetails')) : null)),
             !state.bootstrap?.tasks?.length ? h('p', { className: 'la-empty' }, t('emptyHistory')) : null,
-            state.activeTaskId ? h(ResultCard, { ...props, taskId: state.activeTaskId }) : null) : null),
+             state.activeTaskId ? h(ResultCard, { ...props, key: `result:${state.activeTaskId}`, taskId: state.activeTaskId }) : null) : null),
         state.products.length ? h('div', { className: 'la-selected' }, h('strong', null, `${t('selected')} (${state.products.length})`),
           state.products.length ? h('ul', null, ...state.products.map((product, index) => h('li', { key: `${product.id ?? index}-${index}` }, h('div', null, h('span', null, `${product.name}${product.role === 'reference' ? ` · ${t('roleReference')}` : ''}`), h('small', null, `${t('source')}: ${sharedSourceLabel(product.source || t('missingSource'), t)}`)),
             h('div', { className: 'la-row' },
@@ -772,6 +782,16 @@ window.__ModuleLoader__.load({
       const [dirty, setDirty] = React.useState(false), [busy, setBusy] = React.useState(false), [notice, setNotice] = React.useState('');
       const [download, setDownload] = React.useState(null);
       const dirtyRef = React.useRef(false), taskRef = React.useRef(taskId); taskRef.current = taskId;
+      const editOwner = React.useRef(Symbol('listing-result-editor'));
+      const markEditing = dirty => {
+        const store = dirty ? storeFor(props.sessionId) : stores.get(props.sessionId ?? 'no-session');
+        if (!store) return;
+        if (dirty) store.editingResults.add(editOwner.current);
+        else store.editingResults.delete(editOwner.current);
+        const resultDirty = store.editingResults.size > 0;
+        if (store.getSnapshot().resultDirty !== resultDirty) store.update({ resultDirty }, { local: true });
+      };
+      React.useEffect(() => () => markEditing(false), [props.sessionId, taskId]);
       const tabDefaultedRef = React.useRef(false);
       // 按场景确定默认页签：合规与导购看检查页，关键词专项看关键词页，其余看文案页。
       const defaultTabOf = scenario => ['compliance', 'guide', 'alexa'].includes(scenario) ? 'checks' : scenario === 'keywords' ? 'keywords' : 'content';
@@ -796,14 +816,14 @@ window.__ModuleLoader__.load({
       }, [original, draft]);
       React.useEffect(() => { dirtyRef.current = false; tabDefaultedRef.current = false; setDirty(false); setEdited(null); setRecord(null); setIndex(0); setTab('content'); }, [taskId]);
       React.useEffect(() => () => { if (download?.url) URL.revokeObjectURL(download.url); }, [download]);
-      const edit = (key, value) => { dirtyRef.current = true; setDirty(true); setEdited(current => ({ ...current, [key]: value })); };
+      const edit = (key, value) => { dirtyRef.current = true; markEditing(true); setDirty(true); setEdited(current => ({ ...current, [key]: value })); };
       const save = async () => {
         const origin = taskId; setBusy(true); setNotice('');
         try {
           const saved = await runtime.call('draft.save', { taskId, sessionId: props.sessionId, productId: original.productId, expectedVersion: draft?.version ?? 0, content: edited }, lifetime);
           if (taskRef.current !== origin) return;
           setRecord(current => ({ ...current, drafts: [...current.drafts.filter(item => item.productId !== saved.productId), saved] }));
-          dirtyRef.current = false; setDirty(false); setNotice(t('saved'));
+          dirtyRef.current = false; markEditing(false); setDirty(false); setNotice(t('saved'));
         } catch (reason) { if (taskRef.current === origin) setNotice(`${t('conflict')}: ${reason.message}`); }
         finally { if (taskRef.current === origin) setBusy(false); }
       };
@@ -835,12 +855,12 @@ window.__ModuleLoader__.load({
           tab === 'keywords' ? h(Field, { label: t('keywordTab'), multiline: true, rows: 7, value: edited.keywords.join('\n'), onChange: value => edit('keywords', value.split('\n').filter(Boolean)) }) : null,
           tab === 'checks' ? h(React.Fragment, null, ...['findings', 'evidence', 'missingFacts'].map(key => h('section', { key, className: 'la-checks' }, h('h4', null, t(key)), edited[key]?.length ? h('ul', null, ...edited[key].map((value, n) => h('li', { key: n }, value))) : h('p', { className: 'la-muted' }, '—')))) : null) : null,
         h('footer', { className: 'la-result-footer' }, h('div', { className: 'la-row' }, h(Button, { primary: true, disabled: busy || !dirty, onClick: save }, t(busy ? 'saving' : 'save')),
-          dirty ? h(Button, { disabled: busy, onClick: () => { dirtyRef.current = false; setDirty(false); setEdited(JSON.parse(JSON.stringify(draft?.content ?? original))); setNotice(t('latestRestored')); } }, t('discardEdits')) : null,
+           dirty ? h(Button, { disabled: busy, onClick: () => { dirtyRef.current = false; markEditing(false); setDirty(false); setEdited(JSON.parse(JSON.stringify(draft?.content ?? original))); setNotice(t('latestRestored')); } }, t('discardEdits')) : null,
           h(Button, { disabled: busy || dirty, onClick: () => exportFile('txt') }, t('exportTxt')), h(Button, { disabled: busy || dirty, onClick: () => exportFile('csv') }, t('exportCsv')),
           h(Button, { disabled: busy || dirty, onClick: () => { storeFor(props.sessionId).update({ ...restoreTaskMaterials(record.task, original.productId), notice: t('restored') }); runtime.ctx.layout.selectPanel(PANEL); } }, t('retryProduct'))),
           draft?.versions?.length > 1 ? h('label', { className: 'la-version-select' }, h('span', null, t('versions')), h('select', { value: '', disabled: busy || dirty, onChange: event => {
             const content = restoreDraftVersion(draft, Number(event.target.value));
-            if (content) { dirtyRef.current = true; setDirty(true); setEdited(content); setNotice(t('restoredVersion')); }
+             if (content) { dirtyRef.current = true; markEditing(true); setDirty(true); setEdited(content); setNotice(t('restoredVersion')); }
           } }, h('option', { value: '' }, `${t('version')} ${draft.version}`), ...draft.versions.filter(version => version.version !== draft.version).map(version => h('option', { key: version.version, value: version.version }, `${t('version')} ${version.version}`)))) : null,
           download ? h('a', { href: download.url, download: download.name, className: 'la-download' }, `${t('download')}: ${download.name}`) : null, h(Notice, null, notice)));
     }
@@ -871,6 +891,6 @@ window.__ModuleLoader__.load({
     return { inject: ['slots', 'layout', 'locale', 'connection', 'uiConversation', 'uiWorkspace'], apply,
       insertPreparedDraft, createRpcClient, createResultDefinition, productFromDetail, productFromQuery, confirmedResult, addImportedProducts,
       productsForTask, referencesForTask, ownProducts, validateFormState, fillExampleFields, workbenchOf, mergeAttachments,
-      asinListOf, restoreTaskMaterials, restoreDraftVersion };
+      asinListOf, restoreTaskMaterials, restoreDraftVersion, completedResultSelection };
   },
 });

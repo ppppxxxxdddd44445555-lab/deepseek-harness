@@ -17,6 +17,21 @@ function loadClient(react = {}, globals = {}) {
   return entry.factory(name => { assert.equal(name, 'react'); return react; });
 }
 
+test('completed tasks open once without replacing an edited result or reopening on refresh', () => {
+  const client = loadClient();
+  const old = { id: 'old', status: 'completed', completedSeq: 8 };
+  const recent = { id: 'new', status: 'completed', completedSeq: 18 };
+  const current = { bootstrap: { tasks: [old, { ...recent, status: 'running' }] }, activeTaskId: 'old' };
+  const selection = client.completedResultSelection(current, [old, recent]);
+  assert.equal(selection.activeTaskId, 'new');
+  assert.equal(selection.materialsTab, 'history');
+  assert.equal(selection.mobileTab, 'materials');
+  assert.equal(client.completedResultSelection({ ...current, resultDirty: true }, [old, recent]), null);
+  assert.equal(client.completedResultSelection({ bootstrap: { tasks: [old, recent] } }, [old, recent]), null);
+  assert.equal(client.completedResultSelection(current, [old, { ...recent, status: 'failed' }]), null);
+  assert.equal(client.completedResultSelection({ bootstrap: null }, [old, recent]).activeTaskId, 'new');
+});
+
 test('shared product material selection keeps its exact reference and does not turn missing facts into copy',()=>{
   const client=loadClient();
   assert.equal(typeof client.productFromQuery,'function');
