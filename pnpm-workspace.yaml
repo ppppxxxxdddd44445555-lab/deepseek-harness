@@ -10,6 +10,12 @@ packages:
   - plugins/platform-workbench
   - plugins/creator-workbench
   - plugins/business-skills
+  - plugins/amazon-ads-workbench
+  - plugins/listing-agent
+  - plugins/market-analysis
+  - plugins/selection-agent
+  - plugins/data-access
+  - plugins/mail
   # Private package owning repository-level benchmark dependencies.
   - benchmarks
   - website

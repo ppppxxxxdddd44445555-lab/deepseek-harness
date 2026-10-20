@@ -3,10 +3,10 @@
   "packages": [
     {
       "name": "@local/dsh-amazon-ads-workbench",
-      "kind": "archive",
-      "path": "plugins/local-dsh-amazon-ads-workbench-0.2.0-olda.5+dsh.0.3.0-beta.1.tgz",
-      "sha256": "d8ff1d8a371d54ad5e4965e7053e1a25be149fa07f075d679be6ac948a2c5ba9",
-      "version": "0.2.0-olda.5+dsh.0.3.0-beta.1"
+      "kind": "workspace",
+      "path": "plugins/amazon-ads-workbench",
+      "version": "0.2.0-olda.5",
+      "build": "scripts/build.mjs"
     },
     {
       "name": "@local/dsh-case-center",
@@ -38,17 +38,17 @@
     },
     {
       "name": "@local/dsh-listing-agent",
-      "kind": "archive",
-      "path": "plugins/compatible/beta/local-dsh-listing-agent-0.2.9+dsh.0.3.0-beta.1.tgz",
-      "sha256": "d9ea859530d43c4f29a975a7c335c26f5adf2dcfea689eeecc681148390e2370",
-      "version": "0.2.9+dsh.0.3.0-beta.1"
+      "kind": "workspace",
+      "path": "plugins/listing-agent",
+      "version": "0.2.9",
+      "build": "scripts/build.mjs"
     },
     {
       "name": "@local/dsh-market-analysis",
-      "kind": "archive",
-      "path": "plugins/compatible/beta/local-dsh-market-analysis-0.4.12+dsh.0.3.0-beta.1.tgz",
-      "sha256": "05ab45afed2b2f3af7ee9c2a247dd39d5597b7cb77fa4ae36e404b1d79c192ea",
-      "version": "0.4.12+dsh.0.3.0-beta.1"
+      "kind": "workspace",
+      "path": "plugins/market-analysis",
+      "version": "0.4.12",
+      "build": "scripts/build.mjs"
     },
     {
       "name": "@local/dsh-platform-workbench",
@@ -73,10 +73,10 @@
     },
     {
       "name": "@local/dsh-selection-agent",
-      "kind": "archive",
-      "path": "plugins/compatible/beta/local-dsh-selection-agent-1.1.8+dsh.0.3.0-beta.1.tgz",
-      "sha256": "f7f35a16bc601c2c8eeee64d66eba14643eba13e965cd491e4948a82296c9a35",
-      "version": "1.1.8+dsh.0.3.0-beta.1"
+      "kind": "workspace",
+      "path": "plugins/selection-agent",
+      "version": "1.1.8",
+      "build": "build.mjs"
     },
     {
       "name": "@local/dsh-skill-manager",
@@ -151,10 +151,10 @@
     },
     {
       "name": "@olda/dsh-mail",
-      "kind": "archive",
-      "path": "plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz",
-      "version": "0.2.3-olda.6+dsh.0.3.0-beta.1",
-      "sha256": "286acbacdb9634b763ef12fa2404bb330f28aede0c8964e26e373dd20247be95"
+      "kind": "workspace",
+      "path": "plugins/mail",
+      "version": "0.2.3-olda.6",
+      "build": "scripts/build.mjs"
     }
   ],
   "bundles": [

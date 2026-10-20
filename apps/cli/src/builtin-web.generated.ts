@@ -35,7 +35,7 @@ export const BUILTIN_WEB_BUNDLES = [
 export const BUILTIN_WEB_PACKAGES = [
   {
     name: '@local/dsh-amazon-ads-workbench',
-    version: '0.2.0-olda.5+dsh.0.3.0-beta.1',
+    version: '0.2.0-olda.5',
   },
   {
     name: '@local/dsh-case-center',
@@ -55,11 +55,11 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@local/dsh-listing-agent',
-    version: '0.2.9+dsh.0.3.0-beta.1',
+    version: '0.2.9',
   },
   {
     name: '@local/dsh-market-analysis',
-    version: '0.4.12+dsh.0.3.0-beta.1',
+    version: '0.4.12',
   },
   {
     name: '@local/dsh-platform-workbench',
@@ -75,7 +75,7 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@local/dsh-selection-agent',
-    version: '1.1.8+dsh.0.3.0-beta.1',
+    version: '1.1.8',
   },
   {
     name: '@local/dsh-skill-manager',
@@ -115,7 +115,7 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@olda/dsh-mail',
-    version: '0.2.3-olda.6+dsh.0.3.0-beta.1',
+    version: '0.2.3-olda.6',
   },
 ] as const
 

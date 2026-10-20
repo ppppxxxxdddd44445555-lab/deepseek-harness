@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/mail/README.md
+/:
+  en: 4dd2f74b33a48b78
+  zh: aac70e8739ae425c
+/olda-mail:
+  en: f5b71f3e65dbdb89
+  zh: e158051a70202be4
+/olda-mail/summary:
+  en: 02e0c7a6af6db382
+  zh: 6483a9cd51e01d65
+/olda-mail/use:
+  en: 58ae5c3977550e21
+  zh: c15f35cbddd8657b
+/olda-mail/maintenance:
+  en: f2b5e9ffdc996125
+  zh: 3ee0388cd96a3ac2
+/olda-mail/verification:
+  en: 419ea3e7aedf908a
+  zh: af9e9ae8f228fea6
+/olda-mail/ai-mail-access:
+  en: 41e99c2d1646b2e7
+  zh: db88b7e97174a7f9

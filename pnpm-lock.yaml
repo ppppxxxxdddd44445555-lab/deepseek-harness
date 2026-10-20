@@ -497,8 +497,8 @@ importers:
         specifier: link:../../vendor/schemastery
         version: link:../../vendor/schemastery
       '@local/dsh-amazon-ads-workbench':
-        specifier: file:../../plugins/local-dsh-amazon-ads-workbench-0.2.0-olda.5+dsh.0.3.0-beta.1.tgz
-        version: file:plugins/local-dsh-amazon-ads-workbench-0.2.0-olda.5+dsh.0.3.0-beta.1.tgz
+        specifier: workspace:*
+        version: link:../../plugins/amazon-ads-workbench
       '@local/dsh-case-center':
         specifier: file:../../plugins/compatible/beta/local-dsh-case-center-0.1.1-olda.3+dsh.0.3.0-beta.1.tgz
         version: file:plugins/compatible/beta/local-dsh-case-center-0.1.1-olda.3+dsh.0.3.0-beta.1.tgz
@@ -512,11 +512,11 @@ importers:
         specifier: file:../../plugins/compatible/beta/local-dsh-global-instructions-0.2.0-olda.1+dsh.0.3.0-beta.1.tgz
         version: file:plugins/compatible/beta/local-dsh-global-instructions-0.2.0-olda.1+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-home-paths@packages+util+home-paths)(@deepseek-ai/dsh-llm@packages+llm+llm)(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/dsh@apps+cli)(@deepseek-ai/schemastery@vendor+schemastery)
       '@local/dsh-listing-agent':
-        specifier: file:../../plugins/compatible/beta/local-dsh-listing-agent-0.2.9+dsh.0.3.0-beta.1.tgz
-        version: file:plugins/compatible/beta/local-dsh-listing-agent-0.2.9+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-storage-domain@packages+storage+storage-domain)(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)
+        specifier: workspace:*
+        version: link:../../plugins/listing-agent
       '@local/dsh-market-analysis':
-        specifier: file:../../plugins/compatible/beta/local-dsh-market-analysis-0.4.12+dsh.0.3.0-beta.1.tgz
-        version: file:plugins/compatible/beta/local-dsh-market-analysis-0.4.12+dsh.0.3.0-beta.1.tgz
+        specifier: workspace:*
+        version: link:../../plugins/market-analysis
       '@local/dsh-olda-business-skills':
         specifier: workspace:*
         version: link:../../plugins/business-skills
@@ -530,8 +530,8 @@ importers:
         specifier: file:../../plugins/compatible/beta/local-dsh-prompt-optimizer-1.0.0-olda.1.native.1+dsh.0.3.0-beta.1.tgz
         version: file:plugins/compatible/beta/local-dsh-prompt-optimizer-1.0.0-olda.1.native.1+dsh.0.3.0-beta.1.tgz(@deepseek-ai/cordis@vendor+cordis)(@deepseek-ai/dsh-llm@packages+llm+llm)(@deepseek-ai/dsh-session@packages+core+session)(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)
       '@local/dsh-selection-agent':
-        specifier: file:../../plugins/compatible/beta/local-dsh-selection-agent-1.1.8+dsh.0.3.0-beta.1.tgz
-        version: file:plugins/compatible/beta/local-dsh-selection-agent-1.1.8+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-storage-domain@packages+storage+storage-domain)(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)(zod@4.4.3)
+        specifier: workspace:*
+        version: link:../../plugins/selection-agent
       '@local/dsh-skill-manager':
         specifier: file:../../plugins/compatible/beta/local-dsh-skill-manager-1.0.0-olda.2+dsh.0.3.0-beta.1.tgz
         version: file:plugins/compatible/beta/local-dsh-skill-manager-1.0.0-olda.2+dsh.0.3.0-beta.1.tgz(@deepseek-ai/cordis@vendor+cordis)(@deepseek-ai/dsh-skill@packages+skill+skill)(@deepseek-ai/schemastery@vendor+schemastery)
@@ -542,8 +542,8 @@ importers:
         specifier: workspace:*
         version: link:../../plugins/creator-workbench
       '@olda/dsh-mail':
-        specifier: file:../../plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz
-        version: file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/dsh@apps+cli)(@deepseek-ai/schemastery@vendor+schemastery)
+        specifier: workspace:*
+        version: link:../../plugins/mail
       '@oldaai/dsh-content-studio':
         specifier: file:../../plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz
         version: file:plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh@apps+cli)
@@ -15570,6 +15570,34 @@ importers:
         specifier: workspace:*
         version: link:../../typert/protocol
 
+  plugins/amazon-ads-workbench:
+    dependencies:
+      '@deepseek-ai/dsh-storage-domain':
+        specifier: link:../../packages/storage/storage-domain
+        version: link:../../packages/storage/storage-domain
+      '@deepseek-ai/schemastery':
+        specifier: link:../../vendor/schemastery
+        version: link:../../vendor/schemastery
+      fflate:
+        specifier: 0.8.2
+        version: 0.8.2
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
+    devDependencies:
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../packages/core/tools
+      esbuild:
+        specifier: ^0.25.0
+        version: 0.25.12
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+
   plugins/business-skills:
     devDependencies:
       js-yaml:
@@ -15601,11 +15629,99 @@ importers:
         specifier: 4.3.5
         version: 4.3.5
 
+  plugins/data-access:
+    dependencies:
+      '@deepseek-ai/cordis':
+        specifier: link:../../vendor/cordis
+        version: link:../../vendor/cordis
+      '@deepseek-ai/dsh-brand':
+        specifier: workspace:*
+        version: link:../../packages/util/brand
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../packages/core/tools
+      '@deepseek-ai/dsh-util-values':
+        specifier: workspace:*
+        version: link:../../packages/util/values
+      '@deepseek-ai/dsh-workspace':
+        specifier: workspace:*
+        version: link:../../packages/workspace/workspace
+      '@deepseek-ai/schemastery':
+        specifier: link:../../vendor/schemastery
+        version: link:../../vendor/schemastery
+      zod:
+        specifier: 4.4.3
+        version: 4.4.3
+
+  plugins/listing-agent:
+    dependencies:
+      '@deepseek-ai/dsh-storage-domain':
+        specifier: link:../../packages/storage/storage-domain
+        version: link:../../packages/storage/storage-domain
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../packages/core/tools
+      '@deepseek-ai/schemastery':
+        specifier: link:../../vendor/schemastery
+        version: link:../../vendor/schemastery
+      '@local/dsh-data-access':
+        specifier: workspace:*
+        version: link:../data-access
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
+
+  plugins/mail:
+    dependencies:
+      '@deepseek-ai/dsh':
+        specifier: link:../../apps/cli
+        version: link:../../apps/cli
+      '@deepseek-ai/dsh-storage-domain':
+        specifier: link:../../packages/storage/storage-domain
+        version: link:../../packages/storage/storage-domain
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../packages/core/tools
+      '@deepseek-ai/schemastery':
+        specifier: link:../../vendor/schemastery
+        version: link:../../vendor/schemastery
+
+  plugins/market-analysis:
+    dependencies:
+      '@local/dsh-data-access':
+        specifier: workspace:*
+        version: link:../data-access
+    devDependencies:
+      esbuild:
+        specifier: 0.25.12
+        version: 0.25.12
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+
   plugins/platform-workbench:
     dependencies:
       '@deepseek-ai/schemastery':
         specifier: link:../../vendor/schemastery
         version: link:../../vendor/schemastery
+
+  plugins/selection-agent:
+    dependencies:
+      '@deepseek-ai/dsh-storage-domain':
+        specifier: link:../../packages/storage/storage-domain
+        version: link:../../packages/storage/storage-domain
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../packages/core/tools
+      '@deepseek-ai/schemastery':
+        specifier: link:../../vendor/schemastery
+        version: link:../../vendor/schemastery
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
 
   python/sdk-runtime:
     dependencies:
@@ -18087,11 +18203,6 @@ packages:
       typescript:
         optional: true
 
-  '@local/dsh-amazon-ads-workbench@file:plugins/local-dsh-amazon-ads-workbench-0.2.0-olda.5+dsh.0.3.0-beta.1.tgz':
-    resolution: {integrity: sha512-LIqkSG6bF5QHQRHXNdvd2t5jWIBQQuTh7HNxfNuPYYh9mZObR4QrE7ZWcF875kuJ8MAFTioxvlhXdILq8SYtrg==, tarball: file:plugins/local-dsh-amazon-ads-workbench-0.2.0-olda.5+dsh.0.3.0-beta.1.tgz}
-    version: 0.2.0-olda.5
-    engines: {dsh: 0.2.1-alpha.4 || 0.3.0-beta.1, node: '>=22'}
-
   '@local/dsh-case-center@file:plugins/compatible/beta/local-dsh-case-center-0.1.1-olda.3+dsh.0.3.0-beta.1.tgz':
     resolution: {integrity: sha512-JLxRQrGinpdIwQJxK2/HzFNQLi4dVrjc6xaX7qKZDiIyD4k4Og1PCLtyUF6QUd2jzNQazl/ZusqOuum6IR8U9Q==, tarball: file:plugins/compatible/beta/local-dsh-case-center-0.1.1-olda.3+dsh.0.3.0-beta.1.tgz}
     version: 0.1.1-olda.3
@@ -18128,29 +18239,6 @@ packages:
       '@deepseek-ai/schemastery':
         optional: true
 
-  '@local/dsh-listing-agent@file:plugins/compatible/beta/local-dsh-listing-agent-0.2.9+dsh.0.3.0-beta.1.tgz':
-    resolution: {integrity: sha512-1BTmtl4wIG0J4378n0ZU9rkipQuEr8QMEUu1JYS40t4ttNSOuA2y6IQu00dRisJUdLvtOAWGtJfOY2aF9y9DtA==, tarball: file:plugins/compatible/beta/local-dsh-listing-agent-0.2.9+dsh.0.3.0-beta.1.tgz}
-    version: 0.2.9
-    engines: {dsh: 0.2.1-alpha.4 || 0.3.0-beta.1, node: '>=22'}
-    peerDependencies:
-      '@deepseek-ai/dsh-storage-domain': 0.2.1-alpha.4
-      '@deepseek-ai/dsh-tools': 0.2.1-alpha.4
-      '@deepseek-ai/schemastery': 3.18.5-alpha.2
-      '@local/dsh-data-access': ^0.1.0
-    peerDependenciesMeta:
-      '@local/dsh-data-access':
-        optional: true
-
-  '@local/dsh-market-analysis@file:plugins/compatible/beta/local-dsh-market-analysis-0.4.12+dsh.0.3.0-beta.1.tgz':
-    resolution: {integrity: sha512-HrJj+jTzPRtGvDvJ430h7VHE1JSJOnT4281ArzdbhkuyK3IbACMlTz9UX9nVfHwKoBsOmy+iUY8Mc32FS7fIJw==, tarball: file:plugins/compatible/beta/local-dsh-market-analysis-0.4.12+dsh.0.3.0-beta.1.tgz}
-    version: 0.4.12
-    engines: {dsh: '>=0.2.0-rc.2 <0.3.0 || 0.3.0-beta.1'}
-    peerDependencies:
-      '@local/dsh-data-access': ^0.1.0
-    peerDependenciesMeta:
-      '@local/dsh-data-access':
-        optional: true
-
   '@local/dsh-project-center@file:plugins/compatible/beta/local-dsh-project-center-0.1.3-olda.2+dsh.0.3.0-beta.1.tgz':
     resolution: {integrity: sha512-FXVWU2HXaWQC57jdK9NxKTea1j9EX/NXEoXkyRhyJeWa7qkWiEGJxlAc7sLRRzL3z+ENTUYr5bqGvqJHJY7Zug==, tarball: file:plugins/compatible/beta/local-dsh-project-center-0.1.3-olda.2+dsh.0.3.0-beta.1.tgz}
     version: 0.1.3-olda.2
@@ -18177,16 +18265,6 @@ packages:
         optional: true
       '@deepseek-ai/schemastery':
         optional: true
-
-  '@local/dsh-selection-agent@file:plugins/compatible/beta/local-dsh-selection-agent-1.1.8+dsh.0.3.0-beta.1.tgz':
-    resolution: {integrity: sha512-TnpQ+xTY2bMod37LFjHQu9VC5XfaiOkILBFYFA/ZuMFU6Jx5w31rCCCiVtmDS+K9xZjwq4RyvNQ/Zt2NztfZCg==, tarball: file:plugins/compatible/beta/local-dsh-selection-agent-1.1.8+dsh.0.3.0-beta.1.tgz}
-    version: 1.1.8
-    engines: {dsh: '>=0.2.0-rc.2 <0.3.0 || 0.3.0-beta.1'}
-    peerDependencies:
-      '@deepseek-ai/dsh-storage-domain': 0.2.1-alpha.4
-      '@deepseek-ai/dsh-tools': 0.2.1-alpha.4
-      '@deepseek-ai/schemastery': 3.18.5-alpha.2
-      zod: ^4.4.3
 
   '@local/dsh-skill-manager@file:plugins/compatible/beta/local-dsh-skill-manager-1.0.0-olda.2+dsh.0.3.0-beta.1.tgz':
     resolution: {integrity: sha512-Ee5jaHarJztCZb6tCO/sg1NzvfCYq2dMP/VIY7+uHjbMqOdwCTekbwfeq2PYke4qEUgyfIP3C9BKBm2y5kp0aA==, tarball: file:plugins/compatible/beta/local-dsh-skill-manager-1.0.0-olda.2+dsh.0.3.0-beta.1.tgz}
@@ -18469,25 +18547,6 @@ packages:
   '@octokit/webhooks@14.2.0':
     resolution: {integrity: sha512-da6KbdNCV5sr1/txD896V+6W0iamFWrvVl8cHkBSPT+YlvmT3DwXa4jxZnQc+gnuTEqSWbBeoSZYTayXH9wXcw==}
     engines: {node: '>= 20'}
-
-  '@olda/dsh-mail@file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz':
-    resolution: {integrity: sha512-3qWlEWVud/qpe/6gQqKUP5r1ks7ilVAM3cZyb/uGG7L9pmfqoTCW55y4wGTVdJnK3OsV8gha5GlrMLWZVtrjaQ==, tarball: file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz}
-    version: 0.2.3-olda.6
-    engines: {dsh: 0.2.1-alpha.4 || 0.3.0-beta.1, node: '>=22.19.0'}
-    peerDependencies:
-      '@deepseek-ai/dsh': 0.2.1-alpha.4
-      '@deepseek-ai/dsh-storage-domain': 0.2.1-alpha.4
-      '@deepseek-ai/dsh-tools': 0.2.1-alpha.4
-      '@deepseek-ai/schemastery': ~3.18.4
-    peerDependenciesMeta:
-      '@deepseek-ai/dsh':
-        optional: true
-      '@deepseek-ai/dsh-storage-domain':
-        optional: true
-      '@deepseek-ai/dsh-tools':
-        optional: true
-      '@deepseek-ai/schemastery':
-        optional: true
 
   '@oldaai/dsh-content-studio@file:plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz':
     resolution: {integrity: sha512-GyqsxHPp5/z0xWrPozgePxfRzuybaTiYb6/1cxLi3X9l5ctFrqN9rq24v6LoEC6W+j11J5Yyd4Uk3qlMYG95WQ==, tarball: file:plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz}
@@ -25952,11 +26011,6 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  '@local/dsh-amazon-ads-workbench@file:plugins/local-dsh-amazon-ads-workbench-0.2.0-olda.5+dsh.0.3.0-beta.1.tgz':
-    dependencies:
-      fflate: 0.8.3
-      zod: 4.4.3
-
   '@local/dsh-case-center@file:plugins/compatible/beta/local-dsh-case-center-0.1.1-olda.3+dsh.0.3.0-beta.1.tgz': {}
 
   '@local/dsh-erp@file:plugins/local-dsh-erp-1.0.1-olda.6+dsh.0.3.0-beta.1.tgz(@deepseek-ai/schemastery@vendor+schemastery)':
@@ -25986,15 +26040,6 @@ snapshots:
       '@deepseek-ai/dsh-tools': link:packages/core/tools
       '@deepseek-ai/schemastery': link:vendor/schemastery
 
-  '@local/dsh-listing-agent@file:plugins/compatible/beta/local-dsh-listing-agent-0.2.9+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-storage-domain@packages+storage+storage-domain)(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)':
-    dependencies:
-      '@deepseek-ai/dsh-storage-domain': link:packages/storage/storage-domain
-      '@deepseek-ai/dsh-tools': link:packages/core/tools
-      '@deepseek-ai/schemastery': link:vendor/schemastery
-      zod: 4.4.3
-
-  '@local/dsh-market-analysis@file:plugins/compatible/beta/local-dsh-market-analysis-0.4.12+dsh.0.3.0-beta.1.tgz': {}
-
   '@local/dsh-project-center@file:plugins/compatible/beta/local-dsh-project-center-0.1.3-olda.2+dsh.0.3.0-beta.1.tgz': {}
 
   '@local/dsh-prompt-optimizer@file:plugins/compatible/beta/local-dsh-prompt-optimizer-1.0.0-olda.1.native.1+dsh.0.3.0-beta.1.tgz(@deepseek-ai/cordis@vendor+cordis)(@deepseek-ai/dsh-llm@packages+llm+llm)(@deepseek-ai/dsh-session@packages+core+session)(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)':
@@ -26006,13 +26051,6 @@ snapshots:
       '@deepseek-ai/dsh-session': link:packages/core/session
       '@deepseek-ai/dsh-tools': link:packages/core/tools
       '@deepseek-ai/schemastery': link:vendor/schemastery
-
-  '@local/dsh-selection-agent@file:plugins/compatible/beta/local-dsh-selection-agent-1.1.8+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-storage-domain@packages+storage+storage-domain)(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)(zod@4.4.3)':
-    dependencies:
-      '@deepseek-ai/dsh-storage-domain': link:packages/storage/storage-domain
-      '@deepseek-ai/dsh-tools': link:packages/core/tools
-      '@deepseek-ai/schemastery': link:vendor/schemastery
-      zod: 4.4.3
 
   '@local/dsh-skill-manager@file:plugins/compatible/beta/local-dsh-skill-manager-1.0.0-olda.2+dsh.0.3.0-beta.1.tgz(@deepseek-ai/cordis@vendor+cordis)(@deepseek-ai/dsh-skill@packages+skill+skill)(@deepseek-ai/schemastery@vendor+schemastery)':
     dependencies:
@@ -26252,12 +26290,6 @@ snapshots:
       '@octokit/openapi-webhooks-types': 12.1.0
       '@octokit/request-error': 7.1.1
       '@octokit/webhooks-methods': 6.0.0
-
-  '@olda/dsh-mail@file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/dsh@apps+cli)(@deepseek-ai/schemastery@vendor+schemastery)':
-    optionalDependencies:
-      '@deepseek-ai/dsh': link:apps/cli
-      '@deepseek-ai/dsh-tools': link:packages/core/tools
-      '@deepseek-ai/schemastery': link:vendor/schemastery
 
   '@oldaai/dsh-content-studio@file:plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh@apps+cli)':
     dependencies:

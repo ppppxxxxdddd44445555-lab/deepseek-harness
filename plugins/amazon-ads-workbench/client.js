@@ -1606,7 +1606,7 @@ function AssistantModelPicker({ rpc, t, value, onChange, onBusyChange, disabled,
 // plugins/amazon-ads-workbench/ui/downloads.jsx
 var import_react3 = __toESM(require("react"), 1);
 
-// plugins/amazon-ads-workbench/node_modules/fflate/esm/browser.js
+// node_modules/.pnpm/fflate@0.8.2/node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i32 = Int32Array;

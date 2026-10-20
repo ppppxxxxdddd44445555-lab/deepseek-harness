@@ -1,0 +1,58 @@
+{
+  "tools": [
+    {
+      "name": "mail_list_accounts",
+      "description": "列出本机 DSH 邮件插件绑定的真实邮箱账号与健康状态（正常/同步中/同步失败/未激活）及未读数。"
+    },
+    {
+      "name": "mail_list_emails",
+      "description": "按账号 / 文件夹 / 分类栏 / 未读过滤列出本机 DSH 邮件插件缓存的邮件（分页，按日期倒序）。"
+    },
+    {
+      "name": "mail_read_email",
+      "description": "只读查询本地缓存中的完整邮件及附件清单，默认不标记已读、不回写服务器。key 来自 mail_list_emails / mail_search_emails。显式 markSeen:true 是修改，必须先确认。"
+    },
+    {
+      "name": "mail_search_emails",
+      "description": "全文关键词搜索本机 DSH 邮件插件的本地邮件缓存（主题/发件人/收件人/正文，不区分大小写，按日期倒序，默认前 50 条）。"
+    },
+    {
+      "name": "mail_mark_email",
+      "description": "修改单封邮件的已读或星标状态。无论是否回写服务器，每次执行都需要用户确认。"
+    },
+    {
+      "name": "mail_send_email",
+      "description": "通过本机 DSH 邮件插件绑定的真实邮箱发送邮件（SMTP，可带附件）。此操作真实发出邮件，执行前会请求用户人工确认。"
+    },
+    {
+      "name": "mail_move_emails",
+      "description": "把邮件移动到其他文件夹（inbox / sent / trash；trash 等同删除，只进已删除文件夹，不做彻底删除）。执行前会请求用户人工确认。"
+    },
+    {
+      "name": "mail_trash_emails",
+      "description": "把邮件移入已删除文件夹（只进 Trash，绝不彻底删除）。执行前会请求用户人工确认。"
+    }
+  ],
+  "read": [
+    {
+      "type": "text",
+      "text": "邮箱账号 id：visible\n邮件 key：message\n主题：订单咨询\n发件人：客户 <customer@example.com>\n收件人：store@outlook.com\n日期：2026-10-19T00:00:00Z\n附件：无\n\n邮件正文"
+    }
+  ],
+  "approvals": [
+    {
+      "tool": "mail_send_email",
+      "displayReason": {
+        "en": "Send email\nFrom: 店铺邮箱 <store@outlook.com> (visible)\nTo: customer@example.com\nSubject: 回复\nBody:\n完整回复正文\n\n-- \n客服签名\nAttachments:\n—",
+        "zh": "确认发送邮件\n发件邮箱：店铺邮箱 <store@outlook.com> (visible)\n收件人：customer@example.com\n主题：回复\n完整正文（含签名）：\n完整回复正文\n\n-- \n客服签名\n附件：\n—"
+      }
+    },
+    {
+      "tool": "mail_mark_email",
+      "displayReason": {
+        "en": "Change mail flags\nAccount: 店铺邮箱 <store@outlook.com> (visible)\n• 订单咨询 | customer@example.com | message\nChanges: {\"seen\":false,\"star\":true}\nServer write-back: true",
+        "zh": "确认修改邮件状态\n邮箱：店铺邮箱 <store@outlook.com> (visible)\n• 订单咨询 | customer@example.com | message\n修改：标记未读、加星\n该账号已启用状态回写，会尝试同步到服务器。"
+      }
+    }
+  ]
+}

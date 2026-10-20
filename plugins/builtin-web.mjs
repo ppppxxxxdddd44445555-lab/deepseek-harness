@@ -111,7 +111,7 @@ export async function synchronizeBuiltins(root = repository, write = false) {
 }
 
 /**
- * Pack application-owned business dependencies for an isolated Desktop runtime.
+ * Pack already-built business dependencies without running source-mutating lifecycle scripts.
  * @param {string} root Repository root containing the validated builtin catalog.
  * @param {string} output Directory receiving local package archives.
  * @returns {Promise<Array<{name: string, path: string}>>} Archives whose identities match the catalog.
@@ -130,7 +130,7 @@ export async function packBuiltinPackages(root, output) {
     if (row.kind === 'archive') await copyFile(sourcePath(root, row.path), path)
     else {
       await new Promise((accept, reject) => {
-        const child = spawn(process.execPath, [pnpm, '--dir', sourcePath(root, row.path), 'pack', '--pack-destination', destination],
+        const child = spawn(process.execPath, [pnpm, '--dir', sourcePath(root, row.path), 'pack', '--config.ignore-scripts=true', '--pack-destination', destination],
           { cwd: root, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true })
         let diagnostic = ''
         child.stderr.on('data', chunk => { diagnostic += chunk })

@@ -1,15 +1,59 @@
 /** Application-owned Web bundles load without profile package installation. */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
+import { mkdtemp, readFile, realpath, rm, symlink, writeFile, mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { sourcePath, synchronizeBuiltins, packBuiltinPackages } from './builtin-web.mjs'
 import { readMetadataArchive } from './scripts/repack-product-metadata.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+
+test('the maintained mail plugin resolves to checkout source instead of a release archive', async () => {
+  const installed = await realpath(join(root, 'apps/cli/node_modules/@olda/dsh-mail'))
+  assert.equal(installed, join(root, 'plugins/mail'))
+})
+
+test('every source builtin resolves to its declared checkout directory', async () => {
+  const catalog = JSON.parse(await readFile(join(root, 'plugins/builtin-web.json'), 'utf8'))
+  for (const row of catalog.packages.filter(row => row.kind === 'workspace')) {
+    assert.equal(await realpath(join(root, 'apps/cli/node_modules', row.name)), await realpath(join(root, row.path)), row.name)
+  }
+})
+
+test('collecting built source packages does not rerun workspace prepack scripts', async () => {
+  const stage = await mkdtemp(join(tmpdir(), 'olda-source-pack-'))
+  try {
+    const source = join(stage, 'plugins/fixture')
+    await mkdir(source, { recursive: true })
+    await mkdir(join(stage, 'apps/cli/src'), { recursive: true })
+    await mkdir(join(stage, 'apps/desktop/node_modules'), { recursive: true })
+    await symlink(join(root, 'apps/desktop/node_modules/pnpm'), join(stage, 'apps/desktop/node_modules/pnpm'),
+      process.platform === 'win32' ? 'junction' : 'dir')
+    await writeFile(join(stage, 'apps/desktop/package.json'), '{"private":true}')
+    await writeFile(join(stage, 'apps/cli/package.json'), '{"private":true,"dependencies":{}}')
+    await writeFile(join(stage, 'pnpm-workspace.yaml'), 'packages:\n  - plugins/fixture\n')
+    await writeFile(join(source, 'package.json'), JSON.stringify({
+      name: 'fixture', version: '1.0.0', private: true, files: ['client.js'],
+      scripts: { build: 'node build.mjs', prepack: 'node -e "process.exit(23)"' },
+    }))
+    await writeFile(join(source, 'client.js'), 'export {}\n')
+    await writeFile(join(source, 'build.mjs'), '')
+    await writeFile(join(stage, 'plugins/builtin-web.json'), JSON.stringify({
+      schemaVersion: 1, packages: [{ name: 'fixture', kind: 'workspace', path: 'plugins/fixture', version: '1.0.0', build: 'build.mjs' }],
+      bundles: ['fixture'], profileDefaults: [],
+    }))
+    await synchronizeBuiltins(stage, true)
+    const packed = await packBuiltinPackages(stage, join(stage, 'packed'))
+    assert.equal(packed.length, 1)
+    assert.equal((await readMetadataArchive(packed[0].path)).get('package/client.js').toString(), 'export {}\n')
+  } finally {
+    assert.equal(dirname(stage), tmpdir())
+    await rm(stage, { recursive: true, force: true })
+  }
+})
 
 function boot(home) {
   return JSON.parse(execFileSync(process.execPath, ['--import', 'tsx/esm', '--input-type=module', '-e', `

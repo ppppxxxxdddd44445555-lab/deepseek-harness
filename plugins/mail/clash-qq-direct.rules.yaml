@@ -1,0 +1,5 @@
+# Optional rule fragment. PREPEND to existing rules through your client's persistent override.
+# Do not replace the full rules list or edit subscription-generated configuration directly.
+rules:
+  - DOMAIN,imap.qq.com,DIRECT
+  - DOMAIN,smtp.qq.com,DIRECT

@@ -221,7 +221,7 @@
     "verify-product-use": "tsx scripts/verify-product-use.ts",
     "sync:builtins": "node plugins/builtin-web.mjs --write",
     "verify:builtins": "node plugins/builtin-web.mjs --check",
-    "build:plugins": "node plugins/builtin-web.mjs --build",
+    "build:plugins": "node plugins/data-access/build.mjs && node plugins/builtin-web.mjs --build",
     "test:builtins": "node --test plugins/builtin-web.test.mjs plugins/builtin-web.runtime.test.mjs",
     "migrate:builtins": "node plugins/migrate-builtin-web.mjs"
   },
