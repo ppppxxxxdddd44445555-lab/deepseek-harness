@@ -488,7 +488,7 @@ ${(detail.text || "").slice(0, 2e3)}`;
       select({ kind: "acct", acct: g.id, folder: "inbox" });
       toast(`⚠ ${g.name}：${g.error}`);
     }
-  } }, t("去处理")), /* @__PURE__ */ import_react2.default.createElement("span", { className: "om-close om-act", onClick: () => setAlertOff(true) }, t("知道了"))), /* @__PURE__ */ import_react2.default.createElement("div", { className: "om-main" }, /* @__PURE__ */ import_react2.default.createElement("div", { className: "om-left" }, /* @__PURE__ */ import_react2.default.createElement("div", { className: "om-sec-head" }, t("常用文件夹")), /* @__PURE__ */ import_react2.default.createElement(
+  } }, t("去处理")), /* @__PURE__ */ import_react2.default.createElement("button", { type: "button", className: "om-alert-dismiss om-act", onClick: () => setAlertOff(true) }, t("知道了"))), /* @__PURE__ */ import_react2.default.createElement("div", { className: "om-main" }, /* @__PURE__ */ import_react2.default.createElement("div", { className: "om-left" }, /* @__PURE__ */ import_react2.default.createElement("div", { className: "om-sec-head" }, t("常用文件夹")), /* @__PURE__ */ import_react2.default.createElement(
     NavItem,
     {
       icon: mailIcon("inbox"),

@@ -15,7 +15,7 @@ OLDA Mail provides independent IMAP/SMTP accounts, local mail caching and agent 
 
 Open More features → OLDA Mail in Amazon or TikTok Shop. Both entries share accounts. Add mailbox is at the upper right. The three-column page groups Outlook and Gmail accounts first, retaining other providers. Display names are user-owned; grouping does not assign a store or customer purpose.
 
-All inboxes combines messages with visible account labels. Selecting an account filters its messages and selects that account for a new message. Reply uses the original message's account. Folder and smart-folder operations retain their account ids. Leaving a message with unsent content requires confirmation; a sending message cannot be discarded through navigation. Narrow layouts expose account selection and a return-to-list action. Gmail and Outlook OAuth require provider application configuration; see [installation](INSTALL.md).
+All inboxes combines messages with visible account labels. Selecting an account filters its messages and selects that account for a new message. Reply uses the original message's account. Folder and smart-folder operations retain their account ids. Leaving a message with unsent content requires confirmation; a sending message cannot be discarded through navigation. Narrow layouts expose account selection and a return-to-list action. The sync-warning Dismiss button stays horizontal at the right of its banner and hides the warning when clicked. Gmail and Outlook OAuth require provider application configuration; see [installation](INSTALL.md).
 
 ## Maintenance
 
