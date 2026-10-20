@@ -594,6 +594,9 @@ function validateRecord(s, collection, input, now, { stockSnapshot = false } = {
     if (s.pairs.some((p) => p.id !== r.id && p.storeId === r.storeId && (p.platformId || p.sellerSku || p.sku) === (r.platformId || r.sellerSku || r.sku))) fail("该店铺商品已配对");
   }
   if (collection === "locations") {
+    if (r.code != null && typeof r.code !== "string") fail("仓位编码必须为文本");
+    r.code = String(r.code || "").trim();
+    if (r.code.length > 128) fail("仓位编码不能超过128个字符");
     if (["停用", "锁定"].includes(r.status) && !String(r.reason || "").trim()) fail("停用或锁定仓位必须填写原因");
     if (r.mixedSku != null && typeof r.mixedSku !== "boolean" || r.mixedBatch != null && typeof r.mixedBatch !== "boolean") fail("仓位混放规则无效");
     reference(s, "warehouses", r.warehouseId, "仓库");
@@ -601,7 +604,7 @@ function validateRecord(s, collection, input, now, { stockSnapshot = false } = {
     if (overseas(find(s, "warehouses", r.warehouseId))) fail("海外仓不提供仓位管理");
     if (old && old.warehouseId !== r.warehouseId && locationReferenced(s, old.id)) fail("仓位已关联库存或单据，不能修改所属仓库");
     if (r.capacity != null && r.capacity !== "") r.capacity = num(r.capacity, "最大容量");
-    if (r.code && s.locations.some((l) => l.id !== r.id && l.warehouseId === r.warehouseId && l.code === r.code)) fail("该仓库仓位编码已存在");
+    if (r.code && s.locations.some((l) => l.id !== r.id && l.warehouseId === r.warehouseId && String(l.code || "").trim() === r.code)) fail("该仓库仓位编码已存在");
   }
   if (collection === "channels") {
     if (r.billingMode && !["weight", "volume"].includes(r.billingMode)) fail("渠道计费方式无效");
