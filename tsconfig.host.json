@@ -100,6 +100,7 @@
     "apps/web/tests/caption-overlays.e2e.ts",
     "apps/web/tests/caption-content.e2e.ts",
     "apps/web/tests/mail-header.e2e.ts",
+    "apps/web/tests/business-header-width.e2e.ts",
     "apps/web/tests/settings-appearance.e2e.ts",
     "apps/web/tests/menu-material.e2e.ts",
     "apps/web/tests/desktop-locale.e2e.ts",

@@ -102,6 +102,7 @@
     "tests/caption-overlays.e2e.ts",
     "tests/caption-content.e2e.ts",
     "tests/mail-header.e2e.ts",
+    "tests/business-header-width.e2e.ts",
     "tests/settings-appearance.e2e.ts",
     "tests/menu-material.e2e.ts",
     "tests/desktop-locale.e2e.ts",
