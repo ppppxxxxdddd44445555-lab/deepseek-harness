@@ -54,10 +54,11 @@ body[data-olda-appearance="active"] .at-workspace-bar select {
 }
 
 body[data-olda-appearance="active"] .at-top {
+  float: right;
   align-items: center;
   justify-content: flex-end;
   gap: 20px;
-  margin-bottom: 8px;
+  margin: 3px 0 0 20px;
 }
 
 body[data-olda-appearance="active"] .at-top > div:not(.at-actions) {
@@ -65,9 +66,7 @@ body[data-olda-appearance="active"] .at-top > div:not(.at-actions) {
 }
 
 body[data-olda-appearance="active"] .at-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  display: block;
   margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: 0;
@@ -81,7 +80,7 @@ body[data-olda-appearance="active"] .at-page .at-tabs {
   border-bottom: 0.5px solid var(--at-line);
   border-radius: 0;
   background: transparent;
-  overflow: visible;
+  overflow: hidden;
 }
 
 body[data-olda-appearance="active"] .at-page .at-tabs button {
@@ -107,10 +106,12 @@ body[data-olda-appearance="active"] .at-tab-count {
 }
 
 body[data-olda-appearance="active"] .at-toolbar-actions {
+  clear: both;
   display: flex;
   align-items: center;
   flex: 0 1 360px;
   width: min(100%, 450px);
+  margin-top: 12px;
   gap: 12px;
   min-width: 0;
 }
@@ -206,6 +207,8 @@ body[data-olda-appearance="active"] .at-step-number {
 
 @container olda-agent-team (max-width: 620px) {
   body[data-olda-appearance="active"] .at-top {
+    float: none;
+    margin: 0 0 8px;
     align-items: flex-start;
     flex-direction: column;
   }
