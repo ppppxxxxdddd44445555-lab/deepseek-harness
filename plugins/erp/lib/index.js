@@ -16264,7 +16264,8 @@ var settingsSchema = external_exports.object({ schemaVersion: external_exports.l
 var storageSpec = defineDomain({ name: "local_erp", version: 1, tables: { business: domainTable(businessSchema), cache: domainTable(cacheSchema), settings: domainTable(settingsSchema) } });
 async function apply2(ctx, config2 = {}) {
   if (config2.sharedMock) {
-    return ctx.inject(["localProductData"], (bound) => apply(bound));
+    ctx.inject(["localProductData"], (bound) => apply(bound));
+    return;
   }
   if (config2.developmentData) {
     if (process.env.DSH_DATA_DEVELOPMENT !== "1" || process.env.NODE_ENV === "production") throw Error("Development ERP data requires the isolated development environment");

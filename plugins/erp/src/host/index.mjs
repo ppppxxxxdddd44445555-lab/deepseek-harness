@@ -22,7 +22,7 @@ const cacheSchema=z.object({schemaVersion:z.literal(1),revision:z.number().int()
 const settingsSchema=z.object({schemaVersion:z.literal(1),revision:z.number().int().nonnegative(),nodePath:z.string(),cliPath:z.string(),profile:z.string(),storeIds:z.array(z.string()),syncIntervalMinutes:z.number().min(0).max(1440),timeZones:z.array(z.string()).optional()});
 export const storageSpec=defineDomain({name:'local_erp',version:1,tables:{business:domainTable(businessSchema),cache:domainTable(cacheSchema),settings:domainTable(settingsSchema)}});
 export async function apply(ctx,config={}){
- if(config.sharedMock){return ctx.inject(['localProductData'],bound=>development.apply(bound));}
+ if(config.sharedMock){ctx.inject(['localProductData'],bound=>development.apply(bound));return;}
  if(config.developmentData){
   if(process.env.DSH_DATA_DEVELOPMENT!=='1'||process.env.NODE_ENV==='production')throw Error('Development ERP data requires the isolated development environment');
   await ctx.plugin(development);return;
