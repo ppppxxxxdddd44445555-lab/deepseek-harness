@@ -70,9 +70,10 @@
 .ma-page .ma-template-row.ma-native-shortcuts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 600px;
   margin: 0 24px 12px;
   padding: 0;
-  gap: 8px;
+  gap: 6px;
 }
 .ma-page .ma-agent-context { margin: 6px 0 0; color: var(--ma-muted); font-size: 13px; }
 .ma-page .ma-native-shortcuts > span {
@@ -80,16 +81,16 @@
   flex-basis: 100%;
   margin: 0 0 2px;
   color: var(--ma-muted);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: 11px;
+  line-height: 16px;
 }
 .ma-page .ma-native-shortcuts button {
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
-  min-height: 40px;
-  padding: 8px 11px;
-  font-size: 13px;
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 12px;
 }
 .ma-page .ma-native-shortcuts button svg { flex-shrink: 0; }
 .ma-page .ma-native-conversation [data-conversation-content] {
