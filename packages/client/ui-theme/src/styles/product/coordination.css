@@ -1,4 +1,28 @@
 /* Local coordination bundles keep their original grids, cards, and actions. */
+body[data-olda-appearance="active"] .cc {
+  container: olda-case-center / inline-size;
+}
+
+body[data-olda-appearance="active"] .cc .cc-wrap :is(.cc-nav, .cc-head > button.cc-btn, .cc-gallery > .cc-gallery-heading, .cc-gallery > .cc-toolbar, .cc-gallery > .cc-gallery-status) {
+  display: none;
+}
+
+body[data-olda-appearance="active"] .cc .cc-gallery-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@container olda-case-center (max-width: 900px) {
+  body[data-olda-appearance="active"] .cc .cc-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container olda-case-center (max-width: 620px) {
+  body[data-olda-appearance="active"] .cc .cc-gallery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 body[data-olda-appearance="active"] :is(.at-page, .oa, .dshpc-root, .cc) {
   font-family: var(--dsw-font-family);
   color: var(--dsw-alias-label-primary);

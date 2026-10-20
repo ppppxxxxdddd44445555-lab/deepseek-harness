@@ -23,7 +23,7 @@ it('aligns business headers while keeping project content centered and case cont
       })
       for (const [name, rootSelector, headerSelector, contentSelector] of [
         ['项目', '.dshpc-root', '.dshpc-home-head', '.dshpc-home > :nth-child(2)'],
-        ['案例中心', '.cc', '.cc-head', '.cc-nav'],
+        ['案例中心', '.cc', '.cc-head', '.cc-gallery'],
       ] as const) {
         await page.setViewportSize({ width: 2560, height: 1380 })
         await page.getByRole('button', { name: '更多功能', exact: true }).click()
@@ -52,6 +52,12 @@ it('aligns business headers while keeping project content centered and case cont
           }
           expect(await root.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
           if (name === '案例中心') {
+            for (const selector of ['.cc-nav', '.cc-head > button', '.cc-gallery-heading', '.cc-toolbar', '.cc-gallery-status']) {
+              expect(await root.locator(selector).first().isVisible(), selector).toBe(false)
+            }
+            const columns = await root.locator('.cc-gallery-grid').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)
+            const available = await root.evaluate(element => element.clientWidth)
+            expect(columns).toBe(available <= 620 ? 1 : available <= 900 ? 2 : 3)
             const content = await root.locator(contentSelector).boundingBox()
             const pane = await root.boundingBox()
             expect(content!.x - pane!.x).toBeGreaterThanOrEqual(18)
