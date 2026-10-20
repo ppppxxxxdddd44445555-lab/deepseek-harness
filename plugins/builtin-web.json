@@ -17,10 +17,10 @@
     },
     {
       "name": "@local/dsh-erp",
-      "kind": "archive",
-      "path": "plugins/local-dsh-erp-1.0.1-olda.6+dsh.0.3.0-beta.1.tgz",
-      "sha256": "84b5872984a52fd46961c6386425000497ce81a45ea8ff791332db5e4598c840",
-      "version": "1.0.1-olda.6+dsh.0.3.0-beta.1"
+      "kind": "workspace",
+      "path": "plugins/erp",
+      "version": "1.0.1-olda.6",
+      "build": "scripts/build.mjs"
     },
     {
       "name": "@local/dsh-free-research",

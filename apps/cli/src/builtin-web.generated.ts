@@ -43,7 +43,7 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@local/dsh-erp',
-    version: '1.0.1-olda.6+dsh.0.3.0-beta.1',
+    version: '1.0.1-olda.6',
   },
   {
     name: '@local/dsh-free-research',

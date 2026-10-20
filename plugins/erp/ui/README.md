@@ -13,17 +13,15 @@ The ERP uses the application's light/dark theme. Business navigation runs across
 
 ## Build and install
 
-`node scripts/build-client.mjs` builds only `lib/client.js` from the ERP package root with its declared dependencies. `DSH_PLUGIN_DEPENDENCIES` accepts existing dependency roots. The repository's `plugins/build.ps1` supplies its workspace dependency paths and builds this entry with the other maintained UI bundles.
+`node scripts/build.mjs` builds `lib/index.js`, `lib/client.js`, `lib/entry.js` and `lib/shared-mock.js` from the maintained source. `node scripts/build-client.mjs` rebuilds only the browser. The builtin catalog resolves this package directly to the workspace; restart Desktop development after a Host or composition change.
 
-`node scripts/pack-ui.mjs` creates `plugins/local-dsh-erp-1.0.1-olda.2.tgz`. It verifies the retained `plugins/local-dsh-erp-1.0.0.tgz`, replaces its browser entry and updates package compatibility metadata for DSH `0.2.1-alpha.4`. Host bytes, Cordis configuration, RPC namespace and persisted schemas remain those of the retained release. This package does not install the separate shared-data development Host.
-
-From the repository root, set `DSH_HOME` to this checkout's `.dsh-local`, then install through `pnpm dsh plugin --profile web add E:/deepseek-harness/plugins/local-dsh-erp-1.0.1-olda.2.tgz`. Confirm selection and reload the Web profile. The local plugin catalog selects the same artifact and verifies its SHA256.
+The retained archives support comparison and rollback. `scripts/pack-ui.mjs` and `scripts/pack-mock.mjs` are historical archive assembly tools; normal source builds do not invoke them.
 
 ## Verification and rollback
 
 `node --test tests/*.test.mjs` runs the package tests. The recorded navigation output covers both locales; route tests retain local/overseas separation. Browser checks cover filters, routes, draft tabs, search, clocks, both themes and 390 px layouts without invoking connectors or changing business records.
 
-The packer also creates `plugins/local-dsh-erp-1.0.0+dsh.0.2.1-alpha.4.tgz`, retaining the original browser and Host entries with compatibility metadata for the current runtime. Install it through the same plugin-manager command to restore the original interface. Keep the pinned original archive for repeatable builds; the package's development-data build is a separate delivery.
+Archives remain available for comparison and rollback. Development source rolls back through repository Git commits; Git does not restore databases or settings, so verify data-version compatibility before restoring code.
 
 ## Shared mock data
 

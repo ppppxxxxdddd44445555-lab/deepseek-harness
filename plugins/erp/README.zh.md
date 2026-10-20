@@ -9,10 +9,10 @@ kind: "package-bundle"
 
 ## 概述
 
-此维护源码面向 DSH `0.2.1-alpha.4`，包版本 `1.0.1-data-dev.0`，保留原生商品、采购、库存、订单、物流和日历实现。既有 wire 操作见 [API.md](API.md)，依赖保留原[许可](THIRD_PARTY_NOTICES.md)。开发配置不改变另行安装的 ERP 或其记录。
+此维护源码面向 DSH `0.2.1-alpha.4` 和 `0.3.0-beta.1`，包版本 `1.0.1-olda.6`，保留原生商品、采购、库存、订单、物流和日历实现。既有 wire 操作见 [API.md](API.md)，依赖保留原[许可](THIRD_PARTY_NOTICES.md)。开发配置不改变另行安装的 ERP 或其记录。
 
 
-[OLDA AI 界面交付](ui/README.zh.md)使用顶部业务导航和统一主题，并通过保留发行包交付浏览器更新；它与共用数据开发 Host 分开构建。
+[OLDA AI 界面](ui/README.zh.md)提供顶部业务导航和共享主题。`node scripts/build.mjs` 从本仓库构建 Host、浏览器和显式启用的共享数据适配层，构建时不加载保留的运行归档。
 
 ## 目录
 

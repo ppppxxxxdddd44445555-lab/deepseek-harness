@@ -20,8 +20,9 @@
 | 平台工作台 | `plugins/platform-workbench` |
 | 达人合作 | `plugins/creator-workbench` |
 | 业务技能 | `plugins/business-skills` |
+| 跨境 ERP | `plugins/erp` |
 
-邮件的完整 JavaScript 模块模板、样式、Host 源码和测试保存在 `plugins/mail`，构建输出写入被 Git 忽略的 `lib`。内容工作室的构建入口只补丁既有前端产物，缺少完整前端重建入口；ERP 源码缺少当前归档的 `lib/entry.js`、`lib/shared-mock.js` 适配文件。这两项和其余尚未确认完整源码的插件保留已核对归档，接入前需补齐源码并验证构建。
+邮件的完整 JavaScript 模块模板、样式、Host 源码和测试保存在 `plugins/mail`，构建输出写入被 Git 忽略的 `lib`。内容工作室的构建入口只补丁既有前端产物，缺少完整前端重建入口；ERP 的 Host、浏览器和共享适配入口已由维护源码构建，保持持久化表定义。内容工作室和其余尚未确认完整源码的插件保留已核对归档，接入前需补齐源码并验证构建。
 
 本地回退基准为分支 `codex/baseline-desktop-dev-20261020`，保留接入前的本地提交。当时的未提交补丁与新增文件另保存在 `.dsh-build/desktop-dev-baseline-20261020/`。每完成一项独立修改，运行相关验证，仅提交本项完整修改；其他对话或未完成的工作保留在原工作区。本地提交不触发推送。
 
@@ -29,7 +30,7 @@ Git 回退只恢复代码，不恢复数据库和设置。涉及数据格式变�
 
 ## 当前方案：21 个应用自带业务插件
 
-普通 Web 启动直接加载应用依赖中的业务插件，不再依赖恢复运行目录中的插件安装状态。清单为 [plugins/builtin-web.json](plugins/builtin-web.json)：13 个固定版本本地压缩包、8 个工作区源码包。插件保留独立 Host、Client、配置和存储，继续通过原生机制启停。
+普通 Web 启动直接加载应用依赖中的业务插件，不再依赖恢复运行目录中的插件安装状态。清单为 [plugins/builtin-web.json](plugins/builtin-web.json)：12 个固定版本本地压缩包、9 个工作区源码包。插件保留独立 Host、Client、配置和存储，继续通过原生机制启停。
 
 清单统一维护仓库相对路径、版本、压缩包 SHA-256、默认组合及顺序、源码构建入口和新配置数据目录；生成与检查工具同步应用依赖和启动清单。维护入口为 `pnpm run sync:builtins` 与 `pnpm run verify:builtins`。后续维护以这份清单为准，不把此前19个插件的旧存档恢复方案当作普通启动前置条件。
 

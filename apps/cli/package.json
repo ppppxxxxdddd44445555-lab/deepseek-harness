@@ -108,7 +108,7 @@
     "@deepseek-ai/dsh-experimental-plugin-market-bundle": "workspace:*",
     "@local/dsh-amazon-ads-workbench": "workspace:*",
     "@local/dsh-case-center": "file:../../plugins/compatible/beta/local-dsh-case-center-0.1.1-olda.3+dsh.0.3.0-beta.1.tgz",
-    "@local/dsh-erp": "file:../../plugins/local-dsh-erp-1.0.1-olda.6+dsh.0.3.0-beta.1.tgz",
+    "@local/dsh-erp": "workspace:*",
     "@local/dsh-free-research": "file:../../plugins/compatible/beta/local-dsh-free-research-0.1.0+dsh.0.3.0-beta.1.tgz",
     "@local/dsh-global-instructions": "file:../../plugins/compatible/beta/local-dsh-global-instructions-0.2.0-olda.1+dsh.0.3.0-beta.1.tgz",
     "@local/dsh-listing-agent": "workspace:*",

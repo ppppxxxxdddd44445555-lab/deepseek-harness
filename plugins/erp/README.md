@@ -9,10 +9,10 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This maintenance source targets DSH `0.2.1-alpha.4`, package `1.0.1-data-dev.0`, retaining the native product, purchasing, stock, order, logistics and calendar implementation. Existing wire operations are documented in [API.md](API.md); dependencies retain their [licenses](THIRD_PARTY_NOTICES.md). The development profile does not alter the separately installed ERP or its records.
+This source package supports DSH `0.2.1-alpha.4` and `0.3.0-beta.1`, package `1.0.1-olda.6`, retaining the native product, purchasing, stock, order, logistics and calendar implementation. Existing wire operations are documented in [API.md](API.md); dependencies retain their [licenses](THIRD_PARTY_NOTICES.md). The development profile does not alter the separately installed ERP or its records.
 
 
-The [OLDA AI interface delivery](ui/README.md) supplies top business navigation and the shared theme, packaging a browser update over the retained release separately from the shared-data development Host.
+The [OLDA AI interface](ui/README.md) supplies top business navigation and the shared theme. `node scripts/build.mjs` builds the Host, browser and opt-in shared-data adapter from this checkout; no retained runtime archive is loaded during the build.
 
 ## Table of Contents
 
