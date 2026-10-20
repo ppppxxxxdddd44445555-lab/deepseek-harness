@@ -89,8 +89,11 @@ window.__ModuleLoader__.load({
       const source = String(state.fields?.product ?? '').trim();
       if (!source) return [];
       const lines = source.split('\n').map(line => line.trim()).filter(Boolean);
-      return [{ id: `manual-${sessionId}`, name: lines[0].slice(0, 80), brand: state.fields.brand ?? '',
-        features: lines.slice(1, 6), keywords: keywordsOf(state.fields.keywords), source: 'user-provided' }];
+      const named = lines.find(line => /^(?:商品名称|产品名称|商品|产品|product(?: name)?)\s*[:：]/i.test(line));
+      const brand = lines.find(line => /^(?:品牌|brand)\s*[:：]/i.test(line));
+      const name = named ? named.replace(/^[^:：]+[:：]\s*/, '') : lines[0];
+      return [{ id: `manual-${sessionId}`, name: name.slice(0, 500), brand: state.fields.brand || (brand ? brand.replace(/^[^:：]+[:：]\s*/, '') : ''),
+        features: lines.filter(line => line !== (named ?? lines[0])), keywords: keywordsOf(state.fields.keywords), source: 'user-provided' }];
     }
 
     function referencesForTask(state) {
@@ -277,7 +280,7 @@ window.__ModuleLoader__.load({
       loading: '正在读取…', retry: '重试', emptyHistory: '当前会话还没有创作任务', prepared: '待发送', running: '生成中', completed: '已完成',
       cancelled: '已中断', failed: '失败', invalid: '结果格式需补充', unknown: '待确认', result: 'Listing 创作结果',
       resultHelp: '基于本次真实会话结果，可编辑并保存为草稿。', resultMissing: '本回合没有可确认的结构化结果，请查看上方原生报告。',
-      content: 'Listing 文案', keywordTab: '关键词', evidenceTab: '检查与依据', buyerQa: '买家问答', productTitle: '商品标题', bullets: '五点描述',
+      content: 'Listing 文案', keywordTab: '关键词', evidenceTab: '检查与依据', buyerQa: '买家问答', productTitle: '商品标题', productDescription: '商品描述', bullets: '五点描述',
       findings: '检查发现', evidence: '生成依据', missingFacts: '待补充事实', save: '保存草稿', saved: '草稿已保存', saving: '正在保存…',
       copy: '复制', copied: '已复制', exportTxt: '导出 TXT', exportCsv: '导出 CSV', download: '下载文件', conflict: '保存失败，当前编辑已保留',
       error: '操作未完成', batch: '批量商品', english: '英语', chinese: '中文', german: '德语', japanese: '日语',
@@ -328,7 +331,7 @@ window.__ModuleLoader__.load({
       loading: 'Loading…', retry: 'Retry', emptyHistory: 'No listing tasks in this Session', prepared: 'Ready to send', running: 'Generating', completed: 'Completed',
       cancelled: 'Interrupted', failed: 'Failed', invalid: 'Result needs attention', unknown: 'Unconfirmed', result: 'Listing result',
       resultHelp: 'Based on this native Session. Edit and save as a draft.', resultMissing: 'This turn has no confirmed structured result. Read the native report above.',
-      content: 'Listing copy', keywordTab: 'Keywords', evidenceTab: 'Checks and evidence', buyerQa: 'Buyer Q&A', productTitle: 'Product title', bullets: 'Bullet points',
+      content: 'Listing copy', keywordTab: 'Keywords', evidenceTab: 'Checks and evidence', buyerQa: 'Buyer Q&A', productTitle: 'Product title', productDescription: 'Product description', bullets: 'Bullet points',
       findings: 'Findings', evidence: 'Evidence', missingFacts: 'Missing facts', save: 'Save draft', saved: 'Draft saved', saving: 'Saving…',
       copy: 'Copy', copied: 'Copied', exportTxt: 'Export TXT', exportCsv: 'Export CSV', download: 'Download file', conflict: 'Save failed. Your edits are retained.',
       error: 'Action failed', batch: 'Batch products', english: 'English', chinese: 'Chinese', german: 'German', japanese: 'Japanese',
@@ -825,7 +828,10 @@ window.__ModuleLoader__.load({
             h(Field, { multiline: true, label: t('productTitle'), value: edited.title, rows: 2, onChange: value => edit('title', value) }),
             titleOnly ? null : h(React.Fragment, null,
             h('div', { className: 'la-row la-between' }, h('span', null, t('bullets')), h(Button, { icon: 'copy', onClick: () => copy(edited.bullets.join('\n\n')) }, t('copy'))),
-            ...edited.bullets.map((bullet, n) => h(Field, { key: n, multiline: true, rows: 3, label: `${t('bullets')} ${n + 1}`, value: bullet, onChange: value => edit('bullets', edited.bullets.map((old, i) => i === n ? value : old)) })))) : null,
+            ...edited.bullets.map((bullet, n) => h(Field, { key: n, multiline: true, rows: 3, label: `${t('bullets')} ${n + 1}`, value: bullet, onChange: value => edit('bullets', edited.bullets.map((old, i) => i === n ? value : old)) })),
+            edited.description !== undefined ? h(React.Fragment, null,
+              h('div', { className: 'la-row la-between' }, h('span', null, t('productDescription')), h(Button, { icon: 'copy', onClick: () => copy(edited.description) }, t('copy'))),
+              h(Field, { multiline: true, rows: 6, label: t('productDescription'), value: edited.description, onChange: value => edit('description', value) })) : null)) : null,
           tab === 'keywords' ? h(Field, { label: t('keywordTab'), multiline: true, rows: 7, value: edited.keywords.join('\n'), onChange: value => edit('keywords', value.split('\n').filter(Boolean)) }) : null,
           tab === 'checks' ? h(React.Fragment, null, ...['findings', 'evidence', 'missingFacts'].map(key => h('section', { key, className: 'la-checks' }, h('h4', null, t(key)), edited[key]?.length ? h('ul', null, ...edited[key].map((value, n) => h('li', { key: n }, value))) : h('p', { className: 'la-muted' }, '—')))) : null) : null,
         h('footer', { className: 'la-result-footer' }, h('div', { className: 'la-row' }, h(Button, { primary: true, disabled: busy || !dirty, onClick: save }, t(busy ? 'saving' : 'save')),

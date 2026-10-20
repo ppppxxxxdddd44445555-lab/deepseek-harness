@@ -314,6 +314,17 @@ test('a product brief without references synthesizes one writable product from t
     features: ['feature line one', 'feature line two'], keywords: ['lamp', 'desk'], source: 'user-provided' }]);
 });
 
+test('labelled product facts use the product name and retain all usage restrictions', () => {
+  const client = loadClient();
+  const [product] = client.productsForTask({ products: [], fields: {
+    product: '品牌：TESTPAW\nSKU：TEST-LINT-001\n商品：手动宠物除毛刷，2件套\n手柄：ABS塑料\n刷头：硅胶\n尺寸：15×6厘米\n限制：不用于真皮、丝绸\n清水冲洗后晾干',
+  } }, 's1');
+  assert.equal(product.name, '手动宠物除毛刷，2件套');
+  assert.equal(product.brand, 'TESTPAW');
+  assert.ok(product.features.includes('限制：不用于真皮、丝绸'));
+  assert.ok(product.features.includes('清水冲洗后晾干'));
+});
+
 test('reference-role products stay out of the writable list and feed competitor references', () => {
   const client = loadClient();
   const state = { fields: {}, products: [

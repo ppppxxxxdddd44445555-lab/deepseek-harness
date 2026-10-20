@@ -52,6 +52,8 @@ Repeated CSV imports skip rows whose name, brand, ASIN, features, keywords and s
 
 After loading a historical draft or editing a result, **Discard edits and return to latest** restores the latest saved content without saving a version. Exports use saved content and match product names by ID from the task snapshot. TXT includes product names; CSV appends `Product Name` after the existing seven columns.
 
+Prepared requests start with the scenario, product name, marketplace, language and writing requirements. The task marker and result format follow these instructions so the workbench can associate the reply with its saved task. Labelled manual facts use the `商品` / `产品` / `Product name` line as the product name and retain all remaining lines, including usage limits. Full-copy requests include a separate product description; result cards let users edit, copy and save it. TXT includes that description, and CSV appends `Description` when the saved results contain this field. Older drafts without a description remain readable and do not gain generated text automatically.
+
 ## Product facts and limitations
 
 - My product library uses selected-field `localData` queries. Browsing reads bounded product names; citation reads task-relevant facts and retains the exact internal reference. Queries never write products. Manual entry and file imports remain available if the shared service is unavailable.

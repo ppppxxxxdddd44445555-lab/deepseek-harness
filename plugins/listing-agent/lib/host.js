@@ -279,7 +279,7 @@ export function makeListingStateSchema(z) {
     scenario: z.string(), site: z.string(), language: z.string(), fields: z.record(z.string(), z.json()),
     products: z.array(workbenchProduct), attachments: z.array(attachment),
   }).strict();
-  const content = z.object({ productId: z.string(), title: z.string(), bullets: strings, keywords: strings, findings: strings, evidence: strings, missingFacts: strings }).strict();
+  const content = z.object({ productId: z.string(), title: z.string(), description: z.string().optional(), bullets: strings, keywords: strings, findings: strings, evidence: strings, missingFacts: strings }).strict();
   const result = z.object({ kind: z.literal('listing-result'), taskId: z.string(), items: z.array(content) }).strict();
   const preferenceValues = z.object({ site: z.string(), language: z.string(), tone: z.string() }).strict();
   const task = z.object({

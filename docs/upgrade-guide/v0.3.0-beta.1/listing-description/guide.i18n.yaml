@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.3.0-beta.1/listing-description/guide.md
+/:
+  en: 257d21bc6847d3d6
+  zh: ef51baf440cc69a0
+/listing-product-descriptions:
+  en: 07c215dd707441e6
+  zh: 1419b91dfeeb9a38
+/listing-product-descriptions/change:
+  en: b4fb6a3c6bf0c2c3
+  zh: e815e8a9387b2178
+/listing-product-descriptions/migration:
+  en: c906bb7024690cb2
+  zh: 441cac78223f225b

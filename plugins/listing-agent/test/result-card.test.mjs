@@ -18,10 +18,10 @@ test('loading an old version can return to the latest saved draft without saving
   for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
   let root, dispose;
   try {
-    const content = title => ({ productId: 'p1', title, bullets: [], keywords: [], findings: [], evidence: [], missingFacts: [] });
+    const content = title => ({ productId: 'p1', title, description: `${title} description`, bullets: [], keywords: [], findings: [], evidence: [], missingFacts: [] });
     const old = content('Old title'), latest = content('Latest title');
     const record = {
-      task: { id: 'task1', status: 'completed', scenario: 'title', products: [{ id: 'p1', name: 'Cup' }],
+      task: { id: 'task1', status: 'completed', scenario: 'create', products: [{ id: 'p1', name: 'Cup' }],
         result: { kind: 'listing-result', taskId: 'task1', items: [old] } },
       drafts: [{ productId: 'p1', version: 2, content: latest, versions: [{ version: 1, content: old }, { version: 2, content: latest }] }],
     };
@@ -47,16 +47,19 @@ test('loading an old version can return to the latest saved draft without saving
     await act(async () => root.render(React.createElement(Card, { sessionId: 's1', taskId: 'task1', t: key => key })));
     const doc = dom.window.document;
     assert.equal(doc.querySelector('textarea').value, 'Latest title');
+    assert.equal(doc.querySelectorAll('textarea')[1].value, 'Latest title description');
     await act(async () => {
       const select = doc.querySelector('.la-version-select select');
       select.value = '1';
       select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     });
     assert.equal(doc.querySelector('textarea').value, 'Old title');
+    assert.equal(doc.querySelectorAll('textarea')[1].value, 'Old title description');
     const discard = [...doc.querySelectorAll('button')].find(button => button.textContent === 'discardEdits');
     assert.ok(discard, 'historical content must have an explicit way back to the latest saved draft');
     await act(async () => discard.click());
     assert.equal(doc.querySelector('textarea').value, 'Latest title');
+    assert.equal(doc.querySelectorAll('textarea')[1].value, 'Latest title description');
     assert.equal(doc.querySelector('.la-version-select select').disabled, false);
     assert.equal([...doc.querySelectorAll('button')].find(button => button.textContent === 'exportTxt').disabled, false);
     assert.deepEqual(requests, ['task.get']);
