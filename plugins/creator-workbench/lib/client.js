@@ -1375,6 +1375,8 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
     return { shopId, name: "", expiresAt: "", line: "", facebook: "", whatsapp: "", message: "", contentFormat: "short-video", sample: { enabled: true, approval: "manual" }, products: [], creatorIds: [], scenario: "success", newRound: false, reuse: {} };
   }
   async function openInvite(prefill) {
+    if (!db().shops.some((s) => s.id === ui.shopId)) throw Error("\u8BF7\u5148\u5728\u4E3B\u9875\u9762\u9009\u62E9\u5E97\u94FA");
+    if (prefill?.creatorId && prefill.shopId !== ui.shopId) throw Error("\u5F53\u524D\u5408\u4F5C\u4E0D\u5C5E\u4E8E\u4E3B\u9875\u9762\u6240\u9009\u5E97\u94FA");
     const unfinished = db().invitations.find((b) => ["queued", "sending", "unknown", "processing"].includes(b.status)) || [...db().invitations].reverse().find((b) => (!ui.shopId || b.shopId === ui.shopId) && ["partial", "failed"].includes(b.status));
     if (!prefill?.forceNew && unfinished) {
       showResults(unfinished.id);
@@ -1382,7 +1384,7 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
     }
     await flushDrafts();
     if (invite) await saveDraft();
-    const shopId = prefill?.shopId || ui.shopId || [...db().inviteDrafts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.shopId || "", stored = db().inviteDrafts.find((d) => d.shopId === shopId);
+    const shopId = ui.shopId, stored = db().inviteDrafts.find((d) => d.shopId === shopId);
     invite = { form: structuredClone(stored?.form || defaultForm(shopId)), revision: stored?.revision || 0, step: stored?.form.step || 1, view: "form", search: "", filter: "", conflicts: [] };
     if (prefill?.creatorIds) {
       invite.form.creatorIds = [...prefill.creatorIds];
@@ -1454,7 +1456,7 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
   function drawInvite() {
     const f = invite.form, products = db().products.filter((p) => p.managedShopIds?.includes(f.shopId)), chosen = f.products.map((p) => db().products.find((v) => v.id === p.id)).filter(Boolean);
     const steps = ["\u521B\u5EFA\u9080\u8BF7", "\u9009\u62E9\u5546\u54C1", "\u514D\u8D39\u6837\u54C1", "\u9009\u62E9\u8FBE\u4EBA"];
-    let body = `<div class="notice">\u6A21\u62DF\u9080\u8BF7 \xB7 \u5DF2\u9884\u7559\u5E73\u53F0\u63A5\u53E3\u3002</div>${shopField(f.shopId)}<div class="invite-steps">${steps.map((label, i) => btn2(i + 1 + ". " + label, "invite-step", `data-step="${i + 1}"`, invite.step === i + 1 ? "active" : "")).join("")}</div>`;
+    let body = `<div class="notice">\u6A21\u62DF\u9080\u8BF7 \xB7 \u5DF2\u9884\u7559\u5E73\u53F0\u63A5\u53E3\u3002</div><input type="hidden" name="managedShop" data-invite-shop value="${escapeHtml(f.shopId)}"><div class="invite-steps">${steps.map((label, i) => btn2(i + 1 + ". " + label, "invite-step", `data-step="${i + 1}"`, invite.step === i + 1 ? "active" : "")).join("")}</div>`;
     if (invite.step === 1) body += `<div class="form-grid">${field2("\u9080\u8BF7\u540D\u79F0\uFF08\u6700\u591A30\u5B57\uFF09", "inviteName", f.name, "text", 'maxlength="30"')}${field2("\u6709\u6548\u671F\u622A\u6B62\uFF08\u6309\u5E97\u94FA\u65F6\u533A\uFF09", "expiresAt", f.expiresAt, "date")}${field2("Line\u8D26\u53F7\uFF08\u5FC5\u586B\uFF0C\u542B\u533A\u53F7\uFF09", "line", f.line)}${field2("Facebook\u8D26\u53F7\uFF08\u53EF\u9009\uFF09", "facebook", f.facebook)}${field2("WhatsApp\u8D26\u53F7\uFF08\u53EF\u9009\uFF0C\u542B\u533A\u53F7\uFF09", "whatsapp", f.whatsapp)}<label class="field">\u5185\u5BB9\u5F62\u5F0F<select name="contentFormat">${[["short-video", "\u77ED\u89C6\u9891"], ["live", "\u76F4\u64AD"], ["video-and-live", "\u77ED\u89C6\u9891\u548C\u76F4\u64AD"]].map(([v, t]) => `<option value="${v}" ${f.contentFormat === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>${field2("\u9080\u8BF7\u6D88\u606F\uFF08\u6700\u591A500\u5B57\uFF09", "inviteMessage", f.message, "textarea", 'rows="5" maxlength="500"')}<p class="muted">\u5F53\u524D\u4F7F\u7528\u622A\u56FE\u5BF9\u5E94\u7684\u6F14\u793A\u5B57\u6BB5\u89C4\u5219\uFF0C\u540E\u7EED\u53EF\u7531\u5E73\u53F0\u9002\u914D\u5668\u66FF\u6362\u3002</p>`;
     if (invite.step === 2) body += `<p>\u5DF2\u9009\u62E9 ${f.products.length}/5 \u4E2A\u5546\u54C1</p>${!f.shopId ? '<p class="notice">\u8BF7\u5148\u9009\u62E9\u6240\u5C5E\u5E97\u94FA</p>' : ""}<div class="invite-product-list">${products.map((p) => {
       const selected = f.products.find((v) => v.id === p.id);
