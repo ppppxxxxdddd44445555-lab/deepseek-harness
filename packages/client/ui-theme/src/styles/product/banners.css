@@ -161,9 +161,9 @@ body[data-olda-appearance="active"] .derp-header > .derp-button { grid-area: 1 /
 body[data-olda-appearance="active"] .oa .oa-page-header { margin: -24px calc(-1 * clamp(18px, 3vw, 40px)) 20px; }
 body[data-olda-appearance="active"] .at-page .at-workspace-bar { margin: -24px -32px 12px; }
 body[data-olda-appearance="active"] .cc .cc-wrap {
-  --olda-case-inset: 38px;
+  --olda-case-inset: 24px;
   display: grid;
-  grid-template-columns: minmax(var(--olda-case-inset), 1fr) minmax(0, calc(1440px - 2 * var(--olda-case-inset))) minmax(var(--olda-case-inset), 1fr);
+  grid-template-columns: var(--olda-case-inset) minmax(0, 1fr) var(--olda-case-inset);
   max-width: none;
   padding-inline: 0;
 }

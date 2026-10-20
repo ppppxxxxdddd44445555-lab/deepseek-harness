@@ -1,4 +1,4 @@
-/** Centered business content retains full-width headers at wide and narrow desktop sizes. */
+/** Business content retains full-width headers and page-specific insets across desktop sizes. */
 import { createRequire } from 'node:module'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,7 +7,7 @@ import { expect, it } from 'vitest'
 import { launchWebScaffold } from './scaffold.ts'
 import { ZH_BROWSER_LOCALE } from './support.ts'
 
-it('aligns project and case headers with the main pane while keeping their content centered', async () => {
+it('aligns business headers while keeping project content centered and case content expanded', async () => {
   const scaffold = await launchWebScaffold({
     profile: { packages: ['@local/dsh-project-center', '@local/dsh-case-center', '@local/dsh-platform-workbench'].map(name => ({ dir: dirname(createRequire(new URL('../../cli/package.json', import.meta.url)).resolve(name + '/package.json')), enabled: true })) },
     extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
@@ -51,7 +51,13 @@ it('aligns project and case headers with the main pane while keeping their conte
             expect(bounds.height, JSON.stringify({ name, width, ...bounds })).toBe(76)
           }
           expect(await root.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
-          if (width === 2560) expect((await root.locator(contentSelector).boundingBox())!.width).toBeLessThan(1800)
+          if (name === '案例中心') {
+            const content = await root.locator(contentSelector).boundingBox()
+            const pane = await root.boundingBox()
+            expect(content!.x - pane!.x).toBeGreaterThanOrEqual(18)
+            expect(content!.x - pane!.x).toBeLessThanOrEqual(24)
+            expect(await root.evaluate(element => element.clientWidth) - content!.width).toBeLessThanOrEqual(48)
+          } else if (width === 2560) expect((await root.locator(contentSelector).boundingBox())!.width).toBeLessThan(1800)
         }
       }
     } finally { await browser.close() }
