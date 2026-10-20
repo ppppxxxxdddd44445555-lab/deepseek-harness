@@ -1391,14 +1391,14 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
     if (!db().shops.some((s) => s.id === ui.shopId)) throw Error("\u8BF7\u5148\u5728\u4E3B\u9875\u9762\u9009\u62E9\u5E97\u94FA");
     if (prefill?.creatorId && prefill.shopId !== ui.shopId) throw Error("\u5F53\u524D\u5408\u4F5C\u4E0D\u5C5E\u4E8E\u4E3B\u9875\u9762\u6240\u9009\u5E97\u94FA");
     const unfinished = db().invitations.find((b) => ["queued", "sending", "unknown", "processing"].includes(b.status)) || [...db().invitations].reverse().find((b) => (!ui.shopId || b.shopId === ui.shopId) && ["partial", "failed"].includes(b.status));
-    if (!prefill?.forceNew && unfinished) {
+    if (!prefill?.forceNew && unfinished && ["queued", "sending", "unknown", "processing"].includes(unfinished.status)) {
       showResults(unfinished.id);
       return;
     }
     await flushDrafts();
     if (invite) await saveDraft();
     const shopId = ui.shopId, stored = db().inviteDrafts.find((d) => d.shopId === shopId);
-    invite = { form: structuredClone(stored?.form || defaultForm(shopId)), revision: stored?.revision || 0, step: stored?.form.step || 1, view: "form", search: "", filter: "", conflicts: [] };
+    invite = { form: defaultForm(shopId), baseline: JSON.stringify(defaultForm(shopId)), revision: stored?.revision || 0, step: 1, view: "form", search: "", filter: "", conflicts: [] };
     if (prefill?.creatorIds) {
       invite.form.creatorIds = [...prefill.creatorIds];
       invite.form.products = (prefill.productIds || []).map((id) => ({ id, commission: db().products.find((p) => p.id === id)?.commission ?? 15, adEnabled: false, adCommission: 0 }));
@@ -1461,11 +1461,48 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
   }
   function queueSave() {
     captureForm();
-    clearTimeout(saveTimer);
-    setSaveStatus(invite?.form.shopId ? "\u5C1A\u672A\u4FDD\u5B58" : "\u9009\u5B9A\u5E97\u94FA\u540E\u81EA\u52A8\u4FDD\u5B58");
-    saveTimer = later(() => void saveDraft().catch(() => {
-    }), 800);
   }
+  function hasEdits() {
+    if (!invite) return false;
+    const form = { ...invite.form };
+    delete form.step;
+    return JSON.stringify(form) !== invite.baseline;
+  }
+  function continueInvite() {
+    const previous = invite?.exitParent;
+    if (!previous) return;
+    delete invite.exitParent;
+    node("#modal-root").replaceChildren(previous.node);
+    previous.node.querySelector(".modal-body").scrollTop = previous.scroll;
+    previous.focus?.focus({ preventScroll: true });
+  }
+  async function discardInvite() {
+    if (invite?.batchId && db().invitations.find((b) => b.id === invite.batchId)?.status === "queued") await call("cancel", { batchId: invite.batchId });
+    const draft = db().inviteDrafts.find((d) => d.shopId === invite?.form.shopId);
+    if (draft) await call("draft-delete", { shopId: draft.shopId, expectedRevision: draft.revision });
+    invite = null;
+    closeModal();
+  }
+  async function requestExit() {
+    if (invite?.exitParent) {
+      continueInvite();
+      return;
+    }
+    captureForm();
+    if (!hasEdits() && invite?.view === "form") {
+      invite = null;
+      closeModal();
+      return;
+    }
+    invite.exitParent = { node: node("#modal-root").firstElementChild, scroll: node(".modal-body").scrollTop, focus: root.ownerDocument.activeElement };
+    modal("\u9000\u51FA\u9080\u8BF7", "<p>\u9080\u8BF7\u5C1A\u672A\u63D0\u4EA4\uFF0C\u9000\u51FA\u540E\u5C06\u4E22\u5F03\u672C\u6B21\u586B\u5199\u7684\u5185\u5BB9\uFF0C\u662F\u5426\u9000\u51FA\uFF1F</p>", btn2("\u7EE7\u7EED\u7F16\u8F91", "invite-continue") + btn2("\u4E22\u5F03\u5E76\u9000\u51FA", "invite-discard", "", "danger"));
+  }
+  root.ownerDocument.defaultView.addEventListener("beforeunload", (event) => {
+    if (invite && (captureForm(), hasEdits())) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  }, { signal: abort.signal });
   function updateSelection() {
     const f = invite.form;
     for (const [kind, ids, key, label] of [["products", f.products.map((p) => p.id), "inviteProduct", "\u4E2A\u5546\u54C1"], ["creators", f.creatorIds, "inviteCreator", "\u4F4D\u8FBE\u4EBA"]]) {
@@ -1501,7 +1538,7 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
       body += `<div class="toolbar"><strong data-invite-count="creators">\u5DF2\u9009\u62E9 ${f.creatorIds.length}/5 \u4F4D\u8FBE\u4EBA</strong><div class="flex">${field2("\u641C\u7D22\u8FBE\u4EBA\u6635\u79F0\u6216ID", "inviteSearch", invite.search)}${btn2("\u641C\u7D22", "invite-search", "", "small")}${btn2("\u6DFB\u52A0\u5DF2\u6709\u8FBE\u4EBA", "invite-search", "", "small")}${btn2("\u63A8\u8350\u8FBE\u4EBA", "invite-recommend", "", "small")}</div></div><div class="invite-creators">${rows.map((c) => `<label class="matching"><input type="checkbox" data-invite-creator="${c.id}" ${f.creatorIds.includes(c.id) ? "checked" : ""} ${!f.creatorIds.includes(c.id) && f.creatorIds.length >= 5 ? "disabled" : ""}><strong>${escapeHtml(c.handle)}</strong><span>${escapeHtml(c.country)}</span></label>`).join("")}</div>${field2("\u624B\u52A8\u6DFB\u52A0\u6216\u6279\u91CF\u7C98\u8D34\u8D26\u53F7\uFF08\u6BCF\u884C\u4E00\u4E2A\uFF09", "inviteHandles", "", "textarea", 'rows="3"')}<label class="field">\u4E0A\u4F20CSV\u8D26\u53F7\u540D\u5355<input type="file" name="inviteCsv" accept=".csv,text/csv" data-invite-csv></label>${btn2("\u6DFB\u52A0\u8D26\u53F7\u5230\u672C\u6279\u6B21", "invite-add-handles", "", "soft")}<p class="muted">\u603B\u9009\u62E9\u4E0A\u96505\u4F4D\uFF0C\u8D85\u51FA\u4F1A\u63D0\u793A\uFF1B\u4E0D\u4F1A\u9759\u9ED8\u4E22\u5F03\u8D26\u53F7\u3002</p>`;
     }
     if (invite.conflicts?.length) body += `<div class="notice conflict-list"><strong>\u8BF7\u5148\u5904\u7406\u91CD\u590D\u5408\u4F5C</strong>${invite.conflicts.map((c) => `<p>${escapeHtml(db().creators.find((v) => v.id === c.creatorId)?.handle)} \xB7 ${escapeHtml(db().products.find((v) => v.id === c.productId)?.name || "\u5F85\u5173\u8054\u5546\u54C1")}\uFF1A${escapeHtml(c.message)}</p>${c.ids ? `<label class="field">\u9009\u62E9\u590D\u7528\u5019\u9009<select data-invite-reuse="${escapeHtml(c.creatorId + ":" + c.productId)}"><option value="">\u8BF7\u9009\u62E9</option>${c.ids.map((id) => `<option value="${escapeHtml(id)}" ${f.reuse?.[c.creatorId + ":" + c.productId] === id ? "selected" : ""}>${escapeHtml(id)}</option>`).join("")}</select></label>` : ""}`).join("")}</div>`;
-    body += `<label class="check-option"><input name="newRound" type="checkbox" ${f.newRound ? "checked" : ""}>\u660E\u786E\u65B0\u5EFA\u4E00\u8F6E\u5408\u4F5C\uFF08\u4FDD\u7559\u5DF2\u6709\u8BB0\u5F55\uFF09</label><div class="form-grid"><label class="field">\u6A21\u62DF\u6D4B\u8BD5\u573A\u666F<select name="scenario">${[["success", "\u5168\u90E8\u6210\u529F"], ["partial", "\u90E8\u5206\u5931\u8D25"], ["failed", "\u5168\u90E8\u5931\u8D25"], ["unknown", "\u54CD\u5E94\u4E22\u5931\uFF0C\u9700\u6838\u5BF9"], ["processing", "\u5F02\u6B65\u5904\u7406\u4E2D"]].map(([v, t]) => `<option value="${v}" ${f.scenario === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div><p class="tiny" data-invite-save>\u8349\u7A3F\u6309\u5E97\u94FA\u81EA\u52A8\u4FDD\u5B58</p>`;
+    body += `<label class="check-option"><input name="newRound" type="checkbox" ${f.newRound ? "checked" : ""}>\u660E\u786E\u65B0\u5EFA\u4E00\u8F6E\u5408\u4F5C\uFF08\u4FDD\u7559\u5DF2\u6709\u8BB0\u5F55\uFF09</label><div class="form-grid"><label class="field">\u6A21\u62DF\u6D4B\u8BD5\u573A\u666F<select name="scenario">${[["success", "\u5168\u90E8\u6210\u529F"], ["partial", "\u90E8\u5206\u5931\u8D25"], ["failed", "\u5168\u90E8\u5931\u8D25"], ["unknown", "\u54CD\u5E94\u4E22\u5931\uFF0C\u9700\u6838\u5BF9"], ["processing", "\u5F02\u6B65\u5904\u7406\u4E2D"]].map(([v, t]) => `<option value="${v}" ${f.scenario === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div><p class="tiny">\u9000\u51FA\u672A\u63D0\u4EA4\u7684\u9080\u8BF7\u4F1A\u4E22\u5F03\u672C\u6B21\u586B\u5199\u5185\u5BB9\u3002</p>`;
     modal("\u9080\u8BF7\u8FBE\u4EBA", body, btn2("\u5173\u95ED", "close") + (invite.step > 1 ? btn2("\u4E0A\u4E00\u6B65", "invite-step", `data-step="${invite.step - 1}"`) : "") + (invite.step < 4 ? btn2("\u4E0B\u4E00\u6B65", "invite-step", `data-step="${invite.step + 1}"`, "primary") : btn2("\u6838\u5BF9\u9080\u8BF7", "invite-preview", "", "primary")), true);
   }
   async function preview() {
@@ -1573,6 +1610,11 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
   }
   async function action(el) {
     const a = el.dataset.action, id = el.dataset.id;
+    if (a === "invite-continue") {
+      continueInvite();
+      return;
+    }
+    if (a === "invite-discard") return discardInvite();
     if (a === "panel-tab") {
       await flushDrafts();
       const d = db().deals.find((v) => v.id === id);
@@ -1727,10 +1769,7 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
       ev.preventDefault();
       ev.stopImmediatePropagation();
       try {
-        if (invite.view === "preview") await call("cancel", { batchId: invite.batchId });
-        else await saveDraft();
-        invite = null;
-        closeModal();
+        await requestExit();
       } catch (err) {
         toast(err.message, "error");
       }
@@ -1866,10 +1905,7 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
       ev.stopImmediatePropagation();
       void (async () => {
         try {
-          if (invite.view === "preview") await call("cancel", { batchId: invite.batchId });
-          else await saveDraft();
-          invite = null;
-          closeModal();
+          await requestExit();
         } catch (err) {
           toast(err.message, "error");
         }
@@ -1917,8 +1953,6 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
     }
   }
   return { openInvite, afterRender, dispose() {
-    if (invite?.view === "form") void saveDraft().catch(() => {
-    });
     disposed = true;
     abort.abort();
     for (const t of timers) clearTimeout(t);

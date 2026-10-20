@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+Unsubmitted invitation edits stay in memory. Closing asks whether to discard them; reopening starts a fresh form and never restores old drafts.
+
 Invitation selections keep row order, focus and scrolling; commission controls reserve their space and update without recreating the dialog.
 
 Invitation expiry calendars disable dates before today in the store time zone; typed and submitted dates are also checked.
