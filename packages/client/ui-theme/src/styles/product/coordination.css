@@ -65,13 +65,12 @@ body[data-olda-appearance="active"] .at-top > div:not(.at-actions) {
 }
 
 body[data-olda-appearance="active"] .at-toolbar {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   margin-bottom: 0;
-  padding-bottom: 8px;
-  border-bottom: 0.5px solid var(--at-line);
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 body[data-olda-appearance="active"] .at-page .at-tabs {
@@ -79,6 +78,7 @@ body[data-olda-appearance="active"] .at-page .at-tabs {
   flex: none;
   gap: 12px;
   border: 0;
+  border-bottom: 0.5px solid var(--at-line);
   border-radius: 0;
   background: transparent;
   overflow: visible;
@@ -110,6 +110,7 @@ body[data-olda-appearance="active"] .at-toolbar-actions {
   display: flex;
   align-items: center;
   flex: 0 1 360px;
+  width: min(100%, 450px);
   gap: 12px;
   min-width: 0;
 }
