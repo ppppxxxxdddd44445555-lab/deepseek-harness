@@ -486,9 +486,10 @@ window.ViewMounts = window.ViewMounts || {};
     <div class="plugin-shell" data-plugin="content-studio">
     <header class="plugin-header">
       <a class="plugin-identity" href="#overview" aria-label="内容工作室总览"><span class="plugin-mark">${icon('video')}</span><span><strong>内容工作室</strong><small>OLDA AI 插件</small></span></a>
+      <div class="breadcrumbs" id="breadcrumbs"></div>
       <div class="plugin-header-actions">${H.btn(icon('book')+' 功能页面','directory')}<button class="btn" data-action="settings" aria-label="插件设置">${icon('settings')}<span>插件设置</span></button></div>
     </header>
-    <main class="main"><div class="topline"><div class="breadcrumbs" id="breadcrumbs"></div><button class="demo-badge" data-action="demo-info">交互演示</button></div>
+    <main class="main"><div class="topline"><button class="demo-badge" data-action="demo-info">交互演示</button></div>
       <div class="heading-row"><div class="page-heading"><h1 id="page-title"></h1><p id="page-description"></p></div><div class="heading-actions">${H.btn(icon('plus')+' 新建内容','new-content',true,'class="large"')}</div></div>
       <nav class="tabs" aria-label="内容工作室模块">${modules.map(m=>`<button class="tab" data-route="${m.id}">${icon(m.icon)}${m.id==='overview'?'总览':m.title}</button>`).join('')}</nav>
       <div id="task-banner"></div><div id="page-content" class="page-body"></div>

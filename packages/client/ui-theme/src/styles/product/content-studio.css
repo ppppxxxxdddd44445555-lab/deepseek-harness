@@ -268,8 +268,22 @@
 }
 
 :host-context(body[data-olda-appearance="active"]) .oldaai-root .topline {
-  min-height: 24px;
-  margin-bottom: 6px;
+  display: none;
+}
+
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-header .breadcrumbs {
+  align-self: flex-end;
+  min-width: 0;
+  margin: 0 auto 1px 0;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  overflow: hidden;
+}
+
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-header .breadcrumbs .icon {
+  width: 12px;
+  height: 12px;
 }
 
 :host-context(body[data-olda-appearance="active"]) .oldaai-root .heading-row:not(:has(> :not(.page-heading))) {
