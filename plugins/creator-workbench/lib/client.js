@@ -1731,6 +1731,11 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
   }, { signal: abort.signal });
   root.addEventListener("change", async (ev) => {
     const el = ev.target;
+    if (el.name === "managedShop" && el.closest("[data-new-cooperation]")) {
+      const select2 = node('.modal [name="product"]');
+      select2.innerHTML = db().products.filter((p) => p.managedShopIds?.includes(el.value)).map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join("");
+      return;
+    }
     if (el.matches('input[type="date"][data-key]')) {
       ev.stopImmediatePropagation();
       const key = el.dataset.key, v = views[key];
@@ -2350,6 +2355,15 @@ function runtimeSetup(root, api, assets2) {
   } };
 }
 
+// src/cooperation-forms.mjs
+function renderNewCooperation(db, { shopId = "", creatorId = "", productId = "" } = {}) {
+  const creator = db.creators.find((c) => c.id === creatorId), shop = db.shops.find((s) => s.id === shopId);
+  if (creator && !shop) throw Error("\u8BF7\u5148\u5728\u4E3B\u9875\u9762\u9009\u62E9\u5E97\u94FA");
+  const select2 = (name, label, rows, value) => `<label class="field"><span>${label}</span><select name="${name}">${rows.map((r) => `<option value="${escapeHtml(r.id)}" ${r.id === value ? "selected" : ""}>${escapeHtml(r.handle || r.name)}</option>`).join("")}</select></label>`;
+  const fixed = (name, value, label) => `<input type="hidden" name="${name}" value="${escapeHtml(value)}"><p>${escapeHtml(label)}</p>`;
+  return `<div class="notice">\u540C\u4E00\u5E97\u94FA\u7684\u8FBE\u4EBA\u4E0E\u5546\u54C1\u5BF9\u5E94\u4E00\u6761\u5408\u4F5C\u8BB0\u5F55\u3002</div><div class="form-grid" data-new-cooperation>${creator ? fixed("managedShop", shopId, shop.name) + fixed("creator", creator.id, creator.handle) : select2("managedShop", "\u6240\u5C5E\u5E97\u94FA", [{ id: "", name: "\u8BF7\u9009\u62E9\u5E97\u94FA" }, ...db.shops], shopId) + select2("creator", "\u9009\u62E9\u8FBE\u4EBA", db.creators, "")}${select2("product", "\u5408\u4F5C\u5546\u54C1", db.products.filter((p) => p.managedShopIds?.includes(shopId)), productId)}</div>`;
+}
+
 // src/runtime.mjs
 function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
   const { document: document2, downloadRoot, dispose, renderPage, mutatePage, queueDraft, flushDrafts, exportPage, setTimer: setTimeout2 } = runtimeSetup(root, api, ASSETS);
@@ -2838,7 +2852,7 @@ function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
     return assignDealShop(newDeal(creatorId, productId), formValue("managedShop"), db.shops);
   }
   function showNewDeal(creatorId = "", productId = "") {
-    modal("\u65B0\u5EFA\u5408\u4F5C", `<div class="notice">\u6BCF\u6B21\u5408\u4F5C\u5BF9\u5E94\u4E00\u4F4D\u8FBE\u4EBA\u548C\u4E00\u4E2A\u4EA7\u54C1\u3002\u518D\u6B21\u5408\u4F5C\u4F1A\u521B\u5EFA\u72EC\u7ACB\u8BB0\u5F55\u3002</div><div class="form-grid">${managedShopField()}${options("creator", db.creators.map((c) => [c.id, c.handle]), creatorId, "\u9009\u62E9\u8FBE\u4EBA")}${options("product", db.products.map((p) => [p.id, p.name]), productId, "\u5408\u4F5C\u4EA7\u54C1")}</div>`, btn3("\u53D6\u6D88", "close") + btn3("\u521B\u5EFA\u5019\u9009\u5408\u4F5C", "create-deal", "", "primary"));
+    modal("\u65B0\u5EFA\u5408\u4F5C", renderNewCooperation(db, { shopId: ui.shopId, creatorId, productId }), btn3("\u53D6\u6D88", "close") + btn3("\u521B\u5EFA\u5019\u9009\u5408\u4F5C", "create-deal", "", "primary"));
   }
   function showImport(mode = ui.bulkMode) {
     ui.bulkMode = mode;

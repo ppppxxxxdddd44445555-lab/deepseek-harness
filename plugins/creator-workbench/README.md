@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+Creating cooperation from creator details fixes the creator and current store; product choices belong to that store.
+
 The plugin provides store products, creator cooperation and native conversations for creator research. Model credentials are managed by DSH. Platform invitations and paid model workflows require separate acceptance.
 
 ## Table of Contents

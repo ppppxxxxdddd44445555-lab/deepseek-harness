@@ -124,6 +124,7 @@ export function mountFeatures(root,{api,getDb,setDb,ui,views,render,go,modal,clo
  },{signal:abort.signal});
  root.addEventListener('change',async ev=>{
   const el=ev.target;
+  if(el.name==='managedShop'&&el.closest('[data-new-cooperation]')){const select=node('.modal [name="product"]');select.innerHTML=db().products.filter(p=>p.managedShopIds?.includes(el.value)).map(p=>`<option value="${e(p.id)}">${e(p.name)}</option>`).join('');return;}
   if(el.matches('input[type="date"][data-key]')){
    ev.stopImmediatePropagation();const key=el.dataset.key,v=views[key];if(!v)return;
    const selectors=all(`input[type="date"][data-key="${CSS.escape(key)}"]`),staged={...(dateDrafts.get(key)||{})};for(const input of selectors)staged[input.dataset.filter||input.dataset.detailDate||'dateTo']=input.value;
