@@ -4025,11 +4025,23 @@ function BusinessCalendar({ business, mutate, go, autoEvents = [], month: initia
     perform({ type: "calendarEvent", action: "save", record: editor });
   } }, /* @__PURE__ */ react_localized_default.createElement("fieldset", { className: "derp-action-scope", disabled: busy }, /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-form" }, /* @__PURE__ */ react_localized_default.createElement(Input, { label: "事项名称", required: true, maxLength: 120, value: editor.title, onChange: (v) => setEditor({ ...editor, title: v }) }), /* @__PURE__ */ react_localized_default.createElement(Input, { label: "事项日期", required: true, type: "date", value: editor.date, onChange: (v) => setEditor({ ...editor, date: v }) }), /* @__PURE__ */ react_localized_default.createElement(Input, { label: "提醒日期（留空不提醒）", type: "date", value: editor.remindDate, onChange: (v) => setEditor({ ...editor, remindDate: v }) }), /* @__PURE__ */ react_localized_default.createElement("label", { className: "derp-purchase-check" }, /* @__PURE__ */ react_localized_default.createElement("input", { type: "checkbox", checked: editor.completed, onChange: (e) => setEditor({ ...editor, completed: e.target.checked }) }), "已完成"), /* @__PURE__ */ react_localized_default.createElement(Field, { label: "事项内容", wide: true }, /* @__PURE__ */ react_localized_default.createElement("textarea", { "aria-label": "事项内容", rows: "5", maxLength: 4e3, value: editor.content, onChange: (e) => setEditor({ ...editor, content: e.target.value }) }))), error && /* @__PURE__ */ react_localized_default.createElement(ErrorBox, { error: { message: error }, onClose: () => setError("") }), /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-toolbar" }, /* @__PURE__ */ react_localized_default.createElement(Button, { onClick: () => setEditor(null) }, "取消"), events.some((e) => e.id === editor.id) && /* @__PURE__ */ react_localized_default.createElement(Button, { danger: true, onClick: () => setEditor({ ...editor, confirmDelete: !editor.confirmDelete }) }, "删除事项"), editor.confirmDelete && /* @__PURE__ */ react_localized_default.createElement(Button, { danger: true, onClick: () => perform({ type: "calendarEvent", action: "delete", id: editor.id, expectedUpdated: editor.updated }) }, "确认删除此事项"), /* @__PURE__ */ react_localized_default.createElement(Button, { primary: true, type: "submit" }, "保存事项")))))));
 }
+var openingChecked = false;
+function claimOpeningReminder() {
+  if (openingChecked) return false;
+  try {
+    if (sessionStorage.getItem("olda.erp.opening-reminders") === "1") return false;
+    sessionStorage.setItem("olda.erp.opening-reminders", "1");
+  } catch {
+  }
+  openingChecked = true;
+  return true;
+}
 function OpeningReminders({ business, loaded, mutate, go }) {
   const checked = (0, react_localized_exports.useRef)(false), [ids, setIds] = (0, react_localized_exports.useState)(null), [error, setError] = (0, react_localized_exports.useState)(""), [busy, setBusy] = (0, react_localized_exports.useState)(false);
   (0, react_localized_exports.useEffect)(() => {
     if (!loaded || checked.current) return;
     checked.current = true;
+    if (!claimOpeningReminder()) return;
     const due = dueCalendarEvents(business);
     if (due.length) setIds(due.map((e) => e.id));
   }, [loaded, business]);
