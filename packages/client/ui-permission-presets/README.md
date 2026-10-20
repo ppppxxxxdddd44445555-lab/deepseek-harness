@@ -29,6 +29,8 @@ Mount this plugin alongside the settings, commands, and conversation packages. G
 
 ### The picker
 
+The composer menu orders built-in choices as Request approval, Auto review (when available), then Full access. Full access uses the theme's error color in both its menu row and selected composer control; additional host choices follow in their catalog order.
+
 A pick submits the `/permission <preset>` command line. The argument-bearing form (`/permission <preset>` typed directly) still switches directly; the decoration replaces only the bare invocation. The visible built-in labels are `Request approval`, `Full access`, and `Auto review` in English and `请求批准`, `完全权限`, and `自动审查` in Chinese. Read Only remains a label for legacy current state, but is omitted from composer, settings and slash choices. Explicit host labels remain unchanged, unknown kebab-case names render in title case, and `auto` carries an `EXP` badge in menu options plus an experimental-risk confirmation. The selected composer control shows the mode without the badge. `custom` is display state, never a target.
 
 When the live catalog withdraws a preset, the composer closes its pending confirmation and shows the Session's current value instead of an unavailable optimistic pick. Every catalog invalidation — the payload-free notification or a connection-generation change — closes an open slash picker or its confirmation without consuming the draft, while publishing the result of a read the picker waits for leaves it open with its failure and retry state; reopening reads the current catalog. A submitted command remains busy until its response settles.

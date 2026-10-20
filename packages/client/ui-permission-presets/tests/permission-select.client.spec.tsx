@@ -81,7 +81,7 @@ describe('PermissionSelect', () => {
 
     fireEvent.click(trigger())
     expect(screen.getAllByRole('menuitem').map(item => item.textContent))
-      .toEqual(['请求批准', '完全权限', '自动审查EXP'])
+      .toEqual(['请求批准', '自动审查EXP', '完全权限'])
     fireEvent.click(screen.getByRole('menuitem', { name: '请求批准' }))
 
     expect(select).toHaveBeenCalledExactlyOnceWith('workspace-write')
