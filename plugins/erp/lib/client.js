@@ -7,11 +7,7 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJS = (cb, mod) => function __require() {
-  try {
-    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-  } catch (e) {
-    throw mod = 0, e;
-  }
+  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 var __export = (target, all) => {
   for (var name in all)
@@ -36,9 +32,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/Barcode.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/Barcode.js
 var require_Barcode = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/Barcode.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/Barcode.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -58,9 +54,9 @@ var require_Barcode = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE39/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE39/index.js
 var require_CODE39 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE39/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE39/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -162,9 +158,9 @@ var require_CODE39 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/constants.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/constants.js
 var require_constants = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/constants.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/constants.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -204,9 +200,9 @@ var require_constants = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128.js
 var require_CODE128 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -356,9 +352,9 @@ var require_CODE128 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/auto.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/auto.js
 var require_auto = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/auto.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/auto.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -415,9 +411,9 @@ var require_auto = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128_AUTO.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128_AUTO.js
 var require_CODE128_AUTO = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128_AUTO.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128_AUTO.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -464,9 +460,9 @@ var require_CODE128_AUTO = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128A.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128A.js
 var require_CODE128A = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128A.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128A.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -529,9 +525,9 @@ var require_CODE128A = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128B.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128B.js
 var require_CODE128B = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128B.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128B.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -594,9 +590,9 @@ var require_CODE128B = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128C.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128C.js
 var require_CODE128C = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128C.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/CODE128C.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -659,9 +655,9 @@ var require_CODE128C = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/index.js
 var require_CODE1282 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE128/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE128/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -685,9 +681,9 @@ var require_CODE1282 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/constants.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/constants.js
 var require_constants2 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/constants.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/constants.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -767,9 +763,9 @@ var require_constants2 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/encoder.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/encoder.js
 var require_encoder = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/encoder.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/encoder.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -793,9 +789,9 @@ var require_encoder = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN.js
 var require_EAN = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -899,9 +895,9 @@ var require_EAN = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN13.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN13.js
 var require_EAN13 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN13.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN13.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1044,9 +1040,9 @@ var require_EAN13 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN8.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN8.js
 var require_EAN8 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN8.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN8.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1161,9 +1157,9 @@ var require_EAN8 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN5.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN5.js
 var require_EAN5 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN5.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN5.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1245,9 +1241,9 @@ var require_EAN5 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN2.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN2.js
 var require_EAN2 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN2.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/EAN2.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1322,9 +1318,9 @@ var require_EAN2 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/UPC.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/UPC.js
 var require_UPC = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/UPC.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/UPC.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1476,9 +1472,9 @@ var require_UPC = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/UPCE.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/UPCE.js
 var require_UPCE = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/UPCE.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/UPCE.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1648,9 +1644,9 @@ var require_UPCE = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/index.js
 var require_EAN_UPC = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/EAN_UPC/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/EAN_UPC/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1680,9 +1676,9 @@ var require_EAN_UPC = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/ITF/constants.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/ITF/constants.js
 var require_constants3 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/ITF/constants.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/ITF/constants.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1693,9 +1689,9 @@ var require_constants3 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/ITF/ITF.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/ITF/ITF.js
 var require_ITF = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/ITF/ITF.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/ITF/ITF.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1779,9 +1775,9 @@ var require_ITF = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/ITF/ITF14.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/ITF/ITF14.js
 var require_ITF14 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/ITF/ITF14.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/ITF/ITF14.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1854,9 +1850,9 @@ var require_ITF14 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/ITF/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/ITF/index.js
 var require_ITF2 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/ITF/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/ITF/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1874,9 +1870,9 @@ var require_ITF2 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/MSI.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/MSI.js
 var require_MSI = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/MSI.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/MSI.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1962,9 +1958,9 @@ var require_MSI = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/checksums.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/checksums.js
 var require_checksums = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/checksums.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/checksums.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -1995,9 +1991,9 @@ var require_checksums = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/MSI10.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/MSI10.js
 var require_MSI10 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/MSI10.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/MSI10.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2038,9 +2034,9 @@ var require_MSI10 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/MSI11.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/MSI11.js
 var require_MSI11 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/MSI11.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/MSI11.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2081,9 +2077,9 @@ var require_MSI11 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/MSI1010.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/MSI1010.js
 var require_MSI1010 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/MSI1010.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/MSI1010.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2126,9 +2122,9 @@ var require_MSI1010 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/MSI1110.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/MSI1110.js
 var require_MSI1110 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/MSI1110.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/MSI1110.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2171,9 +2167,9 @@ var require_MSI1110 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/index.js
 var require_MSI2 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/MSI/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/MSI/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2200,9 +2196,9 @@ var require_MSI2 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/pharmacode/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/pharmacode/index.js
 var require_pharmacode = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/pharmacode/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/pharmacode/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2287,9 +2283,9 @@ var require_pharmacode = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/codabar/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/codabar/index.js
 var require_codabar = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/codabar/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/codabar/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2399,9 +2395,9 @@ var require_codabar = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE93/constants.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE93/constants.js
 var require_constants4 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE93/constants.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE93/constants.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2549,9 +2545,9 @@ var require_constants4 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE93/CODE93.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE93/CODE93.js
 var require_CODE93 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE93/CODE93.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE93/CODE93.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2665,9 +2661,9 @@ var require_CODE93 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE93/CODE93FullASCII.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE93/CODE93FullASCII.js
 var require_CODE93FullASCII = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE93/CODE93FullASCII.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE93/CODE93FullASCII.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2729,9 +2725,9 @@ var require_CODE93FullASCII = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE93/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE93/index.js
 var require_CODE932 = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/CODE93/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/CODE93/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2749,9 +2745,9 @@ var require_CODE932 = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/GenericBarcode/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/GenericBarcode/index.js
 var require_GenericBarcode = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/GenericBarcode/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/GenericBarcode/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2823,9 +2819,9 @@ var require_GenericBarcode = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/index.js
 var require_barcodes = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/barcodes/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/barcodes/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2867,9 +2863,9 @@ var require_barcodes = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/merge.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/merge.js
 var require_merge = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/merge.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/merge.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2891,9 +2887,9 @@ var require_merge = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/linearizeEncodings.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/linearizeEncodings.js
 var require_linearizeEncodings = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/linearizeEncodings.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/linearizeEncodings.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2918,9 +2914,9 @@ var require_linearizeEncodings = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/fixOptions.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/fixOptions.js
 var require_fixOptions = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/fixOptions.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/fixOptions.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2936,9 +2932,9 @@ var require_fixOptions = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/optionsFromStrings.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/optionsFromStrings.js
 var require_optionsFromStrings = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/optionsFromStrings.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/optionsFromStrings.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2962,9 +2958,9 @@ var require_optionsFromStrings = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/options/defaults.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/options/defaults.js
 var require_defaults = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/options/defaults.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/options/defaults.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -2995,9 +2991,9 @@ var require_defaults = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/getOptionsFromElement.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/getOptionsFromElement.js
 var require_getOptionsFromElement = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/getOptionsFromElement.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/getOptionsFromElement.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -3029,9 +3025,9 @@ var require_getOptionsFromElement = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/renderers/shared.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/renderers/shared.js
 var require_shared = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/renderers/shared.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/renderers/shared.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -3114,9 +3110,9 @@ var require_shared = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/renderers/canvas.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/renderers/canvas.js
 var require_canvas = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/renderers/canvas.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/renderers/canvas.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -3253,9 +3249,9 @@ var require_canvas = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/renderers/svg.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/renderers/svg.js
 var require_svg = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/renderers/svg.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/renderers/svg.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -3429,9 +3425,9 @@ var require_svg = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/renderers/object.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/renderers/object.js
 var require_object = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/renderers/object.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/renderers/object.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -3476,9 +3472,9 @@ var require_object = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/renderers/index.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/renderers/index.js
 var require_renderers = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/renderers/index.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/renderers/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -3496,9 +3492,9 @@ var require_renderers = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/exceptions/exceptions.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/exceptions/exceptions.js
 var require_exceptions = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/exceptions/exceptions.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/exceptions/exceptions.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -3562,9 +3558,9 @@ var require_exceptions = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/getRenderProperties.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/getRenderProperties.js
 var require_getRenderProperties = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/help/getRenderProperties.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/help/getRenderProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -3646,9 +3642,9 @@ var require_getRenderProperties = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/exceptions/ErrorHandler.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/exceptions/ErrorHandler.js
 var require_ErrorHandler = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/exceptions/ErrorHandler.js"(exports) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/exceptions/ErrorHandler.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", {
       value: true
@@ -3713,9 +3709,9 @@ var require_ErrorHandler = __commonJS({
   }
 });
 
-// ../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/JsBarcode.js
+// ../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/JsBarcode.js
 var require_JsBarcode = __commonJS({
-  "../../.dsh-local/profiles/web/node_modules/jsbarcode/bin/JsBarcode.js"(exports, module2) {
+  "../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/bin/JsBarcode.js"(exports, module2) {
     "use strict";
     var _barcodes = require_barcodes();
     var _barcodes2 = _interopRequireDefault(_barcodes);
@@ -5951,7 +5947,7 @@ function LogisticsPage({ route = "carriers", entity, business = {}, mutate, go, 
 var style_default = '.derp{--derp-card:#fff;--derp-background:#f3f6fb;--derp-line:#dde5f0;--derp-muted:#75869f;--derp-blue:#1765ff;--derp-ink:#142741;--derp-input:#fff;--derp-nav:#1c2d46;--derp-head:#18283f;color:var(--derp-ink);background:var(--derp-background);height:100%;min-height:500px;width:100%;display:flex;flex-direction:column;font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;font-size:13px;line-height:1.6;position:relative;isolation:isolate}.derp *{box-sizing:border-box}.derp button,.derp input,.derp textarea,.derp select{font:inherit}.derp button{cursor:pointer}.derp button:disabled{cursor:not-allowed;opacity:.5}.derp button:focus-visible,.derp input:focus-visible,.derp select:focus-visible,.derp textarea:focus-visible{outline:2px solid #72a5ff;outline-offset:2px}.derp-header{display:flex;align-items:center;gap:18px;background:var(--derp-head);color:#e1ebfa;min-height:58px;padding:9px 18px;border-bottom:1px solid #344963;flex-shrink:0}.derp-brand{border:0;background:none;color:#fff;display:flex;align-items:center;gap:10px;white-space:nowrap}.derp-brand strong{font-size:25px;color:#7cadff;letter-spacing:-1px}.derp-brand b{font-size:16px}.derp-header-breadcrumb{color:#a3b7d5;font-size:12px}.derp-version{background:#2b4262;padding:4px 9px;border-radius:5px;font-size:11px;white-space:nowrap;color:#bcd6ff}.derp-global-search{margin-left:auto;position:relative;width:280px}.derp-global-search input{width:100%;padding:7px 11px;border:1px solid #526787;border-radius:6px;color:#152843;background:#f6f9ff}.derp-search-results{position:absolute;top:40px;right:0;z-index:20;background:var(--derp-card);color:var(--derp-ink);border:1px solid var(--derp-line);box-shadow:0 10px 30px #0003;width:360px;max-height:400px;overflow:auto}.derp-search-results button{display:flex;flex-direction:column;border:0;border-bottom:1px solid var(--derp-line);background:none;width:100%;text-align:left;padding:10px 14px;color:var(--derp-ink)}.derp-search-results small{color:var(--derp-muted)}.derp-search-results p{padding:14px}.derp-layout{display:flex;flex:1;min-height:0;overflow:hidden}.derp-sidebar{width:190px;flex:0 0 190px;background:var(--derp-nav);color:#d5e2f5;border-right:1px solid #344763;padding:14px 9px;overflow:auto;display:flex;flex-direction:column;gap:4px}.derp-sidebar button{border:0;background:none;color:inherit;text-align:left;min-height:34px;border-radius:5px}.derp-sidebar>button{padding:9px 15px;font-size:14px}.derp-sidebar button:hover{background:#314665}.derp-sidebar button.active{background:#254c88;color:#fff;box-shadow:inset 3px 0 #70a6ff}.derp-nav-title{display:flex;justify-content:space-between;width:100%;font-weight:600;padding:9px 13px;font-size:13px}.derp-nav-group{margin-bottom:4px}.derp-nav-row{position:relative}.derp-nav-row>button:first-child{padding:7px 10px 7px 28px;width:100%;font-size:12px}.derp-tree-toggle{position:absolute;top:0;right:0;width:25px;text-align:center!important;min-height:34px}.derp-third-nav{padding:3px 0 5px 21px;margin-left:19px;border-left:1px solid #59708e}.derp-third-nav button{display:block;width:100%;padding:5px 10px;font-size:12px}.derp-sidebar-footer{border-top:1px solid #3c4d64;margin-top:20px;padding:16px 11px;color:#a4b9d6;font-size:11px;display:flex;flex-wrap:wrap;gap:7px}.derp-sidebar-footer small{width:100%;padding-left:14px}.derp-connection-dot{width:7px;height:7px;border-radius:50%;background:#8394ac;margin-top:6px}.derp-connection-dot.has-cache{background:#12b791}.derp-workspace{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}.derp-page-tabs{background:#253650;display:flex;gap:5px;padding:5px 9px;overflow-x:auto;min-height:43px;flex-shrink:0;border-bottom:1px solid #425777}.derp-page-tab{width:158px;flex:0 0 158px;border:1px solid #526984;display:flex;background:#2b405e;border-radius:5px 5px 0 0;height:33px;color:#dbe8ff;overflow:hidden}.derp-page-tab.active{background:var(--derp-card);color:var(--derp-blue);border-color:#8aabdb}.derp-page-tab button{color:inherit;background:none;border:0;padding:5px 8px;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.derp-page-tab button:first-child{flex:1;text-align:left;min-width:0}.derp-page-tab .derp-close{width:24px;flex:0 0 24px;padding:0;font-size:16px;color:#8fa2bd}.derp-page-tab em{font-size:9px;line-height:14px;background:#54709480;padding:1px 3px;border-radius:3px;font-style:normal;margin-right:5px}.derp-page-tab i{font-style:normal;color:#d79d14;font-size:14px;margin-left:4px}.derp-content{overflow:auto;padding:18px 22px 30px;flex:1;min-height:0}.derp-page-heading{margin-bottom:14px}.derp-breadcrumb{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--derp-muted)}.derp-breadcrumb button{border:0;background:none;padding:0;color:var(--derp-muted)}.derp-title-row{display:flex;align-items:center;gap:10px;margin-top:5px}.derp h1{font-size:25px;line-height:1.4;margin:0;color:var(--derp-ink);font-weight:750;letter-spacing:-.6px}.derp-level-label{background:#e9f0fc;color:#5c77a0;padding:2px 7px;border-radius:4px;font-size:10px}.derp-heading-actions{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--derp-muted);font-size:10px}.derp-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;border:1px solid var(--derp-line);border-radius:5px;background:var(--derp-input);color:var(--derp-ink);line-height:1.6;white-space:nowrap;font-size:12px}.derp-button.primary{color:#fff;background:var(--derp-blue);border-color:var(--derp-blue);box-shadow:0 2px 5px #1765ff18}.derp-button.danger{color:#d44956;border-color:#e5b8bd}.derp-button:hover:not(:disabled){filter:brightness(.97);border-color:#8babdf}.derp-button small{display:block;font-size:10px;color:var(--derp-blue)}.derp-table .derp-button{border:0;background:none;color:var(--derp-blue);padding:0;white-space:normal;display:flex;align-items:flex-start;text-align:left;flex-direction:column;box-shadow:none}.derp-card{border:1px solid var(--derp-line);background:var(--derp-card);border-radius:8px;padding:16px;margin-bottom:14px;min-width:0}.derp-card-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.derp-card h2{font-size:16px;font-weight:700;margin:0}.derp h3{font-size:13px;margin:20px 0 8px}.derp-kpis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--derp-card);border:1px solid var(--derp-line);border-radius:8px;padding:16px 0;margin-bottom:14px;overflow:hidden}.derp-kpis section{padding:0 20px;border-right:1px solid var(--derp-line);min-width:0}.derp-kpis section:last-child{border-right:0}.derp-kpis span{display:block;font-size:12px;color:var(--derp-muted)}.derp-kpis strong{display:block;font-size:24px;color:var(--derp-ink);line-height:1.4;margin-top:5px;overflow-wrap:anywhere}.derp-kpis small{display:block;color:var(--derp-muted);font-size:10px;margin-top:2px}.derp-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.derp-filterbar{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}.derp-filterbar .derp-field{min-width:110px;max-width:220px;flex:1}.derp-field{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0}.derp-field>span{font-size:11px;color:var(--derp-muted);font-weight:500}.derp input:not([type=checkbox]),.derp select,.derp textarea{background:var(--derp-input);color:var(--derp-ink);border:1px solid var(--derp-line);border-radius:5px;padding:7px 10px;width:100%;min-width:0}.derp textarea{min-height:90px;resize:vertical}.derp input[type=checkbox]{accent-color:var(--derp-blue);width:14px;height:14px}.derp-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:15px 0}.derp-form .wide{grid-column:1/-1}.derp-form-footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--derp-line);padding-top:14px}.derp-dimensions{border:1px solid var(--derp-line);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;grid-column:1/-1}.derp-dimensions legend,.derp-lines legend{color:var(--derp-muted);font-size:11px;padding:0 5px}.derp-lines{grid-column:1/-1;padding:12px;border:1px solid var(--derp-line);border-radius:6px}.derp-line{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}.derp-lines>b{float:right}.derp-details{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 15px}.derp-details div{padding:9px 10px;border-bottom:1px solid var(--derp-line);min-width:0}.derp-details dt{color:var(--derp-muted);font-size:10px}.derp-details dd{margin:4px 0 0;overflow-wrap:anywhere;font-size:12px}.derp-table-wrap{border:1px solid var(--derp-line);border-radius:6px;overflow:hidden;margin-top:12px;background:var(--derp-card)}.derp-table-scroll{overflow:auto}.derp-table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap;min-width:550px}.derp-table th{text-align:left;padding:10px 12px;background:var(--derp-background);font-weight:600;border-bottom:1px solid var(--derp-line);color:var(--derp-ink)}.derp-table td{padding:11px 12px;border-bottom:1px solid var(--derp-line);color:var(--derp-ink);vertical-align:middle;max-width:240px;white-space:normal;overflow-wrap:anywhere}.derp-table td small{display:block;color:var(--derp-muted);font-size:10px}.derp-table tr:hover td{background:#1765ff07}.derp-table tr.selected td{background:#1765ff0d}.derp-table .check{width:36px}.derp-table-search{display:flex;align-items:center;gap:10px;padding:10px;background:var(--derp-card);color:var(--derp-muted);font-size:11px}.derp-table-search input{max-width:340px}.derp-pagination{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:10px;color:var(--derp-muted);font-size:11px}.derp-pagination span{margin-right:auto}.derp-pagination b{font-size:10px}.derp-pagination .derp-button{padding:3px 8px;font-size:10px}.derp-empty{min-height:140px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:25px;color:var(--derp-muted);font-size:12px}.derp-empty-icon{font-size:30px;color:#aebdd3;line-height:1}.derp-empty p{margin:0}.derp-badge{display:inline-flex;font-size:10px;border-radius:4px;padding:2px 7px;background:#edf2fa;color:#6e7b91}.derp-badge.good{color:#00846d;background:#e1f4ee}.derp-badge.bad{color:#ba4351;background:#fbe9ec}.derp-badge.wait{color:#9c6700;background:#fff3d9}.derp-hint{font-size:11px;color:var(--derp-muted);margin:8px 0 13px}.derp-error{padding:11px 14px;border:1px solid #dfa5ac;background:#feeff1;color:#b73343;border-radius:6px;margin:8px 0;overflow-wrap:anywhere}.derp-notice,.derp-success{display:flex;justify-content:space-between;align-items:center;background:#e4f5ee;color:#00846d;border:1px solid #b6decf;border-radius:5px;padding:8px 12px;margin-bottom:12px;font-size:11px}.derp-notice button{border:0;background:none;color:inherit}.derp-bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:var(--derp-background);border-radius:6px;margin-bottom:10px}.derp-bulk select,.derp-bulk input{width:145px}.derp-bulk b{font-size:11px;margin-right:6px}.derp-subtabs{display:flex;gap:7px;padding-bottom:12px;border-bottom:1px solid var(--derp-line);margin-bottom:15px;overflow-x:auto}.derp-source-banner{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#e9f0ff;border:1px solid #c8d9fa;color:#426397;border-radius:6px;margin-bottom:12px;font-size:11px}.derp-home-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:0 14px}.derp-home-grid .wide{grid-column:1/-1}.derp-chart{display:block;width:100%;height:240px}.derp-chart line{stroke:var(--derp-line);stroke-width:1}.derp-chart text{fill:var(--derp-muted);font-size:10px}.derp-chart rect{fill:var(--derp-blue)}.derp-distribution,.derp-movement-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.derp-distribution .derp-button,.derp-movement-links .derp-button{display:flex;flex-direction:column;align-items:flex-start;padding:14px;white-space:normal}.derp-distribution strong{font-size:26px;line-height:1.3}.derp-distribution small{color:var(--derp-muted)}.derp-movement-links span{font-size:10px;opacity:.8}.derp-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--derp-line);border-left:1px solid var(--derp-line)}.derp-calendar>b{padding:7px;text-align:center;background:var(--derp-background);font-size:11px}.derp-calendar>div{min-height:86px;border-right:1px solid var(--derp-line);border-bottom:1px solid var(--derp-line);padding:8px;font-size:11px}.derp-calendar .today{background:#1765ff08}.derp-calendar .today>b{background:var(--derp-blue);color:#fff;padding:2px 5px;border-radius:50%}.derp-calendar .blank{background:var(--derp-background)}.derp-calendar .derp-button{display:block;width:100%;white-space:normal;font-size:9px;padding:3px;border:0;background:#edf3fd;margin-top:4px;color:var(--derp-blue)}.derp-menu-toggle{display:none!important}\n@media(prefers-color-scheme:dark){.derp{--derp-card:#1b2637;--derp-background:#131d2b;--derp-line:#34445a;--derp-muted:#9db0ca;--derp-blue:#5793ff;--derp-ink:#e1eafb;--derp-input:#142033}.derp-level-label,.derp-source-banner{background:#273b58;color:#b4cfff}.derp-error{background:#3c242d;color:#ffb4c0;border-color:#75505a}.derp-notice,.derp-success{background:#1a3934;color:#82e1c7;border-color:#335d51}.derp-badge.good{background:#1c443c;color:#7ddac1}.derp-badge.bad{background:#472b37;color:#ffadbd}.derp-badge.wait{background:#463b26;color:#ebcf89}}\n[data-theme=dark] .derp,.dark .derp{--derp-card:#1b2637;--derp-background:#131d2b;--derp-line:#34445a;--derp-muted:#9db0ca;--derp-blue:#5793ff;--derp-ink:#e1eafb;--derp-input:#142033}.derp[data-theme=dark]{--derp-card:#1b2637;--derp-background:#131d2b;--derp-line:#34445a;--derp-muted:#9db0ca;--derp-blue:#5793ff;--derp-ink:#e1eafb;--derp-input:#142033}\n@media(max-width:1100px){.derp-header-breadcrumb,.derp-version{display:none}.derp-form{grid-template-columns:repeat(2,minmax(0,1fr))}.derp-kpis section{padding:0 12px}.derp-kpis strong{font-size:21px}.derp-home-grid{grid-template-columns:1fr}.derp-content{padding:15px}.derp-sidebar{width:172px;flex-basis:172px}.derp-heading-actions>span{display:none}.derp-details{grid-template-columns:repeat(2,1fr)}}\n@media(max-width:720px){.derp-header{gap:10px;padding:9px 10px}.derp-header>.derp-button{font-size:10px;padding:5px 7px}.derp-brand b{display:none}.derp-brand strong{font-size:22px}.derp-global-search{width:auto;flex:1}.derp-global-search input{font-size:11px}.derp-search-results{width:min(360px,calc(100vw - 30px));right:-75px}.derp-menu-toggle{display:inline-flex!important;background:none!important;color:#fff!important;border:0!important;padding:0!important}.derp-sidebar{display:none;position:absolute;top:58px;bottom:0;left:0;width:190px;z-index:10;box-shadow:10px 0 30px #0004}.derp-sidebar.open{display:flex}.derp-content{padding:12px}.derp h1{font-size:21px}.derp-kpis{display:grid;grid-auto-flow:unset;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 0}.derp-kpis section{padding:10px 14px;border-bottom:1px solid var(--derp-line)}.derp-kpis section:nth-child(2n){border-right:0}.derp-kpis strong{font-size:22px}.derp-form{grid-template-columns:1fr}.derp-details{grid-template-columns:1fr 1fr}.derp-card{padding:12px}.derp-filterbar .derp-field{min-width:130px}.derp-home-grid{display:block}.derp-line{grid-template-columns:1fr 1fr}.derp-line .derp-field:first-child{grid-column:1/-1}.derp-dimensions{grid-template-columns:1fr}.derp-level-label{display:none}.derp-heading-actions .derp-button{font-size:10px}.derp-calendar>div{padding:5px;min-height:65px}.derp-calendar .derp-button{font-size:8px}.derp-bulk input,.derp-bulk select{width:130px}.derp-page-tab{width:158px;flex-basis:158px}.derp-chart{height:200px}}\n\n.derp .derp-global-error{position:sticky;top:0;z-index:5;background:var(--derp-background);padding:2px 0 6px}\nbody[data-ds-dark-theme] .derp{--derp-card:#1b2637;--derp-background:#131d2b;--derp-line:#34445a;--derp-muted:#9db0ca;--derp-blue:#5793ff;--derp-ink:#e1eafb;--derp-input:#142033}\nbody[data-ds-dark-theme] .derp .derp-level-label,body[data-ds-dark-theme] .derp .derp-source-banner{background:#273b58;color:#b4cfff}\nbody:not([data-ds-dark-theme]) .derp{--derp-card:#fff;--derp-background:#f3f6fb;--derp-line:#dde5f0;--derp-muted:#75869f;--derp-blue:#1765ff;--derp-ink:#142741;--derp-input:#fff}\nbody:not([data-ds-dark-theme]) .derp .derp-level-label{background:#e9f0fc;color:#5c77a0}\nbody:not([data-ds-dark-theme]) .derp .derp-source-banner{background:#e9f0ff;color:#426397}\nbody:not([data-ds-dark-theme]) .derp .derp-error{background:#feeff1;color:#b73343;border-color:#dfa5ac}\nbody:not([data-ds-dark-theme]) .derp .derp-notice,body:not([data-ds-dark-theme]) .derp .derp-success{background:#e4f5ee;color:#00846d;border-color:#b6decf}\nbody:not([data-ds-dark-theme]) .derp .derp-badge.good{background:#e1f4ee;color:#00846d}\nbody:not([data-ds-dark-theme]) .derp .derp-badge.bad{background:#fbe9ec;color:#ba4351}\nbody:not([data-ds-dark-theme]) .derp .derp-badge.wait{background:#fff3d9;color:#9c6700}\nbody[data-ds-dark-theme] .derp .derp-error{background:#3c242d;color:#ffb4c0;border-color:#75505a}\nbody[data-ds-dark-theme] .derp .derp-notice,body[data-ds-dark-theme] .derp .derp-success{background:#1a3934;color:#82e1c7;border-color:#335d51}\nbody[data-ds-dark-theme] .derp .derp-badge.good{background:#1c443c;color:#7ddac1}\nbody[data-ds-dark-theme] .derp .derp-badge.bad{background:#472b37;color:#ffadbd}\nbody[data-ds-dark-theme] .derp .derp-badge.wait{background:#463b26;color:#ebcf89}\n.derp .derp-header{padding-top:max(9px,var(--dsh-frame-top-clearance,0px));padding-left:max(18px,var(--dsh-frame-leading-clearance,0px))}\n[data-theme=light] .derp{--derp-card:#fff;--derp-background:#f3f6fb;--derp-line:#dde5f0;--derp-muted:#75869f;--derp-blue:#1765ff;--derp-ink:#142741;--derp-input:#fff}\n\n.derp .derp-action-scope{border:0;margin:0;padding:0;min-width:0}.derp .derp-action-scope:disabled{opacity:.85}.derp .derp-action-scope:disabled button,.derp .derp-action-scope:disabled input,.derp .derp-action-scope:disabled select{cursor:wait}\n.derp .derp-product-filter{padding:18px;border:1px solid var(--derp-line);border-radius:8px;background:var(--derp-card);margin-bottom:18px}.derp .derp-product-filter>.derp-toolbar{margin-bottom:18px}.derp .derp-product-types{display:flex;gap:8px;flex-wrap:wrap;margin-left:12px}.derp .derp-product-filter .derp-filterbar{gap:10px}.derp .derp-product-tools{margin-bottom:12px}.derp .derp-product-image,.derp .derp-product-noimage{width:48px;height:48px;object-fit:contain;border:1px solid var(--derp-line);border-radius:5px;background:var(--derp-input)}.derp .derp-product-noimage{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;font-size:10px;color:var(--derp-muted)}.derp .derp-product-image.large,.derp .derp-product-noimage.large{width:120px;height:120px}.derp .derp-product-more{position:relative}.derp .derp-product-more summary{padding:6px 12px;border:1px solid var(--derp-line);border-radius:5px;cursor:pointer;list-style:none}.derp .derp-product-more[open]>div{position:absolute;z-index:15;min-width:180px;top:38px;left:0;display:flex;flex-direction:column;padding:8px;background:var(--derp-card);border:1px solid var(--derp-line);box-shadow:0 8px 25px #0002;border-radius:6px}.derp .derp-product-more .derp-button{text-align:left;justify-content:flex-start;border:0}.derp .derp-product-overlay{position:absolute;inset:0;z-index:40;background:#12213b70;display:flex;align-items:center;justify-content:center;padding:24px}.derp .derp-product-dialog{width:min(900px,100%);max-height:90%;overflow:auto;box-shadow:0 12px 45px #0004}.derp .derp-product-dialog .derp-field{margin:12px 0}.derp .derp-product-editor-actions{justify-content:flex-end;margin-bottom:16px}.derp .derp-product-form{grid-template-columns:repeat(4,minmax(0,1fr))}.derp .derp-product-form>.derp-dimensions{grid-column:1/-1}.derp .derp-product-gallery{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}.derp .derp-product-gallery>div{display:flex;flex-direction:column;gap:5px}.derp .derp-product-gallery img{width:110px;height:110px;object-fit:contain;border:1px solid var(--derp-line);border-radius:6px;background:var(--derp-input)}.derp .derp-barcode-labels{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.derp .derp-barcode-labels>div{width:240px;padding:12px;background:#fff;color:#000;border:1px solid #ddd}.derp .derp-barcode-labels svg{width:100%;height:90px}\n@media(max-width:1100px){.derp .derp-product-form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:720px){.derp .derp-product-form{grid-template-columns:1fr}.derp .derp-product-overlay{padding:10px}.derp .derp-product-types{margin-left:0}.derp .derp-product-filter{padding:12px}}\n\n/* Purchase-only additions; v1.0.1 product styles are retained. */\n.derp .derp-purchase-filters{background:var(--derp-background);padding:14px;border:1px solid var(--derp-line);border-radius:8px;margin:14px 0}\n.derp .derp-purchase-bulk{flex-wrap:wrap;gap:8px}\n.derp .derp-purchase-products>div{display:flex;align-items:center;gap:8px;margin:4px 0;min-width:130px}\n.derp .derp-purchase-products small,.derp .derp-table td>small{display:block;margin-top:4px;color:var(--derp-muted)}\n.derp .derp-purchase-check{display:flex;align-items:center;gap:8px;padding:8px 0}\n.derp .derp-purchase-editor-actions{justify-content:flex-end;margin-bottom:12px}\n.derp .derp-purchase-summary{display:grid;grid-template-columns:2fr 1fr;gap:16px}\n.derp .derp-purchase-totals{margin:0}.derp .derp-purchase-totals>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0}.derp .derp-purchase-totals dd{margin:0}.derp .derp-purchase-totals .total{border-top:1px solid var(--derp-line);font-size:19px;font-weight:700;color:var(--derp-blue)}\n@media(max-width:800px){.derp .derp-purchase-summary{grid-template-columns:1fr}.derp .derp-purchase-bulk{align-items:flex-start}}\n\n/* Order / inventory / warehouse additions, scoped to new pages. */\n.derp .derp-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}\n.derp .derp-reference-product{display:flex;align-items:center;gap:10px;min-width:145px}.derp .derp-reference-product small,.derp .derp-table td>small{display:block;color:var(--derp-muted);margin-top:3px}\n.derp .derp-reference-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;margin:16px 0}.derp .derp-reference-steps>div{border:1px solid var(--derp-line);border-radius:6px;padding:12px}.derp .derp-reference-steps small{display:block;color:var(--derp-muted)}\n.derp .derp-reference-check{display:flex;align-items:center;gap:7px;padding:7px 0}.derp .derp-reference-filters{background:var(--derp-card);padding:12px;border:1px solid var(--derp-line);border-radius:8px;margin-bottom:14px}\n.derp .derp-reference-bar{padding:10px 0}.derp .derp-reference-bar>span{display:flex;justify-content:space-between;gap:12px}.derp .derp-reference-bar>i{display:block;height:9px;background:var(--derp-line);border-radius:5px;margin-top:6px;overflow:hidden}.derp .derp-reference-bar>i>b{display:block;height:100%;background:var(--derp-blue);border-radius:5px}\n.derp .derp-reference-location-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}.derp .derp-reference-tree{border-left:1px solid var(--derp-line);padding:5px 0 5px 12px;margin-left:14px}.derp .derp-reference-tree>span{display:block;color:var(--derp-muted);font-size:11px}\n@media(max-width:850px){.derp .derp-reference-grid,.derp .derp-reference-location-layout{grid-template-columns:1fr}.derp .derp-reference-steps{grid-auto-flow:unset;grid-template-columns:1fr 1fr}.derp .derp-bulk{flex-wrap:wrap}}\n\n/* Conversation revision: shared interaction and page layouts. */\n.derp .derp-error{display:flex;align-items:flex-start;gap:14px;justify-content:space-between}.derp-error>span{min-width:0}.derp-error>button{border:0;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 3px;flex-shrink:0}\n.derp-product-hero{display:flex;align-items:center;gap:26px;padding:12px}.derp-product-hero h2{font-size:26px;margin-bottom:12px}.derp-completeness{margin-left:auto;min-width:170px;color:var(--derp-muted)}.derp-completeness strong{display:block;font-size:30px;color:var(--derp-blue);margin:8px 0}.derp-completeness progress{width:100%;accent-color:var(--derp-blue)}.derp-detail-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);gap:18px}.derp-detail-grid>.derp-card:last-child{text-align:center}.derp-detail-grid>.derp-card:last-child img{display:block;margin:15px auto}.derp-detail-barcode svg{width:100%;max-height:110px;margin:15px 0}.derp-product-gallery>div{align-items:flex-start;max-width:140px}\n.derp-world-clock{position:relative;display:flex;justify-content:flex-end;margin-bottom:18px}.derp-clock-chip{display:flex;gap:9px;align-items:center;background:var(--derp-card);border:1px solid var(--derp-line);border-radius:6px;padding:7px 12px;font-variant-numeric:tabular-nums}.derp-clock-chip>span{color:var(--derp-muted)}.derp-clock-options{position:absolute;right:0;top:45px;z-index:25;background:var(--derp-card);border:1px solid var(--derp-line);padding:18px;border-radius:8px;box-shadow:0 8px 25px #0002}.derp-clock-options>label{display:flex;align-items:center;gap:10px;padding:8px 0}.derp-clock-options>.derp-toolbar{margin-top:12px}\n.derp-master-filters{padding:16px;background:var(--derp-background);border-radius:8px;margin-bottom:18px}.derp-master-filters .derp-filterbar:last-child{margin-bottom:0}.derp-carton{padding:16px;background:var(--derp-background);border:1px solid var(--derp-line);border-radius:8px;margin-bottom:16px}.derp-carton .derp-form{grid-template-columns:repeat(4,minmax(0,1fr))}.derp-first-mile>.derp-card{margin-bottom:18px}.derp-subtabs{gap:12px;margin-top:16px;margin-bottom:20px;padding:12px 0}.derp-logistics-notice{display:flex;justify-content:space-between;gap:12px}.derp-logistics-notice button{background:transparent;border:0;color:inherit;cursor:pointer}\n@media(max-width:900px){.derp-detail-grid{grid-template-columns:1fr}.derp-product-hero{flex-wrap:wrap}.derp-completeness{margin-left:0}.derp-carton .derp-form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.derp-product-hero{padding:0;gap:14px}.derp-product-hero h2{font-size:21px}.derp .derp-carton .derp-form{grid-template-columns:1fr}.derp-world-clock>.derp-toolbar{justify-content:flex-start}.derp-clock-chip{padding:5px 8px;font-size:11px}}\n\n.derp-field>label{font-size:11px;color:var(--derp-muted);font-weight:500}\n\n.derp .derp-picker{width:min(1100px,95vw)}.derp .derp-picker-selected{display:flex;gap:8px;flex-wrap:wrap;max-height:110px;overflow:auto;margin:12px 0}.derp .derp-calendar .derp-calendar-event{overflow-wrap:anywhere;white-space:normal;text-align:left}.derp .derp-calendar-event.completed{text-decoration:line-through;opacity:.6}.derp .derp-reminder-list{max-height:55vh;overflow:auto}.derp .derp-reminder-list article{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid #dbe4ef}.derp .derp-reminder-list small{display:block;margin-top:8px;color:#687993}.derp .derp-reminder-list p{white-space:pre-wrap;overflow-wrap:anywhere}\n\n.derp .derp-product-overlay h2{overflow-wrap:anywhere}\n\n.derp .derp-calendar>div>.derp-button:first-child{font-size:12px;font-weight:600;text-align:left;background:none}.derp .derp-calendar .today>.derp-button:first-child{color:#fff;background:var(--derp-blue);width:auto;border-radius:6px;padding:2px 6px}\n';
 
 // src/client/olda.css
-var olda_default = '/* ERP surfaces use the active application theme, including manual theme selection. */\r\nbody .derp.derp-olda {\r\n  --derp-card: var(--dsw-alias-bg-layer-1);\r\n  --derp-background: var(--dsw-alias-bg-base);\r\n  --derp-line: var(--dsw-alias-border-l1);\r\n  --derp-muted: var(--dsw-alias-label-secondary);\r\n  --derp-blue: var(--dsw-alias-brand-primary);\r\n  --derp-ink: var(--dsw-alias-label-primary);\r\n  --derp-input: var(--dsw-alias-bg-layer-1);\r\n  --derp-nav: var(--dsw-alias-bg-base);\r\n  --derp-head: var(--dsw-alias-bg-base);\r\n  min-height: 0;\r\n  overflow: hidden;\r\n  font-family: var(--dsw-font-family);\r\n  color-scheme: inherit;\r\n}\r\n.derp-olda * { scrollbar-width: thin; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }\r\n.derp-olda :is(button,input,select,textarea):focus-visible { outline-color: var(--derp-blue); }\r\n.derp-olda .derp-header {\r\n  min-height: 68px;\r\n  gap: 16px;\r\n  padding: 16px 24px 10px;\r\n  border: 0;\r\n  color: var(--derp-ink);\r\n  flex-wrap: wrap;\r\n}\r\n.derp-olda .derp-brand { padding: 0; color: var(--derp-ink); font-size: 22px; font-weight: 500; line-height: 1.4; }\r\n.derp-olda .derp-header-description { color: var(--derp-muted); font-size: 13px; }\r\n.derp-olda .derp-global-search { width: min(360px,100%); min-width: 160px; }\r\n.derp-olda .derp-global-search input { border-color: var(--dsw-alias-border-l2); background: var(--derp-card); color: var(--derp-ink); min-height: 38px; }\r\n.derp-olda .derp-search-results { top: calc(100% + 6px); width: min(360px,100%); max-height: 45dvh; border-radius: var(--dsw-radius-sm); box-shadow: 0 12px 30px color-mix(in srgb,var(--derp-ink) 12%,transparent); }\r\n.derp-olda .derp-search-results b { font-weight: 500; }\r\n.derp-olda .derp-business-nav {\r\n  display: flex;\r\n  align-items: stretch;\r\n  flex: none;\r\n  gap: 22px;\r\n  min-height: 46px;\r\n  margin: 0 24px;\r\n  border-bottom: 1px solid var(--derp-line);\r\n  overflow-x: auto;\r\n}\r\n.derp-olda .derp-business-nav > :is(button,select) {\r\n  flex: none;\r\n  width: auto;\r\n  min-height: 44px;\r\n  padding: 10px 2px;\r\n  border: 0;\r\n  border-radius: 0;\r\n  border-bottom: 2px solid transparent;\r\n  background: transparent;\r\n  color: var(--derp-ink);\r\n  font-size: 13px;\r\n  font-weight: 500;\r\n  cursor: pointer;\r\n}\r\n.derp-olda .derp-business-nav > select { width: 104px; }\r\n.derp-olda .derp-business-nav > select:is([data-nav-group="procurement"],[data-nav-group="logistics"]) { width: 72px; }\r\n.derp-olda .derp-business-nav option { color: var(--derp-ink); background: var(--derp-card); }\r\n.derp-olda .derp-business-nav > .active { color: var(--derp-blue); border-bottom-color: var(--derp-blue); }\r\n.derp-olda .derp-business-nav > :focus-visible { outline-offset: -3px; }\r\n.derp-olda .derp-workspace { width: 100%; }\r\n.derp-olda .derp-content { padding: 24px; }\r\n.derp-olda .derp-page-heading { margin-bottom: 18px; }\r\n.derp-olda .derp-title-row { flex-wrap: wrap; gap: 12px; margin-top: 0; }\r\n.derp-olda :is(h1,h2,h3,strong,b) { font-weight: 500; }\r\n.derp-olda h1 { font-size: 28px; letter-spacing: -.5px; }\r\n.derp-olda .derp-card h2 { font-size: 18px; }\r\n.derp-olda .derp-heading-actions { flex-wrap: wrap; gap: 16px; min-width: 0; }\r\n.derp-olda .derp-breadcrumb { margin-bottom: 10px; }\r\n.derp-olda .derp-page-tabs { margin: 0; min-height: 42px; padding: 8px 24px 0; background: var(--derp-background); border-color: var(--derp-line); }\r\n.derp-olda .derp-page-tab { background: var(--dsw-alias-bg-module-platform); color: var(--derp-muted); border-color: var(--derp-line); }\r\n.derp-olda .derp-page-tab.active { background: var(--derp-card); color: var(--derp-blue); border-color: var(--dsw-alias-border-l2); }\r\n.derp-olda .derp-page-tab em { color: var(--derp-muted); background: var(--dsw-alias-bg-layer-2); }\r\n.derp-olda .derp-page-tab .derp-close { color: var(--derp-muted); }\r\n.derp-olda :is(input:not([type=checkbox]),select,textarea,.derp-button) { border-radius: var(--dsw-radius-sm); }\r\n.derp-olda .derp-button { min-height: 36px; font-size: 13px; }\r\n.derp-olda .derp-button.primary { color: var(--dsw-alias-label-primary-foreground); box-shadow: none; }\r\n.derp-olda .derp-button.danger { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,var(--derp-line)); }\r\n.derp-olda .derp-card { border-radius: 12px; padding: 20px; margin-bottom: 18px; }\r\n.derp-olda .derp-home-filter-panel { border: 1px solid var(--derp-line); border-radius: 12px; padding: 18px; background: var(--derp-card); margin-bottom: 18px; }\r\n.derp-olda .derp-home-filters { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 12px; margin: 0; }\r\n.derp-olda .derp-home-filters .derp-field { min-width: 0; max-width: none; }\r\n.derp-olda .derp-field > label { font-size: 12px; }\r\n.derp-olda .derp-home-filters :is(input,select) { min-height: 38px; }\r\n.derp-olda .derp-home-filter-panel .derp-hint { margin: 12px 0 0; line-height: 1.7; }\r\n.derp-olda .derp-kpis { margin-bottom: 18px; padding: 18px 0; border-radius: 12px; }\r\n.derp-olda .derp-kpis section { padding: 0 18px; }\r\n.derp-olda .derp-kpis strong { font-size: 28px; margin: 8px 0 4px; }\r\n.derp-olda .derp-home-grid { grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: 0 18px; }\r\n.derp-olda .derp-home-grid .derp-card { display: flex; flex-direction: column; }\r\n.derp-olda .derp-home-grid .derp-card > :is(.derp-table-wrap,.derp-distribution) { flex: 1; }\r\n.derp-olda .derp-home-grid .derp-table { min-width: 0; }\r\n.derp-olda .derp-home-grid .derp-pagination { display: none; }\r\n.derp-olda .derp-home-grid .derp-pagination:has(button:not(:disabled)) { display: flex; }\r\n.derp-olda .derp-home-grid .derp-card-title .derp-button { padding: 0; min-height: 30px; border: 0; color: var(--derp-blue); background: transparent; }\r\n.derp-olda .derp-table th { background: var(--dsw-alias-bg-module-platform); font-weight: 500; }\r\n.derp-olda .derp-table tr.selected td { background: var(--dsw-alias-interactive-bg-active); }\r\n.derp-olda .derp-empty { flex: 1; min-height: 180px; gap: 12px; text-align: center; }\r\n.derp-olda .derp-empty strong { display: block; color: var(--derp-ink); font-size: 14px; }\r\n.derp-olda .derp-empty small { display: block; margin-top: 6px; font-size: 12px; color: var(--derp-muted); }\r\n.derp-olda .derp-empty-icon { color: var(--dsw-alias-label-tertiary); opacity: .55; }\r\n.derp-olda .derp-empty-trend { display: flex; flex: 1; min-height: 240px; border-bottom: 1px solid var(--derp-line); background: repeating-linear-gradient(to top,transparent 0,transparent 58px,var(--derp-line) 59px,transparent 60px); }\r\n.derp-olda .derp-empty-trend .derp-empty { width: 100%; background: color-mix(in srgb,var(--derp-card) 70%,transparent); }\r\n.derp-olda .derp-world-clock { margin: 0; min-width: 0; }\r\n.derp-olda .derp-world-clock > .derp-toolbar { gap: 14px; justify-content: flex-start; }\r\n.derp-olda .derp-clock-chip { padding: 0; gap: 6px; border: 0; background: transparent; font-size: 12px; }\r\n.derp-olda .derp-world-clock > .derp-toolbar > .derp-button { min-height: 30px; padding: 0; border: 0; color: var(--derp-muted); background: transparent; }\r\n.derp-olda .derp-clock-options { top: calc(100% + 8px); width: min(330px,100%); min-width: 220px; max-height: 55dvh; overflow-y: auto; padding: 18px; box-shadow: 0 12px 30px color-mix(in srgb,var(--derp-ink) 12%,transparent); }\r\n.derp-olda .derp-source-banner { margin: 12px 24px 0; background: var(--dsw-alias-bg-module-platform); border-color: var(--derp-line); color: var(--derp-muted); }\r\n.derp-olda .derp-calendar .today { background: var(--dsw-alias-interactive-bg-active); }\r\n.derp-olda .derp-calendar .derp-button { color: var(--derp-blue); background: var(--dsw-alias-bg-module-platform); }\r\n.derp-olda .derp-card :is(.derp-product-hint,.derp-reference-steps,.derp-product-note,.derp-reference-toolbar) { background: var(--dsw-alias-bg-module-platform); }\r\nbody:has(.derp-olda) .ecw-navigation .ecw-nav-row[aria-current="page"] { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,var(--dsw-specific-sidebar-fill)); box-shadow: inset 2px 0 var(--dsw-alias-brand-primary); }\r\n@media (hover:hover) {\r\n  .derp-olda .derp-button:hover:not(:disabled) { border-color: var(--derp-blue); filter: none; }\r\n  .derp-olda .derp-button.primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }\r\n  .derp-olda .derp-table tr:hover td { background: var(--dsw-alias-interactive-bg-hover); }\r\n}\r\n@media (max-width:1350px) {\r\n  .derp-olda .derp-home-filters { grid-template-columns: repeat(4,minmax(0,1fr)); }\r\n  .derp-olda .derp-header-description { display: none; }\r\n  .derp-olda .derp-home-grid { grid-template-columns: minmax(0,3fr) minmax(0,2fr); }\r\n  .derp-olda .derp-title-row { align-items: flex-start; }\r\n  .derp-olda .derp-heading-actions { margin-left: auto; }\r\n}\r\n@media (max-width:1000px) {\r\n  .derp-olda .derp-home-grid { grid-template-columns: minmax(0,1fr); }\r\n  .derp-olda .derp-kpis { grid-auto-flow: row; grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 18px; }\r\n  .derp-olda .derp-kpis section:nth-child(3n) { border-right: 0; }\r\n}\r\n@media (max-width:720px) {\r\n  .derp-olda .derp-header { padding: 16px 16px 8px; gap: 12px; }\r\n  .derp-olda .derp-brand { font-size: 22px; }\r\n  .derp-olda .derp-header > .derp-button { font-size: 13px; padding: 6px 10px; margin-left: auto; }\r\n  .derp-olda .derp-global-search { order: 3; flex: auto; width: 100%; min-width: 0; margin-left: 0; }\r\n  .derp-olda .derp-global-search input { font-size: 14px; }\r\n  .derp-olda .derp-search-results { right: 0; width: 100%; }\r\n  .derp-olda .derp-business-nav { margin: 0 16px; gap: 20px; }\r\n  .derp-olda .derp-content { padding: 20px 16px; }\r\n  .derp-olda h1 { font-size: 26px; }\r\n  .derp-olda .derp-heading-actions { width: 100%; gap: 12px; margin-left: 0; }\r\n  .derp-olda .derp-world-clock { width: 100%; }\r\n  .derp-olda .derp-clock-options { width: min(330px,100%); min-width: 0; }\r\n  .derp-olda .derp-home-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }\r\n  .derp-olda .derp-home-filter-panel { padding: 14px; }\r\n  .derp-olda .derp-home-filters .derp-field:last-child { grid-column: 1 / -1; }\r\n  .derp-olda .derp-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }\r\n  .derp-olda .derp-kpis section { padding: 0 14px; }\r\n  .derp-olda .derp-kpis section:nth-child(3n) { border-right: 1px solid var(--derp-line); }\r\n  .derp-olda .derp-kpis section:nth-child(2n) { border-right: 0; }\r\n  .derp-olda .derp-card { padding: 16px; }\r\n  .derp-olda .derp-page-tabs { padding-left: 16px; padding-right: 16px; }\r\n}\r\n';
+var olda_default = '/* ERP surfaces use the active application theme, including manual theme selection. */\nbody .derp.derp-olda {\n  --derp-card: var(--dsw-alias-bg-layer-1);\n  --derp-background: var(--dsw-alias-bg-base);\n  --derp-line: var(--dsw-alias-border-l1);\n  --derp-muted: var(--dsw-alias-label-secondary);\n  --derp-blue: var(--dsw-alias-brand-primary);\n  --derp-ink: var(--dsw-alias-label-primary);\n  --derp-input: var(--dsw-alias-bg-layer-1);\n  --derp-nav: var(--dsw-alias-bg-base);\n  --derp-head: var(--dsw-alias-bg-base);\n  min-height: 0;\n  overflow: hidden;\n  font-family: var(--dsw-font-family);\n  color-scheme: inherit;\n}\n.derp-olda * { scrollbar-width: thin; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }\n.derp-olda :is(button,input,select,textarea):focus-visible { outline-color: var(--derp-blue); }\n.derp-olda .derp-header {\n  min-height: 68px;\n  gap: 16px;\n  padding: 16px 24px 10px;\n  border: 0;\n  color: var(--derp-ink);\n  flex-wrap: wrap;\n}\n.derp-olda .derp-brand { padding: 0; color: var(--derp-ink); font-size: 22px; font-weight: 500; line-height: 1.4; }\n.derp-olda .derp-header-description { color: var(--derp-muted); font-size: 13px; }\n.derp-olda .derp-global-search { width: min(360px,100%); min-width: 160px; }\n.derp-olda .derp-global-search input { border-color: var(--dsw-alias-border-l2); background: var(--derp-card); color: var(--derp-ink); min-height: 38px; }\n.derp-olda .derp-search-results { top: calc(100% + 6px); width: min(360px,100%); max-height: 45dvh; border-radius: var(--dsw-radius-sm); box-shadow: 0 12px 30px color-mix(in srgb,var(--derp-ink) 12%,transparent); }\n.derp-olda .derp-search-results b { font-weight: 500; }\n.derp-olda .derp-business-nav {\n  display: flex;\n  align-items: stretch;\n  flex: none;\n  gap: 22px;\n  min-height: 46px;\n  margin: 0 24px;\n  border-bottom: 1px solid var(--derp-line);\n  overflow-x: auto;\n}\n.derp-olda .derp-business-nav > :is(button,select) {\n  flex: none;\n  width: auto;\n  min-height: 44px;\n  padding: 10px 2px;\n  border: 0;\n  border-radius: 0;\n  border-bottom: 2px solid transparent;\n  background: transparent;\n  color: var(--derp-ink);\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n}\n.derp-olda .derp-business-nav > select { width: 104px; }\n.derp-olda .derp-business-nav > select:is([data-nav-group="procurement"],[data-nav-group="logistics"]) { width: 72px; }\n.derp-olda .derp-business-nav option { color: var(--derp-ink); background: var(--derp-card); }\n.derp-olda .derp-business-nav > .active { color: var(--derp-blue); border-bottom-color: var(--derp-blue); }\n.derp-olda .derp-business-nav > :focus-visible { outline-offset: -3px; }\n.derp-olda .derp-workspace { width: 100%; }\n.derp-olda .derp-content { padding: 24px; }\n.derp-olda .derp-page-heading { margin-bottom: 18px; }\n.derp-olda .derp-title-row { flex-wrap: wrap; gap: 12px; margin-top: 0; }\n.derp-olda :is(h1,h2,h3,strong,b) { font-weight: 500; }\n.derp-olda h1 { font-size: 28px; letter-spacing: -.5px; }\n.derp-olda .derp-card h2 { font-size: 18px; }\n.derp-olda .derp-heading-actions { flex-wrap: wrap; gap: 16px; min-width: 0; }\n.derp-olda .derp-breadcrumb { margin-bottom: 10px; }\n.derp-olda .derp-page-tabs { margin: 0; min-height: 42px; padding: 8px 24px 0; background: var(--derp-background); border-color: var(--derp-line); }\n.derp-olda .derp-page-tab { background: var(--dsw-alias-bg-module-platform); color: var(--derp-muted); border-color: var(--derp-line); }\n.derp-olda .derp-page-tab.active { background: var(--derp-card); color: var(--derp-blue); border-color: var(--dsw-alias-border-l2); }\n.derp-olda .derp-page-tab em { color: var(--derp-muted); background: var(--dsw-alias-bg-layer-2); }\n.derp-olda .derp-page-tab .derp-close { color: var(--derp-muted); }\n.derp-olda :is(input:not([type=checkbox]),select,textarea,.derp-button) { border-radius: var(--dsw-radius-sm); }\n.derp-olda .derp-button { min-height: 36px; font-size: 13px; }\n.derp-olda .derp-button.primary { color: var(--dsw-alias-label-primary-foreground); box-shadow: none; }\n.derp-olda .derp-button.danger { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,var(--derp-line)); }\n.derp-olda .derp-card { border-radius: 12px; padding: 20px; margin-bottom: 18px; }\n.derp-olda .derp-home-filter-panel { border: 1px solid var(--derp-line); border-radius: 12px; padding: 18px; background: var(--derp-card); margin-bottom: 18px; }\n.derp-olda .derp-home-filters { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 12px; margin: 0; }\n.derp-olda .derp-home-filters .derp-field { min-width: 0; max-width: none; }\n.derp-olda .derp-field > label { font-size: 12px; }\n.derp-olda .derp-home-filters :is(input,select) { min-height: 38px; }\n.derp-olda .derp-home-filter-panel .derp-hint { margin: 12px 0 0; line-height: 1.7; }\n.derp-olda .derp-kpis { margin-bottom: 18px; padding: 18px 0; border-radius: 12px; }\n.derp-olda .derp-kpis section { padding: 0 18px; }\n.derp-olda .derp-kpis strong { font-size: 28px; margin: 8px 0 4px; }\n.derp-olda .derp-home-grid { grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: 0 18px; }\n.derp-olda .derp-home-grid .derp-card { display: flex; flex-direction: column; }\n.derp-olda .derp-home-grid .derp-card > :is(.derp-table-wrap,.derp-distribution) { flex: 1; }\n.derp-olda .derp-home-grid .derp-table { min-width: 0; }\n.derp-olda .derp-home-grid .derp-pagination { display: none; }\n.derp-olda .derp-home-grid .derp-pagination:has(button:not(:disabled)) { display: flex; }\n.derp-olda .derp-home-grid .derp-card-title .derp-button { padding: 0; min-height: 30px; border: 0; color: var(--derp-blue); background: transparent; }\n.derp-olda .derp-table th { background: var(--dsw-alias-bg-module-platform); font-weight: 500; }\n.derp-olda .derp-table tr.selected td { background: var(--dsw-alias-interactive-bg-active); }\n.derp-olda .derp-empty { flex: 1; min-height: 180px; gap: 12px; text-align: center; }\n.derp-olda .derp-empty strong { display: block; color: var(--derp-ink); font-size: 14px; }\n.derp-olda .derp-empty small { display: block; margin-top: 6px; font-size: 12px; color: var(--derp-muted); }\n.derp-olda .derp-empty-icon { color: var(--dsw-alias-label-tertiary); opacity: .55; }\n.derp-olda .derp-empty-trend { display: flex; flex: 1; min-height: 240px; border-bottom: 1px solid var(--derp-line); background: repeating-linear-gradient(to top,transparent 0,transparent 58px,var(--derp-line) 59px,transparent 60px); }\n.derp-olda .derp-empty-trend .derp-empty { width: 100%; background: color-mix(in srgb,var(--derp-card) 70%,transparent); }\n.derp-olda .derp-world-clock { margin: 0; min-width: 0; }\n.derp-olda .derp-world-clock > .derp-toolbar { gap: 14px; justify-content: flex-start; }\n.derp-olda .derp-clock-chip { padding: 0; gap: 6px; border: 0; background: transparent; font-size: 12px; }\n.derp-olda .derp-world-clock > .derp-toolbar > .derp-button { min-height: 30px; padding: 0; border: 0; color: var(--derp-muted); background: transparent; }\n.derp-olda .derp-clock-options { top: calc(100% + 8px); width: min(330px,100%); min-width: 220px; max-height: 55dvh; overflow-y: auto; padding: 18px; box-shadow: 0 12px 30px color-mix(in srgb,var(--derp-ink) 12%,transparent); }\n.derp-olda .derp-source-banner { margin: 12px 24px 0; background: var(--dsw-alias-bg-module-platform); border-color: var(--derp-line); color: var(--derp-muted); }\n.derp-olda .derp-calendar .today { background: var(--dsw-alias-interactive-bg-active); }\n.derp-olda .derp-calendar .derp-button { color: var(--derp-blue); background: var(--dsw-alias-bg-module-platform); }\n.derp-olda .derp-card :is(.derp-product-hint,.derp-reference-steps,.derp-product-note,.derp-reference-toolbar) { background: var(--dsw-alias-bg-module-platform); }\nbody:has(.derp-olda) .ecw-navigation .ecw-nav-row[aria-current="page"] { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,var(--dsw-specific-sidebar-fill)); box-shadow: inset 2px 0 var(--dsw-alias-brand-primary); }\n@media (hover:hover) {\n  .derp-olda .derp-button:hover:not(:disabled) { border-color: var(--derp-blue); filter: none; }\n  .derp-olda .derp-button.primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }\n  .derp-olda .derp-table tr:hover td { background: var(--dsw-alias-interactive-bg-hover); }\n}\n@media (max-width:1350px) {\n  .derp-olda .derp-home-filters { grid-template-columns: repeat(4,minmax(0,1fr)); }\n  .derp-olda .derp-header-description { display: none; }\n  .derp-olda .derp-home-grid { grid-template-columns: minmax(0,3fr) minmax(0,2fr); }\n  .derp-olda .derp-title-row { align-items: flex-start; }\n  .derp-olda .derp-heading-actions { margin-left: auto; }\n}\n@media (max-width:1000px) {\n  .derp-olda .derp-home-grid { grid-template-columns: minmax(0,1fr); }\n  .derp-olda .derp-kpis { grid-auto-flow: row; grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 18px; }\n  .derp-olda .derp-kpis section:nth-child(3n) { border-right: 0; }\n}\n@media (max-width:720px) {\n  .derp-olda .derp-header { padding: 16px 16px 8px; gap: 12px; }\n  .derp-olda .derp-brand { font-size: 22px; }\n  .derp-olda .derp-header > .derp-button { font-size: 13px; padding: 6px 10px; margin-left: auto; }\n  .derp-olda .derp-global-search { order: 3; flex: auto; width: 100%; min-width: 0; margin-left: 0; }\n  .derp-olda .derp-global-search input { font-size: 14px; }\n  .derp-olda .derp-search-results { right: 0; width: 100%; }\n  .derp-olda .derp-business-nav { margin: 0 16px; gap: 20px; }\n  .derp-olda .derp-content { padding: 20px 16px; }\n  .derp-olda h1 { font-size: 26px; }\n  .derp-olda .derp-heading-actions { width: 100%; gap: 12px; margin-left: 0; }\n  .derp-olda .derp-world-clock { width: 100%; }\n  .derp-olda .derp-clock-options { width: min(330px,100%); min-width: 0; }\n  .derp-olda .derp-home-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }\n  .derp-olda .derp-home-filter-panel { padding: 14px; }\n  .derp-olda .derp-home-filters .derp-field:last-child { grid-column: 1 / -1; }\n  .derp-olda .derp-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }\n  .derp-olda .derp-kpis section { padding: 0 14px; }\n  .derp-olda .derp-kpis section:nth-child(3n) { border-right: 1px solid var(--derp-line); }\n  .derp-olda .derp-kpis section:nth-child(2n) { border-right: 0; }\n  .derp-olda .derp-card { padding: 16px; }\n  .derp-olda .derp-page-tabs { padding-left: 16px; padding-right: 16px; }\n}\n';
 
 // src/client/BusinessNavigation.jsx
 var groups = businessNavigation();

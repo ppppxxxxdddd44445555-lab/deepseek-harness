@@ -13,6 +13,7 @@ packages:
   - plugins/creator-workbench
   - plugins/business-skills
   - plugins/data-access
+  - plugins/erp
   - plugins/shared-mock-data
   - plugins/amazon-ads-workbench
   - plugins/listing-agent

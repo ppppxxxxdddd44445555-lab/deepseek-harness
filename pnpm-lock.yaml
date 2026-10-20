@@ -15654,6 +15654,37 @@ importers:
         specifier: workspace:*
         version: link:../../packages/workspace/workspace
 
+  plugins/erp:
+    dependencies:
+      '@deepseek-ai/dsh':
+        specifier: link:../../apps/cli
+        version: link:../../apps/cli
+      '@deepseek-ai/dsh-storage-domain':
+        specifier: link:../../packages/storage/storage-domain
+        version: link:../../packages/storage/storage-domain
+      '@deepseek-ai/schemastery':
+        specifier: link:../../vendor/schemastery
+        version: link:../../vendor/schemastery
+      jsbarcode:
+        specifier: 3.12.3
+        version: 3.12.3
+    devDependencies:
+      esbuild:
+        specifier: 0.25.12
+        version: 0.25.12
+      playwright:
+        specifier: 1.61.1
+        version: 1.61.1
+      react:
+        specifier: 18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: 18.3.1
+        version: 18.3.1(react@18.3.1)
+      zod:
+        specifier: 4.4.3
+        version: 4.4.3
+
   plugins/listing-agent:
     dependencies:
       '@deepseek-ai/dsh-storage-domain':

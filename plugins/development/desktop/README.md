@@ -59,3 +59,9 @@ Git rollback restores source, not databases or settings. Persistence changes mus
 Inspect status and differences before each independent change, run relevant verification, and stage only files belonging to that completed change. Preserve unfinished and other-chat work. Do not push automatically. The local baseline tag is `checkpoint/desktop-dev-20261020`.
 
 Validate functionality in the native desktop window. Local checks do not establish real shop, model-service, or clean-machine qualification. Package only after explicit completion and packaging instructions; uploads, Releases, and publication require separate instructions.
+
+## ERP source development
+
+The complete ERP source and archived shared-mock entry were audited. The development profile links `@local/dsh-erp` to `plugins/erp` using the desktop plugin CLI. The production builtin catalog retains its archive. Build, Plugins and Start compile ERP source; refresh Client changes and restart for Host changes.
+
+No persistence format changes are introduced. Stop the development app before restoring both home and electron from a cold backup. In-memory mock business resets on restart; separately exported session JSON is reference material, not an automatic import.

@@ -10,6 +10,7 @@ import {parseImport} from './import.mjs';
 import {calculateEstimate} from '../shared/calculate.mjs';
 export const inject=['storageDomain','connection'];
 export const Config=Schema.object({
+ sharedMock:Schema.boolean().default(false).description('Use the explicitly enabled shared mock owner in the isolated desktop test profile.'),
  developmentData:Schema.boolean().default(false).description('Enable the explicitly isolated in-memory development source; requires DSH_DATA_DEVELOPMENT=1.'),
  nodePath:Schema.string().default(defaultSettings.nodePath).description('官方 CLI 使用的 Node 程序路径'),
  cliPath:Schema.string().default('').description('ziniao-cli 的 scripts/run.js 绝对路径'),
@@ -21,6 +22,7 @@ const cacheSchema=z.object({schemaVersion:z.literal(1),revision:z.number().int()
 const settingsSchema=z.object({schemaVersion:z.literal(1),revision:z.number().int().nonnegative(),nodePath:z.string(),cliPath:z.string(),profile:z.string(),storeIds:z.array(z.string()),syncIntervalMinutes:z.number().min(0).max(1440),timeZones:z.array(z.string()).optional()});
 export const storageSpec=defineDomain({name:'local_erp',version:1,tables:{business:domainTable(businessSchema),cache:domainTable(cacheSchema),settings:domainTable(settingsSchema)}});
 export async function apply(ctx,config={}){
+ if(config.sharedMock){return ctx.inject(['localProductData'],bound=>development.apply(bound));}
  if(config.developmentData){
   if(process.env.DSH_DATA_DEVELOPMENT!=='1'||process.env.NODE_ENV==='production')throw Error('Development ERP data requires the isolated development environment');
   await ctx.plugin(development);return;

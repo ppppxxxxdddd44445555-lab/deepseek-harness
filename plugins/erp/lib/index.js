@@ -16239,6 +16239,7 @@ function createZiniaoCollector({ settings = {}, run } = {}) {
 // src/host/index.mjs
 var inject2 = ["storageDomain", "connection"];
 var Config = Schema.object({
+  sharedMock: Schema.boolean().default(false).description("Use the explicitly enabled shared mock owner in the isolated desktop test profile."),
   developmentData: Schema.boolean().default(false).description("Enable the explicitly isolated in-memory development source; requires DSH_DATA_DEVELOPMENT=1."),
   nodePath: Schema.string().default(defaultSettings.nodePath).description("官方 CLI 使用的 Node 程序路径"),
   cliPath: Schema.string().default("").description("ziniao-cli 的 scripts/run.js 绝对路径"),
@@ -16257,6 +16258,9 @@ var cacheSchema = external_exports.object({ schemaVersion: external_exports.lite
 var settingsSchema = external_exports.object({ schemaVersion: external_exports.literal(1), revision: external_exports.number().int().nonnegative(), nodePath: external_exports.string(), cliPath: external_exports.string(), profile: external_exports.string(), storeIds: external_exports.array(external_exports.string()), syncIntervalMinutes: external_exports.number().min(0).max(1440), timeZones: external_exports.array(external_exports.string()).optional() });
 var storageSpec = defineDomain({ name: "local_erp", version: 1, tables: { business: domainTable(businessSchema), cache: domainTable(cacheSchema), settings: domainTable(settingsSchema) } });
 async function apply2(ctx, config2 = {}) {
+  if (config2.sharedMock) {
+    return ctx.inject(["localProductData"], (bound) => apply(bound));
+  }
   if (config2.developmentData) {
     if (process.env.DSH_DATA_DEVELOPMENT !== "1" || process.env.NODE_ENV === "production") throw Error("Development ERP data requires the isolated development environment");
     await ctx.plugin(development_exports);

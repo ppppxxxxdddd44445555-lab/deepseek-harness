@@ -18,6 +18,13 @@ $userData = Join-Path $dataRoot 'electron'
 $logs = Join-Path $dataRoot 'logs'
 New-Item -ItemType Directory -Path $logs -Force | Out-Null
 Set-Location -LiteralPath $repository
+function Build-ErpSource {
+    Push-Location (Join-Path $repository 'plugins\erp')
+    try {
+        & $node scripts/build.mjs
+        if ($LASTEXITCODE -ne 0) { throw 'ERP source build failed.' }
+    } finally { Pop-Location }
+}
 $running = @(Get-CimInstance Win32_Process -Filter "Name='electron.exe'" | Where-Object {
     $_.CommandLine -and $_.CommandLine.Contains("--user-data-dir=$userData") -and $_.CommandLine -notmatch '--type='
 })
@@ -50,6 +57,7 @@ if ($Action -eq 'Backup') {
     return
 }
 if ($Action -eq 'Build') {
+    Build-ErpSource
     & $node $pnpm run build
     if ($LASTEXITCODE -ne 0) { throw 'Desktop source build failed.' }
     & $node plugins/data-access/build.mjs
@@ -57,6 +65,7 @@ if ($Action -eq 'Build') {
     return
 }
 if ($Action -eq 'Plugins') {
+    Build-ErpSource
     & $node plugins/data-access/build.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Shared data query source build failed.' }
     & $node plugins/builtin-web.mjs --build
@@ -66,6 +75,7 @@ if ($Action -eq 'Plugins') {
     return
 }
 if ($running.Count -eq 0) {
+    Build-ErpSource
     & $node --import tsx/esm (Join-Path $PSScriptRoot 'prepare.mjs')
     if ($LASTEXITCODE -ne 0) { throw 'Desktop development preparation failed.' }
 }
