@@ -101,6 +101,7 @@
     "apps/web/tests/caption-content.e2e.ts",
     "apps/web/tests/mail-header.e2e.ts",
     "apps/web/tests/business-header-width.e2e.ts",
+    "apps/web/tests/sidebar-short-window.e2e.ts",
     "apps/web/tests/erp-navigation.e2e.ts",
     "apps/web/tests/settings-appearance.e2e.ts",
     "apps/web/tests/menu-material.e2e.ts",

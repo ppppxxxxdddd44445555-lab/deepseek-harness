@@ -64,6 +64,8 @@ OLDA AI 侧边栏让用户识别应用、启动新会话、将导航折叠为 56
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
+功能导航与工作区聊天记录分别滚动；工作区预留的最小高度取 240px 与窗口高度的 30% 中较小值。
+
 <details>
 <summary>实现细节——点击展开</summary>
 

@@ -64,11 +64,17 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
       </span>
     </button>
     <div
-      data-slot="sidebar.navigation"
-      style="display: contents;"
-    />
+      class="navigationArea"
+      data-sidebar-navigation=""
+    >
+      <div
+        data-slot="sidebar.navigation"
+        style="display: contents;"
+      />
+    </div>
     <div
       class="regionArea"
+      data-sidebar-workspaces=""
     >
       <div
         data-slot="sidebar.workspaces"
@@ -77,6 +83,7 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
     </div>
     <div
       class="footArea"
+      data-sidebar-footer=""
     >
       <div
         class="footerActions"
@@ -208,11 +215,17 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
       </span>
     </button>
     <div
-      data-slot="sidebar.navigation"
-      style="display: contents;"
-    />
+      class="navigationArea"
+      data-sidebar-navigation=""
+    >
+      <div
+        data-slot="sidebar.navigation"
+        style="display: contents;"
+      />
+    </div>
     <div
       class="regionArea"
+      data-sidebar-workspaces=""
     >
       <div
         data-slot="sidebar.workspaces"
@@ -221,6 +234,7 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
     </div>
     <div
       class="footArea"
+      data-sidebar-footer=""
     >
       <div
         class="footerActions"
@@ -327,11 +341,17 @@ exports[`sidebar shell snapshots > renders the collapsed rail after the crossfad
       </span>
     </button>
     <div
-      data-slot="sidebar.navigation"
-      style="display: contents;"
-    />
+      class="navigationArea"
+      data-sidebar-navigation=""
+    >
+      <div
+        data-slot="sidebar.navigation"
+        style="display: contents;"
+      />
+    </div>
     <div
       class="regionArea"
+      data-sidebar-workspaces=""
     >
       <div
         data-slot="sidebar.workspaces"
@@ -340,6 +360,7 @@ exports[`sidebar shell snapshots > renders the collapsed rail after the crossfad
     </div>
     <div
       class="footArea"
+      data-sidebar-footer=""
     >
       <div
         class="footerActions"
@@ -471,11 +492,17 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
       </span>
     </button>
     <div
-      data-slot="sidebar.navigation"
-      style="display: contents;"
-    />
+      class="navigationArea"
+      data-sidebar-navigation=""
+    >
+      <div
+        data-slot="sidebar.navigation"
+        style="display: contents;"
+      />
+    </div>
     <div
       class="regionArea"
+      data-sidebar-workspaces=""
     >
       <div
         data-slot="sidebar.workspaces"
@@ -484,6 +511,7 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
     </div>
     <div
       class="footArea"
+      data-sidebar-footer=""
     >
       <div
         class="footerActions"
@@ -615,11 +643,17 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
       </span>
     </button>
     <div
-      data-slot="sidebar.navigation"
-      style="display: contents;"
-    />
+      class="navigationArea"
+      data-sidebar-navigation=""
+    >
+      <div
+        data-slot="sidebar.navigation"
+        style="display: contents;"
+      />
+    </div>
     <div
       class="regionArea"
+      data-sidebar-workspaces=""
     >
       <div
         data-slot="sidebar.workspaces"
@@ -628,6 +662,7 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
     </div>
     <div
       class="footArea"
+      data-sidebar-footer=""
     >
       <div
         class="footerActions"

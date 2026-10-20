@@ -423,6 +423,22 @@
 
 .newSession:is(:hover, :focus-visible) .newSessionShortcut { opacity: 1; }
 
+.navigationArea {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.navigationArea > *,
+.navigationArea > :global([data-slot='sidebar.navigation']) > * {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
 .panelList {
   flex: none;
   display: flex;
@@ -498,7 +514,7 @@
    edge; the browser restores that inset inside its own rows. */
 .regionArea {
   flex: 1;
-  min-height: 0;
+  min-height: min(240px, 30dvh);
   display: flex;
   flex-direction: column;
   margin-left: -4px;
@@ -509,6 +525,7 @@
 }
 
 .collapsed .regionArea {
+  min-height: 0;
   margin-left: 0;
   margin-right: 0;
   padding-left: 0;

@@ -64,6 +64,8 @@ Scrollbars in the column are a pointer affordance: the shell rebinds the scrollb
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
+Navigation and workspace history scroll independently; workspace history keeps a minimum height equal to the smaller of 240px and 30% of the viewport height.
+
 <details>
 <summary>Implementation internals — click to expand</summary>
 
