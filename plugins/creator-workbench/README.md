@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+Cooperation details display invitation terms and contacts, shipment, publication, authorization, messages, stage times and before/after edit history. Consolidated originals remain inspectable.
+
 Entering pending publication requires address, carrier and tracking number; marking published requires a valid HTTP(S) work link. Failed validation preserves input and stage, and chronological errors show the previous stage time.
 
 Chat tabs preserve cooperation filters, pagination and selection. Changing stage clears an invisible selection instead of opening the first row.

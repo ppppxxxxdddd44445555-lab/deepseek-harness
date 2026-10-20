@@ -14827,6 +14827,14 @@ function transitionIssue(record2, fields = {}) {
   if (record2.stage === "\u5F85\u53D1\u5E03" && !httpLink(d.videoUrl)) return { field: "videoUrl", message: "\u8BF7\u586B\u5199\u6709\u6548\u7684\u4F5C\u54C1\u94FE\u63A5\u540E\u518D\u8FDB\u5165\u5DF2\u53D1\u5E03" };
   return null;
 }
+function detailIssue(record2, fields) {
+  if (["\u5F85\u53D1\u5E03", "\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(record2.stage) && ["address", "carrier", "tracking"].some((key) => key in fields)) {
+    const issue2 = transitionIssue({ ...record2, stage: "\u5BC4\u6837" }, fields);
+    if (issue2) return issue2;
+  }
+  if (["\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(record2.stage) && "videoUrl" in fields) return transitionIssue({ ...record2, stage: "\u5F85\u53D1\u5E03" }, fields);
+  return null;
+}
 
 // src/service.mjs
 var RPC_NAMESPACE = "olda-creator";
@@ -15009,7 +15017,12 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
         const allowed = ["address", "carrier", "tracking", "publishDate", "videoUrl", "code", "note", "draft", "language", "terms", "authorization"];
         for (const [key, value] of Object.entries(fields)) {
           fail2(!allowed.includes(key), "\u4E0D\u5141\u8BB8\u4FEE\u6539\u5B57\u6BB5\uFF1A" + key);
-          d[key] = text(value);
+          const clean = text(value);
+          if (d[key] !== clean) {
+            d.fieldHistory ??= [];
+            d.fieldHistory.push({ field: key, from: d[key] || "", to: clean, at });
+          }
+          d[key] = clean;
           if (key === "videoUrl" || key === "code") {
             d.videos = normalizedVideos(d);
             d.videos[0][key === "code" ? "code" : "url"] = d[key];
@@ -15056,6 +15069,8 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
           const prev = d.stage;
           const next = advance(d, when);
           Object.assign(d, next);
+          d.stageEvents ??= [];
+          d.stageEvents.push({ stage: d.stage, at: when, fields: copy2(p.fields || {}) });
           d.updated = at;
           if (prev === "\u5BC4\u6837") d.shippedAt = when;
           if (prev === "\u5F85\u53D1\u5E03") d.publishedAt = when;
@@ -15068,9 +15083,12 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
           fail2(db.invitations.some((b) => ["queued", "sending", "unknown", "processing"].includes(b.status) && Object.values(b.reuse).includes(d.id)), "\u5019\u9009\u9080\u8BF7\u6B63\u5728\u5904\u7406\uFF0C\u8BF7\u5148\u5B8C\u6210\u6216\u53D6\u6D88\u672A\u6D3E\u53D1\u6279\u6B21");
           Object.assign(d, voidDeal(d, text(p.reason || ""), at));
           break;
-        case "edit":
+        case "edit": {
+          const issue2 = detailIssue(d, p.fields || {});
+          if (issue2) throw Object.assign(error48("invalid-input", issue2.message), { details: { field: issue2.field } });
           applyFields(p.fields);
           break;
+        }
         case "codes":
           editable();
           fail2(!Array.isArray(p.videos) || !p.videos.length || p.videos.length > 30, "\u4F5C\u54C1\u6570\u91CF\u987B\u4E3A1\u81F330");

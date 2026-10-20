@@ -6,6 +6,11 @@ export function transitionIssue(record,fields={}){
  if(record.stage==='待发布'&&!httpLink(d.videoUrl))return {field:'videoUrl',message:'请填写有效的作品链接后再进入已发布'};
  return null;
 }
+export function detailIssue(record,fields){
+ if(['待发布','已发布','已授权'].includes(record.stage)&&['address','carrier','tracking'].some(key=>key in fields)){const issue=transitionIssue({...record,stage:'寄样'},fields);if(issue)return issue;}
+ if(['已发布','已授权'].includes(record.stage)&&'videoUrl' in fields)return transitionIssue({...record,stage:'待发布'},fields);
+ return null;
+}
 /** Render one local validation message without closing or rebuilding the form. */
 export function showCooperationIssue(root,issue){
  const input=root.querySelector('.modal [name="'+issue.field+'"]');if(!input)return;

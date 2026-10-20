@@ -2451,6 +2451,46 @@ function runtimeSetup(root, api, assets2) {
   } };
 }
 
+// src/cooperation-validation.mjs
+function httpLink(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) && !!url.hostname;
+  } catch {
+    return false;
+  }
+}
+function transitionIssue(record, fields = {}) {
+  const d = { ...record, ...fields };
+  if (record.stage === "\u5BC4\u6837") {
+    for (const [field3, label] of [["address", "\u6536\u8D27\u5730\u5740"], ["carrier", "\u7269\u6D41\u516C\u53F8"], ["tracking", "\u7269\u6D41\u5355\u53F7"]]) if (!d[field3]?.trim()) return { field: field3, message: "\u8BF7\u586B\u5199" + label + "\u540E\u518D\u8FDB\u5165\u5F85\u53D1\u5E03" };
+  }
+  if (record.stage === "\u5F85\u53D1\u5E03" && !httpLink(d.videoUrl)) return { field: "videoUrl", message: "\u8BF7\u586B\u5199\u6709\u6548\u7684\u4F5C\u54C1\u94FE\u63A5\u540E\u518D\u8FDB\u5165\u5DF2\u53D1\u5E03" };
+  return null;
+}
+function detailIssue(record, fields) {
+  if (["\u5F85\u53D1\u5E03", "\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(record.stage) && ["address", "carrier", "tracking"].some((key) => key in fields)) {
+    const issue = transitionIssue({ ...record, stage: "\u5BC4\u6837" }, fields);
+    if (issue) return issue;
+  }
+  if (["\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(record.stage) && "videoUrl" in fields) return transitionIssue({ ...record, stage: "\u5F85\u53D1\u5E03" }, fields);
+  return null;
+}
+function showCooperationIssue(root, issue) {
+  const input = root.querySelector('.modal [name="' + issue.field + '"]');
+  if (!input) return;
+  input.setAttribute("aria-invalid", "true");
+  const holder = input.closest(".field");
+  holder.querySelector(".field-error")?.remove();
+  const message = root.ownerDocument.createElement("p");
+  message.className = "field-error";
+  message.setAttribute("role", "alert");
+  message.textContent = issue.message;
+  holder.append(message);
+  input.focus({ preventScroll: true });
+  input.scrollIntoView({ block: "nearest" });
+}
+
 // src/cooperation-forms.mjs
 function renderNewCooperation(db, { shopId = "", creatorId = "", productId = "" } = {}) {
   const creator = db.creators.find((c) => c.id === creatorId), shop = db.shops.find((s) => s.id === shopId);
@@ -2472,37 +2512,15 @@ function renderAdvanceFields(d) {
   if (d.stage === "\u5DF2\u53D1\u5E03") return field3("\u5E7F\u544A\u6388\u6743 Code", "code") + field3("\u6388\u6743\u8303\u56F4\u4E0E\u6709\u6548\u671F", "authorization");
   return "";
 }
-
-// src/cooperation-validation.mjs
-function httpLink(value) {
-  try {
-    const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) && !!url.hostname;
-  } catch {
-    return false;
-  }
-}
-function transitionIssue(record, fields = {}) {
-  const d = { ...record, ...fields };
-  if (record.stage === "\u5BC4\u6837") {
-    for (const [field3, label] of [["address", "\u6536\u8D27\u5730\u5740"], ["carrier", "\u7269\u6D41\u516C\u53F8"], ["tracking", "\u7269\u6D41\u5355\u53F7"]]) if (!d[field3]?.trim()) return { field: field3, message: "\u8BF7\u586B\u5199" + label + "\u540E\u518D\u8FDB\u5165\u5F85\u53D1\u5E03" };
-  }
-  if (record.stage === "\u5F85\u53D1\u5E03" && !httpLink(d.videoUrl)) return { field: "videoUrl", message: "\u8BF7\u586B\u5199\u6709\u6548\u7684\u4F5C\u54C1\u94FE\u63A5\u540E\u518D\u8FDB\u5165\u5DF2\u53D1\u5E03" };
-  return null;
-}
-function showCooperationIssue(root, issue) {
-  const input = root.querySelector('.modal [name="' + issue.field + '"]');
-  if (!input) return;
-  input.setAttribute("aria-invalid", "true");
-  const holder = input.closest(".field");
-  holder.querySelector(".field-error")?.remove();
-  const message = root.ownerDocument.createElement("p");
-  message.className = "field-error";
-  message.setAttribute("role", "alert");
-  message.textContent = issue.message;
-  holder.append(message);
-  input.focus({ preventScroll: true });
-  input.scrollIntoView({ block: "nearest" });
+function renderCooperationDetails(db, d) {
+  const batches = (db.invitations || []).filter((b) => b.recipients.some((r) => r.dealIds.includes(d.id))), events = d.invitationEvents?.length ? d.invitationEvents : batches.map((b) => ({ batchId: b.id, at: b.updatedAt || b.createdAt, form: b.form })), form = events.at(-1)?.form || {}, terms = d.invitationTerms || {}, sample = terms.sample || form.sample;
+  const labels = { address: "\u6536\u8D27\u5730\u5740", carrier: "\u7269\u6D41\u516C\u53F8", tracking: "\u7269\u6D41\u5355\u53F7", publishDate: "\u7EA6\u5B9A\u53D1\u5E03\u65E5\u671F", videoUrl: "\u4F5C\u54C1\u94FE\u63A5", code: "\u5E7F\u544A Code", authorization: "\u6388\u6743\u8303\u56F4\u4E0E\u6709\u6548\u671F", note: "\u5408\u4F5C\u5907\u6CE8", draft: "\u9080\u8BF7\u8349\u7A3F", language: "\u8BED\u8A00", terms: "\u5408\u4F5C\u6761\u6B3E" };
+  const item = (label, value) => `<div><span class="muted">${escapeHtml(label)}</span><p>${value === void 0 || value === "" ? "\u672A\u586B\u5199" : escapeHtml(value)}</p></div>`;
+  const field3 = (label, name, type = "text") => `<label class="field"><span>${label}</span>${type === "textarea" ? `<textarea name="${name}" rows="3" ${d.stage === "\u5DF2\u4F5C\u5E9F" ? "readonly" : ""}>${escapeHtml(d[name] || "")}</textarea>` : `<input type="${type}" name="${name}" value="${escapeHtml(d[name] || "")}" placeholder="\u672A\u586B\u5199" ${d.stage === "\u5DF2\u4F5C\u5E9F" ? "readonly" : ""}>`}</label>`;
+  const inviteInfo = () => `<div class="form-grid">${item("\u9080\u8BF7\u540D\u79F0", form.name)}${item("\u6709\u6548\u671F", form.expiresAt)}${item("\u6807\u51C6\u4F63\u91D1", Number.isFinite(terms.commission) ? terms.commission + "%" : "")}${item("\u5E7F\u544A\u4F63\u91D1", terms.adEnabled ? terms.adCommission + "%" : terms.adEnabled === false ? "\u672A\u8BBE\u7F6E" : "")}${item("\u6837\u54C1\u6761\u4EF6", sample ? sample.enabled ? "\u514D\u8D39\u6837\u54C1\uFF0C" + (sample.approval === "auto" ? "\u81EA\u52A8\u6279\u51C6" : "\u4EBA\u5DE5\u5BA1\u6838") : "\u4E0D\u63D0\u4F9B\u514D\u8D39\u6837\u54C1" : "")}${item("\u5185\u5BB9\u5F62\u5F0F", { "short-video": "\u77ED\u89C6\u9891", live: "\u76F4\u64AD", "video-and-live": "\u77ED\u89C6\u9891\u548C\u76F4\u64AD" }[form.contentFormat])}${item("Line", form.line)}${item("Facebook", form.facebook)}${item("WhatsApp", form.whatsapp)}${item("\u8BED\u8A00", d.language)}</div>`;
+  const messages = (db.messages || []).filter((m) => m.dealId === d.id && m.direction === "out");
+  const archives = (db.cooperationArchives || []).filter((v) => v.id === d.id || d.mergedIds?.includes(v.id));
+  return `<h3>\u9080\u8BF7\u4E0E\u4F63\u91D1</h3>${inviteInfo()}<h3>\u5BC4\u6837\u4E0E\u7269\u6D41</h3><div class="form-grid">${field3(labels.address, "address")}${field3(labels.carrier, "carrier")}${field3(labels.tracking, "tracking")}${item("\u5B9E\u9645\u5BC4\u51FA\u65F6\u95F4", d.shippedAt)}</div><h3>\u4F5C\u54C1\u53D1\u5E03</h3><div class="form-grid">${field3(labels.publishDate, "publishDate", "date")}${field3(labels.videoUrl, "videoUrl", "url")}${item("\u5B9E\u9645\u53D1\u5E03\u65F6\u95F4", d.publishedAt)}</div>${(d.videos || []).slice(1).map((v) => `<p>${escapeHtml(v.title)}\uFF1A${httpLink(v.url) ? `<a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(v.url)}</a>` : "\u672A\u586B\u5199"} \xB7 Code ${escapeHtml(v.code || "\u672A\u586B\u5199")}</p>`).join("")}<h3>\u5E7F\u544A\u6388\u6743\u4E0E\u5907\u6CE8</h3><div class="form-grid">${field3(labels.code, "code")}${field3(labels.authorization, "authorization", "textarea")}${item("\u5B9E\u9645\u6388\u6743\u65F6\u95F4", d.authorizedAt)}${field3(labels.note, "note", "textarea")}</div><h3>\u9080\u8BF7\u53D1\u9001\u8BB0\u5F55</h3>${events.map((event) => `<details><summary>${escapeHtml(event.at)} \xB7 ${escapeHtml(event.form.name || "\u9080\u8BF7")}</summary><p>\u6709\u6548\u671F\uFF1A${escapeHtml(event.form.expiresAt)} \xB7 Line\uFF1A${escapeHtml(event.form.line || "\u672A\u586B\u5199")}</p><p>${escapeHtml(event.form.message)}</p><ul>${(event.form.products || []).map((p) => `<li>${escapeHtml(db.products?.find((v) => v.id === p.id)?.name || p.id)} \xB7 \u6807\u51C6\u4F63\u91D1 ${escapeHtml(p.commission)}%${p.adEnabled ? " \xB7 \u5E7F\u544A\u4F63\u91D1 " + escapeHtml(p.adCommission) + "%" : ""}</li>`).join("")}</ul></details>`).join("") || '<p class="muted">\u6682\u65E0\u6279\u6B21\u9080\u8BF7\u8BB0\u5F55</p>'}${messages.map((m) => `<details><summary>${escapeHtml(m.at)} \xB7 ${m.provider === "simulated" ? "\u6A21\u62DF\u6D88\u606F" : "\u6D88\u606F"}</summary><p class="message">${escapeHtml(m.text)}</p></details>`).join("")}<h3>\u6D41\u7A0B\u65F6\u95F4\u7EBF</h3><div class="timeline">${(d.history || []).map((h) => `<article><strong>${escapeHtml(h.stage)}</strong><time>${escapeHtml(h.at)}</time><p>${escapeHtml(h.action || "\u8FDB\u5165\u8BE5\u6D41\u7A0B")}</p></article>`).join("")}</div><h3>\u4FE1\u606F\u4FEE\u6539\u8BB0\u5F55</h3>${(d.fieldHistory || []).map((h) => `<p>${escapeHtml(h.at)} \xB7 ${escapeHtml(labels[h.field] || h.field)}\uFF1A${escapeHtml(h.from || "\u672A\u586B\u5199")} \u2192 ${escapeHtml(h.to || "\u672A\u586B\u5199")}</p>`).join("") || '<p class="muted">\u6682\u65E0\u4FEE\u6539\u8BB0\u5F55</p>'}${archives.length ? `<h3>\u5408\u5E76\u524D\u5386\u53F2\u8BB0\u5F55</h3><p class="muted">\u5F53\u524D\u4FE1\u606F\u4EE5\u4E3B\u8BB0\u5F55\u4E3A\u51C6\uFF0C\u4EE5\u4E0B\u4FDD\u7559\u5408\u5E76\u524D\u7684\u539F\u59CB\u503C\u4E0E\u6D41\u7A0B\u3002</p>${archives.map((old) => `<details><summary>${escapeHtml(old.id)} \xB7 ${escapeHtml(old.stage)}</summary><div class="form-grid">${Object.entries(labels).map(([key, label]) => item(label, old[key])).join("")}${item("\u6807\u51C6\u4F63\u91D1", old.invitationTerms?.commission === void 0 ? "" : old.invitationTerms.commission + "%")}</div>${(old.history || []).map((h) => `<p>${escapeHtml(h.stage)} \xB7 ${escapeHtml(h.at)} \xB7 ${escapeHtml(h.action)}</p>`).join("")}</details>`).join("")}` : ""}`;
 }
 
 // src/runtime.mjs
@@ -3006,7 +3024,7 @@ function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
   function showDealDetail(d) {
     if (!d) return;
     const c = byC(d.creatorId), p = byP(d.productId);
-    modal("\u5408\u4F5C\u8BE6\u60C5 \xB7 " + d.id, `<div class="grid2"><div>${person(c)}</div><div>${product(p)}</div></div><div class="intro-strip mb"><span>\u9636\u6BB5\uFF1A${tag(d.stage)}</span><span>\u6240\u5C5E\u5E97\u94FA\uFF1A${esc(shopName(d.shopId))}</span><span>\u521B\u5EFA\uFF1A${date(d.created)}</span></div>${d.stage === "\u5DF2\u4F5C\u5E9F" ? `<div class="notice">\u4F5C\u5E9F\u524D\u9636\u6BB5\uFF1A${d.previousStage}\u3000\u539F\u56E0\uFF1A${esc(d.reason)}<br>\u4F5C\u5E9F\u65F6\u95F4\uFF1A${date(d.voidAt)}</div>` : ""}<div class="form-grid">${field3("\u5BC4\u6837\u5730\u5740", "address", d.address)}${field3("\u7269\u6D41\u5355\u53F7", "tracking", d.tracking)}${field3("\u7EA6\u5B9A\u53D1\u5E03\u65E5\u671F", "publishDate", d.publishDate, "date")}${field3("\u4F5C\u54C1\u94FE\u63A5", "videoUrl", d.videoUrl)}${field3("\u5E7F\u544A Code", "code", d.code)}${field3("\u5408\u4F5C\u5907\u6CE8", "note", d.note)}</div><h3 class="mb">\u6D41\u7A0B\u65F6\u95F4\u7EBF</h3><div class="timeline">${d.history.map((h) => `<article><strong>${esc(h.stage)}</strong><time>${date(h.at)}</time><p>${esc(h.action || "\u8FDB\u5165\u8BE5\u6D41\u7A0B")}</p></article>`).join("")}</div>`, btn3("\u5173\u95ED", "close") + (STAGES.slice(0, 4).includes(d.stage) ? btn3("\u4F5C\u5E9F\u5408\u4F5C", "void", `data-id="${d.id}"`, "danger") : "") + (d.stage === "\u5DF2\u4F5C\u5E9F" ? "" : btn3("\u4FDD\u5B58\u4FE1\u606F", "save-deal", `data-id="${d.id}"`, "primary")), true);
+    modal("\u5408\u4F5C\u8BE6\u60C5 \xB7 " + d.id, `<div class="grid2"><div>${person(c)}</div><div>${product(p)}</div></div><div class="intro-strip mb"><span>\u9636\u6BB5\uFF1A${tag(d.stage)}</span><span>\u6240\u5C5E\u5E97\u94FA\uFF1A${esc(shopName(d.shopId))}</span><span>\u521B\u5EFA\uFF1A${date(d.created)}</span></div>${d.stage === "\u5DF2\u4F5C\u5E9F" ? `<div class="notice">\u4F5C\u5E9F\u524D\u9636\u6BB5\uFF1A${d.previousStage}\u3000\u539F\u56E0\uFF1A${esc(d.reason)}<br>\u4F5C\u5E9F\u65F6\u95F4\uFF1A${date(d.voidAt)}</div>` : ""}${renderCooperationDetails(db, d)}`, btn3("\u5173\u95ED", "close") + (STAGES.slice(0, 4).includes(d.stage) ? btn3("\u4F5C\u5E9F\u5408\u4F5C", "void", `data-id="${d.id}"`, "danger") : "") + (d.stage === "\u5DF2\u4F5C\u5E9F" ? "" : btn3("\u4FDD\u5B58\u4FE1\u606F", "save-deal", `data-id="${d.id}"`, "primary")), true);
   }
   function showAdvance(d) {
     if (d?.stage === "\u5019\u9009") {
@@ -3221,12 +3239,18 @@ function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
         case "deal-detail":
           showDealDetail(d);
           break;
-        case "save-deal":
-          await mutate("edit", { id: d.id, fields: Object.fromEntries(["address", "tracking", "publishDate", "videoUrl", "code", "note"].map((f) => [f, formValue(f)])) });
+        case "save-deal": {
+          const fields = Object.fromEntries(["address", "carrier", "tracking", "publishDate", "videoUrl", "code", "authorization", "note"].map((f) => [f, formValue(f)])), issue = detailIssue(d, fields);
+          if (issue) {
+            showCooperationIssue(root, issue);
+            break;
+          }
+          await mutate("edit", { id: d.id, fields });
           closeModal();
           render();
           toast("\u5408\u4F5C\u4FE1\u606F\u5DF2\u4FDD\u5B58");
           break;
+        }
         case "terms":
           modal("\u7F16\u8F91\u5408\u4F5C\u6761\u6B3E", field3("\u6BCF\u884C\u4E00\u9879", "terms", d.terms, "textarea"), btn3("\u53D6\u6D88", "close") + btn3("\u4FDD\u5B58\u6761\u6B3E", "save-terms", `data-id="${d.id}"`, "primary"));
           break;

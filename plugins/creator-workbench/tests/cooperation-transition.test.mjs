@@ -9,5 +9,6 @@ test('shipping requires address carrier and tracking; publication requires a val
   s=await action('advance',{id:d.id,expectedRevision:d.revision,fields:{address:'128 Maple Avenue',carrier:'DHL',tracking:'DEMO-1001'}});d=s.deals.find(v=>v.id===d.id);assert.equal(d.stage,'待发布');
   for(const videoUrl of ['', 'not-a-link','javascript:alert(1)'])await assert.rejects(action('advance',{id:d.id,expectedRevision:d.revision,fields:{videoUrl}}),/作品链接/);
   s=await action('advance',{id:d.id,expectedRevision:d.revision,fields:{videoUrl:'https://www.tiktok.com/@test/video/123'}});d=s.deals.find(v=>v.id===d.id);assert.equal(d.stage,'已发布');assert.equal(d.carrier,'DHL');
+  await assert.rejects(action('edit',{id:d.id,expectedRevision:d.revision,fields:{videoUrl:''}}),/作品链接/);
  }finally{await service.close();}
 });
