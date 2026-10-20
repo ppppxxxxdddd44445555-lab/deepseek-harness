@@ -32,7 +32,8 @@ test('same store creator and product reuses a single cooperation',async t=>{
 });
 test('permissive advancement keeps missing data visible and independent of Code collection',async t=>{
  const x=await setup(t);let s=await x.call('create',{creatorId:'c33',productId:'p1',shopId:'shop-us'}),d=s.deals[0];
- for(const stage of ['邀约','寄样','待发布','已发布','已授权']){s=await x.call('advance',{id:d.id,expectedRevision:d.revision});d=s.deals.find(v=>v.id===d.id);assert.equal(d.stage,stage);}
+ s=await x.svc.dispatch('collaboration',{op:'start-invite',requestId:'start',id:d.id,shopId:d.shopId,expectedRevision:d.revision,text:'Hello'});d=s.deals.find(v=>v.id===d.id);
+ for(const stage of ['寄样','待发布','已发布','已授权']){s=await x.call('advance',{id:d.id,expectedRevision:d.revision});d=s.deals.find(v=>v.id===d.id);assert.equal(d.stage,stage);}
  assert.equal(d.everCooperated,true);assert.ok(s.followups.some(f=>f.dealId===d.id&&f.text.includes('Code')));assert.equal(d.videos.filter(v=>v.code).length,0);
  await assert.rejects(x.call('advance',{id:d.id,expectedRevision:d.revision}),/推进/);await assert.rejects(x.call('void',{id:d.id,reason:'test',expectedRevision:d.revision}),/作废/);
 });
@@ -50,7 +51,7 @@ test('draft edits do not change stage timestamps; video Code has one source',asy
 test('idempotency prevents duplicate create; stale concurrent stage request rejects',async t=>{
  const x=await setup(t),p={command:'create',requestId:'same',creatorId:'c33',productId:'p1',shopId:'shop-us'};
  const [a,b]=await Promise.all([x.svc.dispatch('action',p),x.svc.dispatch('action',p)]);assert.equal(a.deals[0].id,b.deals[0].id);assert.equal(b.deals.length,22);
- const d=b.deals[0],r=await Promise.allSettled([x.call('advance',{id:d.id,expectedRevision:d.revision}),x.call('advance',{id:d.id,expectedRevision:d.revision})]);assert.equal(r.filter(v=>v.status==='fulfilled').length,1);assert.match(r.find(v=>v.status==='rejected').reason.message,/更新/);
+ const d=b.deals[0];const started=await x.svc.dispatch('collaboration',{op:'start-invite',requestId:'start',id:d.id,shopId:d.shopId,expectedRevision:d.revision,text:'Hello'});Object.assign(d,started.deals.find(v=>v.id===d.id));const r=await Promise.allSettled([x.call('advance',{id:d.id,expectedRevision:d.revision}),x.call('advance',{id:d.id,expectedRevision:d.revision})]);assert.equal(r.filter(v=>v.status==='fulfilled').length,1);assert.match(r.find(v=>v.status==='rejected').reason.message,/更新/);
  await assert.rejects(x.svc.dispatch('action',{...p,productId:'p2'}),/重复/);
 });
 test('disk failure never publishes an optimistic success or mutates read snapshot',async t=>{

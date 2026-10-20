@@ -8,3 +8,11 @@ export function renderNewCooperation(db,{shopId='',creatorId='',productId=''}={}
  const fixed=(name,value,label)=>`<input type="hidden" name="${name}" value="${e(value)}"><p>${e(label)}</p>`;
  return `<div class="notice">同一店铺的达人与商品对应一条合作记录。</div><div class="form-grid" data-new-cooperation>${creator?fixed('managedShop',shopId,shop.name)+fixed('creator',creator.id,creator.handle):select('managedShop','所属店铺',[{id:'',name:'请选择店铺'},...db.shops],shopId)+select('creator','选择达人',db.creators,'')}${select('product','合作商品',db.products.filter(p=>p.managedShopIds?.includes(shopId)),productId)}</div>`;
 }
+
+/** Draft invitation content from this cooperation's saved message and commercial terms. */
+export function renderStartInvitation(db,d){
+ const creator=db.creators.find(c=>c.id===d.creatorId),product=db.products.find(p=>p.id===d.productId),terms=d.invitationTerms;
+ const form=d.invitationEvents?.at(-1)?.form||db.invitations?.find(b=>b.id===d.invitationBatchId)?.form;
+ const lines=[d.draft||`Hi ${creator?.handle}! We'd love to collaborate with you.`, '商品：'+(product?.name||''),terms?`标准佣金：${terms.commission}%${terms.adEnabled?'；广告佣金：'+terms.adCommission+'%':''}`:d.terms||'',terms?.sample?`免费样品：${terms.sample.enabled?'提供':'不提供'}`:'',form?.expiresAt?'邀请有效期：'+form.expiresAt:'',...['line','facebook','whatsapp'].filter(key=>form?.[key]).map(key=>key+': '+form[key])];
+ return `<div class="notice">模拟发送，不会联系真实达人。发送成功后才进入邀约阶段。</div><p>${e(creator?.handle)} · ${e(product?.name)}</p><label class="field"><span>邀约消息（必填，可修改）</span><textarea name="startInviteMessage" rows="9" maxlength="5000" required>${e(lines.filter(Boolean).join('\n'))}</textarea></label>`;
+}

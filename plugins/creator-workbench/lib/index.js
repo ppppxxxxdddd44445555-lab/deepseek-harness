@@ -14051,9 +14051,23 @@ function collaborationService({ transact, getState, read, clock, provider = simu
         inFlight.delete(p.batchId);
       }
     }
-    return transact(p, (state) => {
+    return transact(p, async (state) => {
       const db = state.db, shopId = p.shopId;
-      if (p.op === "draft-save") {
+      if (p.op === "start-invite") {
+        const d = db.deals.find((d2) => d2.id === p.id);
+        requireValue(d && d.shopId === shopId, "\u5408\u4F5C\u4E0D\u5C5E\u4E8E\u5F53\u524D\u5E97\u94FA");
+        requireValue(d.revision === p.expectedRevision, "\u5408\u4F5C\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u5237\u65B0\u540E\u91CD\u8BD5", "revision-conflict");
+        requireValue(d.stage === "\u5019\u9009", "\u5F53\u524D\u9636\u6BB5\u4E0D\u80FD\u5F00\u59CB\u9080\u7EA6");
+        const body = trim(p.text || "", 5e3);
+        requireValue(body, "\u8BF7\u586B\u5199\u9080\u7EA6\u6D88\u606F");
+        requireValue(d.productId, "\u8BF7\u5148\u5173\u8054\u5546\u54C1");
+        const receipt = await provider.sendMessage({ requestId: p.requestId, shopId, creatorId: d.creatorId, dealId: d.id, conversationId: d.conversationId, text: body });
+        requireValue(receipt?.status === "success", receipt?.error || "\u9080\u7EA6\u6D88\u606F\u53D1\u9001\u5931\u8D25", "send-failed");
+        const when = at();
+        Object.assign(d, advance(d, when), { draft: body, sent: true, sentAt: when, updated: when, revision: d.revision + 1 });
+        d.history.at(-1).action = "\u53D1\u9001\u9080\u7EA6\uFF08\u6A21\u62DF\uFF09";
+        db.messages.push({ id: randomUUID(), dealId: d.id, conversationId: d.conversationId, shopId, creatorId: d.creatorId, direction: "out", unread: false, text: body, at: when, provider: "simulated", status: "success", kind: "invitation" });
+      } else if (p.op === "draft-save") {
         requireValue(db.shops.some((s) => s.id === shopId), "\u8BF7\u9009\u62E9\u6240\u5C5E\u5E97\u94FA", "invalid-input", { field: "managedShop" });
         requireValue(p.form && typeof p.form === "object" && JSON.stringify(p.form).length < 5e4, "\u8349\u7A3F\u683C\u5F0F\u65E0\u6548");
         let draft = db.inviteDrafts.find((d) => d.shopId === shopId);
@@ -15013,6 +15027,7 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
         case "advance": {
           editable();
           fail2(!d.productId, "\u8BF7\u5148\u5173\u8054\u5546\u54C1");
+          fail2(d.stage === "\u5019\u9009", "\u8BF7\u5148\u7F16\u8F91\u5E76\u53D1\u9001\u9080\u7EA6\u6D88\u606F");
           fail2(db.invitations.some((b) => ["queued", "sending", "unknown", "processing"].includes(b.status) && Object.values(b.reuse).includes(d.id)), "\u8BE5\u5019\u9009\u6B63\u5728\u53D1\u9001\u6216\u6838\u5BF9\u9080\u8BF7\uFF0C\u8BF7\u7A0D\u540E\u518D\u63A8\u8FDB");
           const when = p.at || at;
           fail2(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(when) || !Number.isFinite(Date.parse(when)), "\u64CD\u4F5C\u65F6\u95F4\u65E0\u6548");

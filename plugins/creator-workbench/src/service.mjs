@@ -89,7 +89,7 @@ export async function createService(repository,{demo=true,clock=()=>new Date(),p
  case 'collect':{const c=collect(p.handle,p.country);if(p.country)c.country=p.country;break;}
  case 'bulk':fail(!Array.isArray(p.creatorIds)||!p.creatorIds.length||p.creatorIds.length>100,'请选择1至100位达人');p.creatorIds.forEach(id=>create(id,p.productId,p.shopId,p.owner));break;
  case 'advance':{
-  editable();fail(!d.productId,'请先关联商品');fail(db.invitations.some(b=>['queued','sending','unknown','processing'].includes(b.status)&&Object.values(b.reuse).includes(d.id)),'该候选正在发送或核对邀请，请稍后再推进');const when=p.at||at;fail(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(when)||!Number.isFinite(Date.parse(when)),'操作时间无效');fail(Date.parse(when)<Date.parse(d.history.at(-1).at),'操作时间不能早于上一阶段');
+  editable();fail(!d.productId,'请先关联商品');fail(d.stage==='候选','请先编辑并发送邀约消息');fail(db.invitations.some(b=>['queued','sending','unknown','processing'].includes(b.status)&&Object.values(b.reuse).includes(d.id)),'该候选正在发送或核对邀请，请稍后再推进');const when=p.at||at;fail(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(when)||!Number.isFinite(Date.parse(when)),'操作时间无效');fail(Date.parse(when)<Date.parse(d.history.at(-1).at),'操作时间不能早于上一阶段');
   if(p.fields)applyFields(p.fields);const prev=d.stage;const next=advance(d,when);Object.assign(d,next);d.updated=at;
   if(prev==='寄样')d.shippedAt=when;if(prev==='待发布')d.publishedAt=when;if(prev==='已发布')d.authorizedAt=when;syncVideos(d);break;
  }

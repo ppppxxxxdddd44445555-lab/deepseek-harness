@@ -36,8 +36,8 @@ test('six creators or products, duplicate creators, expired dates, invalid commi
 test('repeated invitation reuses the same cooperation and adds chat history without resetting its stage',async()=>{
  const x=await setup();let s=await x.action('create',{shopId:'shop-us',creatorId:'c33',productId:'p1'}),id=s.deals[0].id;
  const b=await prepare(x);s=await x.call('send',{batchId:b.id});assert.equal(s.deals.find(d=>d.invitationBatchId===b.id).id,id);assert.equal(s.deals.filter(d=>d.creatorId==='c33'&&d.productId==='p1').length,1);
- s=await x.action('advance',{id,expectedRevision:s.deals.find(d=>d.id===id).revision});const stage=s.deals.find(d=>d.id===id).stage;
- const again=await prepare(x,form({newRound:true,message:'Another invitation'}));s=await x.call('send',{batchId:again.id});assert.equal(s.deals.filter(d=>d.creatorId==='c33'&&d.productId==='p1').length,1);assert.equal(s.deals.find(d=>d.id===id).stage,stage);assert.equal(s.messages.filter(m=>m.dealId===id&&m.kind==='invitation').length,2);
+ s=await x.call('start-invite',{id,shopId:'shop-us',text:'Start invitation',expectedRevision:s.deals.find(d=>d.id===id).revision});const stage=s.deals.find(d=>d.id===id).stage;
+ const again=await prepare(x,form({newRound:true,message:'Another invitation'}));s=await x.call('send',{batchId:again.id});assert.equal(s.deals.filter(d=>d.creatorId==='c33'&&d.productId==='p1').length,1);assert.equal(s.deals.find(d=>d.id===id).stage,stage);assert.equal(s.messages.filter(m=>m.dealId===id&&m.kind==='invitation').length,3);
 });
 
 test('legacy duplicate cooperation is consolidated without losing source records or messages',async()=>{

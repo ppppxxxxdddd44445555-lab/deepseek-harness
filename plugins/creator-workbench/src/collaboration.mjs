@@ -1,5 +1,5 @@
 import {randomUUID,createHash} from 'node:crypto';
-import {newDeal} from './model.mjs';
+import {newDeal,advance} from './model.mjs';
 
 export const INVITE_RULES=Object.freeze({maxProducts:5,maxCreators:5,nameMax:30,messageMax:500,lineRequired:true,contentFormats:['short-video','live','video-and-live']});
 const copy=v=>structuredClone(v);
@@ -69,9 +69,15 @@ export function collaborationService({transact,getState,read,clock,provider=simu
  async function run(p){
   requireValue(p&&typeof p==='object','请求无效');requireValue(provider.mode==='simulated','平台接口尚未接入','provider-inactive');
   if(['send','retry','reconcile'].includes(p.op)){requireValue(!inFlight.has(p.batchId),'该批次正在处理，请稍后核对','batch-busy');inFlight.add(p.batchId);try{return await dispatchBatch(p);}finally{inFlight.delete(p.batchId);}}
-  return transact(p,(state)=>{
+  return transact(p,async(state)=>{
    const db=state.db,shopId=p.shopId;
-   if(p.op==='draft-save'){
+   if(p.op==='start-invite'){
+    const d=db.deals.find(d=>d.id===p.id);requireValue(d&&d.shopId===shopId,'合作不属于当前店铺');requireValue(d.revision===p.expectedRevision,'合作已更新，请刷新后重试','revision-conflict');requireValue(d.stage==='候选','当前阶段不能开始邀约');
+    const body=trim(p.text||'',5000);requireValue(body,'请填写邀约消息');requireValue(d.productId,'请先关联商品');
+    const receipt=await provider.sendMessage({requestId:p.requestId,shopId,creatorId:d.creatorId,dealId:d.id,conversationId:d.conversationId,text:body});requireValue(receipt?.status==='success',receipt?.error||'邀约消息发送失败','send-failed');
+    const when=at();Object.assign(d,advance(d,when),{draft:body,sent:true,sentAt:when,updated:when,revision:d.revision+1});d.history.at(-1).action='发送邀约（模拟）';
+    db.messages.push({id:randomUUID(),dealId:d.id,conversationId:d.conversationId,shopId,creatorId:d.creatorId,direction:'out',unread:false,text:body,at:when,provider:'simulated',status:'success',kind:'invitation'});
+   }else if(p.op==='draft-save'){
     requireValue(db.shops.some(s=>s.id===shopId),'请选择所属店铺','invalid-input',{field:'managedShop'});
     requireValue(p.form&&typeof p.form==='object'&&JSON.stringify(p.form).length<50000,'草稿格式无效');
     let draft=db.inviteDrafts.find(d=>d.shopId===shopId);requireValue((draft?.revision||0)===p.expectedRevision,'草稿已更新，请重新加载','revision-conflict');

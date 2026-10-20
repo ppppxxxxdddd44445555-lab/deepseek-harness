@@ -101,6 +101,10 @@ export function mountFeatures(root,{api,getDb,setDb,ui,views,render,go,modal,clo
  async function action(el){
   const a=el.dataset.action,id=el.dataset.id;
   if(a==='invite-continue'){continueInvite();return;}if(a==='invite-discard')return discardInvite();
+  if(a==='start-invite-send'){
+   await flushDrafts();const d=db().deals.find(d=>d.id===id),text=val('startInviteMessage');if(!text){errorAt('startInviteMessage','请填写邀约消息');return;}
+   await call('start-invite',{id,shopId:d.shopId,expectedRevision:d.revision,text});closeModal();ui.selected=id;ui.panelTab='chat';ui.conversationId=d.conversationId;render();toast('邀约已模拟发送');return;
+  }
   if(a==='panel-tab'){await flushDrafts();const d=db().deals.find(v=>v.id===id);if(el.dataset.tab==='chat'){if(d.stage==='已作废')throw Error('作废合作仅显示详情');return openChat(d.conversationId);}ui.panelTab='details';ui.conversationId='';render();return;}
   if(a==='open-chat')return openChat(el.dataset.conversation,el.dataset.message);
   if(a==='select-deal'){ui.panelTab='details';ui.conversationId='';return false;}
@@ -133,7 +137,7 @@ export function mountFeatures(root,{api,getDb,setDb,ui,views,render,go,modal,clo
   }
   return false;
  }
- const names=new Set(['panel-tab','open-chat','chat-send','chat-incoming','simulate-proactive','proactive-submit','associate','associate-save','invite-existing']);
+ const names=new Set(['start-invite-send','panel-tab','open-chat','chat-send','chat-incoming','simulate-proactive','proactive-submit','associate','associate-save','invite-existing']);
  async function click(ev){
   const el=ev.target.closest('[data-action]');if(!el||el.disabled)return;const a=el.dataset.action;
   if(['clear','period','remove-filter','publish-period'].includes(a)&&el.dataset.key)dateDrafts.delete(el.dataset.key);

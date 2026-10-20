@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+Starting outreach opens an editable message with saved product, commission and sample terms. Successful simulated delivery records chat and advances the candidate; cancellation or delivery failure leaves the stage unchanged.
+
 Each active store/creator/product combination has one cooperation record. Repeated invitations add chat and invitation history without resetting progress. Duplicate originals are archived during migration. Before migration stop the dev app and back up home and electron together; restore both with compatible source to undo data changes, since Git rollback only restores code.
 
 Unsubmitted invitation edits stay in memory. Closing asks whether to discard them; reopening starts a fresh form and never restores old drafts.
