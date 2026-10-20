@@ -6000,6 +6000,17 @@ var defaultData = { business: { revision: 0 }, cache: { stores: {} }, settings: 
 var home = { module: "home", route: "home" };
 function ERPPage({ api, t = (label) => label, controllerRef }) {
   const [data, setData] = (0, react_localized_exports.useState)(defaultData), [loaded, setLoaded] = (0, react_localized_exports.useState)(false), [target, setTarget] = (0, react_localized_exports.useState)(home), [tabs, setTabs] = (0, react_localized_exports.useState)([home]), [drafts, setDrafts] = (0, react_localized_exports.useState)({}), [busy, setBusy] = (0, react_localized_exports.useState)(false), [error, setError] = (0, react_localized_exports.useState)(null), [notice, setNotice] = (0, react_localized_exports.useState)(""), [query, setQuery] = (0, react_localized_exports.useState)("");
+  const navigation = (0, react_localized_exports.useRef)({ key: routeKey(home), generation: 0 }), generation = navigation.current.generation;
+  const isCurrent = () => alive.current && generation === navigation.current.generation;
+  const selectTarget = (next) => {
+    const nextKey = routeKey(next);
+    if (nextKey !== navigation.current.key) {
+      navigation.current = { key: nextKey, generation: navigation.current.generation + 1 };
+      setError(null);
+      setNotice("");
+    }
+    setTarget(next);
+  };
   const latest = (0, react_localized_exports.useRef)(data), abort = (0, react_localized_exports.useRef)(null), alive = (0, react_localized_exports.useRef)(true), pending = (0, react_localized_exports.useRef)(0);
   latest.current = data;
   const responseOrder = (0, react_localized_exports.useRef)(0), installedOrder = (0, react_localized_exports.useRef)(0);
@@ -6016,7 +6027,7 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
   };
   const call = async (method, payload) => {
     const order = ++responseOrder.current;
-    if (alive.current) {
+    if (isCurrent()) {
       setError(null);
       setBusy(true);
       if (method === "mutate") setNotice("");
@@ -6027,7 +6038,7 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
       if (["read", "mutate", "sync"].includes(method)) install(result, order);
       return result;
     } catch (err) {
-      if (alive.current && !abort.current?.signal.aborted) setError({ code: err.code, message: err.message || String(err), details: err.details });
+      if (isCurrent() && !abort.current?.signal.aborted) setError({ code: err.code, message: err.message || String(err), details: err.details });
       throw err;
     } finally {
       pending.current--;
@@ -6056,14 +6067,15 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
     };
   }, [api]);
   const go = (route, entity) => {
+    if (!isCurrent()) return;
     const next = normalizeRoute(typeof route === "string" ? { ...target, route, entity } : route), key2 = routeKey(next);
     setTabs((old) => old.some((tab) => routeKey(tab) === key2) ? old : [...old, next]);
-    setTarget(next);
+    selectTarget(next);
     setQuery("");
   };
   const mutateThrow = async (operation) => {
     const snapshot = await call("mutate", { expectedInstanceId: latest.current.runtime?.instanceId, expectedRevision: latest.current.business.revision, expectedSettingsRevision: latest.current.settings.revision ?? 0, operation, requestId: uid("request") });
-    if (alive.current) setNotice("已保存到本地");
+    if (isCurrent()) setNotice("已保存到本地");
     return snapshot;
   };
   const mutate = async (operation, options = {}) => {
@@ -6074,15 +6086,16 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
       return false;
     }
   };
-  const key = routeKey(target), draft = drafts[key] || {}, setDraft = (next) => setDrafts((old) => ({ ...old, [key]: typeof next === "function" ? next(old[key] || {}) : next }));
+  const key = routeKey(target), draft = drafts[key] || {}, setDraft = (next) => {
+    if (!isCurrent()) return;
+    setDrafts((old) => ({ ...old, [key]: typeof next === "function" ? next(old[key] || {}) : next }));
+  };
   const close = (tab) => {
     const id = routeKey(tab);
     if (tab.module === "home") return;
-    setTabs((old) => {
-      const next = old.filter((t2) => routeKey(t2) !== id);
-      if (key === id) setTarget(next[next.length - 1] || home);
-      return next;
-    });
+    const next = tabs.filter((t2) => routeKey(t2) !== id);
+    setTabs(next);
+    if (key === id) selectTarget(next[next.length - 1] || home);
   };
   (0, react_localized_exports.useImperativeHandle)(controllerRef, () => ({ navigate: go, routes, snapshot: () => latest.current, target, drafts, tabs }), [target, drafts, tabs]);
   const info = routeInfo(target), common = { ...target, business: data.business, cache: data.cache, settings: data.settings, sync: data.sync, mutate, go, draft, setDraft, call };
@@ -6107,14 +6120,14 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
     if (!event.currentTarget.contains(event.relatedTarget)) setQuery("");
   } }, /* @__PURE__ */ react_localized_default.createElement("input", { "aria-label": t("全局搜索"), placeholder: t("搜索产品 / SKU / 采购单 / 页面"), value: query, onChange: (e) => setQuery(e.target.value) }), query && /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-search-results" }, results.map((r, i) => /* @__PURE__ */ react_localized_default.createElement("button", { key: i, "data-erp-source": !r.system || void 0, onClick: () => go(r.target) }, /* @__PURE__ */ react_localized_default.createElement("b", null, r.system ? t(r.title) : r.title), /* @__PURE__ */ react_localized_default.createElement("small", null, t(r.subtitle || "")))), !results.length && /* @__PURE__ */ react_localized_default.createElement("p", null, t("没有匹配结果")))), /* @__PURE__ */ react_localized_default.createElement(Button, { onClick: () => go({ module: "settings", route: "connection" }) }, t("连接与同步"))), /* @__PURE__ */ react_localized_default.createElement(BusinessNavigation, { ...{ target, go, t } }), data.runtime?.testData && /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-source-banner", role: "status" }, t("开发测试数据 · 重启后恢复固定样例，不连接外部接口")), /* @__PURE__ */ react_localized_default.createElement("section", { className: "derp-workspace" }, tabs.length > 1 && /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-page-tabs", role: "tablist", "aria-label": t("打开的页面") }, tabs.map((tab) => {
     const tabInfo = routeInfo(tab), tabKey = routeKey(tab), scope = tab.scope === "overseas" ? "海外" : tab.scope === "local" ? "本地" : "";
-    return /* @__PURE__ */ react_localized_default.createElement("div", { key: tabKey, className: `derp-page-tab ${tabKey === key ? "active" : ""}` }, /* @__PURE__ */ react_localized_default.createElement("button", { role: "tab", "aria-selected": tabKey === key, onClick: () => setTarget(tab), title: `${scope} ${t(tabInfo.title)} ${typeof tab.entity === "string" ? tab.entity : ""}` }, scope && /* @__PURE__ */ react_localized_default.createElement("em", null, t(scope)), t(tab.module === "home" ? "经营总览" : tabInfo.title), drafts[tabKey]?.form && /* @__PURE__ */ react_localized_default.createElement("i", { title: t("有表单草稿") }, "•")), tab.module !== "home" && /* @__PURE__ */ react_localized_default.createElement("button", { className: "derp-close", "aria-label": `${t("关闭")} ${t(tabInfo.title)}`, onClick: () => close(tab) }, "×"));
+    return /* @__PURE__ */ react_localized_default.createElement("div", { key: tabKey, className: `derp-page-tab ${tabKey === key ? "active" : ""}` }, /* @__PURE__ */ react_localized_default.createElement("button", { role: "tab", "aria-selected": tabKey === key, onClick: () => selectTarget(tab), title: `${scope} ${t(tabInfo.title)} ${typeof tab.entity === "string" ? tab.entity : ""}` }, scope && /* @__PURE__ */ react_localized_default.createElement("em", null, t(scope)), t(tab.module === "home" ? "经营总览" : tabInfo.title), drafts[tabKey]?.form && /* @__PURE__ */ react_localized_default.createElement("i", { title: t("有表单草稿") }, "•")), tab.module !== "home" && /* @__PURE__ */ react_localized_default.createElement("button", { className: "derp-close", "aria-label": `${t("关闭")} ${t(tabInfo.title)}`, onClick: () => close(tab) }, "×"));
   })), /* @__PURE__ */ react_localized_default.createElement("main", { className: `derp-content${target.module === "home" ? " derp-overview" : ""}` }, /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-page-heading" }, target.module !== "home" && /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-breadcrumb" }, /* @__PURE__ */ react_localized_default.createElement("button", { onClick: () => go(home) }, t("首页")), /* @__PURE__ */ react_localized_default.createElement("span", null, "›"), info.parent && /* @__PURE__ */ react_localized_default.createElement(react_localized_default.Fragment, null, /* @__PURE__ */ react_localized_default.createElement("button", { onClick: () => go(info.parent) }, t(routes.find((r) => r.module === target.module && r.id === info.parent)?.title || "列表")), /* @__PURE__ */ react_localized_default.createElement("span", null, "›")), /* @__PURE__ */ react_localized_default.createElement("span", null, t(info.title))), /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-title-row" }, /* @__PURE__ */ react_localized_default.createElement("h1", null, t(target.module === "home" ? "经营总览" : info.title)), /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-heading-actions" }, target.module === "home" && /* @__PURE__ */ react_localized_default.createElement(WorldClock, { settings: data.settings, mutate, disabled: busy }), /* @__PURE__ */ react_localized_default.createElement(Button, { disabled: busy, onClick: reload }, t(busy ? "正在处理…" : "刷新数据"))))), error && /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-global-error" }, /* @__PURE__ */ react_localized_default.createElement(ErrorBox, { error, onClose: () => setError(null) }), error.code === "revision-conflict" && /* @__PURE__ */ react_localized_default.createElement(react_localized_default.Fragment, null, /* @__PURE__ */ react_localized_default.createElement(Button, { onClick: reload }, t("读取最新版本后重试")), /* @__PURE__ */ react_localized_default.createElement(Button, { disabled: busy, onClick: async () => {
     try {
       await call("read", {});
       if (alive.current) setDraft({});
     } catch {
     }
-  } }, t("放弃当前草稿并读取最新记录")))), notice && /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-notice", role: "status" }, /* @__PURE__ */ react_localized_default.createElement("span", null, t(notice)), /* @__PURE__ */ react_localized_default.createElement("button", { "aria-label": t("关闭提示"), onClick: () => setNotice("") }, "×")), /* @__PURE__ */ react_localized_default.createElement("fieldset", { className: "derp-action-scope", disabled: busy, "aria-label": t("当前业务页面") }, page), /* @__PURE__ */ react_localized_default.createElement(OpeningReminders, { business: data.business, ...{ loaded, mutate, go } }))))));
+  } }, t("放弃当前草稿并读取最新记录")))), notice && /* @__PURE__ */ react_localized_default.createElement("div", { className: "derp-notice", role: "status" }, /* @__PURE__ */ react_localized_default.createElement("span", null, t(notice)), /* @__PURE__ */ react_localized_default.createElement("button", { "aria-label": t("关闭提示"), onClick: () => setNotice("") }, "×")), /* @__PURE__ */ react_localized_default.createElement("fieldset", { key, className: "derp-action-scope", disabled: busy, "aria-label": t("当前业务页面") }, page), /* @__PURE__ */ react_localized_default.createElement(OpeningReminders, { business: data.business, ...{ loaded, mutate, go } }))))));
 }
 
 // src/rpc-client.mjs

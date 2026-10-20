@@ -19,17 +19,20 @@ const defaultData={business:{revision:0},cache:{stores:{}},settings:{storeIds:[]
 const home={module:'home',route:'home'};
 export function ERPPage({api,t=label=>label,controllerRef}){
  const [data,setData]=useState(defaultData),[loaded,setLoaded]=useState(false),[target,setTarget]=useState(home),[tabs,setTabs]=useState([home]),[drafts,setDrafts]=useState({}),[busy,setBusy]=useState(false),[error,setError]=useState(null),[notice,setNotice]=useState(''),[query,setQuery]=useState('');
+ const navigation=useRef({key:routeKey(home),generation:0}),generation=navigation.current.generation;
+ const isCurrent=()=>alive.current&&generation===navigation.current.generation;
+ const selectTarget=next=>{const nextKey=routeKey(next);if(nextKey!==navigation.current.key){navigation.current={key:nextKey,generation:navigation.current.generation+1};setError(null);setNotice('');}setTarget(next);};
  const latest=useRef(data),abort=useRef(null),alive=useRef(true),pending=useRef(0);latest.current=data;
  const responseOrder=useRef(0),installedOrder=useRef(0);
  const install=(snapshot,order=0)=>{if(alive.current&&snapshot?.business&&snapshot?.cache){if(order<installedOrder.current&&snapshot.runtime?.instanceId!==latest.current.runtime?.instanceId)return snapshot;installedOrder.current=Math.max(order,installedOrder.current);const next=mergeSnapshot(latest.current,snapshot);latest.current=next;setData(next);setLoaded(true);}return snapshot;};
- const call=async(method,payload)=>{const order=++responseOrder.current;if(alive.current){setError(null);setBusy(true);if(method==='mutate')setNotice('');}pending.current++;try{const result=await api.call(method,payload,abort.current?.signal);if(['read','mutate','sync'].includes(method))install(result,order);return result;}catch(err){if(alive.current&&!abort.current?.signal.aborted)setError({code:err.code,message:err.message||String(err),details:err.details});throw err;}finally{pending.current--;if(alive.current)setBusy(pending.current>0);}};
+ const call=async(method,payload)=>{const order=++responseOrder.current;if(isCurrent()){setError(null);setBusy(true);if(method==='mutate')setNotice('');}pending.current++;try{const result=await api.call(method,payload,abort.current?.signal);if(['read','mutate','sync'].includes(method))install(result,order);return result;}catch(err){if(isCurrent()&&!abort.current?.signal.aborted)setError({code:err.code,message:err.message||String(err),details:err.details});throw err;}finally{pending.current--;if(alive.current)setBusy(pending.current>0);}};
  const reload=async()=>{try{await call('read',{});}catch{}};
  useEffect(()=>{const controller=new AbortController(),order=++responseOrder.current;abort.current=controller;alive.current=true;setBusy(true);api.call('read',{},controller.signal).then(snapshot=>install(snapshot,order)).catch(err=>{if(!controller.signal.aborted)setError({code:err.code,message:err.message||String(err)});}).finally(()=>{if(!controller.signal.aborted)setBusy(false);});return()=>{alive.current=false;controller.abort();};},[api]);
- const go=(route,entity)=>{const next=normalizeRoute(typeof route==='string'?{...target,route,entity}:route),key=routeKey(next);setTabs(old=>old.some(tab=>routeKey(tab)===key)?old:[...old,next]);setTarget(next);setQuery('');};
- const mutateThrow=async operation=>{const snapshot=await call('mutate',{expectedInstanceId:latest.current.runtime?.instanceId,expectedRevision:latest.current.business.revision,expectedSettingsRevision:latest.current.settings.revision??0,operation,requestId:uid('request')});if(alive.current)setNotice('已保存到本地');return snapshot;};
+ const go=(route,entity)=>{if(!isCurrent())return;const next=normalizeRoute(typeof route==='string'?{...target,route,entity}:route),key=routeKey(next);setTabs(old=>old.some(tab=>routeKey(tab)===key)?old:[...old,next]);selectTarget(next);setQuery('');};
+ const mutateThrow=async operation=>{const snapshot=await call('mutate',{expectedInstanceId:latest.current.runtime?.instanceId,expectedRevision:latest.current.business.revision,expectedSettingsRevision:latest.current.settings.revision??0,operation,requestId:uid('request')});if(isCurrent())setNotice('已保存到本地');return snapshot;};
  const mutate=async(operation,options={})=>{try{return await mutateThrow(operation);}catch(error){if(options.throwOnError)throw error;return false;}};
- const key=routeKey(target),draft=drafts[key]||{},setDraft=next=>setDrafts(old=>({...old,[key]:typeof next==='function'?next(old[key]||{}):next}));
- const close=tab=>{const id=routeKey(tab);if(tab.module==='home')return;setTabs(old=>{const next=old.filter(t=>routeKey(t)!==id);if(key===id)setTarget(next[next.length-1]||home);return next;});};
+ const key=routeKey(target),draft=drafts[key]||{},setDraft=next=>{if(!isCurrent())return;setDrafts(old=>({...old,[key]:typeof next==='function'?next(old[key]||{}):next}));};
+ const close=tab=>{const id=routeKey(tab);if(tab.module==='home')return;const next=tabs.filter(t=>routeKey(t)!==id);setTabs(next);if(key===id)selectTarget(next[next.length-1]||home);};
  useImperativeHandle(controllerRef,()=>({navigate:go,routes,snapshot:()=>latest.current,target,drafts,tabs}),[target,drafts,tabs]);
  const info=routeInfo(target),common={...target,business:data.business,cache:data.cache,settings:data.settings,sync:data.sync,mutate,go,draft,setDraft,call};
  let page;if(target.module==='home')page=<HomePage {...common}/>;else if(target.module==='products')page=<ProductsPage {...common}/>;else if(target.module==='procurement')page=<ProcurementPage {...common}/>;else if(['inventory','warehouse'].includes(target.module))page=<WarehousesPage {...common}/>;else if(['orders','fba'].includes(target.module))page=<PlatformPage {...common}/>;else if(target.module==='logistics')page=<LogisticsPage {...common} mutate={mutateThrow} calculate={payload=>call('calculate',payload)}/>;else if(target.module==='settings')page=<SettingsPage {...common} call={call}/>;else page=<Empty>页面未找到</Empty>;
@@ -57,7 +60,7 @@ export function ERPPage({api,t=label=>label,controllerRef}){
     {tabs.length>1&&<div className="derp-page-tabs" role="tablist" aria-label={t('打开的页面')}>{tabs.map(tab=>{
      const tabInfo=routeInfo(tab),tabKey=routeKey(tab),scope=tab.scope==='overseas'?'海外':tab.scope==='local'?'本地':'';
      return <div key={tabKey} className={`derp-page-tab ${tabKey===key?'active':''}`}>
-      <button role="tab" aria-selected={tabKey===key} onClick={()=>setTarget(tab)} title={`${scope} ${t(tabInfo.title)} ${typeof tab.entity==='string'?tab.entity:''}`}>{scope&&<em>{t(scope)}</em>}{t(tab.module==='home'?'经营总览':tabInfo.title)}{drafts[tabKey]?.form&&<i title={t('有表单草稿')}>•</i>}</button>
+      <button role="tab" aria-selected={tabKey===key} onClick={()=>selectTarget(tab)} title={`${scope} ${t(tabInfo.title)} ${typeof tab.entity==='string'?tab.entity:''}`}>{scope&&<em>{t(scope)}</em>}{t(tab.module==='home'?'经营总览':tabInfo.title)}{drafts[tabKey]?.form&&<i title={t('有表单草稿')}>•</i>}</button>
       {tab.module!=='home'&&<button className="derp-close" aria-label={`${t('关闭')} ${t(tabInfo.title)}`} onClick={()=>close(tab)}>×</button>}
      </div>;
     })}</div>}
@@ -73,7 +76,7 @@ export function ERPPage({api,t=label=>label,controllerRef}){
      </div>
      {error&&<div className="derp-global-error"><ErrorBox error={error} onClose={()=>setError(null)}/>{error.code==='revision-conflict'&&<><Button onClick={reload}>{t('读取最新版本后重试')}</Button><Button disabled={busy} onClick={async()=>{try{await call('read',{});if(alive.current)setDraft({});}catch{}}}>{t('放弃当前草稿并读取最新记录')}</Button></>}</div>}
      {notice&&<div className="derp-notice" role="status"><span>{t(notice)}</span><button aria-label={t('关闭提示')} onClick={()=>setNotice('')}>×</button></div>}
-     <fieldset className="derp-action-scope" disabled={busy} aria-label={t('当前业务页面')}>{page}</fieldset>
+     <fieldset key={key} className="derp-action-scope" disabled={busy} aria-label={t('当前业务页面')}>{page}</fieldset>
      <OpeningReminders business={data.business} {...{loaded,mutate,go}}/>
     </main>
    </section>
