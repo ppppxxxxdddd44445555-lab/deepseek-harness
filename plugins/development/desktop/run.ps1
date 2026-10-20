@@ -52,9 +52,13 @@ if ($Action -eq 'Backup') {
 if ($Action -eq 'Build') {
     & $node $pnpm run build
     if ($LASTEXITCODE -ne 0) { throw 'Desktop source build failed.' }
+    & $node plugins/data-access/build.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'Shared data query source build failed.' }
     return
 }
 if ($Action -eq 'Plugins') {
+    & $node plugins/data-access/build.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'Shared data query source build failed.' }
     & $node plugins/builtin-web.mjs --build
     if ($LASTEXITCODE -ne 0) { throw 'Business plugin build failed.' }
     & $node --test plugins/development/desktop/source-plugins.test.mjs

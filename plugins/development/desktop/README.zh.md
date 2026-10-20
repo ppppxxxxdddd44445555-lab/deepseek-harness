@@ -41,6 +41,12 @@ kind: "reference"
 
 ## 配置、数据与恢复
 
+### 共享模拟数据
+
+当前开发实例通过桌面版原生插件管理 CLI 安装并选中了 `@local/dsh-data-access` 和 `@local/dsh-shared-mock-data`，两者链接到本仓库工作区源码，不加入正式内置清单。`Build` 和 `Plugins` 都会重新构建公共查询层；修改 `plugins/shared-mock-data/data.json` 的固定样例后重启开发版生效。界面入口是“更多功能 → 共享模拟数据”。[模拟层说明](../../shared-mock-data/README.zh.md)维护覆盖范围和重置行为。
+
+模拟模式只写开发实例及其独立模拟域，不接入真实 ERP 或平台接口。Listing 商品库、ERP 商品列表、广告、达人合作与内容工作室读取共享商品编号；未模拟的采购、物流、邮箱等功能仍可能显示空数据。重启恢复固定样例，业务流程记录、会话和设置不随模拟拥有者一起清空。停用时先在开发版插件管理中停用共享模拟插件；不要将这份测试配置复制到日常客户端。启用前的离线备份位于 `.artifacts/desktop-dev-backups/20261020-212516-232`。
+
 开发 home、业务数据库和设置位于 `.artifacts/desktop-dev/home`，Electron 状态位于 `.artifacts/desktop-dev/electron`。私有运行目录、日志和来源清单也在 `.artifacts/desktop-dev`。它们被 Git 忽略，不复制旧 `.olda-desktop`、`.dsh-local` 或已安装 DeepSeek Harness 的账号、凭据、数据库和设置。
 
 数据格式变化前，先停止开发版并执行离线备份：

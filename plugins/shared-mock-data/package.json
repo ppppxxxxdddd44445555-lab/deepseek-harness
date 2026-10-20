@@ -50,5 +50,9 @@
     "@local/dsh-data-access": {
       "optional": true
     }
+  },
+  "devDependencies": {
+    "@deepseek-ai/schemastery": "workspace:~",
+    "@local/dsh-data-access": "workspace:*"
   }
 }

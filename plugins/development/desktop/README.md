@@ -35,6 +35,12 @@ Handwritten `index.js` and `client.js` can be authoring source without `src/`. M
 
 ## Test data and recovery
 
+### Shared mock data
+
+The current development profile installs and selects `@local/dsh-data-access` and `@local/dsh-shared-mock-data` through the official Desktop CLI carrier. Both link to source workspaces and remain outside the production builtin catalog. `Build` and `Plugins` rebuild the shared query layer. Edit `plugins/shared-mock-data/data.json` and restart to reload fixed samples. Open **More features → Shared mock data**; the [mock reference](../../shared-mock-data/README.md) owns coverage and reset behavior.
+
+Only the development instance and separate mock domains are used, with no real ERP or platform connection. Consumers share product identifiers; purchase, logistics, mail, and other uncovered functions can still be empty. Restart resets the shared mock owner, while workflow records, sessions, and settings have separate lifetimes. Disable the shared mock plugin through development plugin management before returning to non-mock operation; never copy this profile into the daily client. The cold pre-activation backup is `.artifacts/desktop-dev-backups/20261020-212516-232`.
+
 Test configuration, credentials, databases, and settings use `.artifacts/desktop-dev/home`; Electron state uses `.artifacts/desktop-dev/electron`. The same ignored directory contains the private runtime, logs, and source inventory. Do not copy daily `.olda-desktop`, `.dsh-local`, or installed Harness data into it.
 
 Before a data-format change:

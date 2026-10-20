@@ -12,6 +12,8 @@ packages:
   - plugins/platform-workbench
   - plugins/creator-workbench
   - plugins/business-skills
+  - plugins/data-access
+  - plugins/shared-mock-data
   - plugins/amazon-ads-workbench
   - plugins/listing-agent
   - plugins/market-analysis
