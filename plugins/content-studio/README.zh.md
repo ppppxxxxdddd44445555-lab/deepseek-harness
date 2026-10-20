@@ -19,9 +19,9 @@ kind: "reference"
 <a id="source-maintenance"></a>
 ## 源码维护
 
-`node scripts/build-client.mjs` 从 `src/client` 中的原型 HTML、控制器、动作、挂载与入口模块构建浏览器。品牌、模型套餐、原生选择器和共享商品转换复用仓库中维护的补丁；样式来自应用主题。构建不读取旧 `client.js` 或插件归档，生成的原型模块仅存在于内存。Host 与存储实现保留在 `index.js` 和 `src` 中；持久化版本与表定义不变。
+`node scripts/build-client.mjs` 从 `src/client` 中的原型 HTML、控制器、动作、挂载与入口模块构建浏览器。品牌、模型套餐、原生选择器和共享商品转换复用仓库中维护的补丁；样式来自应用主题。面包屑导航采用紧凑间距，不保留空标题行。构建不读取旧 `client.js` 或插件归档，生成的原型模块仅存在于内存。Host 与存储实现保留在 `index.js` 和 `src` 中；持久化版本与表定义不变。
 
-从包目录运行 `node --test tests/*.test.mjs tests/providers/*.test.mjs tests/client/*.test.mjs`。测试使用隔离临时数据和模拟供应商响应；源码重建测试对照保留归档，并验证修改源码后产物随之变化。真实账号和付费生成仍需单独验收。桌面开发版通过仓库自带插件清单加载源码，Host 或组合修改后重启开发版。
+从包目录运行 `node --test tests/*.test.mjs tests/providers/*.test.mjs tests/client/*.test.mjs`。测试使用隔离临时数据和模拟供应商响应；源码重建测试对照维护中的客户端产物，并验证修改源码后产物随之变化。真实账号和付费生成仍需单独验收。桌面开发版通过仓库自带插件清单加载源码，Host 或组合修改后重启开发版。
 
 <a id="reference"></a>
 ## 参考

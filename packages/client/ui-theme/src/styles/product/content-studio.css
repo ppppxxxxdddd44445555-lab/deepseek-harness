@@ -263,6 +263,19 @@
 }
 
 /* Shared banner chrome. */
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-shell > .main {
+  padding-top: 10px;
+}
+
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .topline {
+  min-height: 24px;
+  margin-bottom: 6px;
+}
+
+:host-context(body[data-olda-appearance="active"]) .oldaai-root .heading-row:not(:has(> :not(.page-heading))) {
+  display: none;
+}
+
 :host-context(body[data-olda-appearance="active"]) .oldaai-root .page-heading {
   display: none;
 }

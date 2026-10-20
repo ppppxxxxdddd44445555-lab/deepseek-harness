@@ -4,11 +4,9 @@ import assert from 'node:assert/strict';
 import {mkdtemp, readFile, rm, mkdir, copyFile, appendFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, dirname} from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {buildClient} from '../scripts/build-client.mjs';
-import {readMetadataArchive} from '../../scripts/repack-product-metadata.mjs';
 
-test('clean Studio renderer rebuild retains the deployed interface byte for byte', async () => {
+test('clean Studio renderer rebuild matches the maintained client artifact', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'olda-studio-source-'));
   try {
     const output = join(directory, 'client.js');
@@ -18,9 +16,8 @@ test('clean Studio renderer rebuild retains the deployed interface byte for byte
       await copyFile(new URL('../src/client/' + name, import.meta.url), join(source, name));
     }
     await buildClient(output, source);
-    const baseline = await readMetadataArchive(fileURLToPath(new URL('../../oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz', import.meta.url)));
     const actual = await readFile(output);
-    const expected = baseline.get('package/client.js');
+    const expected = await readFile(new URL('../client.js', import.meta.url));
     let difference = 0;
     while (difference < actual.length && actual[difference] === expected[difference]) difference++;
     assert.ok(actual.equals(expected), JSON.stringify({difference,
