@@ -48,12 +48,8 @@ if ($Action -eq 'Refresh') {
 if ($Action -eq 'Backup') {
     if ($running.Count -gt 0) { throw 'Stop the development client before backing up its databases and settings.' }
     $destination = Join-Path $repository ('.artifacts\desktop-dev-backups\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
-    New-Item -ItemType Directory -Path $destination -Force | Out-Null
-    foreach ($name in @('home','electron')) {
-        $source = Join-Path $dataRoot $name
-        if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination $destination -Recurse }
-    }
-    Write-Output "Test data backup: $destination"
+    & $node (Join-Path $PSScriptRoot 'backup.mjs') $dataRoot $destination
+    if ($LASTEXITCODE -ne 0) { throw 'Cold backup did not complete.' }
     return
 }
 if ($Action -eq 'Build') {

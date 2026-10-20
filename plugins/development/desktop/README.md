@@ -65,3 +65,5 @@ Validate functionality in the native desktop window. Local checks do not establi
 The complete ERP source and archived shared-mock entry were audited. The development profile links `@local/dsh-erp` to `plugins/erp` using the desktop plugin CLI. The production builtin catalog retains its archive. Build, Plugins and Start compile ERP source; refresh Client changes and restart for Host changes.
 
 No persistence format changes are introduced. Stop the development app before restoring both home and electron from a cold backup. In-memory mock business resets on restart; separately exported session JSON is reference material, not an automatic import.
+
+Cold backups omit rebuildable node_modules and directory links while retaining regular user data. backup.json records skipped paths and completion. Recreate dependency links with the desktop plugin CLI after restoration. A backup without backup.json is incomplete.
