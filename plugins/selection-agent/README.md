@@ -8,7 +8,7 @@ The workbench inherits the application’s light or dark theme. Research starts 
 
 ## Conversations
 
-Research tools, Benchmark and Methods sit above the composer. No resource row sits below it, so the native layout places the composer near the bottom of the research pane.
+Research tools, Benchmark and Methods sit above the composer and share the market-analysis shortcut style: 30px buttons, 12px text, 14px icons and a transparent background. No resource row sits below it, so the native layout places the composer near the bottom of the research pane.
 
 The plugin registers an independent conversation panel with `uiWorkspace`. Each Workspace restores its last selection chat; New Session creates a chat in this plugin. The shared sidebar shows ordinary chat titles without category labels, and history opens the owning plugin. Drafts and tasks follow native Session identities. Routing pointers persist in this browser; earlier unowned chats remain ordinary Conversations. Disabling this plugin preserves ownership and prevents opening its chats until it is enabled again.
 
