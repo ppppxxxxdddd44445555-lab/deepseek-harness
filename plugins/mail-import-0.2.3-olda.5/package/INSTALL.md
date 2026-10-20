@@ -48,6 +48,8 @@ npm run build
 
 ## 三、OAuth 前置（仅 Gmail / Outlook 一键授权需要）
 
+当前私有演示仓库已在插件 `cordis.patch.yml` 中配置演示用 Google、Microsoft OAuth 应用。安装和源码加载均使用这份默认配置；若 profile 已有 `olda-mail.config` 覆盖，需通过插件管理器保留其他设置并核对 OAuth 配置。演示配置不代表应用已通过正式发布审核，后续正式交付前需替换并核对账号范围、回调和邮件权限。客户端 ID、密钥不应写入日志或测试报告；客户账号和令牌继续独立保存在各自本机。本次不迁移旧客户端的邮箱账号、密码或令牌。
+
 - **Google**：Google Cloud Console → Desktop 类型 OAuth Client → 插件配置 `oauth.google`。处于测试状态时添加测试用户，确认 Gmail 邮件范围可用。
 - **Microsoft**：Entra 移动和桌面公共客户端 → 允许目标账号类型 → 委托权限 `IMAP.AccessAsUser.All`、`SMTP.Send`、`offline_access` → 插件配置 `oauth.microsoft.clientId`。已有 Microsoft Graph 列表中的上述委托权限可保留，实际请求使用完整 Outlook 资源前缀。公共客户端不发送密钥。
 - Microsoft 回调为 `http://localhost:53682/`，后台在“移动和桌面应用程序”平台登记 `http://localhost` 即可；Google 保持 `http://127.0.0.1:53682/callback`。端口可通过 `oauth.callbackPort` 配置，详见更新说明。

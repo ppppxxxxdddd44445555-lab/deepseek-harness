@@ -18,9 +18,9 @@
         oauth:                            # OAuth2 应用配置；已有 profile 中的凭证继续沿用
           callbackPort: 53682             # Microsoft 使用 http://localhost:53682/，桌面应用登记 http://localhost 即可
           google:                         # Google Cloud Console → Desktop 类型 OAuth Client
-            clientId: ''
-            clientSecret: ''
+            clientId: "68586931584-04ed6397gkf4pufudfu9h33dl9e5q1hd.apps.googleusercontent.com"
+            clientSecret: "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"
           microsoft:                      # Entra Desktop 公共客户端；Outlook 完整邮件委托权限 + offline_access
             tenant: consumers             # 仅个人账号；组织及个人应用可显式配置 common，仅组织配置 organizations
-            clientId: ''
-            clientSecret: ''              # 保留兼容配置；Microsoft 公共客户端不会发送密钥
+            clientId: "c4c80b58-8c3d-4461-8c0e-944fa48e34b9"
+            clientSecret: "E3t8Q~luG2HsHSxoKtPRVvFMrthP3-.ORy5QodbB"              # 保留兼容配置；Microsoft 公共客户端不会发送密钥
