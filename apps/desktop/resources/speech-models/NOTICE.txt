@@ -1,0 +1,17 @@
+Bundled local speech recognition assets
+
+SenseVoiceSmall INT8 and vocabulary
+Authors: FunAudioLLM / Alibaba Group
+Original model: https://huggingface.co/FunAudioLLM/SenseVoiceSmall
+ONNX conversion: csukuangfj / sherpa-onnx
+https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17
+License: FunASR Model Open Source License Agreement, version 1.1
+See SenseVoiceSmall-LICENSE.txt.
+
+Silero VAD
+Authors: Silero Team
+https://github.com/snakers4/silero-vad
+Distributed ONNX file: https://huggingface.co/csukuangfj/vad
+License: MIT; see Silero-VAD-LICENSE.txt.
+
+Pinned revisions, sizes and SHA-256 digests are in ../assets.json.
