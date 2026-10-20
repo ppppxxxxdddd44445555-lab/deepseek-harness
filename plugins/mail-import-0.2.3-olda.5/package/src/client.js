@@ -471,7 +471,7 @@ ${(detail.text || "").slice(0, 2e3)}`;
   }
   function openMenu(e, items) {
     e.stopPropagation();
-    setMenu({ x: Math.min(e.clientX, window.innerWidth - 220), y: Math.min(e.clientY, window.innerHeight - items.length * 40 - 20), items });
+    setMenu({ anchor: e.currentTarget, items });
   }
   const accounts = snap?.accounts || [];
   const stats = snap?.stats || {};
