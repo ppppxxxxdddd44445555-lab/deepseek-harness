@@ -1,10 +1,35 @@
 # 项目交接记录
 
-记录日期：2026-10-19。来源：用户从侧边栏对话提供的完成总结；本次核对了内置清单、启动脚本、升级指南和已有验证记录，没有重新执行其中的构建与测试。此文件用于后续对话接续，运行行为以当前源码、配置和下列文档为准。
+最近更新：2026-10-20。此文件保存用户确认的本地工作方式和交付记录；当前操作以本节开发流程为准，运行行为以源码和配置为准。
+
+## 当前工作方式：桌面开发测试
+
+功能测试统一使用连接本仓库的桌面“OLDA AI 开发版”快捷方式。入口为 `apps/desktop/scripts/start-development.ps1`：使用仓库锁定的 pnpm，构建当前源码后启动 Electron；已运行时只激活现有窗口。整仓构建、Host、插件组合或启动代码修改前先退出开发版，再通过快捷方式构建重启；仅修改单个 Client 时可定向构建该插件后重新加载窗口。测试完成且用户明确要求后再生成安装包；推送 GitHub、上传和发布分别等待指令。
+
+开发版显式使用 `apps/desktop/.desktop-build/development/home` 保存 Harness 配置与会话，使用其 `oldaai-data` 子目录保存业务数据；Electron 配置和浏览器状态位于 `apps/desktop/.desktop-build/development/electron-user-data`。启动入口覆盖同名的继承环境变量，避免使用日常配置。需要测试凭据时在开发版中单独配置。
+
+以下业务插件由工作区源码构建，并通过应用依赖直接解析到这些目录。`plugins/data-access` 作为源码依赖在业务插件之前构建；不改变现有默认启用组合。
+
+| 插件 | 源码目录 |
+| --- | --- |
+| 市场分析 | `plugins/market-analysis` |
+| 选品工作台 | `plugins/selection-agent` |
+| Listing 创作 | `plugins/listing-agent` |
+| 亚马逊广告工作台 | `plugins/amazon-ads-workbench` |
+| 邮件 | `plugins/mail` |
+| 平台工作台 | `plugins/platform-workbench` |
+| 达人合作 | `plugins/creator-workbench` |
+| 业务技能 | `plugins/business-skills` |
+
+邮件的完整 JavaScript 模块模板、样式、Host 源码和测试保存在 `plugins/mail`，构建输出写入被 Git 忽略的 `lib`。内容工作室的构建入口只补丁既有前端产物，缺少完整前端重建入口；ERP 源码缺少当前归档的 `lib/entry.js`、`lib/shared-mock.js` 适配文件。这两项和其余尚未确认完整源码的插件保留已核对归档，接入前需补齐源码并验证构建。
+
+本地回退基准为分支 `codex/baseline-desktop-dev-20261020`，保留接入前的本地提交。当时的未提交补丁与新增文件另保存在 `.dsh-build/desktop-dev-baseline-20261020/`。每完成一项独立修改，运行相关验证，仅提交本项完整修改；其他对话或未完成的工作保留在原工作区。本地提交不触发推送。
+
+Git 回退只恢复代码，不恢复数据库和设置。涉及数据格式变化时，先停止开发版，备份其 Harness home、业务数据与 Electron 配置，记录对应代码版本和恢复步骤；恢复旧代码前核对它能读取的数据版本。日常数据不用于开发版的数据迁移测试。
 
 ## 当前方案：21 个应用自带业务插件
 
-普通 Web 启动直接加载应用依赖中的业务插件，不再依赖恢复运行目录中的插件安装状态。清单为 [plugins/builtin-web.json](plugins/builtin-web.json)：18 个固定版本本地压缩包、3 个工作区源码包。三个源码包是平台工作台、达人合作、业务技能。插件保留独立 Host、Client、配置和存储，继续通过原生机制启停。
+普通 Web 启动直接加载应用依赖中的业务插件，不再依赖恢复运行目录中的插件安装状态。清单为 [plugins/builtin-web.json](plugins/builtin-web.json)：13 个固定版本本地压缩包、8 个工作区源码包。插件保留独立 Host、Client、配置和存储，继续通过原生机制启停。
 
 清单统一维护仓库相对路径、版本、压缩包 SHA-256、默认组合及顺序、源码构建入口和新配置数据目录；生成与检查工具同步应用依赖和启动清单。维护入口为 `pnpm run sync:builtins` 与 `pnpm run verify:builtins`。后续维护以这份清单为准，不把此前19个插件的旧存档恢复方案当作普通启动前置条件。
 
@@ -32,9 +57,9 @@ pnpm run start:web --no-open
 
 行为与迁移说明以[升级指南](docs/upgrade-guide/v0.2.1-alpha.4/builtin-web-plugins/guide.zh.md)为准。详细执行证据见[本机验证记录](.dsh-build/builtin-web/verification.md)；后者位于本机构建目录，不应假定会随 Git 克隆存在。
 
-## 用户确认的桌面交付安排（2026-10-19）
+## 历史桌面交付安排（2026-10-19）
 
-当前用户仍在修改项目。此阶段只准备依赖、Windows 构建工具及可复用运行资源；等待用户明确表示修改完成并要求打包后，再构建和打包当时的代码。不要根据聊天间隔推定用户已经改完，不覆盖用户的并行修改。
+当时用户仍在修改项目，仅授权准备依赖、Windows 构建工具及可复用运行资源。2026-10-20 已授权按本文顶部流程构建和启动桌面开发版；生成安装包仍等待用户明确要求，不根据聊天间隔推定测试已经完成，不覆盖并行修改。
 
 交付顺序为：完成用户要求的修改 → 运行受影响的检查与构建（最终产物构建后运行 `build:check`）→ 验证内置插件和独立运行资源 → 生成 Windows x64 测试安装包 → 在干净、受支持的 Windows 系统上验证安装、首次启动及业务页面。目标电脑无需预装 Node、pnpm、Python 或开发工具；联网模型及外部服务仍需网络和账号配置。没有干净系统的验收证据时，不宣称任意新电脑均已验证可用。
 
