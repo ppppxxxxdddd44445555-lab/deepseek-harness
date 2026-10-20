@@ -22,17 +22,21 @@ it('aligns project and case headers with the main pane while keeping their conte
         document.documentElement.style.setProperty('--dsh-windows-titlebar-height', '40px')
       })
       for (const [name, rootSelector, headerSelector, contentSelector] of [
-        ['项目', '.dshpc-root', '.dshpc-home-head', '.dshpc-home'],
-        ['案例中心', '.cc', '.cc-head', '.cc-wrap'],
+        ['项目', '.dshpc-root', '.dshpc-home-head', '.dshpc-home > :nth-child(2)'],
+        ['案例中心', '.cc', '.cc-head', '.cc-nav'],
       ] as const) {
         await page.setViewportSize({ width: 2560, height: 1380 })
         await page.getByRole('button', { name: '更多功能', exact: true }).click()
         await page.getByRole('menuitem', { name, exact: true }).click()
-        for (const width of [2560, 1600, 1024, 820]) {
-          await page.setViewportSize({ width, height: 1380 })
+        for (const [width, height] of [[2560, 1380], [1600, 1380], [1024, 1380], [820, 1380], [1280, 760]] as const) {
+          await page.setViewportSize({ width, height })
           const root = page.locator(rootSelector)
           const header = root.locator(headerSelector)
           await header.waitFor()
+          if (height === 760) await root.evaluate((element) => {
+            element.style.scrollbarGutter = 'stable'
+            element.style.overflowY = 'scroll'
+          })
           for (const dark of [false, true]) {
             await page.evaluate(value => document.body.toggleAttribute('data-ds-dark-theme', value), dark)
             const bounds = await root.evaluate((element, selector) => {
