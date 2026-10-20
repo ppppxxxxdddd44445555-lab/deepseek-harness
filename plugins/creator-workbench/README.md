@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+Invitation expiry calendars disable dates before today in the store time zone; typed and submitted dates are also checked.
+
 Creating cooperation from creator details fixes the creator and current store; product choices belong to that store.
 
 Invitation forms use the store selected on the main page and cannot open without one.

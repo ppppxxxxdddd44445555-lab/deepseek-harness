@@ -1364,6 +1364,19 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
     input.focus();
     input.scrollIntoView({ block: "nearest" });
   }
+  const inviteToday = () => {
+    const zone = db().shops.find((s) => s.id === invite?.form.shopId)?.timeZone || "Asia/Shanghai";
+    return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(/* @__PURE__ */ new Date());
+  };
+  const validExpiry = () => {
+    if (invite.form.expiresAt && invite.form.expiresAt < inviteToday()) {
+      invite.step = 1;
+      drawInvite();
+      errorAt("expiresAt", "\u6709\u6548\u671F\u4E0D\u80FD\u65E9\u4E8E\u4ECA\u5929\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9");
+      return false;
+    }
+    return true;
+  };
   const requireShop = () => {
     if (!val("managedShop")) {
       errorAt("managedShop", "\u8BF7\u9009\u62E9\u6240\u5C5E\u5E97\u94FA");
@@ -1457,7 +1470,7 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
     const f = invite.form, products = db().products.filter((p) => p.managedShopIds?.includes(f.shopId)), chosen = f.products.map((p) => db().products.find((v) => v.id === p.id)).filter(Boolean);
     const steps = ["\u521B\u5EFA\u9080\u8BF7", "\u9009\u62E9\u5546\u54C1", "\u514D\u8D39\u6837\u54C1", "\u9009\u62E9\u8FBE\u4EBA"];
     let body = `<div class="notice">\u6A21\u62DF\u9080\u8BF7 \xB7 \u5DF2\u9884\u7559\u5E73\u53F0\u63A5\u53E3\u3002</div><input type="hidden" name="managedShop" data-invite-shop value="${escapeHtml(f.shopId)}"><div class="invite-steps">${steps.map((label, i) => btn2(i + 1 + ". " + label, "invite-step", `data-step="${i + 1}"`, invite.step === i + 1 ? "active" : "")).join("")}</div>`;
-    if (invite.step === 1) body += `<div class="form-grid">${field2("\u9080\u8BF7\u540D\u79F0\uFF08\u6700\u591A30\u5B57\uFF09", "inviteName", f.name, "text", 'maxlength="30"')}${field2("\u6709\u6548\u671F\u622A\u6B62\uFF08\u6309\u5E97\u94FA\u65F6\u533A\uFF09", "expiresAt", f.expiresAt, "date")}${field2("Line\u8D26\u53F7\uFF08\u5FC5\u586B\uFF0C\u542B\u533A\u53F7\uFF09", "line", f.line)}${field2("Facebook\u8D26\u53F7\uFF08\u53EF\u9009\uFF09", "facebook", f.facebook)}${field2("WhatsApp\u8D26\u53F7\uFF08\u53EF\u9009\uFF0C\u542B\u533A\u53F7\uFF09", "whatsapp", f.whatsapp)}<label class="field">\u5185\u5BB9\u5F62\u5F0F<select name="contentFormat">${[["short-video", "\u77ED\u89C6\u9891"], ["live", "\u76F4\u64AD"], ["video-and-live", "\u77ED\u89C6\u9891\u548C\u76F4\u64AD"]].map(([v, t]) => `<option value="${v}" ${f.contentFormat === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>${field2("\u9080\u8BF7\u6D88\u606F\uFF08\u6700\u591A500\u5B57\uFF09", "inviteMessage", f.message, "textarea", 'rows="5" maxlength="500"')}<p class="muted">\u5F53\u524D\u4F7F\u7528\u622A\u56FE\u5BF9\u5E94\u7684\u6F14\u793A\u5B57\u6BB5\u89C4\u5219\uFF0C\u540E\u7EED\u53EF\u7531\u5E73\u53F0\u9002\u914D\u5668\u66FF\u6362\u3002</p>`;
+    if (invite.step === 1) body += `<div class="form-grid">${field2("\u9080\u8BF7\u540D\u79F0\uFF08\u6700\u591A30\u5B57\uFF09", "inviteName", f.name, "text", 'maxlength="30"')}${field2("\u6709\u6548\u671F\u622A\u6B62\uFF08\u6309\u5E97\u94FA\u65F6\u533A\uFF09", "expiresAt", f.expiresAt, "date", `min="${inviteToday()}" required`)}${field2("Line\u8D26\u53F7\uFF08\u5FC5\u586B\uFF0C\u542B\u533A\u53F7\uFF09", "line", f.line)}${field2("Facebook\u8D26\u53F7\uFF08\u53EF\u9009\uFF09", "facebook", f.facebook)}${field2("WhatsApp\u8D26\u53F7\uFF08\u53EF\u9009\uFF0C\u542B\u533A\u53F7\uFF09", "whatsapp", f.whatsapp)}<label class="field">\u5185\u5BB9\u5F62\u5F0F<select name="contentFormat">${[["short-video", "\u77ED\u89C6\u9891"], ["live", "\u76F4\u64AD"], ["video-and-live", "\u77ED\u89C6\u9891\u548C\u76F4\u64AD"]].map(([v, t]) => `<option value="${v}" ${f.contentFormat === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>${field2("\u9080\u8BF7\u6D88\u606F\uFF08\u6700\u591A500\u5B57\uFF09", "inviteMessage", f.message, "textarea", 'rows="5" maxlength="500"')}<p class="muted">\u5F53\u524D\u4F7F\u7528\u622A\u56FE\u5BF9\u5E94\u7684\u6F14\u793A\u5B57\u6BB5\u89C4\u5219\uFF0C\u540E\u7EED\u53EF\u7531\u5E73\u53F0\u9002\u914D\u5668\u66FF\u6362\u3002</p>`;
     if (invite.step === 2) body += `<p>\u5DF2\u9009\u62E9 ${f.products.length}/5 \u4E2A\u5546\u54C1</p>${!f.shopId ? '<p class="notice">\u8BF7\u5148\u9009\u62E9\u6240\u5C5E\u5E97\u94FA</p>' : ""}<div class="invite-product-list">${products.map((p) => {
       const selected = f.products.find((v) => v.id === p.id);
       return `<div class="invite-product ${selected ? "is-chosen" : ""}"><label><input type="checkbox" data-invite-product="${p.id}" ${selected ? "checked" : ""} ${!selected && f.products.length >= 5 ? "disabled" : ""}>${escapeHtml(p.name)} \xB7 $${escapeHtml(p.price)}</label>${selected ? `<div class="selects"><label>\u6807\u51C6\u4F63\u91D1 %<input type="number" data-commission="${p.id}" value="${selected.commission}" min="0" max="100" step="0.01"></label><label><input type="checkbox" data-ad-enabled="${p.id}" ${selected.adEnabled ? "checked" : ""}>\u8BBE\u7F6E\u5E7F\u544A\u4F63\u91D1</label><label>\u5E7F\u544A\u4F63\u91D1 %<input type="number" data-ad-rate="${p.id}" value="${selected.adCommission}" min="0" max="100" step="0.01" ${!selected.adEnabled ? "disabled" : ""}></label></div>` : ""}</div>`;
@@ -1474,6 +1487,7 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
   async function preview() {
     if (!requireShop()) return;
     captureForm();
+    if (!validExpiry()) return;
     const f = invite.form;
     for (const [key, name, label] of [["name", "inviteName", "\u8BF7\u586B\u5199\u9080\u8BF7\u540D\u79F0"], ["expiresAt", "expiresAt", "\u8BF7\u9009\u62E9\u6709\u6548\u671F"], ["line", "line", "\u8BF7\u586B\u5199Line\u8D26\u53F7"], ["message", "inviteMessage", "\u8BF7\u586B\u5199\u9080\u8BF7\u6D88\u606F"]]) if (!f[key]?.trim()) {
       invite.step = 1;
@@ -1612,6 +1626,7 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
     }
     if (a === "invite-step") {
       captureForm();
+      if (Number(el.dataset.step) > invite.step && !validExpiry()) return;
       invite.step = Number(el.dataset.step);
       drawInvite();
       queueSave();
