@@ -17,21 +17,21 @@ async function setup(t){
  return {svc,repo,options,call,setFail:v=>fail=v,reopen:()=>createService(repo,options)};
 }
 test('seeds demo once, restores changes after reopen, has three shops',async t=>{
- const x=await setup(t),s=await x.svc.dispatch('read',{});assert.equal(s.creators.length,64);assert.equal(s.products.length,48);assert.equal(s.deals.length,24);assert.equal(s.shops.length,3);
- const result=await x.call('create',{creatorId:'c1',productId:'p1',shopId:'shop-us',owner:'Alex'});assert.equal(result.deals[0].owner,undefined);
- const second=await x.reopen();assert.equal((await second.dispatch('read',{})).deals.length,25);
+ const x=await setup(t),s=await x.svc.dispatch('read',{});assert.equal(s.creators.length,64);assert.equal(s.products.length,48);assert.equal(s.deals.length,21);assert.equal(s.shops.length,3);
+ const result=await x.call('create',{creatorId:'c33',productId:'p1',shopId:'shop-us',owner:'Alex'});assert.equal(result.deals[0].owner,undefined);
+ const second=await x.reopen();assert.equal((await second.dispatch('read',{})).deals.length,22);
 });
 test('all excludes void and selecting a shop scopes counters and records on Host',async t=>{
  const x=await setup(t),all=await x.svc.dispatch('read',{}),scoped=await x.svc.dispatch('read',{shopId:'shop-us'});
  assert.ok(scoped.deals.every(d=>d.shopId==='shop-us'));assert.equal(all.counts.全部,all.deals.filter(d=>d.stage!=='已作废').length);assert.equal(scoped.counts.全部,scoped.deals.filter(d=>d.stage!=='已作废').length);
  const d=all.deals.find(d=>d.shopId!=='shop-us');await assert.rejects(x.call('advance',{id:d.id,scope:'shop-us',expectedRevision:d.revision}),/店铺/);
 });
-test('same creator and product can have independent deals; identifiers are unique',async t=>{
- const x=await setup(t);const a=await x.call('create',{creatorId:'c1',productId:'p1',shopId:'shop-us'}),b=await x.call('create',{creatorId:'c1',productId:'p1',shopId:'shop-us'});assert.notEqual(a.deals[0].id,b.deals[0].id);
- await assert.rejects(x.call('create',{creatorId:'c1',productId:'p1',shopId:'bad'}),/店铺/);
+test('same store creator and product reuses a single cooperation',async t=>{
+ const x=await setup(t);const a=await x.call('create',{creatorId:'c33',productId:'p1',shopId:'shop-us'}),b=await x.call('create',{creatorId:'c33',productId:'p1',shopId:'shop-us'});assert.equal(a.deals[0].id,b.deals[0].id);
+ await assert.rejects(x.call('create',{creatorId:'c33',productId:'p1',shopId:'bad'}),/店铺/);
 });
 test('permissive advancement keeps missing data visible and independent of Code collection',async t=>{
- const x=await setup(t);let s=await x.call('create',{creatorId:'c1',productId:'p1',shopId:'shop-us'}),d=s.deals[0];
+ const x=await setup(t);let s=await x.call('create',{creatorId:'c33',productId:'p1',shopId:'shop-us'}),d=s.deals[0];
  for(const stage of ['邀约','寄样','待发布','已发布','已授权']){s=await x.call('advance',{id:d.id,expectedRevision:d.revision});d=s.deals.find(v=>v.id===d.id);assert.equal(d.stage,stage);}
  assert.equal(d.everCooperated,true);assert.ok(s.followups.some(f=>f.dealId===d.id&&f.text.includes('Code')));assert.equal(d.videos.filter(v=>v.code).length,0);
  await assert.rejects(x.call('advance',{id:d.id,expectedRevision:d.revision}),/推进/);await assert.rejects(x.call('void',{id:d.id,reason:'test',expectedRevision:d.revision}),/作废/);
@@ -48,14 +48,14 @@ test('draft edits do not change stage timestamps; video Code has one source',asy
  s=await x.call('codes',{id:d.id,expectedRevision:d.revision,videos:[{title:'a',url:'https://example.com/video',code:'NEW'},{title:'b',url:'',code:''}]});d=s.deals.find(z=>z.id===d.id);assert.equal(d.code,'NEW');assert.equal(d.videos.length,2);assert.equal(d.stage,'已发布');
 });
 test('idempotency prevents duplicate create; stale concurrent stage request rejects',async t=>{
- const x=await setup(t),p={command:'create',requestId:'same',creatorId:'c1',productId:'p1',shopId:'shop-us'};
- const [a,b]=await Promise.all([x.svc.dispatch('action',p),x.svc.dispatch('action',p)]);assert.equal(a.deals[0].id,b.deals[0].id);assert.equal(b.deals.length,25);
+ const x=await setup(t),p={command:'create',requestId:'same',creatorId:'c33',productId:'p1',shopId:'shop-us'};
+ const [a,b]=await Promise.all([x.svc.dispatch('action',p),x.svc.dispatch('action',p)]);assert.equal(a.deals[0].id,b.deals[0].id);assert.equal(b.deals.length,22);
  const d=b.deals[0],r=await Promise.allSettled([x.call('advance',{id:d.id,expectedRevision:d.revision}),x.call('advance',{id:d.id,expectedRevision:d.revision})]);assert.equal(r.filter(v=>v.status==='fulfilled').length,1);assert.match(r.find(v=>v.status==='rejected').reason.message,/更新/);
  await assert.rejects(x.svc.dispatch('action',{...p,productId:'p2'}),/重复/);
 });
 test('disk failure never publishes an optimistic success or mutates read snapshot',async t=>{
- const x=await setup(t),s=await x.svc.dispatch('read',{});x.setFail(true);await assert.rejects(x.call('create',{creatorId:'c1',productId:'p1',shopId:'shop-us'}),/磁盘/);assert.deepEqual(await x.svc.dispatch('read',{}),s);
- x.setFail(false);assert.equal((await x.call('create',{creatorId:'c1',productId:'p1',shopId:'shop-us'})).deals.length,25);
+ const x=await setup(t),s=await x.svc.dispatch('read',{});x.setFail(true);await assert.rejects(x.call('create',{creatorId:'c33',productId:'p1',shopId:'shop-us'}),/磁盘/);assert.deepEqual(await x.svc.dispatch('read',{}),s);
+ x.setFail(false);assert.equal((await x.call('create',{creatorId:'c33',productId:'p1',shopId:'shop-us'})).deals.length,22);
 });
 test('chat send and failure persist without altering invitation status; normal stages can chat',async t=>{
  const x=await setup(t);let s=await x.svc.dispatch('read',{}),d=s.deals.find(d=>d.stage==='邀约');
@@ -67,8 +67,8 @@ test('chat send and failure persist without altering invitation status; normal s
 });
 test('atomic import validates every handle first and distinguishes collecting from cooperation',async t=>{
  const x=await setup(t),before=await x.svc.dispatch('read',{});await assert.rejects(x.call('import',{handles:['new.person','bad account'],productId:'p1',shopId:'shop-us'}),/账号/);assert.equal((await x.svc.dispatch('read',{})).creators.length,before.creators.length);
- let s=await x.call('collect',{handle:'new.person',country:'美国'});assert.equal(s.deals.length,24);assert.equal(s.creators.length,65);
- s=await x.call('import',{handles:['new.person','NEW.PERSON'],productId:'p1',shopId:'shop-us'});assert.equal(s.deals.length,26);assert.equal(s.creators.length,65);assert.ok(s.deals.slice(0,2).every(d=>d.shopId==='shop-us'));
+ let s=await x.call('collect',{handle:'new.person',country:'美国'});assert.equal(s.deals.length,21);assert.equal(s.creators.length,65);
+ s=await x.call('import',{handles:['new.person','NEW.PERSON'],productId:'p1',shopId:'shop-us'});assert.equal(s.deals.length,22);assert.equal(s.creators.length,65);assert.ok(s.deals.slice(0,2).every(d=>d.shopId==='shop-us'));
 });
 test('formal data starts empty and cannot be reset using demo action',async t=>{
  const x=await setup(t);let state=null;const s=await createService({read:async()=>state,write:async v=>state=structuredClone(v)},{demo:false});assert.equal((await s.dispatch('read',{})).deals.length,0);await assert.rejects(s.dispatch('action',{command:'reset',requestId:'formal-reset'}),/演示/);

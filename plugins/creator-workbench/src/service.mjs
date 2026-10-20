@@ -5,6 +5,7 @@ import {migrateCollaboration,collaborationService,conversationFor,newCandidate} 
 import {migrateWorkspace,workspaceService} from './workspace.mjs';
 import {createNativeSessions} from './native-session.mjs';
 import {withoutSharedCatalog} from './shared-catalog.mjs';
+import {migrateCooperations} from './cooperation-records.mjs';
 
 export const RPC_NAMESPACE='olda-creator';
 const copy=x=>structuredClone(x);
@@ -43,7 +44,7 @@ export async function createService(repository,{demo=true,clock=()=>new Date(),p
  if(!state){state=initial(demo,clock,!!sharedCatalog);await persist(state);}
  fail(![1,2,3].includes(state.schemaVersion),'数据版本不兼容，请使用匹配版本或先迁移备份','schema-mismatch');
  fail(state.mode!==(demo?'demo':'formal'),'数据域模式不一致','mode-mismatch');
- const migrated=migrateWorkspace(migrateCollaboration(state));if(JSON.stringify(migrated)!==JSON.stringify(state)){if(state.schemaVersion<3&&repository.backup)await repository.backup(copy(state));await persist(migrated);state=migrated;}
+ const migrated=migrateCooperations(migrateWorkspace(migrateCollaboration(state)));if(JSON.stringify(migrated)!==JSON.stringify(state)){if((state.schemaVersion<3||!state.db.cooperationVersion)&&repository.backup)await repository.backup(copy(state));await persist(migrated);state=migrated;}
  const hydrate=()=>{if(sharedCatalog)state={...state,db:{...state.db,...sharedCatalog()}};};
  let queue=Promise.resolve(),closed=false;
  const read=scope=>{hydrate();return {...project(state,scope),capabilities:collaboration?.capabilities,inviteRules:collaboration?.rules,
@@ -71,6 +72,8 @@ export async function createService(repository,{demo=true,clock=()=>new Date(),p
  const create=(creatorId,productId,shopId)=>{
  fail(!db.shops.some(s=>s.id===shopId),'请选择有效的所属店铺');fail(p.scope&&p.scope!==shopId,'新合作所属店铺与当前店铺范围不一致');
  fail(!db.creators.some(c=>c.id===creatorId),'达人不存在');const product=db.products.find(v=>v.id===productId);fail(!product,'商品不存在');
+ fail(product.managedShopIds&&!product.managedShopIds.includes(shopId),'商品不属于所选店铺');
+ const existing=db.deals.find(d=>d.shopId===shopId&&d.creatorId===creatorId&&d.productId===productId&&d.stage!=='已作废');if(existing)return existing;
  const c=db.creators.find(c=>c.id===creatorId),record=newCandidate(db,creatorId,productId,shopId,at);
  record.draft=`Hi ${c.nickname}! We'd love to collaborate on our ${product.name}. Would you be interested?`;return record;
  };
@@ -99,7 +102,7 @@ export async function createService(repository,{demo=true,clock=()=>new Date(),p
   break;
  }
  case 'read-messages':fail(!d,'合作记录不存在');db.messages.filter(m=>m.conversationId===d.conversationId).forEach(m=>m.unread=false);break;
- case 'reset':fail(!demo,'仅演示模式可重置');draft.db=migrateWorkspace(migrateCollaboration(initial(true,clock))).db;break;
+ case 'reset':fail(!demo,'仅演示模式可重置');draft.db=migrateCooperations(migrateWorkspace(migrateCollaboration(initial(true,clock)))).db;break;
  default:throw error('unknown-command','未知业务操作');
  }
  if(d){d.revision++;if(command!=='read-messages')d.updated=at;}

@@ -13,6 +13,7 @@ export function conversationFor(db,shopId,creatorId,platformConversationId=''){
  if(!c){c={id:'CHAT-'+randomUUID(),shopId,creatorId,platformConversationId,provider:'simulated',localOnly:!platformConversationId};db.conversations.push(c);}return c;
 }
 export function newCandidate(db,creatorId,productId,shopId,at){
+ if(productId){const existing=db.deals.find(d=>d.shopId===shopId&&d.creatorId===creatorId&&d.productId===productId&&d.stage!=='已作废');if(existing)return existing;}
  const d={...newDeal(creatorId,productId,at,{allowUnassigned:true}),id:'CO-'+randomUUID().toUpperCase(),shopId,revision:1,source:'manual',videos:[{title:'本次合作作品',url:'',code:''}],conversationId:conversationFor(db,shopId,creatorId).id};db.deals.unshift(d);return d;
 }
 export function migrateCollaboration(state){
@@ -45,23 +46,11 @@ function validateForm(db,form,shopId,today,rules){
  const clean=copy(form);delete clean.owner;return clean;
 }
 function plannedReuse(db,form){
- const reuse={},conflicts=[];
- for(const c of form.creatorIds){const unassigned=db.deals.filter(d=>d.shopId===form.shopId&&d.creatorId===c&&!d.productId&&d.stage==='候选');
-  if(unassigned.length>1&&!form.reuse?.[pair(c,'')])conflicts.push({creatorId:c,productId:'',message:'存在多条待关联候选，请明确选择',ids:unassigned.map(d=>d.id)});
-  for(const p of form.products){
-   const rows=db.deals.filter(d=>d.shopId===form.shopId&&d.creatorId===c&&d.productId===p.id&&d.stage!=='已作废');
-   const pending=rows.filter(d=>db.invitations.some(b=>active(b)&&b.recipients.some(r=>r.creatorId===c)&&b.form.products.some(p=>p.id===d.productId)&&b.shopId===d.shopId));
-   if(pending.length){conflicts.push({creatorId:c,productId:p.id,message:'原邀请结果待确认，请先核对'});continue;}
-   const unused=rows.filter(d=>d.stage==='候选'&&!d.sent&&!d.invitationBatchId);
-   if(rows.some(d=>!unused.includes(d))&&!form.newRound){conflicts.push({creatorId:c,productId:p.id,message:'已有正常合作，请明确新建一轮合作'});continue;}
-   if(form.newRound)continue;
-   const selected=form.reuse?.[pair(c,p.id)],match=selected?unused.find(d=>d.id===selected):unused.length===1?unused[0]:null;
-   if(unused.length>1&&!match){conflicts.push({creatorId:c,productId:p.id,message:'存在多条候选，请明确选择',ids:unused.map(d=>d.id)});continue;}
-   if(match)reuse[pair(c,p.id)]=match.id;
+ const reuse={};for(const creatorId of form.creatorIds){let unassigned=db.deals.find(d=>d.shopId===form.shopId&&d.creatorId===creatorId&&!d.productId&&d.stage==='候选');
+  for(const product of form.products){const record=db.deals.find(d=>d.shopId===form.shopId&&d.creatorId===creatorId&&d.productId===product.id&&d.stage!=='已作废');
+   if(record)reuse[pair(creatorId,product.id)]=record.id;else if(unassigned){reuse[pair(creatorId,product.id)]=unassigned.id;unassigned=null;}
   }
-  if(!Object.keys(reuse).some(k=>k.startsWith(c+':'))&&unassigned.length){const chosen=form.reuse?.[pair(c,'')];const d=chosen?unassigned.find(d=>d.id===chosen):unassigned[0];if(d)reuse[pair(c,form.products[0].id)]=d.id;}
- }
- requireValue(!conflicts.length,'已有或重复合作，请处理冲突后再发送','invite-conflict',{conflicts});return reuse;
+ }return reuse;
 }
 export function simulatedPlatform(){
  const receipts=(batch,ids,query=false)=>ids.map((creatorId,i)=>({creatorId,status:!query&&batch.form.scenario==='failed'?'failed':!query&&batch.form.scenario==='partial'&&batch.attempt===1&&i>0?'failed':!query&&batch.form.scenario==='processing'?'processing':'success',platformInvitationId:'SIM-'+createHash('sha256').update(batch.id+creatorId).digest('hex').slice(0,16),error:!query&&['partial','failed'].includes(batch.form.scenario)?'模拟平台拒绝，可重试':''}));
@@ -140,9 +129,11 @@ export function collaborationService({transact,getState,read,clock,provider=simu
      requireValue(typeof receipt.platformInvitationId==='string'&&receipt.platformInvitationId,'平台成功回执缺少邀请编号');r.platformInvitationId=receipt.platformInvitationId;
      for(const product of b.form.products){let d=r.dealIds.map(id=>db.deals.find(d=>d.id===id)).find(d=>d?.productId===product.id);if(d)continue;
       const reused=b.reuse[pair(creatorId,product.id)];d=reused?db.deals.find(d=>d.id===reused):null;
-      requireValue(!reused||d?.stage==='候选'&&!d.sent,'原候选已改变，请核对后修复本地关联','local-link-conflict');
+      requireValue(!reused||d&&d.stage!=='已作废','原合作已改变，请核对后修复本地关联','local-link-conflict');
       if(!d)d=newCandidate(db,creatorId,product.id,b.shopId,at(),b.form.owner||'Olivia');
       Object.assign(d,{productId:product.id,invitationBatchId:b.id,platformInvitationId:r.platformInvitationId,invitationTerms:copy({...product,sample:b.form.sample}),sent:true,sentAt:at(),draft:b.form.message,terms:`佣金比例 ${product.commission}%\n${b.form.sample.enabled?'提供免费样品，'+(b.form.sample.approval==='auto'?'自动批准申请':'人工审核申请'):'不提供免费样品'}`,revision:d.revision+1,updated:at()});r.dealIds.push(d.id);
+      d.invitationEvents??=[];d.invitationEvents.push({batchId:b.id,at:at(),form:copy(b.form),platformInvitationId:r.platformInvitationId});
+      db.messages.push({id:randomUUID(),dealId:d.id,conversationId:d.conversationId,shopId:d.shopId,creatorId:d.creatorId,direction:'out',unread:false,text:b.form.message+'\n商品：'+(db.products.find(p=>p.id===product.id)?.name||product.id)+'\n标准佣金：'+product.commission+'%'+(product.adEnabled?'；广告佣金：'+product.adCommission+'%':''),at:at(),provider:'simulated',status:'success',kind:'invitation',invitationBatchId:b.id,invitationTerms:copy({...product,sample:b.form.sample})});
      }
     }
    }

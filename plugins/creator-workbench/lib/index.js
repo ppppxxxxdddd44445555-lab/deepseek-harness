@@ -13939,6 +13939,10 @@ function conversationFor(db, shopId, creatorId, platformConversationId = "") {
   return c;
 }
 function newCandidate(db, creatorId, productId, shopId, at) {
+  if (productId) {
+    const existing = db.deals.find((d2) => d2.shopId === shopId && d2.creatorId === creatorId && d2.productId === productId && d2.stage !== "\u5DF2\u4F5C\u5E9F");
+    if (existing) return existing;
+  }
   const d = { ...newDeal(creatorId, productId, at, { allowUnassigned: true }), id: "CO-" + randomUUID().toUpperCase(), shopId, revision: 1, source: "manual", videos: [{ title: "\u672C\u6B21\u5408\u4F5C\u4F5C\u54C1", url: "", code: "" }], conversationId: conversationFor(db, shopId, creatorId).id };
   db.deals.unshift(d);
   return d;
@@ -13994,37 +13998,18 @@ function validateForm(db, form, shopId, today, rules) {
   return clean;
 }
 function plannedReuse(db, form) {
-  const reuse = {}, conflicts = [];
-  for (const c of form.creatorIds) {
-    const unassigned = db.deals.filter((d) => d.shopId === form.shopId && d.creatorId === c && !d.productId && d.stage === "\u5019\u9009");
-    if (unassigned.length > 1 && !form.reuse?.[pair(c, "")]) conflicts.push({ creatorId: c, productId: "", message: "\u5B58\u5728\u591A\u6761\u5F85\u5173\u8054\u5019\u9009\uFF0C\u8BF7\u660E\u786E\u9009\u62E9", ids: unassigned.map((d) => d.id) });
-    for (const p of form.products) {
-      const rows = db.deals.filter((d) => d.shopId === form.shopId && d.creatorId === c && d.productId === p.id && d.stage !== "\u5DF2\u4F5C\u5E9F");
-      const pending = rows.filter((d) => db.invitations.some((b) => active(b) && b.recipients.some((r) => r.creatorId === c) && b.form.products.some((p2) => p2.id === d.productId) && b.shopId === d.shopId));
-      if (pending.length) {
-        conflicts.push({ creatorId: c, productId: p.id, message: "\u539F\u9080\u8BF7\u7ED3\u679C\u5F85\u786E\u8BA4\uFF0C\u8BF7\u5148\u6838\u5BF9" });
-        continue;
+  const reuse = {};
+  for (const creatorId of form.creatorIds) {
+    let unassigned = db.deals.find((d) => d.shopId === form.shopId && d.creatorId === creatorId && !d.productId && d.stage === "\u5019\u9009");
+    for (const product of form.products) {
+      const record2 = db.deals.find((d) => d.shopId === form.shopId && d.creatorId === creatorId && d.productId === product.id && d.stage !== "\u5DF2\u4F5C\u5E9F");
+      if (record2) reuse[pair(creatorId, product.id)] = record2.id;
+      else if (unassigned) {
+        reuse[pair(creatorId, product.id)] = unassigned.id;
+        unassigned = null;
       }
-      const unused = rows.filter((d) => d.stage === "\u5019\u9009" && !d.sent && !d.invitationBatchId);
-      if (rows.some((d) => !unused.includes(d)) && !form.newRound) {
-        conflicts.push({ creatorId: c, productId: p.id, message: "\u5DF2\u6709\u6B63\u5E38\u5408\u4F5C\uFF0C\u8BF7\u660E\u786E\u65B0\u5EFA\u4E00\u8F6E\u5408\u4F5C" });
-        continue;
-      }
-      if (form.newRound) continue;
-      const selected = form.reuse?.[pair(c, p.id)], match = selected ? unused.find((d) => d.id === selected) : unused.length === 1 ? unused[0] : null;
-      if (unused.length > 1 && !match) {
-        conflicts.push({ creatorId: c, productId: p.id, message: "\u5B58\u5728\u591A\u6761\u5019\u9009\uFF0C\u8BF7\u660E\u786E\u9009\u62E9", ids: unused.map((d) => d.id) });
-        continue;
-      }
-      if (match) reuse[pair(c, p.id)] = match.id;
-    }
-    if (!Object.keys(reuse).some((k) => k.startsWith(c + ":")) && unassigned.length) {
-      const chosen = form.reuse?.[pair(c, "")];
-      const d = chosen ? unassigned.find((d2) => d2.id === chosen) : unassigned[0];
-      if (d) reuse[pair(c, form.products[0].id)] = d.id;
     }
   }
-  requireValue(!conflicts.length, "\u5DF2\u6709\u6216\u91CD\u590D\u5408\u4F5C\uFF0C\u8BF7\u5904\u7406\u51B2\u7A81\u540E\u518D\u53D1\u9001", "invite-conflict", { conflicts });
   return reuse;
 }
 function simulatedPlatform() {
@@ -14188,11 +14173,14 @@ function collaborationService({ transact, getState, read, clock, provider = simu
             if (d) continue;
             const reused = b.reuse[pair(creatorId, product.id)];
             d = reused ? db.deals.find((d2) => d2.id === reused) : null;
-            requireValue(!reused || d?.stage === "\u5019\u9009" && !d.sent, "\u539F\u5019\u9009\u5DF2\u6539\u53D8\uFF0C\u8BF7\u6838\u5BF9\u540E\u4FEE\u590D\u672C\u5730\u5173\u8054", "local-link-conflict");
+            requireValue(!reused || d && d.stage !== "\u5DF2\u4F5C\u5E9F", "\u539F\u5408\u4F5C\u5DF2\u6539\u53D8\uFF0C\u8BF7\u6838\u5BF9\u540E\u4FEE\u590D\u672C\u5730\u5173\u8054", "local-link-conflict");
             if (!d) d = newCandidate(db, creatorId, product.id, b.shopId, at(), b.form.owner || "Olivia");
             Object.assign(d, { productId: product.id, invitationBatchId: b.id, platformInvitationId: r.platformInvitationId, invitationTerms: copy({ ...product, sample: b.form.sample }), sent: true, sentAt: at(), draft: b.form.message, terms: `\u4F63\u91D1\u6BD4\u4F8B ${product.commission}%
 ${b.form.sample.enabled ? "\u63D0\u4F9B\u514D\u8D39\u6837\u54C1\uFF0C" + (b.form.sample.approval === "auto" ? "\u81EA\u52A8\u6279\u51C6\u7533\u8BF7" : "\u4EBA\u5DE5\u5BA1\u6838\u7533\u8BF7") : "\u4E0D\u63D0\u4F9B\u514D\u8D39\u6837\u54C1"}`, revision: d.revision + 1, updated: at() });
             r.dealIds.push(d.id);
+            d.invitationEvents ??= [];
+            d.invitationEvents.push({ batchId: b.id, at: at(), form: copy(b.form), platformInvitationId: r.platformInvitationId });
+            db.messages.push({ id: randomUUID(), dealId: d.id, conversationId: d.conversationId, shopId: d.shopId, creatorId: d.creatorId, direction: "out", unread: false, text: b.form.message + "\n\u5546\u54C1\uFF1A" + (db.products.find((p2) => p2.id === product.id)?.name || product.id) + "\n\u6807\u51C6\u4F63\u91D1\uFF1A" + product.commission + "%" + (product.adEnabled ? "\uFF1B\u5E7F\u544A\u4F63\u91D1\uFF1A" + product.adCommission + "%" : ""), at: at(), provider: "simulated", status: "success", kind: "invitation", invitationBatchId: b.id, invitationTerms: copy({ ...product, sample: b.form.sample }) });
           }
         }
       }
@@ -14761,6 +14749,53 @@ async function purgeDemoRecords(table) {
   return removed;
 }
 
+// src/cooperation-records.mjs
+function migrateCooperations(state) {
+  const next = structuredClone(state), db = next.db;
+  if (db.cooperationVersion === 1) return next;
+  db.cooperationArchives ??= [];
+  db.cooperationAliases ??= {};
+  const groups2 = /* @__PURE__ */ new Map();
+  for (const d of db.deals) {
+    if (!d.productId || d.stage === "\u5DF2\u4F5C\u5E9F") continue;
+    const key = JSON.stringify([d.shopId, d.creatorId, d.productId]);
+    if (!groups2.has(key)) groups2.set(key, []);
+    groups2.get(key).push(d);
+  }
+  for (const rows of groups2.values()) {
+    if (rows.length < 2) continue;
+    rows.sort((a, b) => STAGES.indexOf(b.stage) - STAGES.indexOf(a.stage) || b.updated.localeCompare(a.updated) || a.created.localeCompare(b.created) || a.id.localeCompare(b.id));
+    const keep = rows[0];
+    keep.mergedIds = [.../* @__PURE__ */ new Set([...keep.mergedIds || [], ...rows.slice(1).map((d) => d.id)])];
+    for (const row of rows) {
+      if (!db.cooperationArchives.some((d) => d.id === row.id)) db.cooperationArchives.push(structuredClone(row));
+      if (row === keep) continue;
+      db.cooperationAliases[row.id] = keep.id;
+      for (const key of ["address", "carrier", "tracking", "publishDate", "videoUrl", "code", "authorization", "note", "draft", "terms", "invitationTerms"]) if (!keep[key] && row[key]) keep[key] = structuredClone(row[key]);
+    }
+    keep.revision++;
+  }
+  const resolve = (id) => db.cooperationAliases[id] || id;
+  db.deals = db.deals.filter((d) => !db.cooperationAliases[d.id]);
+  for (const m of db.messages) {
+    if (resolve(m.dealId) !== m.dealId) {
+      m.originalDealId = m.dealId;
+      m.dealId = resolve(m.dealId);
+      m.conversationId = db.deals.find((d) => d.id === m.dealId)?.conversationId || m.conversationId;
+    }
+  }
+  for (const b of db.invitations || []) {
+    for (const r of b.recipients) r.dealIds = [...new Set(r.dealIds.map(resolve))];
+    for (const key of Object.keys(b.reuse || {})) b.reuse[key] = resolve(b.reuse[key]);
+  }
+  for (const a of next.audit) if (a.dealId && resolve(a.dealId) !== a.dealId) {
+    a.originalDealId = a.dealId;
+    a.dealId = resolve(a.dealId);
+  }
+  db.cooperationVersion = 1;
+  return next;
+}
+
 // src/service.mjs
 var RPC_NAMESPACE = "olda-creator";
 var copy2 = (x) => structuredClone(x);
@@ -14838,9 +14873,9 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
   }
   fail2(![1, 2, 3].includes(state.schemaVersion), "\u6570\u636E\u7248\u672C\u4E0D\u517C\u5BB9\uFF0C\u8BF7\u4F7F\u7528\u5339\u914D\u7248\u672C\u6216\u5148\u8FC1\u79FB\u5907\u4EFD", "schema-mismatch");
   fail2(state.mode !== (demo ? "demo" : "formal"), "\u6570\u636E\u57DF\u6A21\u5F0F\u4E0D\u4E00\u81F4", "mode-mismatch");
-  const migrated = migrateWorkspace(migrateCollaboration(state));
+  const migrated = migrateCooperations(migrateWorkspace(migrateCollaboration(state)));
   if (JSON.stringify(migrated) !== JSON.stringify(state)) {
-    if (state.schemaVersion < 3 && repository.backup) await repository.backup(copy2(state));
+    if ((state.schemaVersion < 3 || !state.db.cooperationVersion) && repository.backup) await repository.backup(copy2(state));
     await persist(migrated);
     state = migrated;
   }
@@ -14918,6 +14953,9 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
         fail2(!db.creators.some((c2) => c2.id === creatorId), "\u8FBE\u4EBA\u4E0D\u5B58\u5728");
         const product = db.products.find((v) => v.id === productId);
         fail2(!product, "\u5546\u54C1\u4E0D\u5B58\u5728");
+        fail2(product.managedShopIds && !product.managedShopIds.includes(shopId), "\u5546\u54C1\u4E0D\u5C5E\u4E8E\u6240\u9009\u5E97\u94FA");
+        const existing = db.deals.find((d2) => d2.shopId === shopId && d2.creatorId === creatorId && d2.productId === productId && d2.stage !== "\u5DF2\u4F5C\u5E9F");
+        if (existing) return existing;
         const c = db.creators.find((c2) => c2.id === creatorId), record2 = newCandidate(db, creatorId, productId, shopId, at);
         record2.draft = `Hi ${c.nickname}! We'd love to collaborate on our ${product.name}. Would you be interested?`;
         return record2;
@@ -15023,7 +15061,7 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
           break;
         case "reset":
           fail2(!demo, "\u4EC5\u6F14\u793A\u6A21\u5F0F\u53EF\u91CD\u7F6E");
-          draft.db = migrateWorkspace(migrateCollaboration(initial(true, clock))).db;
+          draft.db = migrateCooperations(migrateWorkspace(migrateCollaboration(initial(true, clock)))).db;
           break;
         default:
           throw error48("unknown-command", "\u672A\u77E5\u4E1A\u52A1\u64CD\u4F5C");

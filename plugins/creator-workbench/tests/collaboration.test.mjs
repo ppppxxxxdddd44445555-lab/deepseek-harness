@@ -33,11 +33,18 @@ test('six creators or products, duplicate creators, expired dates, invalid commi
   await assert.rejects(x.call('prepare',{shopId:'shop-us',draftRevision:(await x.read()).inviteDrafts[0].revision}));
  }assert.equal((await x.read()).invitations.length,0);
 });
-test('first invitation reuses unsent candidate; a second round needs explicit consent',async()=>{
+test('repeated invitation reuses the same cooperation and adds chat history without resetting its stage',async()=>{
  const x=await setup();let s=await x.action('create',{shopId:'shop-us',creatorId:'c33',productId:'p1'}),id=s.deals[0].id;
  const b=await prepare(x);s=await x.call('send',{batchId:b.id});assert.equal(s.deals.find(d=>d.invitationBatchId===b.id).id,id);assert.equal(s.deals.filter(d=>d.creatorId==='c33'&&d.productId==='p1').length,1);
- await x.call('draft-save',{shopId:'shop-us',expectedRevision:0,form:form()});await assert.rejects(x.call('prepare',{shopId:'shop-us',draftRevision:1}),/重复|已有/);
- await x.call('draft-save',{shopId:'shop-us',expectedRevision:1,form:form({newRound:true})});s=await x.call('prepare',{shopId:'shop-us',draftRevision:2});s=await x.call('send',{batchId:s.invitations.at(-1).id});assert.equal(s.deals.filter(d=>d.creatorId==='c33'&&d.productId==='p1').length,2);
+ s=await x.action('advance',{id,expectedRevision:s.deals.find(d=>d.id===id).revision});const stage=s.deals.find(d=>d.id===id).stage;
+ const again=await prepare(x,form({newRound:true,message:'Another invitation'}));s=await x.call('send',{batchId:again.id});assert.equal(s.deals.filter(d=>d.creatorId==='c33'&&d.productId==='p1').length,1);assert.equal(s.deals.find(d=>d.id===id).stage,stage);assert.equal(s.messages.filter(m=>m.dealId===id&&m.kind==='invitation').length,2);
+});
+
+test('legacy duplicate cooperation is consolidated without losing source records or messages',async()=>{
+ const x=await setup();let legacy=await x.service.dispatch('backup');delete legacy.db.cooperationVersion;
+ const first=legacy.db.deals.find(d=>d.stage==='候选'),second={...structuredClone(first),id:'duplicate',stage:'邀约',revision:3,history:[...first.history,{stage:'邀约',at:'2026-10-21T08:00:00',action:'旧邀约'}],note:'历史备注'};legacy.db.deals.push(second);legacy.db.messages.push({id:'dup-message',dealId:first.id,conversationId:first.conversationId,shopId:first.shopId,creatorId:first.creatorId,direction:'out',unread:false,text:'旧消息',at:'2026-10-21T08:00:00'});
+ let saved=legacy;const backups=[];const service=await createService({read:async()=>saved,write:async s=>{saved=s;},backup:async s=>backups.push(s)});
+ try{const s=await service.dispatch('read');assert.equal(s.deals.filter(d=>d.shopId===first.shopId&&d.creatorId===first.creatorId&&d.productId===first.productId&&d.stage!=='已作废').length,1);assert.equal(s.messages.find(m=>m.id==='dup-message').dealId,'duplicate');assert.ok(s.cooperationArchives.some(d=>d.id===first.id));assert.equal(backups.length,1);}finally{await service.close();}
 });
 test('one global active batch blocks another shop and survives reopening',async()=>{
  const x=await setup();const a=await prepare(x);await x.reopen();await x.call('draft-save',{shopId:'shop-uk',expectedRevision:0,form:form({shopId:'shop-uk',creatorIds:['c38']})});

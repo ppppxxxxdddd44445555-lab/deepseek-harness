@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+Each active store/creator/product combination has one cooperation record. Repeated invitations add chat and invitation history without resetting progress. Duplicate originals are archived during migration. Before migration stop the dev app and back up home and electron together; restore both with compatible source to undo data changes, since Git rollback only restores code.
+
 Unsubmitted invitation edits stay in memory. Closing asks whether to discard them; reopening starts a fresh form and never restores old drafts.
 
 Invitation selections keep row order, focus and scrolling; commission controls reserve their space and update without recreating the dialog.
