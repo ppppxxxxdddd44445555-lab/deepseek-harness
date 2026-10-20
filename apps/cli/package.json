@@ -126,7 +126,7 @@
     "ecommerce-agent-router": "file:../../plugins/compatible/beta/ecommerce-agent-router-0.4.2+dsh.0.3.0-beta.1.tgz",
     "@olda/dsh-creator-workbench": "workspace:*",
     "@local/dsh-olda-business-skills": "workspace:*",
-    "@olda/dsh-mail": "file:../../plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.5+dsh.0.3.0-beta.1.tgz"
+    "@olda/dsh-mail": "file:../../plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz"
   },
   "devDependencies": {
     "@deepseek-ai/dsh-skill-badge": "workspace:*",

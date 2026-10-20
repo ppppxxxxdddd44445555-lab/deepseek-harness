@@ -115,7 +115,7 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@olda/dsh-mail',
-    version: '0.2.3-olda.5+dsh.0.3.0-beta.1',
+    version: '0.2.3-olda.6+dsh.0.3.0-beta.1',
   },
 ] as const
 

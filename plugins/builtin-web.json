@@ -152,9 +152,9 @@
     {
       "name": "@olda/dsh-mail",
       "kind": "archive",
-      "path": "plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.5+dsh.0.3.0-beta.1.tgz",
-      "version": "0.2.3-olda.5+dsh.0.3.0-beta.1",
-      "sha256": "f57ac2f92f0b88fa4973d0a92ccd368fc31de3e9d5d5117f933372ab10a4bbc4"
+      "path": "plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz",
+      "version": "0.2.3-olda.6+dsh.0.3.0-beta.1",
+      "sha256": "286acbacdb9634b763ef12fa2404bb330f28aede0c8964e26e373dd20247be95"
     }
   ],
   "bundles": [

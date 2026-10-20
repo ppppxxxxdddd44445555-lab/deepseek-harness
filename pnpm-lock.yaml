@@ -542,8 +542,8 @@ importers:
         specifier: workspace:*
         version: link:../../plugins/creator-workbench
       '@olda/dsh-mail':
-        specifier: file:../../plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.5+dsh.0.3.0-beta.1.tgz
-        version: file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.5+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)
+        specifier: file:../../plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz
+        version: file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/dsh@apps+cli)(@deepseek-ai/schemastery@vendor+schemastery)
       '@oldaai/dsh-content-studio':
         specifier: file:../../plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz
         version: file:plugins/oldaai-dsh-content-studio-0.1.4-olda.28.native.1+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh@apps+cli)
@@ -18470,14 +18470,20 @@ packages:
     resolution: {integrity: sha512-da6KbdNCV5sr1/txD896V+6W0iamFWrvVl8cHkBSPT+YlvmT3DwXa4jxZnQc+gnuTEqSWbBeoSZYTayXH9wXcw==}
     engines: {node: '>= 20'}
 
-  '@olda/dsh-mail@file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.5+dsh.0.3.0-beta.1.tgz':
-    resolution: {integrity: sha512-pBGy5MwB1T5VRDmXn54iLZpuuXEIrEoMw4nt3WtOJHSdjURAaZ6yboBsWS3Sx7nx1Z3HjnRCkKEC619ljJkS3g==, tarball: file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.5+dsh.0.3.0-beta.1.tgz}
-    version: 0.2.3-olda.5
+  '@olda/dsh-mail@file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz':
+    resolution: {integrity: sha512-3qWlEWVud/qpe/6gQqKUP5r1ks7ilVAM3cZyb/uGG7L9pmfqoTCW55y4wGTVdJnK3OsV8gha5GlrMLWZVtrjaQ==, tarball: file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz}
+    version: 0.2.3-olda.6
     engines: {dsh: 0.2.1-alpha.4 || 0.3.0-beta.1, node: '>=22.19.0'}
     peerDependencies:
+      '@deepseek-ai/dsh': 0.2.1-alpha.4
+      '@deepseek-ai/dsh-storage-domain': 0.2.1-alpha.4
       '@deepseek-ai/dsh-tools': 0.2.1-alpha.4
       '@deepseek-ai/schemastery': ~3.18.4
     peerDependenciesMeta:
+      '@deepseek-ai/dsh':
+        optional: true
+      '@deepseek-ai/dsh-storage-domain':
+        optional: true
       '@deepseek-ai/dsh-tools':
         optional: true
       '@deepseek-ai/schemastery':
@@ -26247,11 +26253,9 @@ snapshots:
       '@octokit/request-error': 7.1.1
       '@octokit/webhooks-methods': 6.0.0
 
-  '@olda/dsh-mail@file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.5+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)':
-    dependencies:
-      '@deepseek-ai/dsh': link:apps/cli
-      '@deepseek-ai/dsh-storage-domain': link:packages/storage/storage-domain
+  '@olda/dsh-mail@file:plugins/compatible/beta/olda-dsh-mail-0.2.3-olda.6+dsh.0.3.0-beta.1.tgz(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/dsh@apps+cli)(@deepseek-ai/schemastery@vendor+schemastery)':
     optionalDependencies:
+      '@deepseek-ai/dsh': link:apps/cli
       '@deepseek-ai/dsh-tools': link:packages/core/tools
       '@deepseek-ai/schemastery': link:vendor/schemastery
 
