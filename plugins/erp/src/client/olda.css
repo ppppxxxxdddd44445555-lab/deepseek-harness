@@ -59,6 +59,47 @@ body .derp.derp-olda {
 .derp-olda .derp-business-nav option { color: var(--derp-ink); background: var(--derp-card); }
 .derp-olda .derp-business-nav > .active { color: var(--derp-blue); border-bottom-color: var(--derp-blue); }
 .derp-olda .derp-business-nav > :focus-visible { outline-offset: -3px; }
+@supports (appearance: base-select) {
+  .derp-olda .derp-business-nav > select,
+  .derp-olda .derp-business-nav > select:is([data-nav-group="procurement"],[data-nav-group="logistics"]) {
+    appearance: base-select;
+    align-items: center;
+    width: auto;
+    padding-inline: 8px;
+    border-radius: var(--dsw-radius-sm);
+  }
+  .derp-olda .derp-business-nav > select::picker-icon {
+    content: "";
+    box-sizing: border-box;
+    width: 7px;
+    height: 7px;
+    margin-inline-start: 8px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .derp-olda .derp-business-nav > select:open {
+    background: color-mix(in srgb, var(--derp-blue) 8%, transparent);
+    color: var(--derp-blue);
+  }
+  .derp-olda .derp-business-nav > select:open::picker-icon { transform: rotate(225deg); }
+  .derp-olda .derp-business-nav > select::picker(select) {
+    appearance: base-select;
+    min-width: 200px;
+    max-height: min(420px, 60dvh);
+    overflow-y: auto;
+    margin-top: 8px;
+    padding: 6px;
+    border: 1px solid var(--derp-line);
+    border-radius: var(--dsw-radius-md);
+    background: var(--derp-card);
+    color: var(--derp-ink);
+    box-shadow: var(--dsw-elevation-prominent);
+  }
+  .derp-olda .derp-business-nav option { min-height: 38px; padding: 8px 10px; border-radius: var(--dsw-radius-sm); }
+  .derp-olda .derp-business-nav option[disabled] { display: none; }
+  .derp-olda .derp-business-nav option:is(:hover,:focus) { background: var(--dsw-alias-interactive-bg-hover); }
+}
 .derp-olda .derp-workspace { width: 100%; }
 .derp-olda .derp-content { padding: 24px; }
 .derp-olda .derp-page-heading { margin-bottom: 18px; }

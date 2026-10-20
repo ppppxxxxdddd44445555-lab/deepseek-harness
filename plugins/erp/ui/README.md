@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Interface
 
-The ERP uses the application's light/dark theme. Business navigation runs across the top; native selection controls expose products, purchasing, local/overseas warehouses and logistics. Local movement pages retain local scope. Open-page tabs retain separate drafts. Overview filters, sales, stock, procurement, reminders, transit records and the calendar use existing records; unavailable sales and stock display a dash rather than a fabricated zero. Search and clock settings remain available.
+The ERP uses the application's light/dark theme. Business navigation runs across the top; native selection controls expose products, purchasing, local/overseas warehouses and logistics. Dropdown labels use compact outlined chevrons that point up while open; compatible browsers retain the native picker, keyboard selection and viewport placement. Local movement pages retain local scope. Open-page tabs retain separate drafts. Overview filters, sales, stock, procurement, reminders, transit records and the calendar use existing records; unavailable sales and stock display a dash rather than a fabricated zero. Search and clock settings remain available.
 
 ## Build and install
 

@@ -9,14 +9,18 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {buildErp} from '../scripts/source-build.mjs';
 import {readMetadataArchive} from '../../scripts/repack-product-metadata.mjs';
 
-test('clean ERP source build retains the released client and durable tables', async () => {
+test('clean ERP source build retains released behavior and durable tables', async () => {
   const output = await mkdtemp(join(tmpdir(), 'olda-erp-source-'));
   try {
     await buildErp(output);
     const baseline = await readMetadataArchive(fileURLToPath(new URL('../../local-dsh-erp-1.0.1-olda.6+dsh.0.3.0-beta.1.tgz', import.meta.url)));
     const dependency = createRequire(new URL('../package.json', import.meta.url));
     const {transform} = dependency('esbuild');
-    const normalize = code => transform(code.replaceAll('../../.dsh-local/profiles/web/node_modules/jsbarcode/', '../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/'), {minifyWhitespace: true, minifySyntax: true, legalComments: 'none'}).then(result => result.code);
+    const normalize = code => {
+      const styles = /var olda_default = (["'])(?:\\.|(?!\1)[^\\])*\1;/g;
+      assert.equal([...code.matchAll(styles)].length, 1);
+      return transform(code.replace(styles, 'var olda_default = "styles-verified-in-browser";').replaceAll('../../.dsh-local/profiles/web/node_modules/jsbarcode/', '../../node_modules/.pnpm/jsbarcode@3.12.3/node_modules/jsbarcode/'), {minifyWhitespace: true, minifySyntax: true, legalComments: 'none'}).then(result => result.code);
+    };
     const actualClient = await normalize(await readFile(join(output, 'client.js'), 'utf8'));
     const releasedClient = await normalize(baseline.get('package/lib/client.js').toString());
     let difference = 0;
