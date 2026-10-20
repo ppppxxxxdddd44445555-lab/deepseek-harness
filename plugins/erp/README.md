@@ -48,3 +48,5 @@ Agents also use `erp_brand_manage` to list brands and create a user-requested br
 ## Known Limitations and Deferred Work
 
 Development has no platform sync, uploaded-image table or production database. Shared platform observations/explicit pairings are queryable but not integrated into every ERP platform/pairing screen. Other ERP pages retain their UI over empty private development state. This mock configuration cannot migrate or replace existing real records.
+
+The normal ERP owner provides candidate-to-development transfers through `erpProducts`. Each confirmed transfer uses an internal SKU, preserves candidate research separately and creates a product with status In development. Duplicate SKUs require explicit association; repeated source identities reuse their existing product. The passive `product` dataset exposes selected confirmed fields only to Sessions in an associated source workspace, without copying candidate research, costs or other ERP collections.

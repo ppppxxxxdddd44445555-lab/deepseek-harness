@@ -83,11 +83,12 @@ export function createClient(React, modules) {
           current.current.active=true;
           const target={sessionId:props.sessionId,workspaceId};
           ui.current=createMethodsUI({root:container.current,methods:methodsCore,categories,
+            getPlatform:()=>ctx.get?.('businessPlatform')?.getSnapshot()==='tiktok'?'TikTok':'Amazon',
             translate:ctx.locale.bind('selection-agent-methods'),toast:setNotice,
             stagePrompt:async text=>{
               const accepted=await gate.current?.(text);
               if(!accepted)setNotice(t('草稿未写入，请确认当前会话和草稿后重试。'));
-              else setNotice(t('提示词已填入输入框'));
+              else setNotice('');
               return accepted===true;
             },
             loadPreferences:async()=>{

@@ -93,12 +93,12 @@ function currency(get) {
   return "USD";
 }
 function dateValue(value, label) {
-  const text = string(value);
-  if (!text || !/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(text) || !Number.isFinite(Date.parse(text))) throw dataError("IMPORT_INVALID", `${label}必须是有效 ISO 日期，例如 2026-10-01`);
-  const prefix = text.slice(0, 10);
+  const text2 = string(value);
+  if (!text2 || !/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(text2) || !Number.isFinite(Date.parse(text2))) throw dataError("IMPORT_INVALID", `${label}必须是有效 ISO 日期，例如 2026-10-01`);
+  const prefix = text2.slice(0, 10);
   const exact = (/* @__PURE__ */ new Date(`${prefix}T00:00:00Z`)).toISOString().slice(0, 10);
   if (exact !== prefix) throw dataError("IMPORT_INVALID", `${label}日期无效`);
-  return text;
+  return text2;
 }
 function validateContext({ resource, storeId, marketplace = "US", range }) {
   if (!RESOURCES.includes(resource)) throw dataError("IMPORT_INVALID", "仅支持 products、orders、fba 数据");
@@ -249,9 +249,9 @@ function normalizeRows(resource, records, context = {}) {
 }
 
 // src/host/import.mjs
-function parseDelimited(text) {
-  if (typeof text !== "string" || text.length > 32 * 1024 * 1024) throw dataError("IMPORT_INVALID", "导入文件必须是小于 32 MB 的 CSV/TSV 文本");
-  const source = text.replace(/^\uFEFF/, "");
+function parseDelimited(text2) {
+  if (typeof text2 !== "string" || text2.length > 32 * 1024 * 1024) throw dataError("IMPORT_INVALID", "导入文件必须是小于 32 MB 的 CSV/TSV 文本");
+  const source = text2.replace(/^\uFEFF/, "");
   let inQuote = false;
   let tabs = 0;
   let commas = 0;
@@ -305,9 +305,9 @@ function parseDelimited(text) {
   if (cell || row.length || quoteEnded) finishRow();
   return rows;
 }
-function parseImport(text, context = {}) {
+function parseImport(text2, context = {}) {
   validateContext(context);
-  const matrix = parseDelimited(text);
+  const matrix = parseDelimited(text2);
   if (matrix.length < 2) throw dataError("IMPORT_INVALID", "导入文件没有数据记录，不替换现有缓存");
   const headers = matrix[0].map((value) => value.trim());
   if (headers.some((header) => !header) || new Set(headers.map(headerKey)).size !== headers.length) throw dataError("IMPORT_INVALID", "字段名为空或重复");
@@ -805,9 +805,9 @@ function confirm(s, id, now) {
   d.updated = now;
   return true;
 }
-function applyOperation(current, request, { now = (/* @__PURE__ */ new Date()).toISOString() } = {}) {
+function applyOperation(current, request2, { now = (/* @__PURE__ */ new Date()).toISOString() } = {}) {
   validateBusiness(current);
-  const { expectedRevision, operation: op, requestId } = request || {};
+  const { expectedRevision, operation: op, requestId } = request2 || {};
   if (requestId && current.processedRequests.includes(requestId)) return structuredClone(current);
   if (expectedRevision !== current.revision) fail("数据版本已变化，请刷新后重试", "revision-conflict", { revision: current.revision });
   if (!op || typeof op.type !== "string") fail("操作格式无效");
@@ -1192,201 +1192,8 @@ function orderLocalOperation(op, business, cache) {
   return { type: "upsert", collection: "notes", record: saved };
 }
 
-// src/host/service.mjs
-var defaultSettings = { schemaVersion: 1, revision: 0, nodePath: "C:/Users/LEGION/AppData/Local/Programs/DeepSeek Harness/resources/runtime/primary-runtime/dependencies/node/bin/node.exe", cliPath: "", profile: "", storeIds: [], syncIntervalMinutes: 0, timeZones: ["Asia/Shanghai", "Europe/London", "America/New_York"] };
-var emptyCache = () => ({ schemaVersion: 1, revision: 0, stores: {} });
-var error = (code, message) => new BusinessError(code, message);
-function settingsValue(value) {
-  const s = { ...defaultSettings, ...value };
-  for (const k of ["nodePath", "cliPath", "profile"]) if (typeof s[k] !== "string" || s[k].length > 1024) throw error("validation", "连接配置格式无效");
-  if (!Array.isArray(s.storeIds) || s.storeIds.some((v) => typeof v !== "string" || v.length > 256)) throw error("validation", "店铺配置格式无效");
-  if (!Number.isFinite(Number(s.syncIntervalMinutes)) || Number(s.syncIntervalMinutes) < 0 || Number(s.syncIntervalMinutes) > 1440) throw error("validation", "自动同步间隔无效");
-  if (!Array.isArray(s.timeZones) || s.timeZones.length > 5 || new Set(s.timeZones).size !== s.timeZones.length || s.timeZones.some((z2) => !["Asia/Tokyo", "Asia/Shanghai", "Europe/Berlin", "Europe/London", "America/New_York", "America/Los_Angeles"].includes(z2))) throw error("validation", "请选择最多5个有效时区");
-  s.syncIntervalMinutes = Number(s.syncIntervalMinutes);
-  return Object.fromEntries(Object.keys(defaultSettings).map((k) => [k, s[k]]));
-}
-function createService({ tables, collectorFactory, calculator, parseImport: parseImport2, defaults = {} }) {
-  let writeChain = Promise.resolve(), disposed = false;
-  const active = /* @__PURE__ */ new Map(), progress = {};
-  const queue = (fn) => {
-    const task = writeChain.then(() => {
-      if (disposed) throw error("closed", "插件已关闭");
-      return fn();
-    });
-    writeChain = task.catch(() => {
-    });
-    return task;
-  };
-  const business = () => validateBusiness(tables.business.get("main") || emptyBusiness());
-  const cache = () => tables.cache.get("main") || emptyCache();
-  const settings = () => settingsValue({ ...defaultSettings, ...defaults, ...tables.settings.get("main") });
-  const read = () => structuredClone({ business: business(), cache: cache(), settings: settings(), sync: progress, runtime: { version: PLUGIN_VERSION, protocol: PROTOCOL_VERSION } });
-  async function commitPacket(packet, store) {
-    if (!packet?.complete || !Array.isArray(packet.rows) || !["products", "orders", "fba"].includes(packet.resource) || packet.storeId !== store.id || packet.marketplace !== "US") throw error("partial-result", "数据采集未完整完成，保留上次缓存");
-    const ids = /* @__PURE__ */ new Set();
-    for (const row of packet.rows) {
-      if (!row || typeof row.id !== "string" || !row.id || ids.has(row.id)) throw error("invalid-record", "缓存记录标识缺失或重复");
-      ids.add(row.id);
-      if (row.storeId && row.storeId !== store.id) throw error("wrong-store", "采集店铺不匹配");
-      if (row.marketplace && row.marketplace !== "US") throw error("wrong-marketplace", "只支持亚马逊美国站");
-    }
-    return queue(async () => {
-      const next = structuredClone(cache()), old = next.stores[store.id] || { id: store.id, name: store.name || store.id, marketplace: "US", products: [], orders: [], fba: [], resources: {} };
-      let rows = structuredClone(packet.rows);
-      if (packet.resource === "orders") {
-        const map2 = new Map(old.orders.map((r) => [r.id, r]));
-        for (const r of rows) map2.set(r.id, r);
-        rows = [...map2.values()];
-      }
-      old[packet.resource] = rows;
-      old.resources[packet.resource] = { status: "ready", lastSuccess: packet.fetchedAt || (/* @__PURE__ */ new Date()).toISOString(), lastAttempt: (/* @__PURE__ */ new Date()).toISOString(), coverage: packet.coverage || null, source: packet.source || "ziniao-cli", count: packet.rows.length, pages: packet.pages || 1, error: null };
-      next.stores[store.id] = old;
-      next.revision++;
-      await tables.cache.put("main", next);
-      return read();
-    });
-  }
-  async function sync(payload, signal) {
-    const { resource, storeId } = payload;
-    if (!["products", "orders", "fba"].includes(resource) || typeof storeId !== "string" || !storeId.trim()) throw error("validation", "请选择店铺和同步数据类型");
-    if (storeId.length > 256 || storeId !== storeId.trim() || Object.hasOwn(Object.prototype, storeId) || storeId === "prototype") throw error("validation", "店铺标识无效，请使用真实店铺 ID，避免保留名称或首尾空格");
-    if (payload.mode && !["collect", "import"].includes(payload.mode)) throw error("validation", "同步方式无效");
-    const key = storeId + ":" + resource, signature = JSON.stringify({ resource, mode: payload.mode || "collect", range: payload.range || null, settingsRevision: settings().revision });
-    const pending = active.get(storeId);
-    if (pending) {
-      if (payload.mode !== "import" && pending.signature === signature) return pending.task;
-      throw error("sync-busy", "该店铺正在同步，请等待完成后重试");
-    }
-    const task = (async () => {
-      const store = { id: storeId, name: payload.storeName || storeId, marketplace: "US" };
-      progress[key] = { status: "running", startedAt: (/* @__PURE__ */ new Date()).toISOString() };
-      try {
-        let packet;
-        if (payload.mode === "import") {
-          if (typeof payload.text !== "string" || payload.text.length > 5e6) throw error("validation", "请选择不超过5MB的 CSV/TSV 文件");
-          if (!parseImport2) throw error("unavailable", "导入解析器不可用");
-          packet = parseImport2(payload.text, { resource, storeId, marketplace: "US", range: payload.range });
-        } else {
-          const collector = collectorFactory({ settings: settings() });
-          packet = await collector.collect(resource, store, { range: payload.range, signal });
-        }
-        signal?.throwIfAborted();
-        const result = await commitPacket(packet, store);
-        progress[key] = { status: "ready", finishedAt: (/* @__PURE__ */ new Date()).toISOString() };
-        return { ...result, sync: structuredClone(progress) };
-      } catch (e) {
-        progress[key] = { status: "failed", message: e.message, code: e.code || "sync-failed", finishedAt: (/* @__PURE__ */ new Date()).toISOString() };
-        await queue(async () => {
-          const next = structuredClone(cache()), s = next.stores[storeId];
-          if (s) {
-            const old = s.resources[resource] || {};
-            s.resources[resource] = { ...old, status: "failed", lastAttempt: (/* @__PURE__ */ new Date()).toISOString(), error: { code: e.code || "sync-failed", message: e.message } };
-            next.revision++;
-            await tables.cache.put("main", next);
-          }
-        }).catch(() => {
-        });
-        throw e;
-      } finally {
-        active.delete(storeId);
-      }
-    })();
-    active.set(storeId, { signature, task });
-    return task;
-  }
-  return {
-    async dispatch(method, payload = {}, signal) {
-      if (disposed) throw error("closed", "插件已关闭");
-      signal?.throwIfAborted();
-      if (payload.dataMode && payload.dataMode !== "production") throw error("unsupported-mode", "此版本仅支持正式业务数据，请重新加载插件");
-      if (method === "read") return read();
-      if (method === "media") {
-        if (!tables.images) throw error("unavailable", "图片存储未加载，请更新插件并重新打开");
-        if (payload.action === "upload") return queue(async () => {
-          const metadata = validateImageUpload(payload.data), id = crypto.randomUUID();
-          await tables.images.put(id, { data: payload.data, ...metadata });
-          return { ref: "erp-image:" + id, ...metadata };
-        });
-        if (payload.action === "read" && typeof payload.id === "string" && /^[a-f0-9-]{36}$/.test(payload.id)) {
-          const image = tables.images.get(payload.id);
-          if (!image) throw error("not-found", "图片不存在");
-          return structuredClone(image);
-        }
-        throw error("validation", "图片操作无效");
-      }
-      if (method === "status") {
-        const c = collectorFactory({ settings: settings() });
-        if (payload.action === "doctor") return c.doctor({ signal });
-        if (payload.action === "stores") return { stores: await c.stores({ signal }) };
-        return { version: PLUGIN_VERSION, marketplace: "US", settings: settings(), cacheRevision: cache().revision, sync: structuredClone(progress) };
-      }
-      if (method === "sync") return sync(payload, signal);
-      if (method === "calculate") {
-        if (payload.kind === "head-freight") {
-          const b = business(), channel = b.channels.find((c) => c.id === payload.channelId);
-          if (!channel || channel.status === "停用" || b.carriers.find((c) => c.id === channel.carrierId)?.status === "停用") throw error("validation", "请选择已启用的物流渠道和物流商");
-          return calculateHeadFreight(payload.input, channel);
-        }
-        if (!calculator) throw error("unavailable", "测算不可用");
-        return calculator(payload.input || payload, payload.channel || {});
-      }
-      if (method === "mutate") return queue(async () => {
-        if (payload.operation?.type === "settings") {
-          if (payload.expectedSettingsRevision !== settings().revision) throw new BusinessError("revision-conflict", "连接设置版本已变化，请刷新后重试", { revision: settings().revision });
-          const next2 = settingsValue({ ...settings(), ...payload.operation.settings, revision: settings().revision + 1 });
-          await tables.settings.put("main", next2);
-          return read();
-        }
-        const current = business();
-        if (payload.requestId && current.processedRequests.includes(payload.requestId)) return read();
-        const operation = payload.operation?.type === "syncProductFields" ? productSyncOperation(payload.operation, current, cache()) : payload.operation?.type === "saveOrderLocal" ? orderLocalOperation(payload.operation, current, cache()) : payload.operation;
-        if (operation?.type === "upsert" && operation.collection === "quotes" && operation.record?.kind === "head-freight") {
-          const channel = current.channels.find((c) => c.id === operation.record.channelId);
-          if (!channel || channel.status === "停用" || current.carriers.find((c) => c.id === channel.carrierId)?.status === "停用") throw error("validation", "物流渠道或物流商不可用");
-          operation.record = { ...operation.record, result: calculateHeadFreight(operation.record.input, channel) };
-        }
-        const next = applyOperation(current, { ...payload, operation });
-        await tables.business.put("main", next);
-        return read();
-      });
-      throw error("unsupported", "不支持此接口");
-    },
-    async dispose() {
-      disposed = true;
-      await writeChain;
-    }
-  };
-}
-
-// src/host/rpc.mjs
-var methods = ["status", "read", "sync", "mutate", "calculate", "media"];
-function registerRpc(ctx, service) {
-  const disposers = ["local-erp", RPC_NAMESPACE].flatMap((namespace) => methods.map((method) => ctx.effect(() => ctx.connection.fetch.register({ path: `/api/${namespace}/${method}`, methods: ["POST"], requestBody: "buffered", async fetch(request) {
-    let envelope;
-    try {
-      const text = await request.text();
-      if (text.length > (method === "media" ? 71e5 : 6e6)) throw Error("请求过大");
-      envelope = JSON.parse(text);
-      if (envelope?.type !== "client-request" || typeof envelope.rpcId !== "string" || envelope.rpcId.length > 128 || envelope.method !== `${namespace}/${method}` || !envelope.payload || typeof envelope.payload !== "object" || Array.isArray(envelope.payload)) throw Error("接口请求格式无效");
-    } catch (e) {
-      return Response.json({ error: "invalid-request" }, { status: 400 });
-    }
-    let result;
-    try {
-      result = { ok: true, value: await service.dispatch(method, envelope.payload, request.signal) };
-    } catch (e) {
-      result = { ok: false, error: { code: e.code || "internal", message: e.message || "操作失败", details: e.details && typeof e.details === "object" ? e.details : {} } };
-    }
-    return Response.json({ type: "server-response", rpcId: envelope.rpcId, result });
-  } }), `ERP: ${namespace}/${method}`)));
-  return () => {
-    for (const dispose of disposers.reverse()) if (typeof dispose === "function") dispose();
-  };
-}
-
-// src/host/brand-tool.mjs
+// src/host/selection-products.mjs
 import { createHash } from "node:crypto";
-import { defineTool } from "@deepseek-ai/dsh-tools";
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -5811,7 +5618,7 @@ __export(locales_exports, {
 });
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ar.js
-var error2 = () => {
+var error = () => {
   const Sizable = {
     string: { unit: "حرف", verb: "أن يحوي" },
     file: { unit: "بايت", verb: "أن يحوي" },
@@ -5913,12 +5720,12 @@ var error2 = () => {
 };
 function ar_default() {
   return {
-    localeError: error2()
+    localeError: error()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/az.js
-var error3 = () => {
+var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmalıdır" },
     file: { unit: "bayt", verb: "olmalıdır" },
@@ -6019,7 +5826,7 @@ var error3 = () => {
 };
 function az_default() {
   return {
-    localeError: error3()
+    localeError: error2()
   };
 }
 
@@ -6039,7 +5846,7 @@ function getBelarusianPlural(count, one, few, many) {
   }
   return many;
 }
-var error4 = () => {
+var error3 = () => {
   const Sizable = {
     string: {
       unit: {
@@ -6176,12 +5983,12 @@ var error4 = () => {
 };
 function be_default() {
   return {
-    localeError: error4()
+    localeError: error3()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/bg.js
-var error5 = () => {
+var error4 = () => {
   const Sizable = {
     string: { unit: "символа", verb: "да съдържа" },
     file: { unit: "байта", verb: "да съдържа" },
@@ -6297,12 +6104,12 @@ var error5 = () => {
 };
 function bg_default() {
   return {
-    localeError: error5()
+    localeError: error4()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ca.js
-var error6 = () => {
+var error5 = () => {
   const Sizable = {
     string: { unit: "caràcters", verb: "contenir" },
     file: { unit: "bytes", verb: "contenir" },
@@ -6406,12 +6213,12 @@ var error6 = () => {
 };
 function ca_default() {
   return {
-    localeError: error6()
+    localeError: error5()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/cs.js
-var error7 = () => {
+var error6 = () => {
   const Sizable = {
     string: { unit: "znaků", verb: "mít" },
     file: { unit: "bajtů", verb: "mít" },
@@ -6518,12 +6325,12 @@ var error7 = () => {
 };
 function cs_default() {
   return {
-    localeError: error7()
+    localeError: error6()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/da.js
-var error8 = () => {
+var error7 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
     file: { unit: "bytes", verb: "havde" },
@@ -6634,12 +6441,12 @@ var error8 = () => {
 };
 function da_default() {
   return {
-    localeError: error8()
+    localeError: error7()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/de.js
-var error9 = () => {
+var error8 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
     file: { unit: "Bytes", verb: "zu haben" },
@@ -6743,12 +6550,12 @@ var error9 = () => {
 };
 function de_default() {
   return {
-    localeError: error9()
+    localeError: error8()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/el.js
-var error10 = () => {
+var error9 = () => {
   const Sizable = {
     string: { unit: "χαρακτήρες", verb: "να έχει" },
     file: { unit: "bytes", verb: "να έχει" },
@@ -6853,12 +6660,12 @@ var error10 = () => {
 };
 function el_default() {
   return {
-    localeError: error10()
+    localeError: error9()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/en.js
-var error11 = () => {
+var error10 = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
     file: { unit: "bytes", verb: "to have" },
@@ -6966,12 +6773,12 @@ var error11 = () => {
 };
 function en_default() {
   return {
-    localeError: error11()
+    localeError: error10()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/eo.js
-var error12 = () => {
+var error11 = () => {
   const Sizable = {
     string: { unit: "karaktrojn", verb: "havi" },
     file: { unit: "bajtojn", verb: "havi" },
@@ -7076,12 +6883,12 @@ var error12 = () => {
 };
 function eo_default() {
   return {
-    localeError: error12()
+    localeError: error11()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/es.js
-var error13 = () => {
+var error12 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
     file: { unit: "bytes", verb: "tener" },
@@ -7209,12 +7016,12 @@ var error13 = () => {
 };
 function es_default() {
   return {
-    localeError: error13()
+    localeError: error12()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/fa.js
-var error14 = () => {
+var error13 = () => {
   const Sizable = {
     string: { unit: "کاراکتر", verb: "داشته باشد" },
     file: { unit: "بایت", verb: "داشته باشد" },
@@ -7324,12 +7131,12 @@ var error14 = () => {
 };
 function fa_default() {
   return {
-    localeError: error14()
+    localeError: error13()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/fi.js
-var error15 = () => {
+var error14 = () => {
   const Sizable = {
     string: { unit: "merkkiä", subject: "merkkijonon" },
     file: { unit: "tavua", subject: "tiedoston" },
@@ -7437,12 +7244,12 @@ var error15 = () => {
 };
 function fi_default() {
   return {
-    localeError: error15()
+    localeError: error14()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/fr.js
-var error16 = () => {
+var error15 = () => {
   const Sizable = {
     string: { unit: "caractères", verb: "avoir" },
     file: { unit: "octets", verb: "avoir" },
@@ -7563,12 +7370,12 @@ var error16 = () => {
 };
 function fr_default() {
   return {
-    localeError: error16()
+    localeError: error15()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/fr-CA.js
-var error17 = () => {
+var error16 = () => {
   const Sizable = {
     string: { unit: "caractères", verb: "avoir" },
     file: { unit: "octets", verb: "avoir" },
@@ -7671,12 +7478,12 @@ var error17 = () => {
 };
 function fr_CA_default() {
   return {
-    localeError: error17()
+    localeError: error16()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/he.js
-var error18 = () => {
+var error17 = () => {
   const TypeNames = {
     string: { label: "מחרוזת", gender: "f" },
     number: { label: "מספר", gender: "m" },
@@ -7866,12 +7673,12 @@ var error18 = () => {
 };
 function he_default() {
   return {
-    localeError: error18()
+    localeError: error17()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/hr.js
-var error19 = () => {
+var error18 = () => {
   const Sizable = {
     string: { unit: "znakova", verb: "imati" },
     file: { unit: "bajtova", verb: "imati" },
@@ -7989,12 +7796,12 @@ var error19 = () => {
 };
 function hr_default() {
   return {
-    localeError: error19()
+    localeError: error18()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/hu.js
-var error20 = () => {
+var error19 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
     file: { unit: "byte", verb: "legyen" },
@@ -8098,7 +7905,7 @@ var error20 = () => {
 };
 function hu_default() {
   return {
-    localeError: error20()
+    localeError: error19()
   };
 }
 
@@ -8113,7 +7920,7 @@ function withDefiniteArticle(word) {
   const lastChar = word[word.length - 1];
   return word + (vowels.includes(lastChar) ? "ն" : "ը");
 }
-var error21 = () => {
+var error20 = () => {
   const Sizable = {
     string: {
       unit: {
@@ -8246,12 +8053,12 @@ var error21 = () => {
 };
 function hy_default() {
   return {
-    localeError: error21()
+    localeError: error20()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/id.js
-var error22 = () => {
+var error21 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
     file: { unit: "byte", verb: "memiliki" },
@@ -8353,12 +8160,12 @@ var error22 = () => {
 };
 function id_default() {
   return {
-    localeError: error22()
+    localeError: error21()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/is.js
-var error23 = () => {
+var error22 = () => {
   const Sizable = {
     string: { unit: "stafi", verb: "að hafa" },
     file: { unit: "bæti", verb: "að hafa" },
@@ -8463,12 +8270,12 @@ var error23 = () => {
 };
 function is_default() {
   return {
-    localeError: error23()
+    localeError: error22()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/it.js
-var error24 = () => {
+var error23 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
     file: { unit: "byte", verb: "avere" },
@@ -8572,12 +8379,12 @@ var error24 = () => {
 };
 function it_default() {
   return {
-    localeError: error24()
+    localeError: error23()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ja.js
-var error25 = () => {
+var error24 = () => {
   const Sizable = {
     string: { unit: "文字", verb: "である" },
     file: { unit: "バイト", verb: "である" },
@@ -8680,12 +8487,12 @@ var error25 = () => {
 };
 function ja_default() {
   return {
-    localeError: error25()
+    localeError: error24()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ka.js
-var error26 = () => {
+var error25 = () => {
   const Sizable = {
     string: { unit: "სიმბოლო", verb: "უნდა შეიცავდეს" },
     file: { unit: "ბაიტი", verb: "უნდა შეიცავდეს" },
@@ -8793,12 +8600,12 @@ var error26 = () => {
 };
 function ka_default() {
   return {
-    localeError: error26()
+    localeError: error25()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/km.js
-var error27 = () => {
+var error26 = () => {
   const Sizable = {
     string: { unit: "តួអក្សរ", verb: "គួរមាន" },
     file: { unit: "បៃ", verb: "គួរមាន" },
@@ -8904,7 +8711,7 @@ var error27 = () => {
 };
 function km_default() {
   return {
-    localeError: error27()
+    localeError: error26()
   };
 }
 
@@ -8914,7 +8721,7 @@ function kh_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ko.js
-var error28 = () => {
+var error27 = () => {
   const Sizable = {
     string: { unit: "문자", verb: "to have" },
     file: { unit: "바이트", verb: "to have" },
@@ -9021,13 +8828,13 @@ var error28 = () => {
 };
 function ko_default() {
   return {
-    localeError: error28()
+    localeError: error27()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text) => {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+var capitalizeFirstCharacter = (text2) => {
+  return text2.charAt(0).toUpperCase() + text2.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -9039,7 +8846,7 @@ function getUnitTypeFromNumber(number4) {
     return "one";
   return "few";
 }
-var error29 = () => {
+var error28 = () => {
   const Sizable = {
     string: {
       unit: {
@@ -9225,12 +9032,12 @@ var error29 = () => {
 };
 function lt_default() {
   return {
-    localeError: error29()
+    localeError: error28()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/mk.js
-var error30 = () => {
+var error29 = () => {
   const Sizable = {
     string: { unit: "знаци", verb: "да имаат" },
     file: { unit: "бајти", verb: "да имаат" },
@@ -9335,12 +9142,12 @@ var error30 = () => {
 };
 function mk_default() {
   return {
-    localeError: error30()
+    localeError: error29()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ms.js
-var error31 = () => {
+var error30 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
     file: { unit: "bait", verb: "mempunyai" },
@@ -9443,12 +9250,12 @@ var error31 = () => {
 };
 function ms_default() {
   return {
-    localeError: error31()
+    localeError: error30()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/nl.js
-var error32 = () => {
+var error31 = () => {
   const Sizable = {
     string: { unit: "tekens", verb: "heeft" },
     file: { unit: "bytes", verb: "heeft" },
@@ -9554,12 +9361,12 @@ var error32 = () => {
 };
 function nl_default() {
   return {
-    localeError: error32()
+    localeError: error31()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/no.js
-var error33 = () => {
+var error32 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "å ha" },
     file: { unit: "bytes", verb: "å ha" },
@@ -9663,12 +9470,12 @@ var error33 = () => {
 };
 function no_default() {
   return {
-    localeError: error33()
+    localeError: error32()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ota.js
-var error34 = () => {
+var error33 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmalıdır" },
     file: { unit: "bayt", verb: "olmalıdır" },
@@ -9773,12 +9580,12 @@ var error34 = () => {
 };
 function ota_default() {
   return {
-    localeError: error34()
+    localeError: error33()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ps.js
-var error35 = () => {
+var error34 = () => {
   const Sizable = {
     string: { unit: "توکي", verb: "ولري" },
     file: { unit: "بایټس", verb: "ولري" },
@@ -9888,12 +9695,12 @@ var error35 = () => {
 };
 function ps_default() {
   return {
-    localeError: error35()
+    localeError: error34()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/pl.js
-var error36 = () => {
+var error35 = () => {
   const Sizable = {
     string: { unit: "znaków", verb: "mieć" },
     file: { unit: "bajtów", verb: "mieć" },
@@ -9998,12 +9805,12 @@ var error36 = () => {
 };
 function pl_default() {
   return {
-    localeError: error36()
+    localeError: error35()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/pt.js
-var error37 = () => {
+var error36 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "ter" },
     file: { unit: "bytes", verb: "ter" },
@@ -10107,12 +9914,12 @@ var error37 = () => {
 };
 function pt_default() {
   return {
-    localeError: error37()
+    localeError: error36()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ro.js
-var error38 = () => {
+var error37 = () => {
   const Sizable = {
     string: { unit: "caractere", verb: "să aibă" },
     file: { unit: "octeți", verb: "să aibă" },
@@ -10227,7 +10034,7 @@ var error38 = () => {
 };
 function ro_default() {
   return {
-    localeError: error38()
+    localeError: error37()
   };
 }
 
@@ -10247,7 +10054,7 @@ function getRussianPlural(count, one, few, many) {
   }
   return many;
 }
-var error39 = () => {
+var error38 = () => {
   const Sizable = {
     string: {
       unit: {
@@ -10384,12 +10191,12 @@ var error39 = () => {
 };
 function ru_default() {
   return {
-    localeError: error39()
+    localeError: error38()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/sl.js
-var error40 = () => {
+var error39 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
     file: { unit: "bajtov", verb: "imeti" },
@@ -10494,12 +10301,12 @@ var error40 = () => {
 };
 function sl_default() {
   return {
-    localeError: error40()
+    localeError: error39()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/sv.js
-var error41 = () => {
+var error40 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
     file: { unit: "bytes", verb: "att ha" },
@@ -10605,12 +10412,12 @@ var error41 = () => {
 };
 function sv_default() {
   return {
-    localeError: error41()
+    localeError: error40()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ta.js
-var error42 = () => {
+var error41 = () => {
   const Sizable = {
     string: { unit: "எழுத்துக்கள்", verb: "கொண்டிருக்க வேண்டும்" },
     file: { unit: "பைட்டுகள்", verb: "கொண்டிருக்க வேண்டும்" },
@@ -10716,12 +10523,12 @@ var error42 = () => {
 };
 function ta_default() {
   return {
-    localeError: error42()
+    localeError: error41()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/th.js
-var error43 = () => {
+var error42 = () => {
   const Sizable = {
     string: { unit: "ตัวอักษร", verb: "ควรมี" },
     file: { unit: "ไบต์", verb: "ควรมี" },
@@ -10827,12 +10634,12 @@ var error43 = () => {
 };
 function th_default() {
   return {
-    localeError: error43()
+    localeError: error42()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/tr.js
-var error44 = () => {
+var error43 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "olmalı" },
     file: { unit: "bayt", verb: "olmalı" },
@@ -10933,12 +10740,12 @@ var error44 = () => {
 };
 function tr_default() {
   return {
-    localeError: error44()
+    localeError: error43()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/uk.js
-var error45 = () => {
+var error44 = () => {
   const Sizable = {
     string: { unit: "символів", verb: "матиме" },
     file: { unit: "байтів", verb: "матиме" },
@@ -11042,7 +10849,7 @@ var error45 = () => {
 };
 function uk_default() {
   return {
-    localeError: error45()
+    localeError: error44()
   };
 }
 
@@ -11052,7 +10859,7 @@ function ua_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ur.js
-var error46 = () => {
+var error45 = () => {
   const Sizable = {
     string: { unit: "حروف", verb: "ہونا" },
     file: { unit: "بائٹس", verb: "ہونا" },
@@ -11158,12 +10965,12 @@ var error46 = () => {
 };
 function ur_default() {
   return {
-    localeError: error46()
+    localeError: error45()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/uz.js
-var error47 = () => {
+var error46 = () => {
   const Sizable = {
     string: { unit: "belgi", verb: "bo‘lishi kerak" },
     file: { unit: "bayt", verb: "bo‘lishi kerak" },
@@ -11269,12 +11076,12 @@ var error47 = () => {
 };
 function uz_default() {
   return {
-    localeError: error47()
+    localeError: error46()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/vi.js
-var error48 = () => {
+var error47 = () => {
   const Sizable = {
     string: { unit: "ký tự", verb: "có" },
     file: { unit: "byte", verb: "có" },
@@ -11378,12 +11185,12 @@ var error48 = () => {
 };
 function vi_default() {
   return {
-    localeError: error48()
+    localeError: error47()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/zh-CN.js
-var error49 = () => {
+var error48 = () => {
   const Sizable = {
     string: { unit: "字符", verb: "包含" },
     file: { unit: "字节", verb: "包含" },
@@ -11488,12 +11295,12 @@ var error49 = () => {
 };
 function zh_CN_default() {
   return {
-    localeError: error49()
+    localeError: error48()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/zh-TW.js
-var error50 = () => {
+var error49 = () => {
   const Sizable = {
     string: { unit: "字元", verb: "擁有" },
     file: { unit: "位元組", verb: "擁有" },
@@ -11596,12 +11403,12 @@ var error50 = () => {
 };
 function zh_TW_default() {
   return {
-    localeError: error50()
+    localeError: error49()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/yo.js
-var error51 = () => {
+var error50 = () => {
   const Sizable = {
     string: { unit: "àmi", verb: "ní" },
     file: { unit: "bytes", verb: "ní" },
@@ -11704,7 +11511,7 @@ var error51 = () => {
 };
 function yo_default() {
   return {
-    localeError: error51()
+    localeError: error50()
   };
 }
 
@@ -15902,7 +15709,274 @@ function date4(params) {
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/classic/external.js
 config(en_default());
 
+// src/host/selection-products.mjs
+var text = external_exports.string().trim().min(1).max(1e3);
+var request = external_exports.object({
+  action: external_exports.enum(["lookup", "create", "associate"]),
+  workspaceId: text,
+  sku: external_exports.string().trim().max(256).default(""),
+  name: external_exports.string().trim().max(256).default(""),
+  productId: text.optional(),
+  expectedUpdated: external_exports.string().optional(),
+  candidate: external_exports.object({
+    id: text,
+    title: text,
+    platform: text,
+    siteCode: text,
+    itemId: external_exports.string().optional(),
+    url: external_exports.string().optional(),
+    image: external_exports.string().optional(),
+    brand: external_exports.string().optional(),
+    category: external_exports.string().optional(),
+    summary: external_exports.string().optional(),
+    notes: external_exports.string().optional(),
+    evidence: external_exports.array(external_exports.json()).optional()
+  }).passthrough()
+}).strict();
+var summary = (p) => ({ id: p.id, name: p.name, sku: p.sku, status: p.status, updated: p.updated });
+function selectionProductOperation(business, payload) {
+  const parsed = request.safeParse(payload);
+  if (!parsed.success) throw new BusinessError("validation", "请核对候选商品、内部SKU和产品名称。");
+  const input = parsed.data, c = input.candidate;
+  const key = createHash("sha256").update(JSON.stringify([input.workspaceId, c.platform, c.siteCode, c.itemId || c.url || c.id])).digest("hex");
+  const origins = (p) => p.selectionOrigins || [];
+  const linked = business.products.find((p) => origins(p).some((origin2) => origin2.key === key));
+  const matches = business.products.filter((p) => p === linked || input.sku && p.sku === input.sku || p.name === input.name).filter((p) => !p.archivedAt);
+  if (input.action === "lookup") return { result: { products: matches.map(summary) } };
+  if (linked) {
+    if (linked.archivedAt) throw new BusinessError("archived-product", "已关联的产品已归档，请在ERP中核对后重试。");
+    return { result: { product: structuredClone(linked), created: false } };
+  }
+  const origin = { key, candidateId: c.id, workspaceId: input.workspaceId, platform: c.platform, site: c.siteCode, itemId: c.itemId || "", url: c.url || "" };
+  let product;
+  if (input.action === "associate") {
+    product = business.products.find((p) => p.id === input.productId && !p.archivedAt);
+    if (!product) throw new BusinessError("not-found", "关联的产品不存在或已归档。");
+    if (product.updated !== input.expectedUpdated) throw new BusinessError("revision-conflict", "产品已变化，请重新检查重复商品后再关联。");
+    product = { ...product, selectionOrigins: [...origins(product), origin] };
+  } else {
+    if (!input.sku || !input.name) throw new BusinessError("validation", "请填写内部SKU和产品名称。");
+    if (business.products.some((p) => p.sku === input.sku)) throw new BusinessError("duplicate-product", "内部SKU已存在，请检查重复商品并明确选择关联，原产品未被修改。");
+    product = {
+      id: "selection-" + key,
+      name: input.name,
+      sku: input.sku,
+      status: "开发中",
+      developmentStatus: "开发中",
+      type: "普通产品",
+      category: c.category || "",
+      brand: c.brand || "",
+      images: c.image ? [c.image] : [],
+      selectionOrigins: [origin],
+      selectionResearch: { title: c.title, summary: c.summary || "", notes: c.notes || "", evidence: c.evidence || [] }
+    };
+  }
+  return { operation: { type: "upsert", collection: "products", record: product }, productId: product.id, created: input.action === "create" };
+}
+
+// src/host/service.mjs
+var defaultSettings = { schemaVersion: 1, revision: 0, nodePath: "C:/Users/LEGION/AppData/Local/Programs/DeepSeek Harness/resources/runtime/primary-runtime/dependencies/node/bin/node.exe", cliPath: "", profile: "", storeIds: [], syncIntervalMinutes: 0, timeZones: ["Asia/Shanghai", "Europe/London", "America/New_York"] };
+var emptyCache = () => ({ schemaVersion: 1, revision: 0, stores: {} });
+var error51 = (code, message) => new BusinessError(code, message);
+function settingsValue(value) {
+  const s = { ...defaultSettings, ...value };
+  for (const k of ["nodePath", "cliPath", "profile"]) if (typeof s[k] !== "string" || s[k].length > 1024) throw error51("validation", "连接配置格式无效");
+  if (!Array.isArray(s.storeIds) || s.storeIds.some((v) => typeof v !== "string" || v.length > 256)) throw error51("validation", "店铺配置格式无效");
+  if (!Number.isFinite(Number(s.syncIntervalMinutes)) || Number(s.syncIntervalMinutes) < 0 || Number(s.syncIntervalMinutes) > 1440) throw error51("validation", "自动同步间隔无效");
+  if (!Array.isArray(s.timeZones) || s.timeZones.length > 5 || new Set(s.timeZones).size !== s.timeZones.length || s.timeZones.some((z2) => !["Asia/Tokyo", "Asia/Shanghai", "Europe/Berlin", "Europe/London", "America/New_York", "America/Los_Angeles"].includes(z2))) throw error51("validation", "请选择最多5个有效时区");
+  s.syncIntervalMinutes = Number(s.syncIntervalMinutes);
+  return Object.fromEntries(Object.keys(defaultSettings).map((k) => [k, s[k]]));
+}
+function createService({ tables, collectorFactory, calculator, parseImport: parseImport2, defaults = {} }) {
+  let writeChain = Promise.resolve(), disposed = false;
+  const active = /* @__PURE__ */ new Map(), progress = {};
+  const queue = (fn) => {
+    const task = writeChain.then(() => {
+      if (disposed) throw error51("closed", "插件已关闭");
+      return fn();
+    });
+    writeChain = task.catch(() => {
+    });
+    return task;
+  };
+  const business = () => validateBusiness(tables.business.get("main") || emptyBusiness());
+  const cache = () => tables.cache.get("main") || emptyCache();
+  const settings = () => settingsValue({ ...defaultSettings, ...defaults, ...tables.settings.get("main") });
+  const read = () => structuredClone({ business: business(), cache: cache(), settings: settings(), sync: progress, runtime: { version: PLUGIN_VERSION, protocol: PROTOCOL_VERSION } });
+  async function commitPacket(packet, store) {
+    if (!packet?.complete || !Array.isArray(packet.rows) || !["products", "orders", "fba"].includes(packet.resource) || packet.storeId !== store.id || packet.marketplace !== "US") throw error51("partial-result", "数据采集未完整完成，保留上次缓存");
+    const ids = /* @__PURE__ */ new Set();
+    for (const row of packet.rows) {
+      if (!row || typeof row.id !== "string" || !row.id || ids.has(row.id)) throw error51("invalid-record", "缓存记录标识缺失或重复");
+      ids.add(row.id);
+      if (row.storeId && row.storeId !== store.id) throw error51("wrong-store", "采集店铺不匹配");
+      if (row.marketplace && row.marketplace !== "US") throw error51("wrong-marketplace", "只支持亚马逊美国站");
+    }
+    return queue(async () => {
+      const next = structuredClone(cache()), old = next.stores[store.id] || { id: store.id, name: store.name || store.id, marketplace: "US", products: [], orders: [], fba: [], resources: {} };
+      let rows = structuredClone(packet.rows);
+      if (packet.resource === "orders") {
+        const map2 = new Map(old.orders.map((r) => [r.id, r]));
+        for (const r of rows) map2.set(r.id, r);
+        rows = [...map2.values()];
+      }
+      old[packet.resource] = rows;
+      old.resources[packet.resource] = { status: "ready", lastSuccess: packet.fetchedAt || (/* @__PURE__ */ new Date()).toISOString(), lastAttempt: (/* @__PURE__ */ new Date()).toISOString(), coverage: packet.coverage || null, source: packet.source || "ziniao-cli", count: packet.rows.length, pages: packet.pages || 1, error: null };
+      next.stores[store.id] = old;
+      next.revision++;
+      await tables.cache.put("main", next);
+      return read();
+    });
+  }
+  async function sync(payload, signal) {
+    const { resource, storeId } = payload;
+    if (!["products", "orders", "fba"].includes(resource) || typeof storeId !== "string" || !storeId.trim()) throw error51("validation", "请选择店铺和同步数据类型");
+    if (storeId.length > 256 || storeId !== storeId.trim() || Object.hasOwn(Object.prototype, storeId) || storeId === "prototype") throw error51("validation", "店铺标识无效，请使用真实店铺 ID，避免保留名称或首尾空格");
+    if (payload.mode && !["collect", "import"].includes(payload.mode)) throw error51("validation", "同步方式无效");
+    const key = storeId + ":" + resource, signature = JSON.stringify({ resource, mode: payload.mode || "collect", range: payload.range || null, settingsRevision: settings().revision });
+    const pending = active.get(storeId);
+    if (pending) {
+      if (payload.mode !== "import" && pending.signature === signature) return pending.task;
+      throw error51("sync-busy", "该店铺正在同步，请等待完成后重试");
+    }
+    const task = (async () => {
+      const store = { id: storeId, name: payload.storeName || storeId, marketplace: "US" };
+      progress[key] = { status: "running", startedAt: (/* @__PURE__ */ new Date()).toISOString() };
+      try {
+        let packet;
+        if (payload.mode === "import") {
+          if (typeof payload.text !== "string" || payload.text.length > 5e6) throw error51("validation", "请选择不超过5MB的 CSV/TSV 文件");
+          if (!parseImport2) throw error51("unavailable", "导入解析器不可用");
+          packet = parseImport2(payload.text, { resource, storeId, marketplace: "US", range: payload.range });
+        } else {
+          const collector = collectorFactory({ settings: settings() });
+          packet = await collector.collect(resource, store, { range: payload.range, signal });
+        }
+        signal?.throwIfAborted();
+        const result = await commitPacket(packet, store);
+        progress[key] = { status: "ready", finishedAt: (/* @__PURE__ */ new Date()).toISOString() };
+        return { ...result, sync: structuredClone(progress) };
+      } catch (e) {
+        progress[key] = { status: "failed", message: e.message, code: e.code || "sync-failed", finishedAt: (/* @__PURE__ */ new Date()).toISOString() };
+        await queue(async () => {
+          const next = structuredClone(cache()), s = next.stores[storeId];
+          if (s) {
+            const old = s.resources[resource] || {};
+            s.resources[resource] = { ...old, status: "failed", lastAttempt: (/* @__PURE__ */ new Date()).toISOString(), error: { code: e.code || "sync-failed", message: e.message } };
+            next.revision++;
+            await tables.cache.put("main", next);
+          }
+        }).catch(() => {
+        });
+        throw e;
+      } finally {
+        active.delete(storeId);
+      }
+    })();
+    active.set(storeId, { signature, task });
+    return task;
+  }
+  return {
+    async dispatch(method, payload = {}, signal) {
+      if (disposed) throw error51("closed", "插件已关闭");
+      signal?.throwIfAborted();
+      if (payload.dataMode && payload.dataMode !== "production") throw error51("unsupported-mode", "此版本仅支持正式业务数据，请重新加载插件");
+      if (method === "read") return read();
+      if (method === "predevelopment") return queue(async () => {
+        signal?.throwIfAborted();
+        const current = business(), resolved = selectionProductOperation(current, payload);
+        if (resolved.result) return resolved.result;
+        const next = applyOperation(current, { expectedRevision: current.revision, operation: resolved.operation });
+        await tables.business.put("main", next);
+        return { product: structuredClone(next.products.find((p) => p.id === resolved.productId)), created: resolved.created };
+      });
+      if (method === "media") {
+        if (!tables.images) throw error51("unavailable", "图片存储未加载，请更新插件并重新打开");
+        if (payload.action === "upload") return queue(async () => {
+          const metadata = validateImageUpload(payload.data), id = crypto.randomUUID();
+          await tables.images.put(id, { data: payload.data, ...metadata });
+          return { ref: "erp-image:" + id, ...metadata };
+        });
+        if (payload.action === "read" && typeof payload.id === "string" && /^[a-f0-9-]{36}$/.test(payload.id)) {
+          const image = tables.images.get(payload.id);
+          if (!image) throw error51("not-found", "图片不存在");
+          return structuredClone(image);
+        }
+        throw error51("validation", "图片操作无效");
+      }
+      if (method === "status") {
+        const c = collectorFactory({ settings: settings() });
+        if (payload.action === "doctor") return c.doctor({ signal });
+        if (payload.action === "stores") return { stores: await c.stores({ signal }) };
+        return { version: PLUGIN_VERSION, marketplace: "US", settings: settings(), cacheRevision: cache().revision, sync: structuredClone(progress) };
+      }
+      if (method === "sync") return sync(payload, signal);
+      if (method === "calculate") {
+        if (payload.kind === "head-freight") {
+          const b = business(), channel = b.channels.find((c) => c.id === payload.channelId);
+          if (!channel || channel.status === "停用" || b.carriers.find((c) => c.id === channel.carrierId)?.status === "停用") throw error51("validation", "请选择已启用的物流渠道和物流商");
+          return calculateHeadFreight(payload.input, channel);
+        }
+        if (!calculator) throw error51("unavailable", "测算不可用");
+        return calculator(payload.input || payload, payload.channel || {});
+      }
+      if (method === "mutate") return queue(async () => {
+        if (payload.operation?.type === "settings") {
+          if (payload.expectedSettingsRevision !== settings().revision) throw new BusinessError("revision-conflict", "连接设置版本已变化，请刷新后重试", { revision: settings().revision });
+          const next2 = settingsValue({ ...settings(), ...payload.operation.settings, revision: settings().revision + 1 });
+          await tables.settings.put("main", next2);
+          return read();
+        }
+        const current = business();
+        if (payload.requestId && current.processedRequests.includes(payload.requestId)) return read();
+        const operation = payload.operation?.type === "syncProductFields" ? productSyncOperation(payload.operation, current, cache()) : payload.operation?.type === "saveOrderLocal" ? orderLocalOperation(payload.operation, current, cache()) : payload.operation;
+        if (operation?.type === "upsert" && operation.collection === "quotes" && operation.record?.kind === "head-freight") {
+          const channel = current.channels.find((c) => c.id === operation.record.channelId);
+          if (!channel || channel.status === "停用" || current.carriers.find((c) => c.id === channel.carrierId)?.status === "停用") throw error51("validation", "物流渠道或物流商不可用");
+          operation.record = { ...operation.record, result: calculateHeadFreight(operation.record.input, channel) };
+        }
+        const next = applyOperation(current, { ...payload, operation });
+        await tables.business.put("main", next);
+        return read();
+      });
+      throw error51("unsupported", "不支持此接口");
+    },
+    async dispose() {
+      disposed = true;
+      await writeChain;
+    }
+  };
+}
+
+// src/host/rpc.mjs
+var methods = ["status", "read", "sync", "mutate", "calculate", "media"];
+function registerRpc(ctx, service) {
+  const disposers = ["local-erp", RPC_NAMESPACE].flatMap((namespace) => methods.map((method) => ctx.effect(() => ctx.connection.fetch.register({ path: `/api/${namespace}/${method}`, methods: ["POST"], requestBody: "buffered", async fetch(request2) {
+    let envelope;
+    try {
+      const text2 = await request2.text();
+      if (text2.length > (method === "media" ? 71e5 : 6e6)) throw Error("请求过大");
+      envelope = JSON.parse(text2);
+      if (envelope?.type !== "client-request" || typeof envelope.rpcId !== "string" || envelope.rpcId.length > 128 || envelope.method !== `${namespace}/${method}` || !envelope.payload || typeof envelope.payload !== "object" || Array.isArray(envelope.payload)) throw Error("接口请求格式无效");
+    } catch (e) {
+      return Response.json({ error: "invalid-request" }, { status: 400 });
+    }
+    let result;
+    try {
+      result = { ok: true, value: await service.dispatch(method, envelope.payload, request2.signal) };
+    } catch (e) {
+      result = { ok: false, error: { code: e.code || "internal", message: e.message || "操作失败", details: e.details && typeof e.details === "object" ? e.details : {} } };
+    }
+    return Response.json({ type: "server-response", rpcId: envelope.rpcId, result });
+  } }), `ERP: ${namespace}/${method}`)));
+  return () => {
+    for (const dispose of disposers.reverse()) if (typeof dispose === "function") dispose();
+  };
+}
+
 // src/host/brand-tool.mjs
+import { createHash as createHash2 } from "node:crypto";
+import { defineTool } from "@deepseek-ai/dsh-tools";
 var requestSchema = external_exports.discriminatedUnion("action", [
   external_exports.object({ action: external_exports.literal("list") }).strict(),
   external_exports.object({
@@ -15941,7 +16015,7 @@ function createBrandTool(service) {
       const input = parsed.data;
       const current = await service.dispatch("read", {}, execution.signal);
       if (input.action === "list") return { revision: current.business.revision, brands: current.business.brands.map(brandFields) };
-      const id = "brand-" + createHash("sha256").update(input.requestId).digest("hex");
+      const id = "brand-" + createHash2("sha256").update(input.requestId).digest("hex");
       const record2 = { id, name: input.name, owner: input.owner, description: input.description, status: input.status };
       const check2 = (snapshot) => {
         const brand = snapshot.business.brands.find((row) => row.id === id);
@@ -16019,14 +16093,14 @@ import { defineDomain, domainTable } from "@deepseek-ai/dsh-storage-domain";
 import { execFile } from "node:child_process";
 import { access } from "node:fs/promises";
 import { constants } from "node:fs";
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 var CLI_CONTRACT = Object.freeze({ version: "1.1.3", verification: "VERIFIED_OFFICIAL_CLI_HELP", doctor: "text", store: ["store", "list", "--all", "--format", "json"], references: ["https://github.com/ziniao-open/skills/blob/main/skills/ziniao-page/SKILL.md", "https://github.com/ziniao-open/skills/blob/main/skills/ziniao-shared/SKILL.md"] });
 var NODE_DEFAULT = "C:/Users/LEGION/AppData/Local/Programs/DeepSeek Harness/resources/runtime/primary-runtime/dependencies/node/bin/node.exe";
 var ENDPOINTS = Object.freeze({ products: "/myinventory/inventory", orders: "/orders-v3/all", fba: "/inventoryplanning/manageinventoryhealth" });
 var AMAZON_UI_ADAPTER = Object.freeze({ verification: "OFFLINE_SEMANTIC_DOM_TESTED_LIVE_STORE_UNVERIFIED", version: 1, paths: ENDPOINTS, navigation: "current-page-only", pathsVerifiedLive: false });
 var NEXT_SELECTOR = '[data-dsh-erp-pagination-next="1"]';
 var abort = (signal) => signal?.throwIfAborted();
-var redact = (text) => String(text).replace(/(["']?\b(?:api[\s_-]*key|token|authorization|secret|password|cookie)["']?\s*[:=：]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\r\n,}]+)/ig, "$1[redacted]");
+var redact = (text2) => String(text2).replace(/(["']?\b(?:api[\s_-]*key|token|authorization|secret|password|cookie)["']?\s*[:=：]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\r\n,}]+)/ig, "$1[redacted]");
 function processRun(settings) {
   return (args, { signal, timeout = 6e4 } = {}) => new Promise((resolve, reject) => {
     const script = /\.(?:m?js|cjs)$/i.test(settings.cliPath);
@@ -16063,9 +16137,9 @@ function decode3(value, accept) {
   throw dataError("LAYOUT_CHANGED", "CLI 返回结构不受支持；请核对官方 CLI 版本及页面布局");
 }
 function doctorBlocks(output) {
-  const text = redact(typeof output === "string" ? output : JSON.stringify(output));
+  const text2 = redact(typeof output === "string" ? output : JSON.stringify(output));
   const checks = [];
-  for (const chunk of text.split(/(?=检查[^\n]*[.。…])/)) {
+  for (const chunk of text2.split(/(?=检查[^\n]*[.。…])/)) {
     const name = chunk.split(/\r?\n/)[0].replace(/^检查/, "").replace(/[.。…]+$/, "").trim();
     if (!name || !/配置|API\s*Key|Bridge|客户端|服务端|网络/.test(name)) continue;
     checks.push({ name, ok: /[✓✔]/.test(chunk) && !/[✗✘]|CLIENT_LOGGED_OUT|未登录|尚未登录|不一致|不可连接|未找到|未配置|无效/.test(chunk), message: chunk.trim().slice(0, 700) });
@@ -16080,8 +16154,8 @@ function currentProfile(output) {
     return data.profile || data.profileName;
   } catch {
   }
-  const text = typeof output === "string" ? output : JSON.stringify(output);
-  return text.match(/(?:profile|当前配置|当前\s*profile)\s*[:：=]\s*([\w.-]+)/i)?.[1] || "";
+  const text2 = typeof output === "string" ? output : JSON.stringify(output);
+  return text2.match(/(?:profile|当前配置|当前\s*profile)\s*[:：=]\s*([\w.-]+)/i)?.[1] || "";
 }
 function storeRecords(output) {
   const raw = decode3(output, (value) => Array.isArray(value) || value && typeof value === "object" && (Array.isArray(value.stores) || Array.isArray(value.list)));
@@ -16104,10 +16178,10 @@ function verifyPage(snapshot, storeId) {
   if (snapshot.storeId && String(snapshot.storeId) !== storeId) throw dataError("WRONG_STORE", "页面所属店铺与选择店铺不一致");
 }
 function recognizedLayout(resource, headers) {
-  const text = headers.map(headerKey).join("|");
-  if (resource === "products") return /sku/.test(text) && /productname|itemname|商品|产品|asin/.test(text);
-  if (resource === "orders") return /order|订单/.test(text) && /date|时间/.test(text) && /product|商品|sku|订单详情|orderdetails/.test(text);
-  return /sku|asin/.test(text) && /available|fulfillable|inventory|reserved|可售|库存|数量/.test(text);
+  const text2 = headers.map(headerKey).join("|");
+  if (resource === "products") return /sku/.test(text2) && /productname|itemname|商品|产品|asin/.test(text2);
+  if (resource === "orders") return /order|订单/.test(text2) && /date|时间/.test(text2) && /product|商品|sku|订单详情|orderdetails/.test(text2);
+  return /sku|asin/.test(text2) && /available|fulfillable|inventory|reserved|可售|库存|数量/.test(text2);
 }
 function browserSnapshot(resource, currentOnly = false) {
   const all = (selector, root = document) => {
@@ -16127,12 +16201,12 @@ function browserSnapshot(resource, currentOnly = false) {
   const login = !!document.querySelector('#ap_email, #signInSubmit, input[name="password"]');
   const captcha = !!document.querySelector('#captchacharacters, input[name="guess"]') || /enter the characters you see|输入您看到的字符/i.test(body);
   const dateText = (value) => {
-    const text = String(value || "").trim();
-    const iso = text.match(/^\d{4}-\d{2}-\d{2}(?:T\S+)?/);
+    const text2 = String(value || "").trim();
+    const iso = text2.match(/^\d{4}-\d{2}-\d{2}(?:T\S+)?/);
     if (iso) return iso[0];
-    const numeric3 = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const numeric3 = text2.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
     if (numeric3) return `${numeric3[3]}-${numeric3[1].padStart(2, "0")}-${numeric3[2].padStart(2, "0")}`;
-    const named = text.match(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2}),?\s+(\d{4})/i);
+    const named = text2.match(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2}),?\s+(\d{4})/i);
     if (!named) return "";
     const month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(named[1].slice(0, 3).toLowerCase()) + 1;
     return `${named[3]}-${String(month).padStart(2, "0")}-${named[2].padStart(2, "0")}`;
@@ -16165,8 +16239,8 @@ function browserSnapshot(resource, currentOnly = false) {
     }
     const record2 = Object.fromEntries(headers.map((header, i) => [header, txt(cells[i])]));
     const existing = (names) => Object.entries(record2).find(([key, value]) => names.includes(key.toLowerCase().replace(/[\s_\-/]/g, "")) && String(value).trim())?.[1] || "";
-    const text = txt(row);
-    const pick2 = (regex) => text.match(regex)?.[1]?.trim() || "";
+    const text2 = txt(row);
+    const pick2 = (regex) => text2.match(regex)?.[1]?.trim() || "";
     record2.sku ||= existing(["sku", "sellersku", "merchantsku"]) || pick2(/(?:Seller\s*SKU|SKU)\s*[:：]\s*([^\n\r]+)/i);
     record2.asin ||= existing(["asin", "asin1"]) || pick2(/ASIN\s*[:：]\s*([A-Z0-9]{10})/i);
     record2.fnsku ||= existing(["fnsku"]) || pick2(/FNSKU\s*[:：]\s*([A-Z0-9]+)/i);
@@ -16177,7 +16251,7 @@ function browserSnapshot(resource, currentOnly = false) {
       if (picture) record2.imageUrl = picture.currentSrc || picture.src;
     }
     if (resource === "orders") {
-      record2.orderId ||= text.match(/\b\d{3}-\d{7}-\d{7}\b/)?.[0] || "";
+      record2.orderId ||= text2.match(/\b\d{3}-\d{7}-\d{7}\b/)?.[0] || "";
       const time3 = row.querySelector("time[datetime]");
       record2.ordered ||= dateText(time3?.getAttribute("datetime") || existing(["ordered", "orderdate", "purchasedate", "订购时间", "订单时间"]));
       record2.qty ||= pick2(/(?:Quantity|Qty|数量)\s*[:：]\s*(\d+)/i);
@@ -16272,7 +16346,7 @@ function createZiniaoCollector({ settings = {}, run } = {}) {
       if (!recognizedLayout(resource, snapshot.headers || [])) throw dataError("LAYOUT_CHANGED", `请先在所选紫鸟店铺打开${{ products: "管理所有库存（商品）", orders: "管理订单", fba: "FBA 库存" }[resource]}页面。当前表头未识别，未提交缓存；可改用对应 CSV/TSV 报表导入`);
       if (snapshot.complete !== true || snapshot.pagination?.known !== true) throw dataError("PARTIAL_RESULT", "页面仍在加载或无法确认分页终点；保留原缓存");
       if (resource === "orders" && (!snapshot.coverage || snapshot.coverage.start !== coverage.start || snapshot.coverage.end !== coverage.end)) throw dataError("PARTIAL_RESULT", "无法确认所选订单日期范围。请在店铺页面选择相同范围后重试，或导入对应日期的订单报表");
-      const fingerprint = createHash2("sha256").update(JSON.stringify(snapshot.rows)).digest("hex");
+      const fingerprint = createHash3("sha256").update(JSON.stringify(snapshot.rows)).digest("hex");
       if (seen.has(fingerprint)) throw dataError("PARTIAL_RESULT", "分页内容重复，未确认翻页成功；保留原缓存");
       seen.add(fingerprint);
       pageCount++;
@@ -16300,6 +16374,75 @@ function createZiniaoCollector({ settings = {}, run } = {}) {
       queue = task.catch(() => {
       });
       return task;
+    }
+  };
+}
+
+// src/host/product-query.mjs
+import { createHash as createHash4 } from "node:crypto";
+var fields = {
+  name: "string",
+  sku: "string",
+  brand: "string",
+  category: "string",
+  status: "string",
+  material: "string",
+  description: "string",
+  imageUrl: "string",
+  images: "json",
+  productDimensions: "json",
+  dimensionUnit: "string"
+};
+function createErpProductProvider(service, workspaces) {
+  const permitted = /* @__PURE__ */ new WeakMap();
+  const rows = async (access2, signal) => {
+    const workspaceId = permitted.get(access2);
+    const state = await service.dispatch("read", {}, signal);
+    return state.business.products.filter((p) => p.selectionOrigins?.some((o) => o.workspaceId === workspaceId)).map((p) => {
+      const values = { ...p, imageUrl: p.images?.[0] || p.imageUrl };
+      const revision = createHash4("sha256").update(JSON.stringify(p)).digest("hex");
+      const evidenceId = "erp-product:" + p.id + ":" + revision;
+      return {
+        ref: { dataset: "product", id: p.id, revision },
+        visibility: { workspaceId, available: !p.archivedAt && p.status !== "停用" },
+        fields: Object.fromEntries(Object.keys(fields).map((k) => [k, values[k] === void 0 || values[k] === null || values[k] === "" ? { state: "missing", reason: "not_provided", evidence: [] } : { state: "present", value: values[k], evidence: [evidenceId], ...k === "productDimensions" && p.dimensionUnit ? { unit: p.dimensionUnit } : {} }])),
+        evidence: [{ id: evidenceId, origin: "manual", source: { provider: "erp", recordId: p.id }, scope: {}, contentModifiedAt: p.updated, retrievedAt: null }]
+      };
+    }).sort((a, b) => a.ref.id < b.ref.id ? -1 : a.ref.id > b.ref.id ? 1 : 0);
+  };
+  return {
+    descriptor: {
+      id: "product",
+      description: "ERP development products confirmed from candidates in this workspace",
+      storageCategory: "shared_facts",
+      scopeDimensions: [],
+      requiredScope: [],
+      requiresPeriod: false,
+      fields: Object.fromEntries(Object.entries(fields).map(([name, type]) => [name, { type, description: name }])),
+      filters: { available: { type: "boolean" }, id: { type: "string" }, sku: { type: "string" } },
+      freshnessModes: ["stored"]
+    },
+    async resolveAccess(context, _requested, signal) {
+      signal.throwIfAborted();
+      const workspace = workspaces.list().find((w) => w.id === context.workspaceId && w.sessionIds.includes(context.sessionId));
+      if (!workspace) return null;
+      const access2 = {
+        scope: {},
+        allowedFields: Object.keys(fields),
+        allowedFilters: ["available", "id", "sku"],
+        authorizationKey: "erp-products:" + workspace.id,
+        isVisible: (row) => row.visibility.workspaceId === workspace.id
+      };
+      permitted.set(access2, workspace.id);
+      return access2;
+    },
+    async search(spec, access2, signal) {
+      const selected = (await rows(access2, signal)).filter((row) => Object.entries(spec.filters).every(([k, v]) => k === "available" ? row.visibility.available === v : k === "id" ? row.ref.id === v : row.fields[k]?.value === v)).filter((row) => !spec.query || ["name", "sku", "brand"].some((k) => String(row.fields[k]?.value || "").toLowerCase().includes(spec.query.toLowerCase()))).filter((row) => !spec.cursor || row.ref.id > spec.cursor);
+      const page = selected.slice(0, spec.limit);
+      return { records: page, nextCursor: selected.length > page.length ? page.at(-1).ref.id : null };
+    },
+    async get(spec, access2, signal) {
+      return (await rows(access2, signal)).find((row) => row.ref.id === spec.target.id && (!spec.target.revision || row.ref.revision === spec.target.revision)) || null;
     }
   };
 }
@@ -16346,7 +16489,6 @@ async function apply2(ctx, config2 = {}) {
   }));
   tables.images = { get: (key) => imageDomain.table("images").get(key), put: (key, value) => imageDomain.table("images").put(key, value) };
   const service = createService({ tables, defaults: config2, collectorFactory: createZiniaoCollector, parseImport, calculator: calculateEstimate });
-  registerRpc(ctx, service);
   const controller = new AbortController();
   let running = false, lastAuto = Date.now();
   ctx.effect(() => {
@@ -16374,6 +16516,18 @@ async function apply2(ctx, config2 = {}) {
       await Promise.all([domain2.close(), imageDomain.close()]);
     };
   }, "ERP: storage, sync lifecycle");
+  registerRpc(ctx, service);
+  ctx.provide("erpProducts", {
+    transfer: (input, signal) => service.dispatch("predevelopment", input, signal),
+    async get(id, signal) {
+      const state = await service.dispatch("read", {}, signal);
+      const p = state.business.products.find((p2) => p2.id === id);
+      return p ? { id: p.id, name: p.name, sku: p.sku, status: p.status, category: p.category, images: p.images || [], archived: !!p.archivedAt } : null;
+    }
+  });
+  ctx.inject(["localDataAccess", "workspaceRegistry"], (scope) => {
+    scope.effect(() => scope.localDataAccess.register(createErpProductProvider(service, scope.workspaceRegistry)), "ERP: shared development products");
+  });
   registerBrandTool(ctx, service);
 }
 export {

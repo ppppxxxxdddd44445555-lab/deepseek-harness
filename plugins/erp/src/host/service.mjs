@@ -4,6 +4,7 @@ import {validateImageUpload} from '../shared/images.mjs';
 import {emptyBusiness,applyOperation,validateBusiness,BusinessError} from './business.mjs';
 import {productSyncOperation} from './product-sync.mjs';
 import {orderLocalOperation} from './order-local.mjs';
+import {selectionProductOperation} from './selection-products.mjs';
 export const defaultSettings={schemaVersion:1,revision:0,nodePath:'C:/Users/LEGION/AppData/Local/Programs/DeepSeek Harness/resources/runtime/primary-runtime/dependencies/node/bin/node.exe',cliPath:'',profile:'',storeIds:[],syncIntervalMinutes:0,timeZones:['Asia/Shanghai','Europe/London','America/New_York']};
 export const emptyCache=()=>({schemaVersion:1,revision:0,stores:{}});
 const error=(code,message)=>new BusinessError(code,message);
@@ -40,6 +41,14 @@ export function createService({tables,collectorFactory,calculator,parseImport,de
   async dispatch(method,payload={},signal){if(disposed)throw error('closed','插件已关闭');signal?.throwIfAborted();
    if(payload.dataMode&&payload.dataMode!=='production')throw error('unsupported-mode','此版本仅支持正式业务数据，请重新加载插件');
    if(method==='read')return read();
+   if(method==='predevelopment')return queue(async()=>{
+    signal?.throwIfAborted();
+    const current=business(), resolved=selectionProductOperation(current,payload);
+    if(resolved.result)return resolved.result;
+    const next=applyOperation(current,{expectedRevision:current.revision,operation:resolved.operation});
+    await tables.business.put('main',next);
+    return {product:structuredClone(next.products.find(p=>p.id===resolved.productId)),created:resolved.created};
+   });
    if(method==='media'){if(!tables.images)throw error('unavailable','图片存储未加载，请更新插件并重新打开');if(payload.action==='upload')return queue(async()=>{const metadata=validateImageUpload(payload.data),id=crypto.randomUUID();await tables.images.put(id,{data:payload.data,...metadata});return {ref:'erp-image:'+id,...metadata};});if(payload.action==='read'&&typeof payload.id==='string'&&/^[a-f0-9-]{36}$/.test(payload.id)){const image=tables.images.get(payload.id);if(!image)throw error('not-found','图片不存在');return structuredClone(image);}throw error('validation','图片操作无效');}
    if(method==='status'){const c=collectorFactory({settings:settings()});if(payload.action==='doctor')return c.doctor({signal});if(payload.action==='stores')return {stores:await c.stores({signal})};return {version:PLUGIN_VERSION,marketplace:'US',settings:settings(),cacheRevision:cache().revision,sync:structuredClone(progress)};}
    if(method==='sync')return sync(payload,signal);

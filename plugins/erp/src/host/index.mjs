@@ -9,6 +9,7 @@ import {createZiniaoCollector} from './ziniao.mjs';
 import {parseImport} from './import.mjs';
 import {calculateEstimate} from '../shared/calculate.mjs';
 import {registerBrandTool} from './brand-tool.mjs';
+import {createErpProductProvider} from './product-query.mjs';
 export const inject=['storageDomain','connection','tools'];
 export const Config=Schema.object({
  developmentData:Schema.boolean().default(false).description('Enable the explicitly isolated in-memory development source; requires DSH_DATA_DEVELOPMENT=1.'),
@@ -33,11 +34,18 @@ export async function apply(ctx,config={}){
  const tables=Object.fromEntries(Object.entries(schemas).map(([name,schema])=>{const table=domain.table(name);return [name,{get:key=>table.get(key),put:(key,value)=>table.put(key,schema.parse(value))}];}));
  tables.images={get:key=>imageDomain.table('images').get(key),put:(key,value)=>imageDomain.table('images').put(key,value)};
  const service=createService({tables,defaults:config,collectorFactory:createZiniaoCollector,parseImport,calculator:calculateEstimate});
- registerRpc(ctx,service);
  const controller=new AbortController();let running=false,lastAuto=Date.now();
  ctx.effect(()=>{
   const timer=setInterval(async()=>{if(running)return;const value=await service.dispatch('read').catch(()=>null),s=value?.settings;if(!s?.syncIntervalMinutes||Date.now()-lastAuto<s.syncIntervalMinutes*60000||!s.storeIds.length)return;running=true;lastAuto=Date.now();try{for(const storeId of s.storeIds)for(const resource of ['products','orders','fba']){if(controller.signal.aborted)return;await service.dispatch('sync',{resource,storeId},controller.signal).catch(()=>{});}}finally{running=false;}},60000);timer.unref?.();
   return async()=>{clearInterval(timer);controller.abort();await service.dispose();await Promise.all([domain.close(),imageDomain.close()]);};
  },'ERP: storage, sync lifecycle');
+ registerRpc(ctx,service);
+ ctx.provide('erpProducts',{
+  transfer:(input,signal)=>service.dispatch('predevelopment',input,signal),
+  async get(id,signal){const state=await service.dispatch('read',{},signal);const p=state.business.products.find(p=>p.id===id);return p?{id:p.id,name:p.name,sku:p.sku,status:p.status,category:p.category,images:p.images||[],archived:!!p.archivedAt}:null;},
+ });
+ ctx.inject(['localDataAccess','workspaceRegistry'],scope=>{
+  scope.effect(()=>scope.localDataAccess.register(createErpProductProvider(service,scope.workspaceRegistry)),'ERP: shared development products');
+ });
  registerBrandTool(ctx,service);
 }

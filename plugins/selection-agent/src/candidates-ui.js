@@ -1,4 +1,4 @@
-// Candidate UI is a native slot component. It never writes a Session log or a formal product library.
+// Candidate UI is a native slot component. ERP owns confirmed product writes; this component retains candidate drafts.
 export function createCandidatesPanel(React,api){
   const h=React.createElement,D=api.domain,M=api.methodsCore;
   const t=(key,params={})=>String(api.translate(key)).replace(/\{(\w+)\}/g,(all,k)=>Object.hasOwn(params,k)?String(params[k]):all);
@@ -29,6 +29,8 @@ export function createCandidatesPanel(React,api){
     const [onlySession,setOnlySession]=React.useState(!!props.sessionId),[filter,setFilter]=React.useState({}),[selected,setSelected]=React.useState([]);
     const [modal,setModal]=React.useState(null),[form,setForm]=React.useState(emptyForm),[modalError,setModalError]=React.useState('');
     const [columns,setColumns]=React.useState(null),[columnDraft,setColumnDraft]=React.useState(null),[advanced,setAdvanced]=React.useState({});
+    const [failedImages,setFailedImages]=React.useState([]);
+    const [matches,setMatches]=React.useState([]);
     const [sort,setSort]=React.useState({key:'addedAt',direction:'desc'});
     const [customLabel,setCustomLabel]=React.useState(''),[customType,setCustomType]=React.useState('text');
     const scope=React.useRef(null),epoch=React.useRef(0),sequence=React.useRef(0),mounted=React.useRef(true);
@@ -63,7 +65,10 @@ export function createCandidatesPanel(React,api){
       catch(e){if(key===currentKey.current&&mounted.current)setModalError(e.message||t('操作失败，请重试。'));return false;}
       finally{if(key===currentKey.current&&mounted.current)setBusy(false);}
     }
-    function open(kind,row){setModalError('');setModal({kind,row});if(kind==='edit')setForm(row?{...emptyForm(),...row,platform:normalizePlatform(row.platform),keywords:(row.keywords||[]).join(', '),...Object.fromEntries(['price','revenue','sales','bsr','weight'].map(k=>[k,row[k]??'']))}:emptyForm());if(kind==='advanced')setAdvanced({...filter});if(kind==='columns'){setColumnDraft(structuredClone(columns||defaultColumns()));setCustomLabel('');}}
+    function open(kind,row){setModalError('');setModal({kind,row});setMatches([]);if(kind==='transfer')setForm({title:row.title,sku:''});if(kind==='edit')setForm(row?{...emptyForm(),...row,platform:normalizePlatform(row.platform),keywords:(row.keywords||[]).join(', '),...Object.fromEntries(['price','revenue','sales','bsr','weight'].map(k=>[k,row[k]??'']))}:emptyForm());if(kind==='advanced')setAdvanced({...filter});if(kind==='columns'){setColumnDraft(structuredClone(columns||defaultColumns()));setCustomLabel('');}}
+    async function showProduct(row){const key=currentKey.current;setBusy(true);try{const result=await api.rpc('getProduct',{id:row.id});if(key===currentKey.current&&mounted.current)setModal({kind:'product',row,product:result.product});}catch(e){if(key===currentKey.current&&mounted.current)setModalError(e.message);}finally{if(key===currentKey.current&&mounted.current)setBusy(false);}}
+    async function checkTransfer(){const key=currentKey.current;setBusy(true);setModalError('');try{const result=await api.rpc('checkTransfer',{id:modal.row.id,sku:form.sku,name:form.title,scope:scope.current});if(key===currentKey.current&&mounted.current)setMatches(result.products);}catch(e){if(key===currentKey.current&&mounted.current)setModalError(e.message);}finally{if(key===currentKey.current&&mounted.current)setBusy(false);}}
+    function transfer(product){if(!product&&!form.sku.trim()){setModalError(t('请填写内部SKU'));return;}if(!form.title.trim()){setModalError(t('请填写产品标题'));return;}return mutate('transferCandidate',{id:modal.row.id,scope:scope.current,sku:form.sku,name:form.title,...product?{productId:product.id,expectedUpdated:product.updated}:{}});}
     const btn=(label,onClick,attrs={})=>h('button',{type:'button',onClick,disabled:busy||!!error,...attrs},t(label));
     function field(label,name,value,onChange,attrs={}){return h('div',{className:'dsa-field',key:name},h('label',{htmlFor:'dsa-'+name},t(label)),h('input',{id:'dsa-'+name,name,value:value??'',onChange:e=>onChange(e.target.value),...attrs}));}
     function select(label,name,value,options,onChange,attrs={}){return h('div',{className:'dsa-field',key:name},h('label',{htmlFor:'dsa-'+name},t(label)),h('select',{id:'dsa-'+name,name,value,onChange:e=>onChange(e.target.value),...attrs},options.map(option=>{const item=typeof option==='string'?{value:option,label:t(option)}:option;return h('option',{key:item.value,value:item.value},item.label);})));}
@@ -120,8 +125,7 @@ export function createCandidatesPanel(React,api){
       return ['status','source','transferStatus'].includes(id)?t(value):String(value);
     }
     return h('div',{className:'dsa-candidates'},
-      h('div',{className:'dsa-candidate-header'},h('div',{className:'dsa-header-actions'},h('button',{type:'button','data-action':'reload',disabled:busy,className:'dsa-icon-btn',onClick:reload,'aria-label':t('刷新'),title:t('刷新')},icon('refresh')),props.onToggleExpanded&&h('button',{type:'button',className:'dsa-icon-btn',onClick:props.onToggleExpanded,'aria-label':t(props.expanded?'恢复左右布局':'放大候选库'),title:t(props.expanded?'恢复左右布局':'放大候选库')},icon(props.expanded?'collapse':'expand')))),
-      h('div',{className:'dsa-overview'},...[[rows.length,'候选总数',''],[rows.filter(c=>c.status==='待评估').length,'待评估',''],[rows.filter(c=>c.transferStatus!=='已入库').length,'待核对','accent']].map(([count,label,color])=>h('div',{key:label,className:'dsa-overview-item '+color},h('b',null,count),h('span',null,t(label))))),
+      h('div',{className:'dsa-overview'},...[[rows.length,'候选总数',''],[rows.filter(c=>c.status==='待评估').length,'待评估',''],[rows.filter(c=>c.transferStatus!=='已入库').length,'待核对','accent']].map(([count,label,color])=>h('div',{key:label,className:'dsa-overview-item '+color},h('b',null,count),h('span',null,t(label)))),h('div',{className:'dsa-header-actions'},h('button',{type:'button','data-action':'reload',disabled:busy,className:'dsa-icon-btn',onClick:reload,'aria-label':t('刷新'),title:t('刷新')},icon('refresh')),props.onToggleExpanded&&h('button',{type:'button',className:'dsa-icon-btn',onClick:props.onToggleExpanded,'aria-label':t(props.expanded?'恢复左右布局':'放大候选库'),title:t(props.expanded?'恢复左右布局':'放大候选库')},icon(props.expanded?'collapse':'expand')))),
       h('div',{className:'dsa-filter-toolbar'},h('div',{className:'dsa-quick-filters'},
         h('select',{name:'date-filter',value:quickDate,onChange:e=>changeDate(e.target.value),'aria-label':t('加入时间')},h('option',{value:''},t('加入时间：全部')),h('option',{value:'7'},t('最近 7 天')),h('option',{value:'30'},t('最近 30 天'))),
         h('select',{name:'status-filter',value:status,onChange:e=>setStatus(e.target.value),'aria-label':t('状态')},h('option',{value:''},t('状态：全部')),...states.map(s=>h('option',{key:s,value:s},t(s)))),
@@ -136,12 +140,12 @@ export function createCandidatesPanel(React,api){
       h('div',{className:'dsa-table-wrap'},h('table',{className:'dsa-table'},
         h('thead',null,h('tr',null,h('th',null,h('input',{type:'checkbox',disabled:!visible.length,checked:visible.length>0&&visible.every(c=>selected.includes(c.id)),'aria-label':t('全选'),onChange:e=>setSelected(e.target.checked?visible.map(c=>c.id):[])})),h('th',null,t('主图')),h('th',null,t('标题')),...ordered.map(columnHead),h('th',null,t('查重结果')),h('th',null,t('操作')))),
         h('tbody',null,...visible.map(row=>h('tr',{key:row.id,'data-candidate':row.id},h('td',null,h('input',{type:'checkbox','data-select':row.id,checked:selected.includes(row.id),onChange:()=>toggle(row.id),'aria-label':t('选择')+' '+row.title})),
-          h('td',null,h('div',{className:'dsa-product-art'},validURL(row.image)?h('img',{src:validURL(row.image),alt:'',loading:'lazy',referrerPolicy:'no-referrer'}):icon('box'))),
-          h('td',null,h('button',{type:'button',className:'dsa-title-button',onClick:()=>open('detail',row)},row.title),h('div',{className:'dsa-product-meta'},M.platformLabel(normalizePlatform(row.platform))+' · '+row.site)),...ordered.map(id=>h('td',{key:id},id==='status'?h('span',{className:'dsa-status-pill '+(row.status==='值得跟进'?'good':'')},valueFor(row,id)):valueFor(row,id))),
+          h('td',null,h('div',{className:'dsa-product-art'},validURL(row.image)&&!failedImages.includes(row.image)?h('button',{type:'button',className:'dsa-image-button','data-action':'preview-image','aria-label':t('查看商品图片'),title:t('查看商品图片'),onClick:()=>open('image',row)},h('img',{src:validURL(row.image),alt:row.title,loading:'lazy',referrerPolicy:'no-referrer',onError:()=>setFailedImages(current=>[...current,row.image])})):h('span',{className:'dsa-image-missing',title:t(row.image?'图片加载失败':'未提供图片')},icon('box'),h('small',null,t(row.image?'加载失败':'无图片'))))),
+          h('td',null,h('button',{type:'button',className:'dsa-title-button',onClick:()=>open('detail',row)},row.title),h('div',{className:'dsa-product-meta'},M.platformLabel(normalizePlatform(row.platform))+' · '+row.site)),...ordered.map(id=>h('td',{key:id,'data-label':titleFor(id)},id==='status'?h('span',{className:'dsa-status-pill '+(row.status==='值得跟进'?'good':'')},valueFor(row,id)):valueFor(row,id))),
           h('td',null,h('span',{className:'dsa-status-pill'},t('未检查'))),
-          h('td',null,btn('加入预开发',()=>{}, {'data-action':'row-import',disabled:true,title:t('产品库未连接'),className:'dsa-row-import'}),btn('编辑',()=>open('edit',row),{className:'dsa-text-btn'})))))),
+          h('td',null,btn(row.libraryId?'查看产品':'加入预开发',()=>row.libraryId?showProduct(row):open('transfer',row), {'data-action':'row-import',disabled:busy||!data?.library?.connected,title:t(data?.library?.connected?'加入预开发':'产品库未连接'),className:'dsa-row-import'}),btn('编辑',()=>open('edit',row),{className:'dsa-text-btn'})))))),
         error?h('div',{className:'dsa-empty dsa-load-error',role:'alert'},h('h3',null,t('候选库加载失败')),h('p',null,error),btn('重试',reload,{disabled:busy})):!data?h('div',{className:'dsa-empty'},t('正在加载候选库…')):!visible.length?h('div',{className:'dsa-empty'},h('span',{className:'dsa-empty-icon'},icon('box')),h('h3',null,t(rows.length?'没有符合条件的候选产品':'还没有候选产品')),h('p',null,t(rows.length?'调整筛选条件或清除筛选。':'添加产品，或让 Agent 将真实调研结果保存到这里。'))):null),
-      h('footer',{className:'dsa-table-footer'},h('span',null,t('显示 {visible} 条 / 共 {total} 条',{visible:visible.length,total:rows.length})),h('div',null,h('span',{className:'dsa-library-state'},t('候选商品独立暂存，入库功能暂未接入')))),
+      h('footer',{className:'dsa-table-footer'},h('span',null,t('显示 {visible} 条 / 共 {total} 条',{visible:visible.length,total:rows.length})),h('div',null,h('span',{className:'dsa-library-state'},t(data?.library?.connected?'加入预开发后可在ERP查看':'候选商品独立暂存，产品库未连接')))),
       modalError&&!modal?h('p',{className:'dsa-error',role:'alert'},modalError):null,
       modal&&renderModal()
     );
@@ -149,6 +153,16 @@ export function createCandidatesPanel(React,api){
       const close=()=>{if(!busy){setModalError('');setModal(null);}},kind=modal.kind;
       const foot=(...items)=>h('footer',null,...items);
       const problem=modalError&&h('p',{className:'dsa-error',role:'alert'},modalError);
+      if(kind==='transfer')return h(Modal,{title:t('加入预开发'),onClose:close},
+        h('p',null,t('确认后保存为ERP开发中产品，原候选和调研记录保留。')),
+        field('产品名称','title',form.title,value=>patchForm('title',value)),field('内部SKU','sku',form.sku,value=>patchForm('sku',value)),
+        h('p',null,modal.row.platform+' · '+modal.row.site+' · '+(modal.row.itemId||'—')),
+        btn('检查重复商品',checkTransfer),...matches.map(product=>h('div',{key:product.id,className:'dsa-transfer-match'},h('span',null,product.name+' · '+product.sku),btn('关联此产品',()=>transfer(product)))),
+        problem,foot(btn('取消',close),btn('确认加入预开发',()=>transfer(),{'data-action':'confirm-transfer',className:'dsa-btn-primary'})));
+      if(kind==='product')return h(Modal,{title:t('已关联产品'),onClose:close},h('dl',null,
+        h('dt',null,t('产品名称')),h('dd',null,modal.product.name),h('dt',null,t('内部SKU')),h('dd',null,modal.product.sku),h('dt',null,t('状态')),h('dd',null,t(modal.product.status))),
+        modal.product.archived&&h('p',null,t('此产品已归档，请到ERP核对。')),foot(btn('关闭',close)));
+      if(kind==='image')return h(Modal,{title:modal.row.title,onClose:close},h('img',{className:'dsa-image-preview',src:validURL(modal.row.image),alt:modal.row.title,referrerPolicy:'no-referrer'}),foot(btn('关闭',close)));
       if(kind==='library')return h(Modal,{title:t('我的产品库'),onClose:close},h('p',null,t('产品库未连接，暂不支持查重或入库。')),foot(btn('关闭',close)));
       if(kind==='remove')return h(Modal,{title:t('移除候选'),onClose:close},h('p',null,t('确定移除选中的 {count} 个候选？',{count:selected.length})),h('p',null,t('仅移除候选记录，不会删除正式产品库中的产品。')),problem,foot(btn('取消',close),btn('确认移除',()=>mutate('deleteCandidates',{ids:selected}),{'data-action':'confirm-remove'})));
       if(kind==='detail'){

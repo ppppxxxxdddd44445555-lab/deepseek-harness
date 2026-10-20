@@ -100,10 +100,29 @@ test('tools and benchmark remain separate draft entry points without preference 
     savePreferences: async () => { writes += 1; }, toast() {} });
   await ui.openTools(); await ui.openBenchmark();
   assert.match(specs[0].body, /data-scene="合规"/);
-  assert.match(specs[0].body, /value="TikTok"/);
+  assert.doesNotMatch(specs[0].body, /id="tools-platform"/);
   assert.match(specs[1].body, /id="benchmark-link"/);
   assert.match(specs[1].body, /id="benchmark-note"/);
   assert.equal(writes, 0);
+  ui.destroy();
+});
+
+test('all research forms follow the sidebar platform instead of saved or default platforms', async () => {
+  const { createMethodsUI } = await api();
+  const methods = require('../vendor/methods-core.cjs');
+  const specs = [];
+  let platform = 'TikTok';
+  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods, categories: {}, translate,
+    getPlatform: () => platform, openModal: spec => { specs.push(spec); }, closeModal() {},
+    loadPreferences: async () => methods.createDraftSession(null).accept(), stagePrompt: async () => {}, toast() {} });
+  await ui.openTools(); await ui.openBenchmark(); await ui.open();
+  for (const spec of specs) {
+    assert.match(spec.body, /TikTok/);
+    assert.doesNotMatch(spec.body, /(?:id="(?:tools|benchmark|methods)-platform"|data-config="platform")/);
+  }
+  platform = 'Amazon';
+  await ui.openTools();
+  assert.match(specs.at(-1).body, /Amazon/);
   ui.destroy();
 });
 

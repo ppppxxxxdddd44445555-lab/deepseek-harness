@@ -7,7 +7,7 @@ const clone=value=>structuredClone(value);
 const statuses=['待评估','值得跟进','暂缓','放弃'];
 const textKeys={title:1000,itemId:100,category:2000,size:300,fulfillment:100,brand:300,model:300,variant:500,summary:8000,notes:16000,task:500,metricsNote:1000,weightScope:300};
 const numbers=['price','bsr','sales','revenue','weight'];
-const editable=new Set([...Object.keys(textKeys),...numbers,'platform','site','currency','keywords','url','productUrl','productId','image','imageUrl','evidence','custom','status']);
+const editable=new Set([...Object.keys(textKeys),...numbers,'platform','site','currency','keywords','url','productUrl','productId','image','imageUrl','cover_url','category_name','evidence','custom','status']);
 const emptyState=()=>({version:1,revision:0,candidates:[],preferences:[]});
 function string(value,label,max=300,required=false){fail(value===undefined||value===null||typeof value==='string',`${label}必须是文本`);const s=(value??'').normalize('NFKC').trim();fail(s.length<=max&&(!required||s.length>0),`${label}不能为空或超过${max}字符`);return s;}
 function record(value,label){fail(value&&typeof value==='object'&&!Array.isArray(value),`${label}格式无效`);return value;}
@@ -35,6 +35,7 @@ function mergeEvidence(previous,next){const all=[...previous,...next];return all
 function scopeOf(value={}){record(value,'来源范围');return{workspaceId:string(value.workspaceId,'工作区ID',300),sessionId:string(value.sessionId,'会话ID',300),...(value.workspacePath?{workspacePath:string(value.workspacePath,'工作目录',4000)}:{}),...(value.parentSessionId?{parentSessionId:string(value.parentSessionId,'父会话ID',300)}:{})};}
 function normalizeCandidate(input,base){
   record(input,'候选产品');for(const key of Object.keys(input))fail(editable.has(key),`不支持修改字段：${key}`);
+  input={...input,...input.category===undefined&&input.category_name!==undefined?{category:input.category_name}:{}};
   const next={...base};for(const[key,max]of Object.entries(textKeys))next[key]=string(Object.hasOwn(input,key)?input[key]:next[key],key,max,key==='title');
   const platform=markets.normalizePlatform(input.platform??next.platform);fail(platform,'请选择Amazon或TikTok Shop平台');
   const market=markets.marketInfo(platform,input.site??next.siteCode??next.site);fail(market,'该平台站点尚未核对或不支持');
@@ -45,7 +46,7 @@ function normalizeCandidate(input,base){
   next.url=url(input.url??input.productUrl??next.url);
   const matched=platform==='Amazon'?/\/(?:dp|gp\/product)\/([a-z0-9]{10})(?:[/?]|$)/i.exec(next.url):/\/(?:view\/)?product\/(\d+)(?:[/?]|$)/i.exec(next.url);
   if(matched){const fromUrl=platform==='Amazon'?matched[1].toUpperCase():matched[1];fail(!next.itemId||next.itemId===fromUrl,'商品编号与链接中的商品不一致');next.itemId=fromUrl;}
-  next.image=url(input.image??input.imageUrl??next.image,'图片链接',false);
+  next.image=url(input.image??input.imageUrl??input.cover_url??next.image,'图片链接',false);
   for(const key of numbers){const value=Object.hasOwn(input,key)?input[key]:next[key];if(value===undefined||value===null||value==='')next[key]=null;else{fail((typeof value==='number'||typeof value==='string')&&Number.isFinite(Number(value))&&Number(value)>=0,`${key}请填写不小于0的有限数字`);next[key]=Number(value);}}
   const currency=Object.hasOwn(input,'currency')?input.currency:(next.currency??market.currency);next.currency=currency?string(currency,'币种',3).toUpperCase():null;
   fail(!next.currency||/^[A-Z]{3}$/.test(next.currency),'币种应为三位ISO代码');fail((next.price===null&&next.revenue===null)||next.currency,'保存价格或销售额时必须明确原币种');
@@ -58,30 +59,55 @@ function sameIdentity(a,b){if(a.platform!==b.platform||a.siteCode!==b.siteCode)r
 function inScope(candidate,scope){return candidate.contexts.some(c=>(!scope.workspaceId||c.workspaceId===scope.workspaceId)&&(!scope.sessionId||c.sessionId===scope.sessionId));}
 
 export class SelectionService {
-  constructor({read=()=>undefined,write=async()=>{},maxCandidates=10000,id=randomUUID,now=Date.now}={}){
-    this.write=write;this.id=id;this.now=now;this.maxCandidates=maxCandidates;this.queue=Promise.resolve();this.closed=false;
+  constructor({read=()=>undefined,write=async()=>{},maxCandidates=10000,id=randomUUID,now=Date.now,library=()=>undefined}={}){
+    this.write=write;this.id=id;this.now=now;this.maxCandidates=maxCandidates;this.queue=Promise.resolve();this.closed=false;this.library=library;
     this.state=clone(read()??emptyState());fail(this.state.version===1&&Number.isInteger(this.state.revision)&&Array.isArray(this.state.candidates)&&Array.isArray(this.state.preferences),'保存的候选库格式无效','INVALID_STATE');
     for(const row of this.state.candidates)fail(row.id&&row.title&&Array.isArray(row.contexts),'保存的候选来源格式无效','INVALID_STATE');
   }
   stamp(){return new Date(this.now()).toISOString();}
+  async callLibrary(input,signal){
+    const target=this.library();fail(target,'产品库未连接，请启用跨境ERP后重试。','LIBRARY_UNAVAILABLE');
+    try{return await target.transfer(input,signal);}catch(error){if(['validation','duplicate-product','revision-conflict','not-found','archived-product'].includes(error.code))throw new SelectionError(error.code,error.message);throw error;}
+  }
   async dispatch(action,args={},context={}){
     fail(!this.closed,'插件正在关闭','CLOSED');record(args,'参数');context.signal?.throwIfAborted();
     if(action==='snapshot')return this.snapshot(args);
+    if(action==='getProduct'){
+      const row=this.get(this.state,string(args.id,'候选ID',300,true),context);
+      fail(row.libraryId,'此候选尚未加入预开发。','NOT_TRANSFERRED');
+      const target=this.library();fail(target,'产品库未连接，请启用跨境ERP后重试。','LIBRARY_UNAVAILABLE');
+      const product=await target.get(row.libraryId,context.signal);fail(product,'已关联的产品不存在，请到ERP核对。','PRODUCT_NOT_FOUND');
+      return{product};
+    }
+    if(action==='checkTransfer')return this.queue.then(async()=>{
+      const row=this.get(this.state,string(args.id,'候选ID',300,true),context);
+      return this.callLibrary({action:'lookup',workspaceId:args.scope?.workspaceId||row.workspaceId,sku:args.sku||'',name:args.name||row.title,candidate:row},context.signal);
+    });
     const operation=this.queue.then(async()=>{
-      context.signal?.throwIfAborted();const next=clone(this.state);const result=this.change(next,action,args,context);
+      context.signal?.throwIfAborted();const next=clone(this.state);const result=await this.change(next,action,args,context);
       fail(next.candidates.length<=this.maxCandidates,'候选库已达到数量上限','QUOTA');next.revision++;
-      fail(Buffer.byteLength(JSON.stringify(next))<=32*1024*1024,'候选库已达到32MiB存储上限','QUOTA');context.signal?.throwIfAborted();
-      await this.write(next);this.state=next;return clone({...result,revision:next.revision});
+      fail(Buffer.byteLength(JSON.stringify(next))<=32*1024*1024,'候选库已达到32MiB存储上限','QUOTA');if(action!=='transferCandidate')context.signal?.throwIfAborted();
+      try{await this.write(next);}catch(error){if(action==='transferCandidate')throw new SelectionError('LINK_PENDING','产品已保存，候选关联未完成；请重试加入预开发，已有产品会自动找回。');throw error;}
+      this.state=next;return clone({...result,revision:next.revision});
     });this.queue=operation.catch(()=>{});return operation;
   }
   snapshot(args={}){
     const scope=scopeOf(args),preferences={};
     for(const workspaceId of ['',scope.workspaceId].filter((v,i,a)=>a.indexOf(v)===i))for(const pref of this.state.preferences)if(pref.workspaceId===workspaceId)preferences[pref.key]=pref.value;
-    return clone({candidates:this.state.candidates.filter(c=>inScope(c,scope)),preferences,library:{connected:false},revision:this.state.revision});
+    return clone({candidates:this.state.candidates.filter(c=>inScope(c,scope)),preferences,library:{connected:!!this.library()},revision:this.state.revision});
   }
   authorized(row,context){if(context.kind==='agent'){const scope=scopeOf(context.scope??{});fail(scope.sessionId,'缺少真实Agent会话来源','NO_SESSION');fail(row.contexts.some(c=>scope.workspaceId?c.workspaceId===scope.workspaceId:c.sessionId===scope.sessionId),'不能修改其他工作区候选','FORBIDDEN');}}
   get(state,id,context){const row=state.candidates.find(c=>c.id===id);fail(row,'候选不存在或已移除','NOT_FOUND');this.authorized(row,context);return row;}
-  change(state,action,args,context){
+  async change(state,action,args,context){
+    if(action==='transferCandidate'){
+      fail(context.kind==='ui','请在候选界面确认内部SKU后加入预开发。','UI_CONFIRMATION_REQUIRED');
+      const row=this.get(state,string(args.id,'候选ID',300,true),context),scope=scopeOf(args.scope||{});
+      fail(scope.workspaceId&&row.contexts.some(c=>c.workspaceId===scope.workspaceId),'当前工作区不能转入此候选。','FORBIDDEN');
+      const result=await this.callLibrary({action:args.productId?'associate':'create',workspaceId:scope.workspaceId,sku:args.sku||'',name:args.name||row.title,candidate:row,
+        ...(args.productId?{productId:args.productId,expectedUpdated:args.expectedUpdated}:{})},context.signal);
+      row.libraryId=result.product.id;row.transferStatus='已入库';row.updatedAt=this.stamp();
+      return{candidate:row,product:{id:result.product.id,name:result.product.name,sku:result.product.sku},created:result.created};
+    }
     if(action==='saveCandidate'){
       const scope=scopeOf(context.kind==='agent'?context.scope??{}:args.scope??{});if(context.kind==='agent')fail(scope.sessionId,'缺少真实Agent会话来源','NO_SESSION');
       const supplied=args.id?this.get(state,string(args.id,'候选ID',300),context):undefined;
@@ -93,7 +119,7 @@ export class SelectionService {
       const origin={...scope,source:context.kind==='agent'?'Agent 调研':'手动添加',recordedAt:time};const contexts=clone(existing?.contexts??[]);
       if(!contexts.some(c=>c.workspaceId===scope.workspaceId&&c.sessionId===scope.sessionId&&c.source===origin.source))contexts.push(origin);
       const row={...product,id:existing?.id??this.id(),contexts,source:existing?.source??origin.source,workspaceId:existing?.workspaceId??scope.workspaceId,sessionId:existing?.sessionId??scope.sessionId,
-        addedAt:existing?.addedAt??time,updatedAt:time,transferStatus:'未入库',libraryId:null};
+        addedAt:existing?.addedAt??time,updatedAt:time,transferStatus:existing?.transferStatus??'未入库',libraryId:existing?.libraryId??null};
       if(existing)state.candidates[state.candidates.findIndex(c=>c.id===existing.id)]=row;else state.candidates.push(row);return{candidate:row,created};
     }
     if(action==='updateCandidate'){

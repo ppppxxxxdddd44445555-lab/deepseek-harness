@@ -59,3 +59,5 @@ Amazon 和 TikTok Shop 首页使用不同的原生面板 id。业务插件保留
 新增业务插件前，先阅读[平台插件开发说明](development/README.zh.md)，了解面板分类、原生会话、数据归属、任务范围和店铺操作审核。该说明区分导航接入和需要另行实现的业务服务。
 
 执行 `node --test plugins/platform-workbench/test/*.test.mjs`，检查导航、窗口内持久化、首页输出与卸载清理。设置 `DSH_PLATFORM_TEST_URL` 指向已认证的运行中源码实例时，浏览器组合测试会验证真实导航，不发送模型请求。Playwright 浏览器不可用时，可以用 `DSH_PLATFORM_BROWSER_CHANNEL=chrome` 选择已安装的 Chrome。浏览器自动化使用 `plugins/dev.ps1 Start -Patch apps/web/tests/pin-browse-picker.overlay.yml` 启动。构建检查与侧边栏测试验证源码扩展插槽。供应商调用与业务数据隔离需要单独集成。
+
+Client 提供只读的 `businessPlatform` 快照服务，供业务表单读取与左侧栏一致的平台；通过 `getSnapshot` 和 `subscribe` 读取，消费者不能通过此服务修改平台。

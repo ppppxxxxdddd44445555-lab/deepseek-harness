@@ -22,6 +22,7 @@ for (const platform of ['amazon', 'tiktok']) {
       const actualPlugin = createWorkbenchClient(React, { IconGlobeOutlineRegular: Icon }, { createSnapshotStore: observable }, dictionaries, '', {});
       await actualPlugin.apply({
         inject() {},
+        provide() {},
         effect(fn) { const cleanup = fn(); if (cleanup) cleanups.push(cleanup); },
         locale: { register: () => () => {}, subscribe: () => () => {}, bind: () => key => dictionaries.zh[key] },
         layout: { panelInfo: { subscribe: () => () => {} } },

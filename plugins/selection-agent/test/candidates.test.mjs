@@ -30,12 +30,36 @@ function harness(factory, rpc, initialProps = { workspaceId: 'ws-a', sessionId: 
 const entry = (id, overrides = {}) => ({ id, title: id, platform: 'Amazon', site: '美国', currency: 'USD', status: '待评估', source: '手动添加', addedAt: '2026-10-15T01:00:00Z', price: null, keywords: [], custom: {}, ...overrides });
 const snap = candidates => ({ candidates, preferences: {}, library: { connected: false }, revision: 1 });
 
+test('candidate thumbnails open an image preview without changing candidate records', async () => {
+  const { createCandidatesPanel } = await load();
+  const ui = harness(createCandidatesPanel, async () => snap([entry('photo', { image: 'https://example.com/product.png' })]));
+  await ui.flush();
+  const image = ui.get('data-action', 'preview-image');
+  assert.ok(image);
+  image.props.onClick(); await ui.flush();
+  assert.ok(ui.get('src', 'https://example.com/product.png'));
+});
+
+test('connected product library requires an internal SKU before confirming development transfer', async () => {
+  const {createCandidatesPanel}=await load(),calls=[];
+  const ui=harness(createCandidatesPanel,async(action,args)=>{calls.push([action,args]);return {...snap([entry('a')]),library:{connected:true}};});
+  await ui.flush();
+  assert.equal(ui.get('data-action','row-import').props.disabled,false);
+  ui.get('data-action','row-import').props.onClick();await ui.flush();
+  ui.get('data-action','confirm-transfer').props.onClick();await ui.flush();
+  assert.match(ui.text(),/请填写内部SKU/);
+  assert.equal(calls.some(([a])=>a==='transferCandidate'),false);
+  ui.get('name','sku').props.onChange({target:{value:'DEV-001'}});await ui.flush();
+  await ui.get('data-action','confirm-transfer').props.onClick();await ui.flush();
+  assert.ok(calls.some(([a,args])=>a==='transferCandidate'&&args.sku==='DEV-001'));
+});
+
 test('loads real empty state and identifies unavailable library transfer without an import action', async () => {
   const { createCandidatesPanel } = await load(); const calls = [];
   const ui = harness(createCandidatesPanel, async (action, args) => { calls.push([action, args]); return snap([]); });
   await ui.flush();
   assert.match(ui.text(), /还没有候选产品/);
-  assert.match(ui.text(), /候选商品独立暂存，入库功能暂未接入/);
+  assert.match(ui.text(), /候选商品独立暂存，产品库未连接/);
   assert.equal(ui.get('data-action', 'import'), undefined);
   assert.deepEqual(calls, [['snapshot', { workspaceId: 'ws-a', sessionId: 'session-a' }]]);
 });

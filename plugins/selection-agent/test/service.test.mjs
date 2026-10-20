@@ -9,6 +9,16 @@ function fixture(options={}) {
 }
 const candidate={title:'Portable bottle',platform:'Amazon',site:'US',itemId:'B012345678',keywords:['travel'],evidence:[{url:'https://www.amazon.com/dp/B012345678',note:'Actual product page'}]};
 const scope={workspaceId:'workspace-a',sessionId:'session-a'};
+
+test('provider cover URLs and categories persist with candidate facts and survive restart', async () => {
+  const f=fixture();
+  const result=await f.service.dispatch('saveCandidate',{candidate:{...candidate,cover_url:'https://example.com/image.jpg?size=small',category_name:'Pet supplies'},scope});
+  const restarted=new SelectionService({read:()=>f.stored});
+  const row=(await restarted.dispatch('snapshot',scope)).candidates[0];
+  assert.equal(row.image,'https://example.com/image.jpg?size=small');
+  assert.equal(row.category,'Pet supplies');
+  assert.equal(row.id,result.candidate.id);
+});
 test('starts empty and keeps the formal library disconnected without sample data',async()=>{
   const {service}=fixture();const result=await service.dispatch('snapshot',{});
   assert.deepEqual(result,{candidates:[],preferences:{},library:{connected:false},revision:0});
