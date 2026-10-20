@@ -3,7 +3,7 @@ import {createPortal} from 'react-dom';
 import {mountRuntime} from './runtime.mjs';
 import {creatorShortcutPaths} from './workspace-ui.mjs';
 import {styles,assets} from './resources.mjs';
-export const inject=['slots','locale','connection','layout','uiWorkspace'];
+export const inject=['slots','locale','connection','layout','uiWorkspace','uiSession','uiConversation'];
 /** Compose the shared native conversation inside the existing business workbench. */
 export function apply(ctx){
  const namespace='olda.creator',panel='olda-creator-workbench',Native=React.createContext(null),h=React.createElement;

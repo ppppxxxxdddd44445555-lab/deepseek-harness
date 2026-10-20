@@ -15,6 +15,8 @@ The plugin provides store products, creator cooperation and native conversations
 
 Results retain the existing task storage. Optional `periodGmv` carries the amount for `periodDays`; legacy `gmv` remains limited to 30-day amounts, so older readers show missing data for other periods. The panel shows each record's actual period. No Session persistence type, storage table version or historical record is rewritten.
 
+The Client waits for `uiSession` and `uiConversation` before registering its native conversation panel, including page reloads and historical Session restoration.
+
 ## Table of Contents
 
 - [Reference](#reference)

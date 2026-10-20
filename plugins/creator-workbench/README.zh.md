@@ -15,6 +15,8 @@ kind: "reference"
 
 结果沿用既有任务存储。可选 `periodGmv` 保存 `periodDays` 对应的金额；旧字段 `gmv` 仍只保存 30 天金额，使旧版读取其他周期时显示缺失数据。推荐区展示每条记录的实际周期。不改写 Session 持久化类型、存储表版本或历史记录。
 
+Client 等待 `uiSession` 和 `uiConversation` 就绪后才注册原生对话面板，包括页面刷新与历史会话恢复。
+
 ## 目录
 
 - [参考](#reference)
