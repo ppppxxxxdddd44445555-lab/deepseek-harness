@@ -1206,6 +1206,7 @@ function settingsValue(value) {
   return Object.fromEntries(Object.keys(defaultSettings).map((k) => [k, s[k]]));
 }
 function createService({ tables, collectorFactory, calculator, parseImport: parseImport2, defaults = {} }) {
+  const instanceId = crypto.randomUUID();
   let writeChain = Promise.resolve(), disposed = false;
   const active = /* @__PURE__ */ new Map(), progress = {};
   const queue = (fn) => {
@@ -1220,7 +1221,7 @@ function createService({ tables, collectorFactory, calculator, parseImport: pars
   const business = () => validateBusiness(tables.business.get("main") || emptyBusiness());
   const cache = () => tables.cache.get("main") || emptyCache();
   const settings = () => settingsValue({ ...defaultSettings, ...defaults, ...tables.settings.get("main") });
-  const read = () => structuredClone({ business: business(), cache: cache(), settings: settings(), sync: progress, runtime: { version: PLUGIN_VERSION, protocol: PROTOCOL_VERSION } });
+  const read = () => structuredClone({ business: business(), cache: cache(), settings: settings(), sync: progress, runtime: { version: PLUGIN_VERSION, protocol: PROTOCOL_VERSION, instanceId } });
   async function commitPacket(packet, store) {
     if (!packet?.complete || !Array.isArray(packet.rows) || !["products", "orders", "fba"].includes(packet.resource) || packet.storeId !== store.id || packet.marketplace !== "US") throw error("partial-result", "数据采集未完整完成，保留上次缓存");
     const ids = /* @__PURE__ */ new Set();
@@ -1331,6 +1332,7 @@ function createService({ tables, collectorFactory, calculator, parseImport: pars
         return calculator(payload.input || payload, payload.channel || {});
       }
       if (method === "mutate") return queue(async () => {
+        if (payload.expectedInstanceId && payload.expectedInstanceId !== instanceId) throw new BusinessError("revision-conflict", "测试服务已重新加载，请读取最新数据并核对草稿后重试", { instanceId, revision: business().revision });
         if (payload.operation?.type === "settings") {
           if (payload.expectedSettingsRevision !== settings().revision) throw new BusinessError("revision-conflict", "连接设置版本已变化，请刷新后重试", { revision: settings().revision });
           const next2 = settingsValue({ ...settings(), ...payload.operation.settings, revision: settings().revision + 1 });

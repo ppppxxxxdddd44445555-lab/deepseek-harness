@@ -4224,6 +4224,7 @@ function activityRank(value2) {
   return [times.length ? Math.max(...times) : -Infinity, value2?.finishedAt ? 1 : 0];
 }
 function mergeSnapshot(current = {}, incoming = {}) {
+  if (current.runtime?.instanceId && incoming.runtime?.instanceId && current.runtime.instanceId !== incoming.runtime.instanceId) current = {};
   const next = { ...current, ...incoming.runtime ? { runtime: incoming.runtime } : {} };
   for (const key of ["business", "cache", "settings"]) if (record(incoming[key]) && (!record(current[key]) || revision(incoming[key]) >= revision(current[key]))) next[key] = incoming[key];
   const progress = new Map(Object.entries(record(current.sync) ? current.sync : {}));
@@ -6001,8 +6002,11 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
   const [data, setData] = (0, react_localized_exports.useState)(defaultData), [loaded, setLoaded] = (0, react_localized_exports.useState)(false), [target, setTarget] = (0, react_localized_exports.useState)(home), [tabs, setTabs] = (0, react_localized_exports.useState)([home]), [drafts, setDrafts] = (0, react_localized_exports.useState)({}), [busy, setBusy] = (0, react_localized_exports.useState)(false), [error, setError] = (0, react_localized_exports.useState)(null), [notice, setNotice] = (0, react_localized_exports.useState)(""), [query, setQuery] = (0, react_localized_exports.useState)("");
   const latest = (0, react_localized_exports.useRef)(data), abort = (0, react_localized_exports.useRef)(null), alive = (0, react_localized_exports.useRef)(true), pending = (0, react_localized_exports.useRef)(0);
   latest.current = data;
-  const install = (snapshot) => {
+  const responseOrder = (0, react_localized_exports.useRef)(0), installedOrder = (0, react_localized_exports.useRef)(0);
+  const install = (snapshot, order = 0) => {
     if (alive.current && snapshot?.business && snapshot?.cache) {
+      if (order < installedOrder.current && snapshot.runtime?.instanceId !== latest.current.runtime?.instanceId) return snapshot;
+      installedOrder.current = Math.max(order, installedOrder.current);
       const next = mergeSnapshot(latest.current, snapshot);
       latest.current = next;
       setData(next);
@@ -6011,6 +6015,7 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
     return snapshot;
   };
   const call = async (method, payload) => {
+    const order = ++responseOrder.current;
     if (alive.current) {
       setError(null);
       setBusy(true);
@@ -6019,7 +6024,7 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
     pending.current++;
     try {
       const result = await api.call(method, payload, abort.current?.signal);
-      if (["read", "mutate", "sync"].includes(method)) install(result);
+      if (["read", "mutate", "sync"].includes(method)) install(result, order);
       return result;
     } catch (err) {
       if (alive.current && !abort.current?.signal.aborted) setError({ code: err.code, message: err.message || String(err), details: err.details });
@@ -6036,11 +6041,11 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
     }
   };
   (0, react_localized_exports.useEffect)(() => {
-    const controller = new AbortController();
+    const controller = new AbortController(), order = ++responseOrder.current;
     abort.current = controller;
     alive.current = true;
     setBusy(true);
-    api.call("read", {}, controller.signal).then(install).catch((err) => {
+    api.call("read", {}, controller.signal).then((snapshot) => install(snapshot, order)).catch((err) => {
       if (!controller.signal.aborted) setError({ code: err.code, message: err.message || String(err) });
     }).finally(() => {
       if (!controller.signal.aborted) setBusy(false);
@@ -6057,7 +6062,7 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
     setQuery("");
   };
   const mutateThrow = async (operation) => {
-    const snapshot = await call("mutate", { expectedRevision: latest.current.business.revision, expectedSettingsRevision: latest.current.settings.revision ?? 0, operation, requestId: uid("request") });
+    const snapshot = await call("mutate", { expectedInstanceId: latest.current.runtime?.instanceId, expectedRevision: latest.current.business.revision, expectedSettingsRevision: latest.current.settings.revision ?? 0, operation, requestId: uid("request") });
     if (alive.current) setNotice("已保存到本地");
     return snapshot;
   };

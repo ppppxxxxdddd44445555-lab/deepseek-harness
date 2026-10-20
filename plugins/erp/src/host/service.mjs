@@ -9,12 +9,13 @@ export const emptyCache=()=>({schemaVersion:1,revision:0,stores:{}});
 const error=(code,message)=>new BusinessError(code,message);
 function settingsValue(value){const s={...defaultSettings,...value};for(const k of ['nodePath','cliPath','profile'])if(typeof s[k]!=='string'||s[k].length>1024)throw error('validation','连接配置格式无效');if(!Array.isArray(s.storeIds)||s.storeIds.some(v=>typeof v!=='string'||v.length>256))throw error('validation','店铺配置格式无效');if(!Number.isFinite(Number(s.syncIntervalMinutes))||Number(s.syncIntervalMinutes)<0||Number(s.syncIntervalMinutes)>1440)throw error('validation','自动同步间隔无效');if(!Array.isArray(s.timeZones)||s.timeZones.length>5||new Set(s.timeZones).size!==s.timeZones.length||s.timeZones.some(z=>!['Asia/Tokyo','Asia/Shanghai','Europe/Berlin','Europe/London','America/New_York','America/Los_Angeles'].includes(z)))throw error('validation','请选择最多5个有效时区');s.syncIntervalMinutes=Number(s.syncIntervalMinutes);return Object.fromEntries(Object.keys(defaultSettings).map(k=>[k,s[k]]));}
 export function createService({tables,collectorFactory,calculator,parseImport,defaults={}}){
+ const instanceId=crypto.randomUUID();
  let writeChain=Promise.resolve(),disposed=false;const active=new Map(),progress={};
  const queue=fn=>{const task=writeChain.then(()=>{if(disposed)throw error('closed','插件已关闭');return fn();});writeChain=task.catch(()=>{});return task;};
  const business=()=>validateBusiness(tables.business.get('main')||emptyBusiness());
  const cache=()=>tables.cache.get('main')||emptyCache();
  const settings=()=>settingsValue({...defaultSettings,...defaults,...tables.settings.get('main')});
- const read=()=>structuredClone({business:business(),cache:cache(),settings:settings(),sync:progress,runtime:{version:PLUGIN_VERSION,protocol:PROTOCOL_VERSION}});
+ const read=()=>structuredClone({business:business(),cache:cache(),settings:settings(),sync:progress,runtime:{version:PLUGIN_VERSION,protocol:PROTOCOL_VERSION,instanceId}});
  async function commitPacket(packet,store){
   if(!packet?.complete||!Array.isArray(packet.rows)||!['products','orders','fba'].includes(packet.resource)||packet.storeId!==store.id||packet.marketplace!=='US')throw error('partial-result','数据采集未完整完成，保留上次缓存');
   const ids=new Set();for(const row of packet.rows){if(!row||typeof row.id!=='string'||!row.id||ids.has(row.id))throw error('invalid-record','缓存记录标识缺失或重复');ids.add(row.id);if(row.storeId&&row.storeId!==store.id)throw error('wrong-store','采集店铺不匹配');if(row.marketplace&&row.marketplace!=='US')throw error('wrong-marketplace','只支持亚马逊美国站');}
@@ -45,6 +46,7 @@ export function createService({tables,collectorFactory,calculator,parseImport,de
    if(method==='sync')return sync(payload,signal);
    if(method==='calculate'){if(payload.kind==='head-freight'){const b=business(),channel=b.channels.find(c=>c.id===payload.channelId);if(!channel||channel.status==='停用'||b.carriers.find(c=>c.id===channel.carrierId)?.status==='停用')throw error('validation','请选择已启用的物流渠道和物流商');return calculateHeadFreight(payload.input,channel);}if(!calculator)throw error('unavailable','测算不可用');return calculator(payload.input||payload,payload.channel||{});}
    if(method==='mutate')return queue(async()=>{
+    if(payload.expectedInstanceId&&payload.expectedInstanceId!==instanceId)throw new BusinessError('revision-conflict','测试服务已重新加载，请读取最新数据并核对草稿后重试',{instanceId,revision:business().revision});
     if(payload.operation?.type==='settings'){if(payload.expectedSettingsRevision!==settings().revision)throw new BusinessError('revision-conflict','连接设置版本已变化，请刷新后重试',{revision:settings().revision});const next=settingsValue({...settings(),...payload.operation.settings,revision:settings().revision+1});await tables.settings.put('main',next);return read();}
     const current=business();if(payload.requestId&&current.processedRequests.includes(payload.requestId))return read();
     const operation=payload.operation?.type==='syncProductFields'?productSyncOperation(payload.operation,current,cache()):payload.operation?.type==='saveOrderLocal'?orderLocalOperation(payload.operation,current,cache()):payload.operation;

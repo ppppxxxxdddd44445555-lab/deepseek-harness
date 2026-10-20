@@ -7,6 +7,7 @@ function activityRank(value){
 /** Responses can arrive out of order. Each durable domain owns its own version;
  * progress belongs to individual resources, never to the business revision. */
 export function mergeSnapshot(current={},incoming={}){
+ if(current.runtime?.instanceId&&incoming.runtime?.instanceId&&current.runtime.instanceId!==incoming.runtime.instanceId)current={};
  const next={...current,...(incoming.runtime?{runtime:incoming.runtime}:{})};
  for(const key of ['business','cache','settings'])if(record(incoming[key])&&(!record(current[key])||revision(incoming[key])>=revision(current[key])))next[key]=incoming[key];
  const progress=new Map(Object.entries(record(current.sync)?current.sync:{}));
