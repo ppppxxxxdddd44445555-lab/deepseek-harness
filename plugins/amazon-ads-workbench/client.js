@@ -1606,7 +1606,7 @@ function AssistantModelPicker({ rpc, t, value, onChange, onBusyChange, disabled,
 // plugins/amazon-ads-workbench/ui/downloads.jsx
 var import_react3 = __toESM(require("react"), 1);
 
-// plugins/amazon-ads-workbench/node_modules/fflate/esm/browser.js
+// node_modules/.pnpm/fflate@0.8.3/node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i32 = Int32Array;
@@ -1784,6 +1784,7 @@ var ec = [
   "stream finished",
   "no stream handler",
   ,
+  // determined by compression function
   "no callback",
   "invalid UTF-8 data",
   "extra field too long",
@@ -2161,7 +2162,7 @@ var fltn = function(d, p, t, o) {
     var val = d[k], n = p + k, op = o;
     if (Array.isArray(val))
       op = mrg(o, val[1]), val = val[0];
-    if (val instanceof u8)
+    if (ArrayBuffer.isView(val))
       t[n] = [val, op];
     else {
       t[n += "/"] = [new u8(0), op];

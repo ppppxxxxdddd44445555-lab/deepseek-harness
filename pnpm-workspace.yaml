@@ -1,3 +1,5 @@
+storeDir: ../.pnpm-store
+
 packages:
   - vendor/*
   - packages/*/*
@@ -10,6 +12,11 @@ packages:
   - plugins/platform-workbench
   - plugins/creator-workbench
   - plugins/business-skills
+  - plugins/amazon-ads-workbench
+  - plugins/listing-agent
+  - plugins/market-analysis
+  - plugins/selection-agent
+  - plugins/mail-import-0.2.3-olda.5/package
   # Private package owning repository-level benchmark dependencies.
   - benchmarks
   - website

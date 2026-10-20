@@ -1,0 +1,55 @@
+---
+description: "Run the isolated OLDA AI Windows desktop development client from checkout sources, rebuild, refresh, and back up test data."
+kind: "reference"
+---
+
+# OLDA AI desktop development
+
+English | [中文](README.zh.md)
+
+## Run and update
+
+The checkout is `F:/OLDA-10.20/deepseek-harness-main`, on branch `feature/olda-custom`. The desktop shortcut **OLDA AI 开发版** invokes `run.ps1` in this directory and opens the native Electron client. Keep the checkout and dependencies; this is not an installer.
+
+From the repository root:
+
+```powershell
+.\plugins\development\desktop\run.ps1
+.\plugins\development\desktop\run.ps1 -Action Plugins
+.\plugins\development\desktop\run.ps1 -Action Refresh
+.\plugins\development\desktop\run.ps1 -Action Build
+.\plugins\development\desktop\run.ps1 -Action Restart
+```
+
+`Plugins` builds all source business plugins in the builtin catalog and verifies their resolved directories. Refresh after Client changes; restart after Host, configuration, dependency, or service changes. Framework, main-process, and preload changes require `Build`, including aggregate checks. Complete any task-related quit confirmation before restarting; the launcher never force-kills the app. Coordinate builds and restarts across chats using this instance.
+
+Local debug ports are `19339` for the main process and `19332` for renderers. Starting a stopped client prepares its private runtime project; starting an existing client only focuses it. Build a fresh checkout first. The launcher never substitutes a downloaded npm application.
+
+## Source and archive inventory
+
+The [builtin catalog](../../builtin-web.json) owns dependency sources for development and later packaging. Eight plugins load their source workspace: Amazon Ads, Listing, market analysis, selection, mail, platform workbench, creator workbench, and business skills. Their checkout paths are listed in the Chinese reference and catalog. Runtime source paths are recorded in `.artifacts/desktop-dev/sources.json`; startup rejects stale archive resolution.
+
+ERP retains its archive because recovered source declares `1.0.1-olda.3` and the previous Harness, while the qualified archive is `1.0.1-olda.6+dsh.0.3.0-beta.1`. Compare behavior and compatibility before switching. Content Studio retains its archive because only partial Host source exists and its build patches an existing Client bundle instead of rebuilding the full UI. Other archive-only catalog entries remain unchanged until complete source is available. Do not treat extracted distribution files as recovered authoring source.
+
+Handwritten `index.js` and `client.js` can be authoring source without `src/`. Market analysis retains its fixed category dataset from an archive while rebuilding UI and logic from `src/`. Retain original archives for comparison and rollback. Packaging still requires a separate instruction.
+
+## Test data and recovery
+
+Test configuration, credentials, databases, and settings use `.artifacts/desktop-dev/home`; Electron state uses `.artifacts/desktop-dev/electron`. The same ignored directory contains the private runtime, logs, and source inventory. Do not copy daily `.olda-desktop`, `.dsh-local`, or installed Harness data into it.
+
+Before a data-format change:
+
+```powershell
+.\plugins\development\desktop\run.ps1 -Action Stop
+.\plugins\development\desktop\run.ps1 -Action Backup
+```
+
+Backups are stored under `.artifacts/desktop-dev-backups/<timestamp>/`. To restore, stop the client, retain another backup of current data, restore `home` and `electron` together, and select source compatible with that data format. Backups may include test credentials and must not be committed or pushed. Backup refuses to copy a running client's databases.
+
+Git rollback restores source, not databases or settings. Persistence changes must document backups, compatibility, and restoration; `git revert` is not a data rollback.
+
+## Local commits and delivery
+
+Inspect status and differences before each independent change, run relevant verification, and stage only files belonging to that completed change. Preserve unfinished and other-chat work. Do not push automatically. The local baseline tag is `checkpoint/desktop-dev-20261020`.
+
+Validate functionality in the native desktop window. Local checks do not establish real shop, model-service, or clean-machine qualification. Package only after explicit completion and packaging instructions; uploads, Releases, and publication require separate instructions.
