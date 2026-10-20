@@ -6072,14 +6072,14 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
     }
   };
   (0, react_localized_exports.useEffect)(() => {
-    const controller = new AbortController(), order = ++responseOrder.current;
+    const controller = new AbortController(), order = ++responseOrder.current, loadGeneration = navigation.current.generation;
     abort.current = controller;
     alive.current = true;
     setBusy(true);
     api.call("read", {}, controller.signal).then((snapshot) => install(snapshot, order)).catch((err) => {
-      if (!controller.signal.aborted) setError({ code: err.code, message: err.message || String(err) });
+      if (!controller.signal.aborted && loadGeneration === navigation.current.generation) setError({ code: err.code, message: err.message || String(err) });
     }).finally(() => {
-      if (!controller.signal.aborted) setBusy(false);
+      if (!controller.signal.aborted) setBusy(pending.current > 0);
     });
     return () => {
       alive.current = false;

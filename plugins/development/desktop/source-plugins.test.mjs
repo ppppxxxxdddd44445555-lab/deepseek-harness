@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -28,7 +28,7 @@ test('maintained business plugins resolve to editable checkout directories inste
   }
 })
 
-test('unconfirmed ERP and partial content-studio sources retain their qualified archives', () => {
+test('production ERP and partial content-studio retain their qualified archives', () => {
   const catalog = JSON.parse(readFileSync(resolve(root, 'plugins/builtin-web.json'), 'utf8'))
   for (const name of ['@local/dsh-erp', '@oldaai/dsh-content-studio']) {
     assert.equal(catalog.packages.find(row => row.name === name)?.kind, 'archive')
@@ -38,4 +38,13 @@ test('unconfirmed ERP and partial content-studio sources retain their qualified 
 test('source Host entrypoints resolve their declared runtime imports without archive hoisting', async () => {
   const require = createRequire(resolve(root, 'apps/cli/package.json'))
   for (const name of Object.keys(sources)) await import(pathToFileURL(require.resolve(name)).href)
+})
+
+test('the configured desktop ERP override resolves to the editable source checkout', t => {
+  const manifest = resolve(root, '.artifacts/desktop-dev/home/profiles/desktop/package.json')
+  if (!existsSync(manifest)) return t.skip('No local desktop test profile')
+  const profile = JSON.parse(readFileSync(manifest, 'utf8'))
+  if (!profile.dependencies?.['@local/dsh-erp']) return t.skip('ERP source override has not been selected')
+  const require = createRequire(manifest)
+  assert.equal(realpathSync(dirname(require.resolve('@local/dsh-erp/package.json'))), realpathSync(resolve(root, 'plugins/erp')))
 })
