@@ -6,6 +6,7 @@ import {migrateWorkspace,workspaceService} from './workspace.mjs';
 import {createNativeSessions} from './native-session.mjs';
 import {withoutSharedCatalog} from './shared-catalog.mjs';
 import {migrateCooperations} from './cooperation-records.mjs';
+import {transitionIssue} from './cooperation-validation.mjs';
 
 export const RPC_NAMESPACE='olda-creator';
 const copy=x=>structuredClone(x);
@@ -78,7 +79,7 @@ export async function createService(repository,{demo=true,clock=()=>new Date(),p
  record.draft=`Hi ${c.nickname}! We'd love to collaborate on our ${product.name}. Would you be interested?`;return record;
  };
  const collect=(raw,country='美国')=>{const handle=validateHandle(raw);fail(!COUNTRIES.includes(country),'国家/地区无效');let c=db.creators.find(v=>v.name.toLowerCase()===handle.toLowerCase());if(!c){const template=seed().creators[0];c={...template,id:'c-'+randomUUID(),name:handle,nickname:handle,handle:'@'+handle,country,created:at.slice(0,10),followers:12800,sales:0,gmv:0,growth:0,videos:3,potential:72};db.creators.push(c);}return c;};
- const applyFields=fields=>{editable();fail(!fields||typeof fields!=='object'||Array.isArray(fields),'字段格式无效');const allowed=['address','tracking','publishDate','videoUrl','code','note','draft','language','terms','authorization'];for(const [key,value] of Object.entries(fields)){fail(!allowed.includes(key),'不允许修改字段：'+key);d[key]=text(value);if(key==='videoUrl'||key==='code'){d.videos=normalizedVideos(d);d.videos[0][key==='code'?'code':'url']=d[key];}}syncVideos(d);};
+ const applyFields=fields=>{editable();fail(!fields||typeof fields!=='object'||Array.isArray(fields),'字段格式无效');const allowed=['address','carrier','tracking','publishDate','videoUrl','code','note','draft','language','terms','authorization'];for(const [key,value] of Object.entries(fields)){fail(!allowed.includes(key),'不允许修改字段：'+key);d[key]=text(value);if(key==='videoUrl'||key==='code'){d.videos=normalizedVideos(d);d.videos[0][key==='code'?'code':'url']=d[key];}}syncVideos(d);};
  switch(command){
  case 'create':create(p.creatorId,p.productId,p.shopId,p.owner);break;
  case 'import':{
@@ -89,7 +90,8 @@ export async function createService(repository,{demo=true,clock=()=>new Date(),p
  case 'collect':{const c=collect(p.handle,p.country);if(p.country)c.country=p.country;break;}
  case 'bulk':fail(!Array.isArray(p.creatorIds)||!p.creatorIds.length||p.creatorIds.length>100,'请选择1至100位达人');p.creatorIds.forEach(id=>create(id,p.productId,p.shopId,p.owner));break;
  case 'advance':{
-  editable();fail(!d.productId,'请先关联商品');fail(d.stage==='候选','请先编辑并发送邀约消息');fail(db.invitations.some(b=>['queued','sending','unknown','processing'].includes(b.status)&&Object.values(b.reuse).includes(d.id)),'该候选正在发送或核对邀请，请稍后再推进');const when=p.at||at;fail(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(when)||!Number.isFinite(Date.parse(when)),'操作时间无效');fail(Date.parse(when)<Date.parse(d.history.at(-1).at),'操作时间不能早于上一阶段');
+  editable();fail(!d.productId,'请先关联商品');fail(d.stage==='候选','请先编辑并发送邀约消息');fail(db.invitations.some(b=>['queued','sending','unknown','processing'].includes(b.status)&&Object.values(b.reuse).includes(d.id)),'该候选正在发送或核对邀请，请稍后再推进');const when=p.at||at;fail(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(when)||!Number.isFinite(Date.parse(when)),'操作时间无效');fail(Date.parse(when)<Date.parse(d.history.at(-1).at),'操作时间不能早于上一阶段：'+d.history.at(-1).at.replace('T',' '));
+  const issue=transitionIssue(d,p.fields);if(issue)throw Object.assign(error('invalid-input',issue.message),{details:{field:issue.field}});
   if(p.fields)applyFields(p.fields);const prev=d.stage;const next=advance(d,when);Object.assign(d,next);d.updated=at;
   if(prev==='寄样')d.shippedAt=when;if(prev==='待发布')d.publishedAt=when;if(prev==='已发布')d.authorizedAt=when;syncVideos(d);break;
  }

@@ -30,10 +30,10 @@ test('same store creator and product reuses a single cooperation',async t=>{
  const x=await setup(t);const a=await x.call('create',{creatorId:'c33',productId:'p1',shopId:'shop-us'}),b=await x.call('create',{creatorId:'c33',productId:'p1',shopId:'shop-us'});assert.equal(a.deals[0].id,b.deals[0].id);
  await assert.rejects(x.call('create',{creatorId:'c33',productId:'p1',shopId:'bad'}),/店铺/);
 });
-test('permissive advancement keeps missing data visible and independent of Code collection',async t=>{
+test('validated advancement records shipment and publication independently of Code collection',async t=>{
  const x=await setup(t);let s=await x.call('create',{creatorId:'c33',productId:'p1',shopId:'shop-us'}),d=s.deals[0];
  s=await x.svc.dispatch('collaboration',{op:'start-invite',requestId:'start',id:d.id,shopId:d.shopId,expectedRevision:d.revision,text:'Hello'});d=s.deals.find(v=>v.id===d.id);
- for(const stage of ['寄样','待发布','已发布','已授权']){s=await x.call('advance',{id:d.id,expectedRevision:d.revision});d=s.deals.find(v=>v.id===d.id);assert.equal(d.stage,stage);}
+ for(const stage of ['寄样','待发布','已发布','已授权']){s=await x.call('advance',{id:d.id,expectedRevision:d.revision,fields:stage==='待发布'?{address:'USA',carrier:'DHL',tracking:'TEST-1'}:stage==='已发布'?{videoUrl:'https://example.com/video'}:{}});d=s.deals.find(v=>v.id===d.id);assert.equal(d.stage,stage);}
  assert.equal(d.everCooperated,true);assert.ok(s.followups.some(f=>f.dealId===d.id&&f.text.includes('Code')));assert.equal(d.videos.filter(v=>v.code).length,0);
  await assert.rejects(x.call('advance',{id:d.id,expectedRevision:d.revision}),/推进/);await assert.rejects(x.call('void',{id:d.id,reason:'test',expectedRevision:d.revision}),/作废/);
 });

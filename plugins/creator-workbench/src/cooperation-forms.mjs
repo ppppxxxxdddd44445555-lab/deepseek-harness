@@ -16,3 +16,11 @@ export function renderStartInvitation(db,d){
  const lines=[d.draft||`Hi ${creator?.handle}! We'd love to collaborate with you.`, '商品：'+(product?.name||''),terms?`标准佣金：${terms.commission}%${terms.adEnabled?'；广告佣金：'+terms.adCommission+'%':''}`:d.terms||'',terms?.sample?`免费样品：${terms.sample.enabled?'提供':'不提供'}`:'',form?.expiresAt?'邀请有效期：'+form.expiresAt:'',...['line','facebook','whatsapp'].filter(key=>form?.[key]).map(key=>key+': '+form[key])];
  return `<div class="notice">模拟发送，不会联系真实达人。发送成功后才进入邀约阶段。</div><p>${e(creator?.handle)} · ${e(product?.name)}</p><label class="field"><span>邀约消息（必填，可修改）</span><textarea name="startInviteMessage" rows="9" maxlength="5000" required>${e(lines.filter(Boolean).join('\n'))}</textarea></label>`;
 }
+
+export function renderAdvanceFields(d){
+ const field=(label,name,type='text',required=false)=>`<label class="field"><span>${label}${required?'（必填）':''}</span><input name="${name}" type="${type}" value="${e(d[name]||'')}" ${required?'required':''}></label>`;
+ if(d.stage==='寄样')return field('收货地址','address','text',true)+field('物流公司','carrier','text',true)+field('物流单号','tracking','text',true);
+ if(d.stage==='待发布')return field('已发布作品链接','videoUrl','url',true);
+ if(d.stage==='已发布')return field('广告授权 Code','code')+field('授权范围与有效期','authorization');
+ return '';
+}

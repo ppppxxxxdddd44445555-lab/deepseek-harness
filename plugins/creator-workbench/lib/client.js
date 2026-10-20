@@ -2465,6 +2465,45 @@ function renderStartInvitation(db, d) {
   const lines = [d.draft || `Hi ${creator?.handle}! We'd love to collaborate with you.`, "\u5546\u54C1\uFF1A" + (product?.name || ""), terms ? `\u6807\u51C6\u4F63\u91D1\uFF1A${terms.commission}%${terms.adEnabled ? "\uFF1B\u5E7F\u544A\u4F63\u91D1\uFF1A" + terms.adCommission + "%" : ""}` : d.terms || "", terms?.sample ? `\u514D\u8D39\u6837\u54C1\uFF1A${terms.sample.enabled ? "\u63D0\u4F9B" : "\u4E0D\u63D0\u4F9B"}` : "", form?.expiresAt ? "\u9080\u8BF7\u6709\u6548\u671F\uFF1A" + form.expiresAt : "", ...["line", "facebook", "whatsapp"].filter((key) => form?.[key]).map((key) => key + ": " + form[key])];
   return `<div class="notice">\u6A21\u62DF\u53D1\u9001\uFF0C\u4E0D\u4F1A\u8054\u7CFB\u771F\u5B9E\u8FBE\u4EBA\u3002\u53D1\u9001\u6210\u529F\u540E\u624D\u8FDB\u5165\u9080\u7EA6\u9636\u6BB5\u3002</div><p>${escapeHtml(creator?.handle)} \xB7 ${escapeHtml(product?.name)}</p><label class="field"><span>\u9080\u7EA6\u6D88\u606F\uFF08\u5FC5\u586B\uFF0C\u53EF\u4FEE\u6539\uFF09</span><textarea name="startInviteMessage" rows="9" maxlength="5000" required>${escapeHtml(lines.filter(Boolean).join("\n"))}</textarea></label>`;
 }
+function renderAdvanceFields(d) {
+  const field3 = (label, name, type = "text", required = false) => `<label class="field"><span>${label}${required ? "\uFF08\u5FC5\u586B\uFF09" : ""}</span><input name="${name}" type="${type}" value="${escapeHtml(d[name] || "")}" ${required ? "required" : ""}></label>`;
+  if (d.stage === "\u5BC4\u6837") return field3("\u6536\u8D27\u5730\u5740", "address", "text", true) + field3("\u7269\u6D41\u516C\u53F8", "carrier", "text", true) + field3("\u7269\u6D41\u5355\u53F7", "tracking", "text", true);
+  if (d.stage === "\u5F85\u53D1\u5E03") return field3("\u5DF2\u53D1\u5E03\u4F5C\u54C1\u94FE\u63A5", "videoUrl", "url", true);
+  if (d.stage === "\u5DF2\u53D1\u5E03") return field3("\u5E7F\u544A\u6388\u6743 Code", "code") + field3("\u6388\u6743\u8303\u56F4\u4E0E\u6709\u6548\u671F", "authorization");
+  return "";
+}
+
+// src/cooperation-validation.mjs
+function httpLink(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) && !!url.hostname;
+  } catch {
+    return false;
+  }
+}
+function transitionIssue(record, fields = {}) {
+  const d = { ...record, ...fields };
+  if (record.stage === "\u5BC4\u6837") {
+    for (const [field3, label] of [["address", "\u6536\u8D27\u5730\u5740"], ["carrier", "\u7269\u6D41\u516C\u53F8"], ["tracking", "\u7269\u6D41\u5355\u53F7"]]) if (!d[field3]?.trim()) return { field: field3, message: "\u8BF7\u586B\u5199" + label + "\u540E\u518D\u8FDB\u5165\u5F85\u53D1\u5E03" };
+  }
+  if (record.stage === "\u5F85\u53D1\u5E03" && !httpLink(d.videoUrl)) return { field: "videoUrl", message: "\u8BF7\u586B\u5199\u6709\u6548\u7684\u4F5C\u54C1\u94FE\u63A5\u540E\u518D\u8FDB\u5165\u5DF2\u53D1\u5E03" };
+  return null;
+}
+function showCooperationIssue(root, issue) {
+  const input = root.querySelector('.modal [name="' + issue.field + '"]');
+  if (!input) return;
+  input.setAttribute("aria-invalid", "true");
+  const holder = input.closest(".field");
+  holder.querySelector(".field-error")?.remove();
+  const message = root.ownerDocument.createElement("p");
+  message.className = "field-error";
+  message.setAttribute("role", "alert");
+  message.textContent = issue.message;
+  holder.append(message);
+  input.focus({ preventScroll: true });
+  input.scrollIntoView({ block: "nearest" });
+}
 
 // src/runtime.mjs
 function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
@@ -2943,7 +2982,7 @@ function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
     ui.codesDealId = null;
   }
   function field3(label, name, value = "", type = "text", full = false) {
-    return `<label class="field ${full ? "full" : ""}"><span>${label}</span>${type === "textarea" ? `<textarea name="${name}" rows="4">${esc(value)}</textarea>` : `<input name="${name}" type="${type}" value="${esc(value)}">`}</label>`;
+    return `<label class="field ${full ? "full" : ""}"><span>${label}</span>${type === "textarea" ? `<textarea name="${name}" rows="4">${esc(value)}</textarea>` : `<input name="${name}" type="${type}" value="${esc(value)}" ${type === "datetime-local" ? 'step="1"' : ""}>`}</label>`;
   }
   function formValue(name) {
     return document2.querySelector(`.modal [name="${name}"]`)?.value?.trim() || "";
@@ -2975,8 +3014,8 @@ function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
       return;
     }
     if (!d || STAGES.indexOf(d.stage) < 0 || d.stage === "\u5DF2\u6388\u6743") return;
-    const next = STAGES[STAGES.indexOf(d.stage) + 1], fields = d.stage === "\u5BC4\u6837" ? field3("\u6536\u8D27\u5730\u5740\uFF08\u53EF\u5728\u8BE6\u60C5\u8865\u5F55\uFF09", "address", d.address) + field3("\u7269\u6D41\u5355\u53F7\uFF08\u53EF\u5728\u8BE6\u60C5\u8865\u5F55\uFF09", "tracking", d.tracking) : d.stage === "\u5F85\u53D1\u5E03" ? field3("\u5DF2\u53D1\u5E03\u4F5C\u54C1\u94FE\u63A5\uFF08\u53EF\u5728\u8BE6\u60C5\u8865\u5F55\uFF09", "videoUrl", d.videoUrl) : d.stage === "\u5DF2\u53D1\u5E03" ? field3("\u5E7F\u544A\u6388\u6743 Code\uFF08\u53EF\u5728\u8BE6\u60C5\u8865\u5F55\uFF09", "code", d.code) + field3("\u6388\u6743\u8303\u56F4\u4E0E\u6709\u6548\u671F", "authorization", d.authorization || "\u672C\u6B21\u5408\u4F5C\u5185\u5BB9\uFF0C30\u5929\u5E7F\u544A\u4F7F\u7528\u6388\u6743") : "";
-    modal("\u786E\u8BA4" + BUTTONS[STAGES.indexOf(d.stage)], `<div class="notice">\u53EA\u63A8\u8FDB\u672C\u6B21\u5408\u4F5C ${d.id}\uFF0C\u4E0D\u4F1A\u6539\u53D8\u540C\u4E00\u8FBE\u4EBA\u7684\u5176\u4ED6\u5408\u4F5C\u3002</div>${person(byC(d.creatorId))}<div style="margin:15px 0">${product(byP(d.productId))}</div><p>${tag(d.stage)}\u3000\u2192\u3000${tag(next)}</p>${fields}${field3("\u5B9E\u9645\u64CD\u4F5C\u65F6\u95F4", "at", now().slice(0, 16), "datetime-local")}`, btn3("\u53D6\u6D88", "close") + btn3("\u786E\u8BA4\uFF0C\u8FDB\u5165" + next, "confirm-advance", `data-id="${d.id}"`, "primary"));
+    const next = STAGES[STAGES.indexOf(d.stage) + 1], fields = renderAdvanceFields(d);
+    modal("\u786E\u8BA4" + BUTTONS[STAGES.indexOf(d.stage)], `<div class="notice">\u53EA\u63A8\u8FDB\u672C\u6B21\u5408\u4F5C ${d.id}\uFF0C\u4E0D\u4F1A\u6539\u53D8\u540C\u4E00\u8FBE\u4EBA\u7684\u5176\u4ED6\u5408\u4F5C\u3002</div>${person(byC(d.creatorId))}<div style="margin:15px 0">${product(byP(d.productId))}</div><p>${tag(d.stage)}\u3000\u2192\u3000${tag(next)}</p>${fields}${field3("\u5B9E\u9645\u64CD\u4F5C\u65F6\u95F4", "at", now(), "datetime-local")}`, btn3("\u53D6\u6D88", "close") + btn3("\u786E\u8BA4\uFF0C\u8FDB\u5165" + next, "confirm-advance", `data-id="${d.id}"`, "primary"));
   }
   async function showMessages(d) {
     if (!d) return;
@@ -3156,13 +3195,19 @@ function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
         case "advance":
           showAdvance(d);
           break;
-        case "confirm-advance":
+        case "confirm-advance": {
           await flushDrafts();
-          await mutate("advance", { id: d.id, at: formValue("at"), fields: Object.fromEntries(["address", "tracking", "videoUrl", "code", "authorization"].map((f) => [f, formValue(f)]).filter(([k, v]) => v)) });
+          const fields = Object.fromEntries(["address", "carrier", "tracking", "videoUrl", "code", "authorization"].filter((name) => document2.querySelector('.modal [name="' + name + '"]')).map((name) => [name, formValue(name)])), issue = transitionIssue(byD(d.id), fields);
+          if (issue) {
+            showCooperationIssue(root, issue);
+            break;
+          }
+          await mutate("advance", { id: d.id, at: formValue("at"), fields });
           closeModal();
           render();
           toast("\u5DF2\u63A8\u8FDB\u9636\u6BB5\uFF0C\u64CD\u4F5C\u65F6\u95F4\u5DF2\u8BB0\u5F55");
           break;
+        }
         case "void":
           if (!STAGES.slice(0, 4).includes(d?.stage)) throw new Error("\u5F53\u524D\u5408\u4F5C\u4E0D\u80FD\u4F5C\u5E9F");
           modal("\u4F5C\u5E9F\u672C\u6B21\u5408\u4F5C", `<div class="notice">${d.id} \xB7 ${esc(byC(d.creatorId).handle)} \xB7 ${esc(byP(d.productId).name)} \xB7 ${esc(shopName(d.shopId))}<br>\u4FDD\u7559\u6240\u6709\u5386\u53F2\uFF0C\u4E0D\u5F71\u54CD\u8BE5\u8FBE\u4EBA\u7684\u5176\u4ED6\u5408\u4F5C\u3002</div>${field3("\u4F5C\u5E9F\u539F\u56E0\uFF08\u5FC5\u586B\uFF09", "reason", "", "textarea")}`, btn3("\u53D6\u6D88", "close") + btn3("\u786E\u8BA4\u4F5C\u5E9F", "confirm-void", `data-id="${d.id}"`, "danger"));

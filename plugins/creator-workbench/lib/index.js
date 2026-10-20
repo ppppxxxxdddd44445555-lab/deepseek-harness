@@ -14810,6 +14810,24 @@ function migrateCooperations(state) {
   return next;
 }
 
+// src/cooperation-validation.mjs
+function httpLink(value) {
+  try {
+    const url2 = new URL(value);
+    return ["https:", "http:"].includes(url2.protocol) && !!url2.hostname;
+  } catch {
+    return false;
+  }
+}
+function transitionIssue(record2, fields = {}) {
+  const d = { ...record2, ...fields };
+  if (record2.stage === "\u5BC4\u6837") {
+    for (const [field, label] of [["address", "\u6536\u8D27\u5730\u5740"], ["carrier", "\u7269\u6D41\u516C\u53F8"], ["tracking", "\u7269\u6D41\u5355\u53F7"]]) if (!d[field]?.trim()) return { field, message: "\u8BF7\u586B\u5199" + label + "\u540E\u518D\u8FDB\u5165\u5F85\u53D1\u5E03" };
+  }
+  if (record2.stage === "\u5F85\u53D1\u5E03" && !httpLink(d.videoUrl)) return { field: "videoUrl", message: "\u8BF7\u586B\u5199\u6709\u6548\u7684\u4F5C\u54C1\u94FE\u63A5\u540E\u518D\u8FDB\u5165\u5DF2\u53D1\u5E03" };
+  return null;
+}
+
 // src/service.mjs
 var RPC_NAMESPACE = "olda-creator";
 var copy2 = (x) => structuredClone(x);
@@ -14988,7 +15006,7 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
       const applyFields = (fields) => {
         editable();
         fail2(!fields || typeof fields !== "object" || Array.isArray(fields), "\u5B57\u6BB5\u683C\u5F0F\u65E0\u6548");
-        const allowed = ["address", "tracking", "publishDate", "videoUrl", "code", "note", "draft", "language", "terms", "authorization"];
+        const allowed = ["address", "carrier", "tracking", "publishDate", "videoUrl", "code", "note", "draft", "language", "terms", "authorization"];
         for (const [key, value] of Object.entries(fields)) {
           fail2(!allowed.includes(key), "\u4E0D\u5141\u8BB8\u4FEE\u6539\u5B57\u6BB5\uFF1A" + key);
           d[key] = text(value);
@@ -15031,7 +15049,9 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
           fail2(db.invitations.some((b) => ["queued", "sending", "unknown", "processing"].includes(b.status) && Object.values(b.reuse).includes(d.id)), "\u8BE5\u5019\u9009\u6B63\u5728\u53D1\u9001\u6216\u6838\u5BF9\u9080\u8BF7\uFF0C\u8BF7\u7A0D\u540E\u518D\u63A8\u8FDB");
           const when = p.at || at;
           fail2(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(when) || !Number.isFinite(Date.parse(when)), "\u64CD\u4F5C\u65F6\u95F4\u65E0\u6548");
-          fail2(Date.parse(when) < Date.parse(d.history.at(-1).at), "\u64CD\u4F5C\u65F6\u95F4\u4E0D\u80FD\u65E9\u4E8E\u4E0A\u4E00\u9636\u6BB5");
+          fail2(Date.parse(when) < Date.parse(d.history.at(-1).at), "\u64CD\u4F5C\u65F6\u95F4\u4E0D\u80FD\u65E9\u4E8E\u4E0A\u4E00\u9636\u6BB5\uFF1A" + d.history.at(-1).at.replace("T", " "));
+          const issue2 = transitionIssue(d, p.fields);
+          if (issue2) throw Object.assign(error48("invalid-input", issue2.message), { details: { field: issue2.field } });
           if (p.fields) applyFields(p.fields);
           const prev = d.stage;
           const next = advance(d, when);
