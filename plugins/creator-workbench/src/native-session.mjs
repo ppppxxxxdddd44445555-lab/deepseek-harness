@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import {recommendationRecords} from './recommendation-records.mjs';
 
 const fail=(code,message)=>{throw Object.assign(Error(message),{code});};
 /** Native Sessions own new conversations; legacy tasks and product IDs remain unchanged.
@@ -39,6 +40,23 @@ export function createNativeSessions({getState,update,clock,isMock=()=>getState(
   }
   if(!task)fail('SCOPE_REQUIRED','请先在达人合作页面打开此对话');
   if(p.op==='state')return {task:structuredClone(task)};
+  if(p.op==='save-recommendations'){
+   if(!task.shopId)fail('SCOPE_REQUIRED','请先选择店铺并新建对话');
+   if(typeof p.requestId!=='string'||!p.requestId.trim()||p.requestId.length>128||!Number.isInteger(p.expectedRevision)||p.expectedRevision<1)fail('INVALID_REQUEST','先读取当前任务 revision，保存时提供 expectedRevision 和唯一 requestId');
+   const rows=recommendationRecords(p.records,task.country);
+   await update({op:'native-results-save',taskId:task.id,requestId:p.requestId,expectedRevision:p.expectedRevision,records:rows},s=>{
+    context.signal?.throwIfAborted();
+    const target=s.db.aiTasks.find(t=>t.id===task.id);
+    if(target.revision!==p.expectedRevision)fail('REVISION_CONFLICT','推荐结果已变化，请重新读取当前任务后确认保存');
+    const retained=s.db.aiRetained.filter(r=>r.shopId===target.shopId).map(r=>r.creator.id);
+    Object.assign(target,{results:rows,selectedIds:target.selectedIds.filter(id=>rows.some(r=>r.id===id)||retained.includes(id)),
+     evidenceId:rows[0]?.id||'',page:1,status:'completed',tags:[target.country,'外部研究结果'],
+     updatedAt:clock().toISOString(),revision:target.revision+1});
+   });
+   task=owner(context);
+   return {scope:scope(task),revision:task.revision,count:task.results.length,records:structuredClone(task.results),
+    note:'已保存到本次会话推荐区；未修改全局达人目录、商品或邀请。'};
+  }
   if(p.op==='recommend'){
    if(!task.shopId)fail('SCOPE_REQUIRED','请先选择店铺并新建对话');
    const c=p.conditions||{},limit=p.limit??20;

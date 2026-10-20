@@ -236,6 +236,11 @@ function previewTask(state) {
   };
 }
 
+// src/recommendation-period.mjs
+function recommendationPeriod(row) {
+  return row?.periodDays ? `${row.periodDays}\u5929` : "\u6682\u65E0\u6570\u636E";
+}
+
 // src/workspace-ui.mjs
 var icons = { box: "M3 7l9-4 9 4-9 5-9-5 M3 7v10l9 5 9-5V7 M12 12v10", target: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18", chart: "M4 19V8 M10 19V4 M16 19v-7 M22 19V6", check: "M5 12l4 4L20 5", file: "M14 3H5v18h14V8l-5-5 M14 3v6h5 M8 13h8 M8 17h6" };
 var creatorShortcutPaths = [icons.box, icons.target, icons.chart];
@@ -1030,7 +1035,7 @@ function mountWorkspace(root, { api, getDb, setDb, getRoute, ui, views, render, 
       return render();
     }
     if (a === "sort") {
-      modal("\u6392\u5E8F", Object.entries({ recommended: "\u63A8\u8350\u987A\u5E8F", followers: "\u7C89\u4E1D\u6570", gmv: "\u8FD130\u5929 GMV", engagement: "\u4E92\u52A8\u7387" }).map(([key, value]) => btn(value, "choose-sort", `data-sort="${key}"`, "small")).join(""), btn("\u5173\u95ED", "close"));
+      modal("\u6392\u5E8F", Object.entries({ recommended: "\u63A8\u8350\u987A\u5E8F", followers: "\u7C89\u4E1D\u6570", gmv: "\u7EDF\u8BA1\u671F GMV", engagement: "\u4E92\u52A8\u7387" }).map(([key, value]) => btn(value, "choose-sort", `data-sort="${key}"`, "small")).join(""), btn("\u5173\u95ED", "close"));
       return;
     }
     if (a === "choose-sort") {
@@ -1052,7 +1057,7 @@ function mountWorkspace(root, { api, getDb, setDb, getRoute, ui, views, render, 
     if (a === "evidence") {
       const t = task(), r = t.results.find((r2) => r2.id === el.dataset.id) || db().aiRetained.find((r2) => r2.creator.id === el.dataset.id && r2.shopId === t.shopId)?.creator;
       if (!r) throw Error("\u63A8\u8350\u4F9D\u636E\u4E0D\u5B58\u5728");
-      modal("\u63A8\u8350\u4F9D\u636E", `<h3>${escapeHtml(r.handle)}</h3><p>${escapeHtml(r.evidence || r.reason)}</p><p>${escapeHtml(r.gap || "\u6682\u65E0\u8865\u5145\u8D44\u6599")}</p><p>\u6765\u6E90\uFF1A${escapeHtml(r.source)} \xB7 \u7EDF\u8BA1\u5468\u671F\uFF1A\u8FD130\u5929</p><p>\u91C7\u96C6\u65F6\u95F4\uFF1A${escapeHtml(r.capturedAt || "\u6682\u65E0\u6570\u636E")}</p><p>\u8BC1\u636E\uFF1A${escapeHtml(r.evidenceIds?.join("\u3001") || "\u672A\u63D0\u4F9B")}</p>`, btn("\u5173\u95ED", "close") + btn(db().aiRetained.some((x) => x.shopId === t.shopId && x.creator.id === r.id) ? "\u53D6\u6D88\u4FDD\u7559" : "\u4FDD\u7559\u5019\u9009", "retain", `data-id="${escapeHtml(r.id)}" ${ui.aiPreview ? "disabled" : ""}`, "primary"));
+      modal("\u63A8\u8350\u4F9D\u636E", `<h3>${escapeHtml(r.handle)}</h3><p>${escapeHtml(r.evidence || r.reason)}</p><p>${escapeHtml(r.gap || "\u6682\u65E0\u8865\u5145\u8D44\u6599")}</p><p>\u6765\u6E90\uFF1A${escapeHtml(r.source)} \xB7 \u7EDF\u8BA1\u5468\u671F\uFF1A${escapeHtml(recommendationPeriod(r))}</p><p>\u91C7\u96C6\u65F6\u95F4\uFF1A${escapeHtml(r.capturedAt || "\u6682\u65E0\u6570\u636E")}</p><p>\u8BC1\u636E\uFF1A${escapeHtml(r.evidenceIds?.join("\u3001") || "\u672A\u63D0\u4F9B")}</p>`, btn("\u5173\u95ED", "close") + btn(db().aiRetained.some((x) => x.shopId === t.shopId && x.creator.id === r.id) ? "\u53D6\u6D88\u4FDD\u7559" : "\u4FDD\u7559\u5019\u9009", "retain", `data-id="${escapeHtml(r.id)}" ${ui.aiPreview ? "disabled" : ""}`, "primary"));
       return;
     }
     if (a === "retain") {
@@ -1063,6 +1068,7 @@ function mountWorkspace(root, { api, getDb, setDb, getRoute, ui, views, render, 
     }
     if (a === "invite") {
       const t = task();
+      if (selectedCreators().some((r) => !db().creators.some((c) => c.id === r.id))) throw Error("\u5916\u90E8\u7814\u7A76\u540D\u5355\u4EC5\u4FDD\u5B58\u4E3A\u4EFB\u52A1\u5019\u9009\uFF1B\u8BF7\u5148\u5728\u8FBE\u4EBA\u8D44\u6599\u4E2D\u6838\u5BF9\u5E76\u5F55\u5165\uFF0C\u518D\u52A0\u5165\u9080\u8BF7\u3002");
       if (!t?.selectedIds.length) throw Error("\u8BF7\u5148\u9009\u62E9\u8FBE\u4EBA");
       if (t.selectedIds.length > 5) throw Error("\u672C\u6B21\u9080\u8BF7\u6700\u591A\u9009\u62E95\u4F4D\u8FBE\u4EBA\uFF0C\u8BF7\u5206\u6279\u5904\u7406");
       if (!ui.shopId) throw Error("\u8BF7\u5148\u5728\u9876\u90E8\u9009\u62E9\u6240\u5C5E\u5E97\u94FA");

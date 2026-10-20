@@ -246,6 +246,10 @@
           allowedTools:
             - data_query
             - erp_brand_manage
+            - creator_recommend
+            - creator_data_read
+            - skill
+            - project_workspace
             - selection_candidate_save
             - selection_candidate_list
             - selection_candidate_update

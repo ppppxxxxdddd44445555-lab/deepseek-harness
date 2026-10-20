@@ -4,7 +4,7 @@ import {z} from 'zod';
 import {createService,RPC_NAMESPACE} from './service.mjs';
 import {present} from './presentation.mjs';
 import {nativeModelProvider} from './native-model.mjs';
-import {defineTool} from '@deepseek-ai/dsh-tools';
+import {registerCreatorTools} from './native-tools.mjs';
 import {nativeContext,readSharedData,readPairedProducts} from './native-session.mjs';
 import {purgeDemoRecords} from './shared-catalog.mjs';
 export const name='olda-creator-workbench';
@@ -44,14 +44,7 @@ export async function apply(ctx,config={}){
   }
   return readSharedData(sharedData,request,who,scope||{});
  }
- for(const [toolName,description,parameters,execute] of [
-  ['creator_recommend','筛选达人合作页面中本次原生会话所属店铺的已保存达人资料，并显示到右侧推荐区。必须先在达人合作打开会话并选择店铺。演示数据会标注 sample；不采集、不发送邀请、不把推荐写为商品事实。',{conditions:{type:'json',description:'可选 query/category/minFollowers/maxFollowers/excludeCooperated'},limit:{type:'integer'}},(args,who)=>service.native({op:'recommend',...args},who)],
-  ['creator_data_read','通过公共数据 owner 查询任务所需的明确字段。request 使用 data_query 的 discover/search/get 格式；保留 ref、revision、缺失/过期/冲突、单位及证据。旧插件商品编号不能当公共内部ID；服务未启用时返回 UNAVAILABLE，禁止编造。',{request:{type:'json',required:true}},(args,who)=>shared(args.request,who)],
- ])ctx.effect(()=>ctx.tools.register(defineTool({name:toolName,description,parameters,
-  output:{schema:{type:'json'},render:(_args,value)=>[{type:'text',text:JSON.stringify(value)}]},isConcurrencySafe:()=>toolName==='creator_data_read',
-  async execute(args,execution){try{return await execute(args,context(execution.agent?.session.id,execution.signal));}catch(e){return {status:'error',error:{code:e.code||'UNAVAILABLE',message:e.message}};}},
-  presentCall:()=>({card:'generic',kind:'search',title:toolName==='creator_recommend'?'筛选已保存达人':'读取公共商品资料'}),
- })),'OLDA native tool '+toolName);
+ registerCreatorTools(ctx,service,context,shared);
  for(const method of ['read','query','action','view','export','backup','trend','simulate','collaboration','workspace','native'])ctx.effect(()=>ctx.connection.fetch.register({
   path:`/api/${RPC_NAMESPACE}/${method}`,methods:['POST'],requestBody:'buffered',
   async fetch(request){

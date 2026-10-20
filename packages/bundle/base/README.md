@@ -25,7 +25,7 @@ Every base-backed `dsh --profile` surface runs on `dsh-base`, so those surfaces 
 <a id="use-this-package"></a>
 ## Use this package
 
-The shipped composition enables [OLDA.AI application protection](../../sandbox/sandbox-policy/README.md#application-protection); program maintenance and arbitrary scripts require the trusted maintenance workflow.
+The shipped composition enables [OLDA.AI application protection](../../sandbox/sandbox-policy/README.md#application-protection); program maintenance and arbitrary scripts require the trusted maintenance workflow. Audited creator recommendation, public-data reading, skill loading and scoped project tools may execute when registered; scripts and plugin installation remain denied. Deployment overrides that replace `allowedTools` must include the required business tools explicitly.
 
 You get the dsh core automatically: the shipped `web`, `headless`, `sdk`, and `acp` profiles already include it, and a custom profile names it as its first bundle. After that, everything works with no further configuration.
 
