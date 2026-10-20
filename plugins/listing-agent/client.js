@@ -446,9 +446,7 @@ window.__ModuleLoader__.load({
       const hero = !props.sessionId;
       const intro = Boolean(props.sessionId) && blank && !settling;
       return h('section', { className: 'la-workspace', 'data-listing-agent': 'workspace', 'data-mobile-tab': state.mobileTab },
-        h('header', { className: 'la-topbar' }, h('div', { className: 'la-heading' }, h(Button, { className: 'la-workspace-link', onClick: () => runtime.ctx.layout.selectPanel(null) }, t('workspace')), h('span', { className: 'la-muted', 'aria-hidden': true }, '›'), h('strong', null, t('title'))),
-          h('div', { className: 'la-row' }, h(Button, { icon: 'history', onClick: () => store.update({ materialsTab: 'history', mobileTab: 'materials' }) }, t('history')),
-            h(Button, { icon: 'arrow', onClick: () => runtime.ctx.layout.selectPanel(null) }, t('back')))),
+        h('header', { className: 'la-topbar' }, h('div', { className: 'la-heading' }, h(Button, { className: 'la-workspace-link', onClick: () => runtime.ctx.layout.selectPanel(null) }, t('workspace')), h('span', { className: 'la-muted', 'aria-hidden': true }, '›'), h('strong', null, t('title')))),
         h('nav', { className: 'la-mobile-tabs', 'aria-label': t('title') }, ...['conversation', 'materials'].map(tab =>
           h(Button, { key: tab, 'aria-pressed': state.mobileTab === tab, onClick: () => store.update({ mobileTab: tab }) }, t(tab)))),
         h('div', { className: 'la-columns' },

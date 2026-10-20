@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write plugins/listing-agent/README.md
 /listing-agent:
-  en: 085ed892ff9a937d
-  zh: 523c18bb05a3b27e
+  en: fc54f568785f2d10
+  zh: b3437a8392365585
 /listing-agent/installation:
   en: 535fe3e115a1627b
   zh: 7cf147edb2f89550

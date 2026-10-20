@@ -24,7 +24,21 @@ body[data-olda-appearance="active"] .dsa-root .dsa-app-header {
   anchor-name: --dsa-page-banner;
 }
 
+body[data-olda-appearance="active"] .la-workspace .la-intro {
+  display: none;
+}
+
+body[data-olda-appearance="active"] .la-workspace .la-topbar {
+  anchor-name: --listing-page-banner;
+}
+
 @supports (anchor-name: --dsa-page-banner) {
+  body[data-olda-appearance="active"] .la-workspace .ecw-panel-chat-actions {
+    position-anchor: --listing-page-banner;
+    top: calc(anchor(top) + 19px);
+    right: calc(anchor(right) + 22px);
+  }
+
   body[data-olda-appearance="active"] .dsa-root .ecw-panel-chat-actions {
     position-anchor: --dsa-page-banner;
     top: calc(anchor(top) + 19px);
