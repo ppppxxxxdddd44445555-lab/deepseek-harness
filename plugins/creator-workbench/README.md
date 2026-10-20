@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+Chat tabs preserve cooperation filters, pagination and selection. Changing stage clears an invisible selection instead of opening the first row.
+
 Starting outreach opens an editable message with saved product, commission and sample terms. Successful simulated delivery records chat and advances the candidate; cancellation or delivery failure leaves the stage unchanged.
 
 Each active store/creator/product combination has one cooperation record. Repeated invitations add chat and invitation history without resetting progress. Duplicate originals are archived during migration. Before migration stop the dev app and back up home and electron together; restore both with compatible source to undo data changes, since Git rollback only restores code.

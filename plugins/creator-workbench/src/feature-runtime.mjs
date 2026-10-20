@@ -1,7 +1,7 @@
 import {escapeHtml as e,INVITE_STATUS} from './collaboration-ui.mjs';
 const btn=(label,action,attrs='',kind='')=>`<button type="button" class="btn ${kind}" data-action="${action}" ${attrs}>${label}</button>`;
 const field=(label,name,value='',type='text',extra='')=>`<label class="field" data-field="${name}"><span>${label}</span>${type==='textarea'?`<textarea name="${name}" ${extra}>${e(value)}</textarea>`:`<input name="${name}" type="${type}" value="${e(value)}" ${extra}>`}</label>`;
-export function mountFeatures(root,{api,getDb,setDb,ui,views,render,go,modal,closeModal,toast,mutate,flushDrafts}){
+export function mountFeatures(root,{api,getDb,setDb,ui,views,render,go,modal,closeModal,toast,mutate,flushDrafts,getRoute=()=> 'co'}){
  const abort=new AbortController(),timers=new Set(),pending=new Map(),dateDrafts=new Map(),chatDrafts=new Map(),chatPositions=new Map();let saveTimer,saveChain=Promise.resolve(),invite=null,busy=false,disposed=false;
  const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(!disposed)fn();},ms);timers.add(t);return t;};
  const db=()=>getDb(),node=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)],val=name=>node(`.modal [name="${name}"]`)?.value?.trim()||'';
@@ -91,11 +91,13 @@ export function mountFeatures(root,{api,getDb,setDb,ui,views,render,go,modal,clo
   modal('邀请结果 · '+INVITE_STATUS[b.status],`<div class="notice">模拟平台记录 · ${e(b.id)}<br>${e(db().shops.find(s=>s.id===b.shopId)?.name)} · ${e(b.form.name)}</div><table><thead><tr><th>达人</th><th>结果</th><th>合作记录</th></tr></thead><tbody>${b.recipients.map(r=>`<tr><td>${e(db().creators.find(c=>c.id===r.creatorId)?.handle)}</td><td>${e(INVITE_STATUS[r.status]||r.status)}<p class="field-error">${e(r.error)}</p></td><td>${r.dealIds.length}条</td></tr>`).join('')}</tbody></table><p class="muted">成功项不重发；结果未知先核对；失败项保留，可单独重试。</p>`,btn('关闭','close')+(!['queued','sending','unknown','processing'].includes(b.status)?btn('新建邀请','invite-fresh'):'')+(b.status==='queued'?btn('取消未发送批次','invite-cancel',`data-batch="${b.id}"`)+btn('继续模拟发送','invite-send',`data-batch="${b.id}"`,'primary'):'')+(['unknown','processing','sending'].includes(b.status)?btn('核对发送结果','invite-reconcile',`data-batch="${b.id}"`,'primary'):'')+(['partial','failed'].includes(b.status)?btn('仅重试失败达人','invite-retry',`data-batch="${b.id}"`,'primary'):''),true);
  }
  function history(){invite=null;const rows=db().invitations.filter(b=>!ui.shopId||b.shopId===ui.shopId);modal('邀请记录',rows.length?rows.slice().reverse().map(b=>`<div class="follow-item"><div><strong>${e(b.form.name)}</strong><p>${e(db().shops.find(s=>s.id===b.shopId)?.name)} · ${b.form.products.length}个商品 · ${b.recipients.length}位达人</p><p>${e(INVITE_STATUS[b.status])}</p></div>${btn('查看结果','invite-result',`data-batch="${b.id}"`,'small')}</div>`).join(''):'<p>暂无邀请记录</p>',btn('关闭','close'),true);}
- async function openChat(conversationId,messageId=''){
+ async function openChat(conversationId,messageId='',dealId=''){
   await flushDrafts();const c=db().conversations.find(v=>v.id===conversationId);if(!c)throw Error('会话不存在');const normal=db().deals.filter(d=>d.conversationId===c.id&&d.stage!=='已作废');if(!normal.length)throw Error('作废合作仅显示详情');
+  const keepView=['co','co/list'].includes(getRoute())&&ui.shopId===c.shopId,scroll=root.scrollTop;if(dealId&&normal.some(d=>d.id===dealId))ui.selected=dealId;
   ui.shopId=c.shopId;ui.conversationId=c.id;ui.panelTab='chat';ui.targetMessage=messageId;
   if(!normal.some(d=>d.id===ui.selected))ui.selected=normal[0].id;
-  views.co??={filters:{},page:1,size:8};views.co.filters={};const ordered=[...db().deals.filter(d=>d.shopId===c.shopId&&d.stage!=='已作废')].sort((a,b)=>b.updated.localeCompare(a.updated));views.co.page=Math.max(1,Math.floor(ordered.findIndex(d=>d.id===ui.selected)/(views.co.size||8))+1);
+  if(keepView){closeModal();await render();root.scrollTop=scroll;return;}
+  views.co??={filters:{},page:1,size:8};views.co.filters={stage:normal.find(d=>d.id===ui.selected)?.stage||'全部'};const ordered=[...db().deals.filter(d=>d.shopId===c.shopId&&d.stage!=='已作废')].sort((a,b)=>b.updated.localeCompare(a.updated));views.co.page=Math.max(1,Math.floor(ordered.findIndex(d=>d.id===ui.selected)/(views.co.size||8))+1);
   closeModal();go('co',{preserveScroll:true});
  }
  async function action(el){
@@ -105,7 +107,7 @@ export function mountFeatures(root,{api,getDb,setDb,ui,views,render,go,modal,clo
    await flushDrafts();const d=db().deals.find(d=>d.id===id),text=val('startInviteMessage');if(!text){errorAt('startInviteMessage','请填写邀约消息');return;}
    await call('start-invite',{id,shopId:d.shopId,expectedRevision:d.revision,text});closeModal();ui.selected=id;ui.panelTab='chat';ui.conversationId=d.conversationId;render();toast('邀约已模拟发送');return;
   }
-  if(a==='panel-tab'){await flushDrafts();const d=db().deals.find(v=>v.id===id);if(el.dataset.tab==='chat'){if(d.stage==='已作废')throw Error('作废合作仅显示详情');return openChat(d.conversationId);}ui.panelTab='details';ui.conversationId='';render();return;}
+  if(a==='panel-tab'){await flushDrafts();const d=db().deals.find(v=>v.id===id);if(el.dataset.tab==='chat'){if(d.stage==='已作废')throw Error('作废合作仅显示详情');return openChat(d.conversationId,'',d.id);}ui.panelTab='details';ui.conversationId='';render();return;}
   if(a==='open-chat')return openChat(el.dataset.conversation,el.dataset.message);
   if(a==='select-deal'){ui.panelTab='details';ui.conversationId='';return false;}
   if(a==='row-select'){await flushDrafts();ui.panelTab='details';ui.conversationId='';return false;}

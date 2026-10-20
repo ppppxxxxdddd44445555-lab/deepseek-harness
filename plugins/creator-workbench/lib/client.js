@@ -143,7 +143,7 @@ function renderPanel(db, ui, assets2, d) {
   if (chat) {
     const conversationId = convo?.id || d.conversationId, messages = db.messages.filter((m) => m.conversationId === conversationId).sort((a, b) => a.at.localeCompare(b.at));
     const deals = db.deals.filter((v) => v.conversationId === conversationId && v.stage !== "\u5DF2\u4F5C\u5E9F");
-    return `<div class="card creator-panel">${head}${tabs}<div class="panel-body"><p class="notice">\u6A21\u62DF\u804A\u5929\uFF1B\u53D1\u9001\u6D88\u606F\u4E0D\u63A8\u8FDB\u5408\u4F5C\u9636\u6BB5\u3002</p>${deals.length > 1 ? `<label class="field">\u5173\u8054\u5408\u4F5C\uFF08\u53EF\u9009\uFF09<select data-chat-deal><option value="">\u672A\u6307\u5B9A\u5546\u54C1</option>${deals.map((v) => `<option value="${e(v.id)}">${e(db.products.find((p2) => p2.id === v.productId)?.name || "\u5F85\u5173\u8054\u5546\u54C1")} \xB7 ${e(v.stage)}</option>`).join("")}</select></label>` : ""}<div class="chat-history" data-chat-history>${messages.map((m) => `<article class="message ${m.direction === "out" ? "out" : ""}" data-message-id="${e(m.id)}"><p>${e(m.text)}</p><time>${m.direction === "out" ? "\u6211" : "\u8FBE\u4EBA"} \xB7 ${time(m.at)} \xB7 ${m.status === "failed" ? "\u53D1\u9001\u5931\u8D25" : "\u6A21\u62DF\u6D88\u606F"}</time></article>`).join("") || '<p class="muted">\u6682\u65E0\u804A\u5929\u8BB0\u5F55</p>'}</div><label class="field"><span>\u6D88\u606F</span><textarea data-chat-compose data-conversation="${e(conversationId)}" rows="4" placeholder="\u8F93\u5165\u6D88\u606F"></textarea></label><div class="flex">${button("\u6A21\u62DF\u6536\u5230\u56DE\u4FE1", "chat-incoming", `data-conversation="${e(conversationId)}"`, "small")}${button("\u53D1\u9001\uFF08\u6A21\u62DF\uFF09", "chat-send", `data-conversation="${e(conversationId)}"`, "primary")}</div></div></div>`;
+    return `<div class="card creator-panel">${head}${tabs}<div class="panel-body"><p class="notice">\u6A21\u62DF\u804A\u5929\uFF1B\u53D1\u9001\u6D88\u606F\u4E0D\u63A8\u8FDB\u5408\u4F5C\u9636\u6BB5\u3002</p>${deals.length > 1 ? `<label class="field">\u5173\u8054\u5408\u4F5C\uFF08\u53EF\u9009\uFF09<select data-chat-deal><option value="">\u672A\u6307\u5B9A\u5546\u54C1</option>${deals.map((v) => `<option value="${e(v.id)}" ${v.id === d?.id ? "selected" : ""}>${e(db.products.find((p2) => p2.id === v.productId)?.name || "\u5F85\u5173\u8054\u5546\u54C1")} \xB7 ${e(v.stage)}</option>`).join("")}</select></label>` : ""}<div class="chat-history" data-chat-history>${messages.map((m) => `<article class="message ${m.direction === "out" ? "out" : ""}" data-message-id="${e(m.id)}"><p>${e(m.text)}</p><time>${m.direction === "out" ? "\u6211" : "\u8FBE\u4EBA"} \xB7 ${time(m.at)} \xB7 ${m.status === "failed" ? "\u53D1\u9001\u5931\u8D25" : "\u6A21\u62DF\u6D88\u606F"}</time></article>`).join("") || '<p class="muted">\u6682\u65E0\u804A\u5929\u8BB0\u5F55</p>'}</div><label class="field"><span>\u6D88\u606F</span><textarea data-chat-compose data-conversation="${e(conversationId)}" rows="4" placeholder="\u8F93\u5165\u6D88\u606F"></textarea></label><div class="flex">${button("\u6A21\u62DF\u6536\u5230\u56DE\u4FE1", "chat-incoming", `data-conversation="${e(conversationId)}"`, "small")}${button("\u53D1\u9001\uFF08\u6A21\u62DF\uFF09", "chat-send", `data-conversation="${e(conversationId)}"`, "primary")}</div></div></div>`;
   }
   const p = db.products.find((p2) => p2.id === d.productId), readonly = d.stage === "\u5DF2\u4F5C\u5E9F", attr = `data-id="${e(d.id)}"`;
   return `<div class="card creator-panel">${head}${tabs}<div class="panel-body"><p class="monospace">${e(d.id)}</p><p>\u9636\u6BB5\uFF1A${e(d.stage)}</p>${p ? `<div class="product-box"><img class="product-img" src="${e(assets2[p.image] || "")}" alt=""><strong>${e(p.name)}</strong><span class="price">$${e(p.price)}</span></div>` : `<div class="notice">\u5F85\u5173\u8054\u5546\u54C1 ${!readonly ? button("\u5173\u8054\u5546\u54C1", "associate", attr, "small soft") : ""}</div>`}<label class="field"><span>\u8BED\u8A00</span><select data-draft="language" ${attr} ${readonly ? "disabled" : ""}>${["\u82F1\u8BED\uFF08\u7F8E\u5F0F\uFF09", "\u4E2D\u6587", "\u6CF0\u8BED", "\u5370\u5C3C\u8BED", "\u8D8A\u5357\u8BED"].map((x) => `<option ${d.language === x ? "selected" : ""}>${x}</option>`).join("")}</select></label><label class="field"><span>\u9080\u8BF7\u5185\u5BB9\u8349\u7A3F</span><textarea data-draft="draft" ${attr} rows="5" ${readonly ? "readonly" : ""}>${e(d.draft)}</textarea></label><div class="field"><span>\u5408\u4F5C\u6761\u6B3E</span>${(d.terms || "").split("\n").map((t) => `<p class="terms">${e(t)}</p>`).join("")}${!readonly ? button("\u7F16\u8F91\u6761\u6B3E", "terms", attr, "small") : ""}</div>${d.invitationBatchId ? `<p class="notice">\u9080\u8BF7\u5DF2\u53D1\u9001 \xB7 ${e(d.platformInvitationId)}<br>\u5F53\u524D\u4ECD\u4E3A${e(d.stage)}</p>` : ""}${readonly ? `<div class="notice">\u4F5C\u5E9F\u539F\u56E0\uFF1A${e(d.reason)}<br>\u4F5C\u5E9F\u65F6\u95F4\uFF1A${time(d.voidAt)}</div>` : ""}</div><div class="panel-footer">${button("\u5408\u4F5C\u8BE6\u60C5", "deal-detail", attr, "small")}${!readonly && d.productId && d.stage !== "\u5DF2\u6388\u6743" ? button(BUTTONS[STAGES.indexOf(d.stage)], "advance", attr, "primary") : ""}${!readonly && STAGES.slice(0, 4).includes(d.stage) ? button("\u4F5C\u5E9F", "void", attr, "danger small") : ""}${!readonly && d.stage === "\u5019\u9009" && p ? button("\u9080\u8BF7\u8FBE\u4EBA", "invite-existing", attr, "soft") : ""}</div></div>`;
@@ -1322,7 +1322,7 @@ function mountDetailNavigation(root, { onActive = () => {
 // src/feature-runtime.mjs
 var btn2 = (label, action, attrs = "", kind = "") => `<button type="button" class="btn ${kind}" data-action="${action}" ${attrs}>${label}</button>`;
 var field2 = (label, name, value = "", type = "text", extra = "") => `<label class="field" data-field="${name}"><span>${label}</span>${type === "textarea" ? `<textarea name="${name}" ${extra}>${escapeHtml(value)}</textarea>` : `<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${extra}>`}</label>`;
-function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, closeModal, toast, mutate, flushDrafts }) {
+function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, closeModal, toast, mutate, flushDrafts, getRoute = () => "co" }) {
   const abort = new AbortController(), timers = /* @__PURE__ */ new Set(), pending = /* @__PURE__ */ new Map(), dateDrafts = /* @__PURE__ */ new Map(), chatDrafts = /* @__PURE__ */ new Map(), chatPositions = /* @__PURE__ */ new Map();
   let saveTimer, saveChain = Promise.resolve(), invite = null, busy = false, disposed = false;
   const later = (fn, ms) => {
@@ -1590,19 +1590,27 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
     const rows = db().invitations.filter((b) => !ui.shopId || b.shopId === ui.shopId);
     modal("\u9080\u8BF7\u8BB0\u5F55", rows.length ? rows.slice().reverse().map((b) => `<div class="follow-item"><div><strong>${escapeHtml(b.form.name)}</strong><p>${escapeHtml(db().shops.find((s) => s.id === b.shopId)?.name)} \xB7 ${b.form.products.length}\u4E2A\u5546\u54C1 \xB7 ${b.recipients.length}\u4F4D\u8FBE\u4EBA</p><p>${escapeHtml(INVITE_STATUS[b.status])}</p></div>${btn2("\u67E5\u770B\u7ED3\u679C", "invite-result", `data-batch="${b.id}"`, "small")}</div>`).join("") : "<p>\u6682\u65E0\u9080\u8BF7\u8BB0\u5F55</p>", btn2("\u5173\u95ED", "close"), true);
   }
-  async function openChat(conversationId, messageId = "") {
+  async function openChat(conversationId, messageId = "", dealId = "") {
     await flushDrafts();
     const c = db().conversations.find((v) => v.id === conversationId);
     if (!c) throw Error("\u4F1A\u8BDD\u4E0D\u5B58\u5728");
     const normal = db().deals.filter((d) => d.conversationId === c.id && d.stage !== "\u5DF2\u4F5C\u5E9F");
     if (!normal.length) throw Error("\u4F5C\u5E9F\u5408\u4F5C\u4EC5\u663E\u793A\u8BE6\u60C5");
+    const keepView = ["co", "co/list"].includes(getRoute()) && ui.shopId === c.shopId, scroll = root.scrollTop;
+    if (dealId && normal.some((d) => d.id === dealId)) ui.selected = dealId;
     ui.shopId = c.shopId;
     ui.conversationId = c.id;
     ui.panelTab = "chat";
     ui.targetMessage = messageId;
     if (!normal.some((d) => d.id === ui.selected)) ui.selected = normal[0].id;
+    if (keepView) {
+      closeModal();
+      await render();
+      root.scrollTop = scroll;
+      return;
+    }
     views.co ??= { filters: {}, page: 1, size: 8 };
-    views.co.filters = {};
+    views.co.filters = { stage: normal.find((d) => d.id === ui.selected)?.stage || "\u5168\u90E8" };
     const ordered = [...db().deals.filter((d) => d.shopId === c.shopId && d.stage !== "\u5DF2\u4F5C\u5E9F")].sort((a, b) => b.updated.localeCompare(a.updated));
     views.co.page = Math.max(1, Math.floor(ordered.findIndex((d) => d.id === ui.selected) / (views.co.size || 8)) + 1);
     closeModal();
@@ -1636,7 +1644,7 @@ function mountFeatures(root, { api, getDb, setDb, ui, views, render, go, modal, 
       const d = db().deals.find((v) => v.id === id);
       if (el.dataset.tab === "chat") {
         if (d.stage === "\u5DF2\u4F5C\u5E9F") throw Error("\u4F5C\u5E9F\u5408\u4F5C\u4EC5\u663E\u793A\u8BE6\u60C5");
-        return openChat(d.conversationId);
+        return openChat(d.conversationId, "", d.id);
       }
       ui.panelTab = "details";
       ui.conversationId = "";
@@ -2471,7 +2479,7 @@ function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
   const date = (v) => v ? esc(v.replace("T", " ").slice(0, 16)) : "\u2014";
   const empty = (text) => `<div class="empty">${icon("box")}<p>${text || "\u5F53\u524D\u6761\u4EF6\u4E0B\u6682\u65E0\u6570\u636E"}</p><p class="tiny">\u8BD5\u8BD5\u8C03\u6574\u7B5B\u9009\u6761\u4EF6</p></div>`;
   let db = initial;
-  const views = {}, ui = { nativeConversation: !!native, nativeSessionId: native?.sessionId || "", country: db.uiPreferences?.country || "", aiTaskId: db.uiPreferences?.aiTaskId || "", shopId: db.uiPreferences?.shopId || "", navOpenKey: "", selected: db.deals[0]?.id, expanded: /* @__PURE__ */ new Set(), modal: null, detailTab: "", bulkMode: "\u624B\u52A8\u6DFB\u52A0" };
+  const views = {}, ui = { nativeConversation: !!native, nativeSessionId: native?.sessionId || "", country: db.uiPreferences?.country || "", aiTaskId: db.uiPreferences?.aiTaskId || "", shopId: db.uiPreferences?.shopId || "", navOpenKey: "", selected: null, expanded: /* @__PURE__ */ new Set(), modal: null, detailTab: "", bulkMode: "\u624B\u52A8\u6DFB\u52A0" };
   let route = native?.initialRoute || "dashboard", exportCache = {}, storageWarning = false;
   const byShop = (id) => db.shops.find((s) => s.id === id);
   const shopName = (id) => byShop(id)?.name || "\u672A\u5206\u914D\u5E97\u94FA";
@@ -2657,7 +2665,11 @@ function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
     if (isVoid) delete filters.stage;
     const q = queryRows(source, filters, state.sort || "updated", state.direction, state.page, state.size);
     exportCache[filterKey] = q.all.map((d) => ({ "\u5408\u4F5C\u7F16\u53F7": d.id, "\u8FBE\u4EBA": byC(d.creatorId).handle, "\u5546\u54C1": byP(d.productId).name, "\u9636\u6BB5": d.stage, "\u9636\u6BB5\u65F6\u95F4": d.stageAt, "\u6240\u5C5E\u5E97\u94FA": shopName(d.shopId), "\u4F5C\u5E9F\u539F\u56E0": d.reason || "" }));
-    if (!q.rows.some((d) => d.id === ui.selected)) ui.selected = q.rows[0]?.id;
+    if (!q.rows.some((d) => d.id === ui.selected)) {
+      ui.selected = null;
+      ui.panelTab = "details";
+      ui.conversationId = "";
+    }
     const list = `<div class="card"><div class="card-head"><h2>${isVoid ? "\u5DF2\u4F5C\u5E9F\u5408\u4F5C" : isList ? "\u5408\u4F5C\u8BB0\u5F55" : "\u8FBE\u4EBA\u5217\u8868"} <span class="muted">(${q.total})</span></h2>${exportButton(filterKey)}</div><div class="table-wrap"><table><thead><tr><th>\u8FBE\u4EBA / \u5408\u4F5C\u7F16\u53F7</th><th>\u9636\u6BB5</th><th>${sortHead(filterKey, "stageAt", "\u9636\u6BB5\u65F6\u95F4")}</th><th>\u5173\u8054\u5546\u54C1</th><th>\u6240\u5C5E\u5E97\u94FA</th><th>\u4E0B\u4E00\u6B65</th><th>\u5E7F\u544A Code</th></tr></thead><tbody>${q.rows.map((d) => `<tr class="selectable ${ui.selected === d.id ? "selected" : ""}" data-action="row-select" data-id="${d.id}"><td>${person(byC(d.creatorId))}<div class="tiny monospace" style="margin-left:51px">${d.id}</div></td><td>${tag(d.stage)}</td><td class="tiny">${date(d.stageAt)}</td><td>${product(byP(d.productId))}</td><td data-cell="shop" data-shop-id="${d.shopId}"><span class="shop-name">${esc(shopName(d.shopId))}</span></td><td>${d.stage === "\u5DF2\u4F5C\u5E9F" ? btn3("\u67E5\u770B\u539F\u56E0", "deal-detail", `data-id="${d.id}"`, "small") : d.stage === "\u5DF2\u6388\u6743" ? btn3("\u67E5\u770B\u8BE6\u60C5", "deal-detail", `data-id="${d.id}"`, "small") : btn3(d.productId ? BUTTONS[STAGES.indexOf(d.stage)] : "\u5173\u8054\u5546\u54C1", d.productId ? "advance" : "associate", `data-id="${d.id}"`, "small soft")}</td><td>${["\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(d.stage) ? btn3(codeLabel(d), "code", `data-id="${d.id}"`, "small") : d.stage === "\u5DF2\u4F5C\u5E9F" ? "\u2014" : '<span class="tiny">\u672A\u6536\u96C6</span>'}</td></tr>`).join("")}</tbody></table></div>${!q.total ? empty() : ""}${pager(filterKey, q)}</div>`;
     if (isList || isVoid) return html + list;
     return html + `<div class="co-layout"><div>${list}</div><div class="right-panel">${draftPanel(byD(ui.selected))}</div></div>`;
@@ -3527,7 +3539,7 @@ function mountRuntime(root, api, initial, ASSETS, onRoute, native = null) {
   }
   const features = mountFeatures(root, { api, getDb: () => db, setDb: (v) => {
     db = v;
-  }, ui, views, render, go, modal, closeModal, toast, mutate, flushDrafts });
+  }, ui, views, render, go, modal, closeModal, toast, mutate, flushDrafts, getRoute: () => route });
   const workspace = mountWorkspace(root, { api, getDb: () => db, setDb: (v) => {
     db = v;
   }, getRoute: () => route, ui, views, render: () => render(false), go, modal, closeModal, toast, flushDrafts, openInvite: features.openInvite, assets: ASSETS, native });

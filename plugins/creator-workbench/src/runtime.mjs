@@ -23,7 +23,7 @@ const money=n=>'$'+fmt(n);
 const date=v=>v?esc(v.replace('T',' ').slice(0,16)):'—';
 const empty=text=>`<div class="empty">${icon('box')}<p>${text||'当前条件下暂无数据'}</p><p class="tiny">试试调整筛选条件</p></div>`;
 let db=initial;
-const views={},ui={nativeConversation:!!native,nativeSessionId:native?.sessionId||'',country:db.uiPreferences?.country||'',aiTaskId:db.uiPreferences?.aiTaskId||'',shopId:db.uiPreferences?.shopId||'',navOpenKey:'',selected:db.deals[0]?.id,expanded:new Set(),modal:null,detailTab:'',bulkMode:'手动添加'};
+const views={},ui={nativeConversation:!!native,nativeSessionId:native?.sessionId||'',country:db.uiPreferences?.country||'',aiTaskId:db.uiPreferences?.aiTaskId||'',shopId:db.uiPreferences?.shopId||'',navOpenKey:'',selected:null,expanded:new Set(),modal:null,detailTab:'',bulkMode:'手动添加'};
 let route=native?.initialRoute||'dashboard',exportCache={},storageWarning=false;
 const byShop=id=>db.shops.find(s=>s.id===id);
 const shopName=id=>byShop(id)?.name||'未分配店铺';
@@ -94,7 +94,7 @@ function coPage(){
  const filters={...state.filters};if(isVoid)delete filters.stage;
  const q=queryRows(source,filters,state.sort||'updated',state.direction,state.page,state.size);
  exportCache[filterKey]=q.all.map(d=>({'合作编号':d.id,'达人':byC(d.creatorId).handle,'商品':byP(d.productId).name,'阶段':d.stage,'阶段时间':d.stageAt,'所属店铺':shopName(d.shopId),'作废原因':d.reason||''}));
- if(!q.rows.some(d=>d.id===ui.selected))ui.selected=q.rows[0]?.id;
+ if(!q.rows.some(d=>d.id===ui.selected)){ui.selected=null;ui.panelTab='details';ui.conversationId='';}
  const list=`<div class="card"><div class="card-head"><h2>${isVoid?'已作废合作':isList?'合作记录':'达人列表'} <span class="muted">(${q.total})</span></h2>${exportButton(filterKey)}</div><div class="table-wrap"><table><thead><tr><th>达人 / 合作编号</th><th>阶段</th><th>${sortHead(filterKey,'stageAt','阶段时间')}</th><th>关联商品</th><th>所属店铺</th><th>下一步</th><th>广告 Code</th></tr></thead><tbody>${q.rows.map(d=>`<tr class="selectable ${ui.selected===d.id?'selected':''}" data-action="row-select" data-id="${d.id}"><td>${person(byC(d.creatorId))}<div class="tiny monospace" style="margin-left:51px">${d.id}</div></td><td>${tag(d.stage)}</td><td class="tiny">${date(d.stageAt)}</td><td>${product(byP(d.productId))}</td><td data-cell="shop" data-shop-id="${d.shopId}"><span class="shop-name">${esc(shopName(d.shopId))}</span></td><td>${d.stage==='已作废'?btn('查看原因','deal-detail',`data-id="${d.id}"`,'small'):d.stage==='已授权'?btn('查看详情','deal-detail',`data-id="${d.id}"`,'small'):btn(d.productId?BUTTONS[STAGES.indexOf(d.stage)]:'关联商品',d.productId?'advance':'associate',`data-id="${d.id}"`,'small soft')}</td><td>${['已发布','已授权'].includes(d.stage)?btn(codeLabel(d),'code',`data-id="${d.id}"`,'small'):d.stage==='已作废'?'—':'<span class="tiny">未收集</span>'}</td></tr>`).join('')}</tbody></table></div>${!q.total?empty():''}${pager(filterKey,q)}</div>`;
  if(isList||isVoid)return html+list;
  return html+`<div class="co-layout"><div>${list}</div><div class="right-panel">${draftPanel(byD(ui.selected))}</div></div>`;
@@ -312,7 +312,7 @@ function showVideo(index,p=null){const current=document.querySelector('#modal-ro
 function render(remember=true){if(remember)workspace.remember();return renderPage({route,views,ui,db},result=>{db=result.snapshot;Object.assign(views,result.views);ui.selected=result.selected;if(ui.restoreScroll!==undefined){root.scrollTop=ui.restoreScroll;delete ui.restoreScroll;}features.afterRender();workspace.afterRender();detailNavigation.refresh();onRoute?.(route,{shopId:ui.shopId,country:ui.country});});}
 async function mutate(command,payload={}){db=await mutatePage(command,payload,db,ui.shopId);return db;}
 async function exportFromHost(key){return exportPage(key,{route,views,ui},toast);}
-const features=mountFeatures(root,{api,getDb:()=>db,setDb:v=>{db=v;},ui,views,render,go,modal,closeModal,toast,mutate,flushDrafts});
+const features=mountFeatures(root,{api,getDb:()=>db,setDb:v=>{db=v;},ui,views,render,go,modal,closeModal,toast,mutate,flushDrafts,getRoute:()=>route});
 const workspace=mountWorkspace(root,{api,getDb:()=>db,setDb:v=>{db=v;},getRoute:()=>route,ui,views,render:()=>render(false),go,modal,closeModal,toast,flushDrafts,openInvite:features.openInvite,assets:ASSETS,native});
 const detailNavigation=mountDetailNavigation(root,{onActive:id=>{view(route).activeAnchor=id;}});
 render();return {dispose(){detailNavigation.dispose();workspace.dispose();features.dispose();clearTimeout(navCloseTimer);dispose();},getRoute:()=>route,
