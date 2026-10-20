@@ -11,6 +11,12 @@ import { readMetadataArchive } from './scripts/repack-product-metadata.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 
+test('the default business composition includes the passive query service', async () => {
+  const catalog = JSON.parse(await readFile(join(root, 'plugins/builtin-web.json'), 'utf8'))
+  assert.ok(catalog.bundles.includes('@local/dsh-data-access'))
+  assert.ok(catalog.packages.some(row => row.name === '@local/dsh-data-access' && row.kind === 'workspace'))
+})
+
 test('the maintained mail plugin resolves to checkout source instead of a release archive', async () => {
   const installed = await realpath(join(root, 'apps/cli/node_modules/@olda/dsh-mail'))
   assert.equal(installed, join(root, 'plugins/mail'))

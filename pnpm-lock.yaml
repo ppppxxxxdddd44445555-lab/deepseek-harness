@@ -502,6 +502,9 @@ importers:
       '@local/dsh-case-center':
         specifier: file:../../plugins/compatible/beta/local-dsh-case-center-0.1.1-olda.3+dsh.0.3.0-beta.1.tgz
         version: file:plugins/compatible/beta/local-dsh-case-center-0.1.1-olda.3+dsh.0.3.0-beta.1.tgz
+      '@local/dsh-data-access':
+        specifier: workspace:*
+        version: link:../../plugins/data-access
       '@local/dsh-erp':
         specifier: workspace:*
         version: link:../../plugins/erp
@@ -15678,6 +15681,9 @@ importers:
         specifier: 3.12.3
         version: 3.12.3
     devDependencies:
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../packages/core/tools
       esbuild:
         specifier: 0.28.2
         version: 0.28.2

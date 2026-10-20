@@ -16,7 +16,7 @@ export async function buildErp(outputDirectory = join(root, 'lib')) {
   await mkdir(outputDirectory, {recursive: true});
   const common = {absWorkingDir: root, bundle: true, format: 'esm', nodePaths, charset: 'utf8', minify: false};
   await build({...common, entryPoints: ['src/host/index.mjs'], platform: 'node', target: 'node22',
-    outfile: join(outputDirectory, 'index.js'), external: ['@deepseek-ai/schemastery', '@deepseek-ai/dsh-storage-domain']});
+    outfile: join(outputDirectory, 'index.js'), external: ['@deepseek-ai/schemastery', '@deepseek-ai/dsh-storage-domain', '@deepseek-ai/dsh-tools']});
   await build({...common, entryPoints: ['src/host/development.mjs'], platform: 'node', target: 'node22',
     outfile: join(outputDirectory, 'shared-mock.js'), external: ['@deepseek-ai/*']});
   await writeFile(join(outputDirectory, 'entry.js'), await readFile(new URL('../src/entry.mjs', import.meta.url)));

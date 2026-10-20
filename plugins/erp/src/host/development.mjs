@@ -2,6 +2,7 @@
 import { emptyBusiness } from './business.mjs';
 import { createService } from './service.mjs';
 import { registerRpc } from './rpc.mjs';
+import { registerBrandTool } from './brand-tool.mjs';
 
 /** The shared source owns product basics; ERP-only notes/events remain in its own memory.
  * @param source - Shared product owner provided independently of Client page lifecycle.
@@ -32,7 +33,7 @@ export function createDevelopmentTables(source) {
 }
 
 /** Required services are supplied only by the explicitly enabled development composition. */
-export const inject = ['connection', 'localProductData'];
+export const inject = ['connection', 'localProductData', 'tools'];
 
 /** Mount the existing ERP RPC/page workflow with no connector and no automatic synchronization.
  * @param ctx - Development Host context with a separately owned product service.
@@ -43,7 +44,7 @@ export function apply(ctx) {
     throw Object.assign(new Error('Development data only: external connectors are disabled.'), { code: 'development-only' });
   } });
   const pending = new Set();
-  ctx.effect(() => async () => { service.dispose(); await Promise.allSettled([...pending]); }, 'ERP development: service');
+  ctx.effect(() => async () => { await service.dispose(); await Promise.allSettled([...pending]); }, 'ERP development: service');
   registerRpc(ctx, { dispatch(method, payload, signal) {
     const operation = service.dispatch(method, payload, signal).then(value => method === 'read' || method === 'mutate'
       ? { ...value, runtime: { ...value.runtime, testData: true } } : value);
@@ -51,4 +52,5 @@ export function apply(ctx) {
     operation.then(() => pending.delete(operation), () => pending.delete(operation));
     return operation;
   } });
+  registerBrandTool(ctx, service);
 }

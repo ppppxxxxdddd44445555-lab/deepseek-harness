@@ -25,6 +25,8 @@ Agents can discover available stored datasets and read the fields needed by thei
 <a id="use-this-package"></a>
 ## Use this package
 
+New Web/Desktop business profiles include this passive service. Existing profiles retain their bundle selections: enable `@local/dsh-data-access` through Plugins when absent. The default application protection allows `data_query`; custom policy overrides must retain that exact tool name. Discovery returns only registered authorized providers and may be empty; enabling this service does not import mock data, collect data or grant new dataset access.
+
 The bundle contains the Host query service, an authenticated Web read adapter and a shared Client service with no page or automatic data load. Its [patch](cordis.patch.yml) mounts the query and Web adapter rows. The query service needs `tools` and `workspaceRegistry`; the Web adapter also needs `connection`. The Client exposes `localData` to consumers. The development profile verifies real activation and page behavior; the existing user profile is not modified.
 
 ### Validate the local checkout

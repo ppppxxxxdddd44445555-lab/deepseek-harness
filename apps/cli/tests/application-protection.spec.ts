@@ -42,6 +42,9 @@ describe('shipped application protection', () => {
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SandboxPolicyService, config)
       expect(ctx.sandboxPolicy.applicationProtection).toBeDefined()
+      for (const tool of ['data_query', 'erp_brand_manage']) {
+        expect(ctx.sandboxPolicy.applicationProtection?.denial(tool)).toBeUndefined()
+      }
       await ctx.plugin(SandboxedFileSystem)
       const program = join(home, 'program.js')
       writeFileSync(program, 'original')

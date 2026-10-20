@@ -25,6 +25,8 @@ Agent 可以发现可用的已保存数据集，并读取当前任务所需的�
 <a id="use-this-package"></a>
 ## 使用本包
 
+新建 Web/Desktop 业务配置包含本只读服务。已有配置保留其插件组合，缺少时通过插件管理启用 `@local/dsh-data-access`。默认应用保护允许 `data_query`，自定义策略覆盖层必须保留此工具名。发现操作只返回已注册且已授权的提供方，结果可以为空；启用服务不会导入模拟数据、采集数据或授予新的数据集权限。
+
 插件包包含 Host 查询服务、已认证 Web 读取适配器，以及不带页面、不自动加载数据的共用 Client 服务。[补丁](cordis.patch.yml)挂载查询与 Web 适配条目。查询需要 `tools` 和 `workspaceRegistry`，Web 适配另需 `connection`。Client 为消费者提供 `localData`。开发配置验证了实际激活和页面行为，不修改现用配置。
 
 ### 验证本地源码

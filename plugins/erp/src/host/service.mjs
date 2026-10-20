@@ -52,6 +52,6 @@ export function createService({tables,collectorFactory,calculator,parseImport,de
     const next=applyOperation(current,{...payload,operation});await tables.business.put('main',next);return read();});
    throw error('unsupported','不支持此接口');
   },
-  dispose(){disposed=true;},
+  async dispose(){disposed=true;await writeChain;},
  };
 }

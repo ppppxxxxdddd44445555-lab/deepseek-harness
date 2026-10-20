@@ -8,7 +8,8 @@ import {registerRpc} from './rpc.mjs';
 import {createZiniaoCollector} from './ziniao.mjs';
 import {parseImport} from './import.mjs';
 import {calculateEstimate} from '../shared/calculate.mjs';
-export const inject=['storageDomain','connection'];
+import {registerBrandTool} from './brand-tool.mjs';
+export const inject=['storageDomain','connection','tools'];
 export const Config=Schema.object({
  developmentData:Schema.boolean().default(false).description('Enable the explicitly isolated in-memory development source; requires DSH_DATA_DEVELOPMENT=1.'),
  nodePath:Schema.string().default(defaultSettings.nodePath).description('官方 CLI 使用的 Node 程序路径'),
@@ -36,6 +37,7 @@ export async function apply(ctx,config={}){
  const controller=new AbortController();let running=false,lastAuto=Date.now();
  ctx.effect(()=>{
   const timer=setInterval(async()=>{if(running)return;const value=await service.dispatch('read').catch(()=>null),s=value?.settings;if(!s?.syncIntervalMinutes||Date.now()-lastAuto<s.syncIntervalMinutes*60000||!s.storeIds.length)return;running=true;lastAuto=Date.now();try{for(const storeId of s.storeIds)for(const resource of ['products','orders','fba']){if(controller.signal.aborted)return;await service.dispatch('sync',{resource,storeId},controller.signal).catch(()=>{});}}finally{running=false;}},60000);timer.unref?.();
-  return ()=>{clearInterval(timer);controller.abort();service.dispose();return Promise.all([domain.close(),imageDomain.close()]);};
+  return async()=>{clearInterval(timer);controller.abort();await service.dispose();await Promise.all([domain.close(),imageDomain.close()]);};
  },'ERP: storage, sync lifecycle');
+ registerBrandTool(ctx,service);
 }

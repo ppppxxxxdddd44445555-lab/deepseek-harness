@@ -1351,8 +1351,9 @@ function createService({ tables, collectorFactory, calculator, parseImport: pars
       });
       throw error("unsupported", "不支持此接口");
     },
-    dispose() {
+    async dispose() {
       disposed = true;
+      await writeChain;
     }
   };
 }
@@ -1383,55 +1384,9 @@ function registerRpc(ctx, service) {
   };
 }
 
-// src/host/development.mjs
-function createDevelopmentTables(source) {
-  const state = /* @__PURE__ */ new Map([["business", emptyBusiness()]]);
-  const table = (name) => ({
-    get() {
-      const value = structuredClone(state.get(name));
-      if (name !== "business") return value;
-      return {
-        ...value,
-        revision: value.revision + source.version,
-        products: source.products().map((row) => ({ ...value.products.find((p) => p.id === row.id), ...row }))
-      };
-    },
-    async put(_key, value) {
-      const next = structuredClone(value);
-      if (name === "business") {
-        source.replaceProducts(next.products.map((row) => ({
-          ...row,
-          ...row.productDimensions || row.packageDimensions ? { dimensionUnit: "cm" } : {},
-          ...row.netWeight != null || row.grossWeight != null ? { weightUnit: "kg" } : {}
-        })));
-        next.revision = value.revision - source.version;
-      }
-      state.set(name, next);
-    }
-  });
-  return { business: table("business"), cache: table("cache"), settings: table("settings") };
-}
-var inject = ["connection", "localProductData"];
-function apply(ctx) {
-  const service = createService({ tables: createDevelopmentTables(ctx.localProductData), collectorFactory: () => {
-    throw Object.assign(new Error("Development data only: external connectors are disabled."), { code: "development-only" });
-  } });
-  const pending = /* @__PURE__ */ new Set();
-  ctx.effect(() => async () => {
-    service.dispose();
-    await Promise.allSettled([...pending]);
-  }, "ERP development: service");
-  registerRpc(ctx, { dispatch(method, payload, signal) {
-    const operation = service.dispatch(method, payload, signal).then((value) => method === "read" || method === "mutate" ? { ...value, runtime: { ...value.runtime, testData: true } } : value);
-    pending.add(operation);
-    operation.then(() => pending.delete(operation), () => pending.delete(operation));
-    return operation;
-  } });
-}
-
-// src/host/index.mjs
-import Schema from "@deepseek-ai/schemastery";
-import { defineDomain, domainTable } from "@deepseek-ai/dsh-storage-domain";
+// src/host/brand-tool.mjs
+import { createHash } from "node:crypto";
+import { defineTool } from "@deepseek-ai/dsh-tools";
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -15947,11 +15902,124 @@ function date4(params) {
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/classic/external.js
 config(en_default());
 
+// src/host/brand-tool.mjs
+var requestSchema = external_exports.discriminatedUnion("action", [
+  external_exports.object({ action: external_exports.literal("list") }).strict(),
+  external_exports.object({
+    action: external_exports.literal("create"),
+    name: external_exports.string().trim().min(1).max(256),
+    owner: external_exports.string().max(256),
+    description: external_exports.string().max(4e3),
+    status: external_exports.enum(["启用", "停用", "不可用"]).default("启用"),
+    expectedRevision: external_exports.number().int().nonnegative(),
+    requestId: external_exports.string().min(1).max(128)
+  }).strict()
+]);
+function brandFields(brand) {
+  return Object.fromEntries(["id", "name", "owner", "description", "status"].filter((key) => brand[key] !== void 0).map((key) => [key, brand[key]]));
+}
+function createBrandTool(service) {
+  return defineTool({
+    name: "erp_brand_manage",
+    description: "List ERP brands with the current revision, or create a brand explicitly requested by the user. Ask for missing owner/description; never invent them. Use list before create for expectedRevision. Reuse requestId for a retry of the same creation. This tool cannot edit settings or other ERP collections.",
+    parameters: {
+      action: { type: "string", enum: ["list", "create"], required: true },
+      name: { type: "string", description: "Brand name, required for create; at most 256 characters." },
+      owner: { type: "string", description: "User-provided owner, required for create; use empty only if explicitly requested." },
+      description: { type: "string", description: "User-provided brand description, required for create." },
+      status: { type: "string", enum: ["启用", "停用", "不可用"], description: "Defaults to 启用 for create." },
+      expectedRevision: { type: "number", description: "Revision returned by list; required for create." },
+      requestId: { type: "string", description: "Unique creation request identifier; keep unchanged when retrying." }
+    },
+    output: { schema: { type: "json" }, render: (_args, value) => [{ type: "text", text: JSON.stringify(value) }] },
+    isConcurrencySafe: (args) => args.action === "list",
+    presentCall: (args) => ({ card: "generic", kind: args.action === "list" ? "read" : "edit", title: "ERP brands" }),
+    async execute(args, execution) {
+      execution.signal.throwIfAborted();
+      const parsed = requestSchema.safeParse(args);
+      if (!parsed.success) throw new BusinessError("validation", "品牌参数无效：请提供名称、所有者、说明、当前版本和请求标识；不支持其他业务或配置操作。");
+      const input = parsed.data;
+      const current = await service.dispatch("read", {}, execution.signal);
+      if (input.action === "list") return { revision: current.business.revision, brands: current.business.brands.map(brandFields) };
+      const id = "brand-" + createHash("sha256").update(input.requestId).digest("hex");
+      const record2 = { id, name: input.name, owner: input.owner, description: input.description, status: input.status };
+      const check2 = (snapshot) => {
+        const brand = snapshot.business.brands.find((row) => row.id === id);
+        if (!brand || Object.keys(record2).some((key) => brand[key] !== record2[key])) {
+          throw new BusinessError("request-conflict", "请求标识已被其他操作使用：请核对品牌列表，并为新的新增操作使用新的请求标识。");
+        }
+        return { revision: snapshot.business.revision, brand: brandFields(brand) };
+      };
+      if (current.business.brands.some((row) => row.id === id)) return check2(current);
+      const saved = await service.dispatch("mutate", {
+        expectedRevision: input.expectedRevision,
+        requestId: input.requestId,
+        operation: { type: "upsert", collection: "brands", record: record2 }
+      }, execution.signal);
+      return check2(saved);
+    }
+  });
+}
+function registerBrandTool(ctx, service) {
+  return ctx.effect(() => ctx.tools.register(createBrandTool(service)), "ERP: brand tool");
+}
+
+// src/host/development.mjs
+function createDevelopmentTables(source) {
+  const state = /* @__PURE__ */ new Map([["business", emptyBusiness()]]);
+  const table = (name) => ({
+    get() {
+      const value = structuredClone(state.get(name));
+      if (name !== "business") return value;
+      return {
+        ...value,
+        revision: value.revision + source.version,
+        products: source.products().map((row) => ({ ...value.products.find((p) => p.id === row.id), ...row }))
+      };
+    },
+    async put(_key, value) {
+      const next = structuredClone(value);
+      if (name === "business") {
+        source.replaceProducts(next.products.map((row) => ({
+          ...row,
+          ...row.productDimensions || row.packageDimensions ? { dimensionUnit: "cm" } : {},
+          ...row.netWeight != null || row.grossWeight != null ? { weightUnit: "kg" } : {}
+        })));
+        next.revision = value.revision - source.version;
+      }
+      state.set(name, next);
+    }
+  });
+  return { business: table("business"), cache: table("cache"), settings: table("settings") };
+}
+var inject = ["connection", "localProductData", "tools"];
+function apply(ctx) {
+  const service = createService({ tables: createDevelopmentTables(ctx.localProductData), collectorFactory: () => {
+    throw Object.assign(new Error("Development data only: external connectors are disabled."), { code: "development-only" });
+  } });
+  const pending = /* @__PURE__ */ new Set();
+  ctx.effect(() => async () => {
+    await service.dispose();
+    await Promise.allSettled([...pending]);
+  }, "ERP development: service");
+  registerRpc(ctx, { dispatch(method, payload, signal) {
+    const operation = service.dispatch(method, payload, signal).then((value) => method === "read" || method === "mutate" ? { ...value, runtime: { ...value.runtime, testData: true } } : value);
+    pending.add(operation);
+    operation.then(() => pending.delete(operation), () => pending.delete(operation));
+    return operation;
+  } });
+  registerBrandTool(ctx, service);
+}
+
+// src/host/index.mjs
+import Schema from "@deepseek-ai/schemastery";
+import { defineDomain, domainTable } from "@deepseek-ai/dsh-storage-domain";
+
 // src/host/ziniao.mjs
 import { execFile } from "node:child_process";
 import { access } from "node:fs/promises";
 import { constants } from "node:fs";
-import { createHash } from "node:crypto";
+import { createHash as createHash2 } from "node:crypto";
 var CLI_CONTRACT = Object.freeze({ version: "1.1.3", verification: "VERIFIED_OFFICIAL_CLI_HELP", doctor: "text", store: ["store", "list", "--all", "--format", "json"], references: ["https://github.com/ziniao-open/skills/blob/main/skills/ziniao-page/SKILL.md", "https://github.com/ziniao-open/skills/blob/main/skills/ziniao-shared/SKILL.md"] });
 var NODE_DEFAULT = "C:/Users/LEGION/AppData/Local/Programs/DeepSeek Harness/resources/runtime/primary-runtime/dependencies/node/bin/node.exe";
 var ENDPOINTS = Object.freeze({ products: "/myinventory/inventory", orders: "/orders-v3/all", fba: "/inventoryplanning/manageinventoryhealth" });
@@ -16204,7 +16272,7 @@ function createZiniaoCollector({ settings = {}, run } = {}) {
       if (!recognizedLayout(resource, snapshot.headers || [])) throw dataError("LAYOUT_CHANGED", `请先在所选紫鸟店铺打开${{ products: "管理所有库存（商品）", orders: "管理订单", fba: "FBA 库存" }[resource]}页面。当前表头未识别，未提交缓存；可改用对应 CSV/TSV 报表导入`);
       if (snapshot.complete !== true || snapshot.pagination?.known !== true) throw dataError("PARTIAL_RESULT", "页面仍在加载或无法确认分页终点；保留原缓存");
       if (resource === "orders" && (!snapshot.coverage || snapshot.coverage.start !== coverage.start || snapshot.coverage.end !== coverage.end)) throw dataError("PARTIAL_RESULT", "无法确认所选订单日期范围。请在店铺页面选择相同范围后重试，或导入对应日期的订单报表");
-      const fingerprint = createHash("sha256").update(JSON.stringify(snapshot.rows)).digest("hex");
+      const fingerprint = createHash2("sha256").update(JSON.stringify(snapshot.rows)).digest("hex");
       if (seen.has(fingerprint)) throw dataError("PARTIAL_RESULT", "分页内容重复，未确认翻页成功；保留原缓存");
       seen.add(fingerprint);
       pageCount++;
@@ -16237,7 +16305,7 @@ function createZiniaoCollector({ settings = {}, run } = {}) {
 }
 
 // src/host/index.mjs
-var inject2 = ["storageDomain", "connection"];
+var inject2 = ["storageDomain", "connection", "tools"];
 var Config = Schema.object({
   developmentData: Schema.boolean().default(false).description("Enable the explicitly isolated in-memory development source; requires DSH_DATA_DEVELOPMENT=1."),
   nodePath: Schema.string().default(defaultSettings.nodePath).description("官方 CLI 使用的 Node 程序路径"),
@@ -16299,13 +16367,14 @@ async function apply2(ctx, config2 = {}) {
       }
     }, 6e4);
     timer.unref?.();
-    return () => {
+    return async () => {
       clearInterval(timer);
       controller.abort();
-      service.dispose();
-      return Promise.all([domain2.close(), imageDomain.close()]);
+      await service.dispose();
+      await Promise.all([domain2.close(), imageDomain.close()]);
     };
   }, "ERP: storage, sync lifecycle");
+  registerBrandTool(ctx, service);
 }
 export {
   Config,

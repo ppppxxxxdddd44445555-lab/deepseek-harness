@@ -42,6 +42,8 @@ With development mode disabled, the existing `local_erp` business/cache/settings
 
 The ERP initialization response is not injected into model context. Agents use shared `data_query` for selected fields from the same product owner. Native tool results log those fields, revisions and sources. AI analysis and generated copy never become shared product facts.
 
+Agents also use `erp_brand_manage` to list brands and create a user-requested brand with name, owner, description and status. Creation requires the current business revision and a stable request identifier; retries reuse that identifier. Missing owner or description must be clarified with the user. The tool shares page validation, version checks and durable writes, returns only brand fields, and exposes no general mutation, connector settings or other collections. A failed write returns an error; refresh the brand list after a revision conflict. Unload waits for accepted durable writes before closing storage. Existing storage versions and RPC methods remain unchanged.
+
 <a id="known-limitations-and-deferred-work"></a>
 ## Known Limitations and Deferred Work
 

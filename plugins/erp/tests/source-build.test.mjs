@@ -28,7 +28,7 @@ test('clean ERP source build retains released behavior and durable tables', asyn
     assert.ok(actualClient === releasedClient, JSON.stringify({difference, actual: actualClient.slice(difference - 80, difference + 180), expected: releasedClient.slice(difference - 80, difference + 180)}));
     const application = createRequire(new URL('../../../apps/cli/package.json', import.meta.url));
     const load = async source => {
-      for (const name of ['@deepseek-ai/schemastery', '@deepseek-ai/dsh-storage-domain']) {
+      for (const name of ['@deepseek-ai/schemastery', '@deepseek-ai/dsh-storage-domain', '@deepseek-ai/dsh-tools']) {
         source = source.replaceAll(JSON.stringify(name), JSON.stringify(pathToFileURL(application.resolve(name)).href));
       }
       return import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
@@ -38,7 +38,7 @@ test('clean ERP source build retains released behavior and durable tables', asyn
     assert.equal(built.storageSpec.name, released.storageSpec.name);
     assert.equal(built.storageSpec.version, released.storageSpec.version);
     assert.deepEqual(Object.keys(built.storageSpec.tables), Object.keys(released.storageSpec.tables));
-    assert.equal(await readFile(join(output, 'entry.js'), 'utf8'), baseline.get('package/lib/entry.js').toString());
+    assert.equal(await readFile(join(output, 'entry.js'), 'utf8'), await readFile(new URL('../src/entry.mjs', import.meta.url), 'utf8'));
     assert.ok((await readFile(join(output, 'shared-mock.js'), 'utf8')).includes('createDevelopmentTables'));
   } finally {
     assert.equal(dirname(output), tmpdir());

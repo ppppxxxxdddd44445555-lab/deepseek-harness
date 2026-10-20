@@ -1,0 +1,24 @@
+- id: sandbox-policy
+  config:
+    mode: danger-full-access
+    workspaceRoot: !!js process.cwd()
+    applicationProtection:
+      allowedTools: [data_query, erp_brand_manage]
+      writableRoots: !!js "[process.cwd() + '/business']"
+      protectedRoots: !!js "[process.cwd() + '/program']"
+- id: approval
+  config:
+    policy: never
+- id: credentials
+  disabled: false
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: false
+    personaPrefix: OLDA.AI business assistant.
+- insert:
+    - id: connection
+      name: '@deepseek-ai/dsh-client-connection'
+    - id: local-dsh-erp
+      name: '@local/dsh-erp'
+      config: {}

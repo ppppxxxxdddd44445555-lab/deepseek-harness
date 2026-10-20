@@ -2,6 +2,13 @@
   "schemaVersion": 1,
   "packages": [
     {
+      "name": "@local/dsh-data-access",
+      "kind": "workspace",
+      "path": "plugins/data-access",
+      "version": "0.1.3",
+      "build": "build.mjs"
+    },
+    {
       "name": "@local/dsh-amazon-ads-workbench",
       "kind": "workspace",
       "path": "plugins/amazon-ads-workbench",
@@ -160,6 +167,7 @@
   "bundles": [
     "@deepseek-ai/dsh-base",
     "@deepseek-ai/dsh-web-app",
+    "@local/dsh-data-access",
     "@local/dsh-market-analysis",
     "@local/dsh-amazon-ads-workbench",
     "@local/dsh-erp",

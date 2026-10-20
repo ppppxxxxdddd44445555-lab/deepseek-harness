@@ -11,6 +11,8 @@ description: "Web 应用自带 OLDA 插件，无需恢复配置目录中的插�
 
 Web 应用通过应用依赖携带 OLDA 业务插件，新建 Web 配置默认选择这些插件，启动时不安装软件包。已有自定义组合、停用状态和依赖保留；用户叠加层保持最终优先级。与旧版基础加 Web 默认组合完全一致的配置仅迁移一次，初始数据设置放在已有覆盖配置下方。配置目录中的 `.olda-web-defaults-v1` 记录防止后续启动撤销用户的停用选择。
 
+新建业务配置包含 `@local/dsh-data-access`，提供只读 `data_query`。已有配置保留原组合：查询工具缺失时，通过插件管理启用此应用自带插件。此操作不会安装模拟提供方或采集新数据。
+
 ## 迁移
 
 1. 在仓库根目录执行 `pnpm install --frozen-lockfile`，再执行 `pnpm run build`，使用 `pnpm run start:web --no-open` 启动。`pnpm run dev:web --no-open` 使用同一默认组合，继续遵守调用者正常的 `DSH_HOME` 规则；`pnpm run start:olda --no-open` 选择仓库中的 `.dsh-local`，不会安装插件。

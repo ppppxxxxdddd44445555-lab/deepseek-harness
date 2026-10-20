@@ -2,6 +2,7 @@
 export const BUILTIN_WEB_BUNDLES = [
   '@deepseek-ai/dsh-base',
   '@deepseek-ai/dsh-web-app',
+  '@local/dsh-data-access',
   '@local/dsh-market-analysis',
   '@local/dsh-amazon-ads-workbench',
   '@local/dsh-erp',
@@ -33,6 +34,10 @@ export const BUILTIN_WEB_BUNDLES = [
 
 /** Business package versions supplied by this application installation. */
 export const BUILTIN_WEB_PACKAGES = [
+  {
+    name: '@local/dsh-data-access',
+    version: '0.1.3',
+  },
   {
     name: '@local/dsh-amazon-ads-workbench',
     version: '0.2.0-olda.5',
