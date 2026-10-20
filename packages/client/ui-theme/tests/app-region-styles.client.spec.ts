@@ -230,6 +230,14 @@ function declaredValue(file: string, selector: string, property: string): string
 }
 
 describe('window drag-region ownership', () => {
+  it('reserves the Windows caption once for content while retaining the viewport overlay inset', () => {
+    const frame = ':global([data-windows-titlebar]) .frame'
+    expect(declaredValue(WINDOWS_CAPTION, frame, 'padding-top')).toBe('var(--dsh-windows-titlebar-height)')
+    expect(declaredValue(WINDOWS_CAPTION, frame, '--dsh-frame-top-clearance')).toBe('0px')
+    expect(declaredValue(WINDOWS_CAPTION, ':global(html[data-windows-titlebar])', '--dsh-frame-top-clearance'))
+      .toBe('var(--dsh-windows-titlebar-height)')
+  })
+
   it('rejects a drag declaration and passes no-drag', () => {
     expect(dragSelectors('.a { -webkit-app-region: drag; }')).toEqual(['.a'])
     expect(dragSelectors('.a { -webkit-app-region: drag !important; }')).toEqual(['.a'])
