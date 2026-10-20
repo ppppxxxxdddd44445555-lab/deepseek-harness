@@ -76,14 +76,6 @@
   gap: 6px 8px;
 }
 .ma-page .ma-agent-context { margin: 6px 0 0; color: var(--ma-muted); font-size: 13px; }
-.ma-page .ma-native-shortcuts > span {
-  flex: 0 0 auto;
-  width: auto;
-  margin: 0 4px 0 0;
-  color: var(--ma-muted);
-  font-size: 11px;
-  line-height: 30px;
-}
 .ma-page .ma-native-shortcuts button {
   min-width: 0;
   flex: 0 0 auto;

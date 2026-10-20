@@ -88,7 +88,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     const input=props.useInput(state=>state);
     runtime.nativeRef.current={sessionId:props.sessionId,actions:props.inputActions,input};
     React.useEffect(()=>()=>{if(runtime.nativeRef.current?.actions===props.inputActions)runtime.nativeRef.current=null;},[props.sessionId,props.inputActions]);
-    return h('nav',{className:'ma-template-row ma-native-shortcuts','aria-label':runtime.t('generator')},h('span',null,runtime.t('generator')),Core.ANALYSES.map(item=>h('button',{type:'button',key:item.id,'data-analysis-type':item.id,onClick:()=>runtime.choose(item.id)},h(Icon,{name:analysisIcon[item.id],size:16}),runtime.t('analysis.'+item.id))));
+    return h('nav',{className:'ma-template-row ma-native-shortcuts','aria-label':runtime.t('generator')},Core.ANALYSES.map(item=>h('button',{type:'button',key:item.id,'data-analysis-type':item.id,onClick:()=>runtime.choose(item.id)},h(Icon,{name:analysisIcon[item.id],size:16}),runtime.t('analysis.'+item.id))));
   }
   function NativeViews(props){
     return h('div',{className:'ma-native-views'},props.renderSlot('conversation.session',{}));
