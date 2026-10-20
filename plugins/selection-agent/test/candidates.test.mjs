@@ -11,7 +11,7 @@ async function load() {
   assert.ok(fs.existsSync(sourcePath), 'the native candidate panel module must exist');
   return import('data:text/javascript;base64,' + fs.readFileSync(sourcePath).toString('base64'));
 }
-function harness(factory, rpc, initialProps = { workspaceId: 'ws-a', sessionId: 'session-a' }) {
+function harness(factory, rpc, initialProps = { workspaceId: 'ws-a', sessionId: 'session-a', targetPlatform:'Amazon' }) {
   const hooks = []; let cursor = 0; let dirty = true; let tree; let props = initialProps; let effects = [];
   const React = {
     createElement(type, properties, ...children) { return { type, props: properties || {}, children: children.flat(Infinity).filter(x => x !== false && x != null) }; },
@@ -27,7 +27,7 @@ function harness(factory, rpc, initialProps = { workspaceId: 'ws-a', sessionId: 
     setProps(next) { props = next; dirty = true; },
   };
 }
-const entry = (id, overrides = {}) => ({ id, title: id, platform: 'Amazon', site: '美国', currency: 'USD', status: '待评估', source: '手动添加', addedAt: '2026-10-15T01:00:00Z', price: null, keywords: [], custom: {}, ...overrides });
+const entry = (id, overrides = {}) => ({ id, title: id, targetPlatform:'Amazon', platform: 'Amazon', site: '美国', currency: 'USD', status: '待评估', source: '手动添加', addedAt: '2026-10-15T01:00:00Z', price: null, keywords: [], custom: {}, ...overrides });
 const snap = candidates => ({ candidates, preferences: {}, library: { connected: false }, revision: 1 });
 
 test('candidate thumbnails open an image preview without changing candidate records', async () => {
@@ -61,7 +61,7 @@ test('loads real empty state and identifies unavailable library transfer without
   assert.match(ui.text(), /还没有候选产品/);
   assert.match(ui.text(), /候选商品独立暂存，产品库未连接/);
   assert.equal(ui.get('data-action', 'import'), undefined);
-  assert.deepEqual(calls, [['snapshot', { workspaceId: 'ws-a', sessionId: 'session-a' }]]);
+  assert.deepEqual(calls, [['snapshot', { workspaceId: 'ws-a', targetPlatform:'Amazon', view:'active' }]]);
 });
 
 test('the reference table keeps its headers visible before the first real candidate is added', async () => {
@@ -182,11 +182,12 @@ test('candidate editing uses platform markets and clears money when the market c
   ui.get('name', 'site').props.onChange({ target: { value: '日本' } }); await ui.flush();
   assert.equal(ui.get('name', 'price').props.value, '');
   assert.match(ui.text(), /JPY/);
+  ui.get('name','image').props.onChange({target:{value:'https://example.com/product.jpg'}});
   ui.get('name', 'price').props.onChange({ target: { value: '1500' } }); await ui.flush();
   await ui.get('data-action', 'save-candidate').props.onClick(); await ui.flush();
   const saved = calls.find(([action]) => action === 'saveCandidate')[1];
   assert.equal(saved.candidate.price, 1500); assert.equal(saved.candidate.currency, 'JPY'); assert.equal(saved.candidate.site, '日本');
-  assert.deepEqual(saved.scope, { workspaceId: 'ws-a', sessionId: 'session-a' });
+  assert.deepEqual(saved.scope, { workspaceId: 'ws-a', sessionId: 'session-a', targetPlatform:'Amazon', view:'active' });
 });
 
 test('unknown platform currency prevents adding a price and never guesses the currency', async () => {
@@ -218,7 +219,7 @@ test('bulk deletion requires confirmation and never invokes a formal-library ope
   ui.get('data-action', 'remove-selected').props.onClick(); await ui.flush();
   assert.equal(calls.some(([action]) => action === 'deleteCandidates'), false);
   await ui.get('data-action', 'confirm-remove').props.onClick(); await ui.flush();
-  assert.deepEqual(calls.find(([action]) => action === 'deleteCandidates')[1], { ids: ['a'] });
+  assert.deepEqual(calls.find(([action]) => action === 'deleteCandidates')[1], { ids: ['a'],scope:{ workspaceId: 'ws-a', sessionId: 'session-a', targetPlatform:'Amazon', view:'active' } });
   assert.equal(calls.some(([action]) => /import|commit|transfer/i.test(action)), false);
 });
 
@@ -239,4 +240,38 @@ test('locale keys and placeholders are complete and styles stay inside the plugi
   const css = fs.readFileSync(new URL('../src/candidates.css', import.meta.url), 'utf8');
   assert.ok(css.includes('--dsw-alias-'));
   assert.doesNotMatch(css, /(^|})\s*(?:body|html|:root)\b/);
+});
+
+test('changing the target platform closes drafts and clears selected candidates before another operation',async()=>{
+  const {createCandidatesPanel}=await load();const calls=[];
+  const ui=harness(createCandidatesPanel,async(action,args)=>{calls.push([action,args]);return snap([entry('a')]);});
+  await ui.flush();ui.get('data-select','a').props.onChange({target:{checked:true}});await ui.flush();
+  assert.match(ui.text(),/已选 1 个候选/);
+  ui.setProps({workspaceId:'ws-a',sessionId:'session-a',targetPlatform:'TikTok Shop'});await ui.flush();
+  assert.doesNotMatch(ui.text(),/已选 1 个候选/);
+  assert.equal(calls.at(-1)[1].targetPlatform,'TikTok Shop');
+  assert.equal(ui.get('data-action','confirm-remove'),undefined);
+});
+
+test('image is required in the add form and a missing image never reaches RPC',async()=>{
+  const {createCandidatesPanel}=await load();const calls=[];
+  const ui=harness(createCandidatesPanel,async(action,args)=>{calls.push([action,args]);return snap([]);});
+  await ui.flush();ui.get('data-action','add').props.onClick();await ui.flush();
+  ui.get('name','title').props.onChange({target:{value:'Cup'}});await ui.flush();
+  assert.equal(ui.get('name','image').props.required,true);
+  await ui.get('data-action','save-candidate').props.onClick();await ui.flush();
+  assert.match(ui.text(),/新增候选必须提供真实商品图片链接/);
+  assert.equal(calls.some(([action])=>action==='saveCandidate'),false);
+});
+
+test('legacy ownership confirmation names the target library and deletion retains its selected scope',async()=>{
+  const {createCandidatesPanel}=await load();const calls=[];
+  const ui=harness(createCandidatesPanel,async(action,args)=>{calls.push([action,args]);return{...snap([entry('old',{targetPlatform:null,image:''})]),unassignedCount:1};});
+  await ui.flush();ui.get('name','library-view').props.onChange({target:{value:'unassigned'}});await ui.flush();
+  ui.get('data-select','old').props.onChange({target:{checked:true}});await ui.flush();
+  ui.get('data-action','assign-ownership').props.onClick();await ui.flush();
+  assert.match(ui.text(),/将 1 条旧候选归入当前工作区的 Amazon 候选库/);
+  await ui.get('data-action','confirm-ownership').props.onClick();await ui.flush();
+  const args=calls.find(([action])=>action==='assignOwnership')[1];
+  assert.equal(args.scope.targetPlatform,'Amazon');assert.equal(args.scope.view,'unassigned');assert.deepEqual(args.ids,['old']);
 });

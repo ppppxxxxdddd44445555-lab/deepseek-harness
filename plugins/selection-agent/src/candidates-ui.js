@@ -3,7 +3,7 @@ export function createCandidatesPanel(React,api){
   const h=React.createElement,D=api.domain,M=api.methodsCore;
   const t=(key,params={})=>String(api.translate(key)).replace(/\{(\w+)\}/g,(all,k)=>Object.hasOwn(params,k)?String(params[k]):all);
   const states=['待评估','值得跟进','暂缓','放弃'];
-  const emptyForm=()=>({title:'',platform:'Amazon',site:'美国',itemId:'',url:'',image:'',price:'',revenue:'',sales:'',bsr:'',weight:'',category:'',keywords:'',brand:'',model:'',variant:'',fulfillment:'',size:'',summary:'',notes:'',custom:{}});
+  const emptyForm=()=>({title:'',platform:'Amazon',site:'美国',targetSite:'',itemId:'',url:'',image:'',price:'',revenue:'',sales:'',bsr:'',weight:'',category:'',keywords:'',brand:'',model:'',variant:'',fulfillment:'',size:'',summary:'',notes:'',custom:{}});
   const normalizePlatform=p=>M.normalizePlatform(p)||'Amazon';
   const validURL=value=>{try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}};
   const icon=(name)=>h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.6,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
@@ -26,7 +26,7 @@ export function createCandidatesPanel(React,api){
   return function CandidatesPanel(props){
     const [data,setData]=React.useState(null),[error,setError]=React.useState(''),[busy,setBusy]=React.useState(false);
     const [search,setSearch]=React.useState(''),[platform,setPlatform]=React.useState(''),[status,setStatus]=React.useState(''),[quickDate,setQuickDate]=React.useState('');
-    const [onlySession,setOnlySession]=React.useState(!!props.sessionId),[filter,setFilter]=React.useState({}),[selected,setSelected]=React.useState([]);
+    const [onlySession,setOnlySession]=React.useState(false),[filter,setFilter]=React.useState({}),[selected,setSelected]=React.useState([]),[view,setView]=React.useState('active');
     const [modal,setModal]=React.useState(null),[form,setForm]=React.useState(emptyForm),[modalError,setModalError]=React.useState('');
     const [columns,setColumns]=React.useState(null),[columnDraft,setColumnDraft]=React.useState(null),[advanced,setAdvanced]=React.useState({});
     const [failedImages,setFailedImages]=React.useState([]);
@@ -34,8 +34,8 @@ export function createCandidatesPanel(React,api){
     const [sort,setSort]=React.useState({key:'addedAt',direction:'desc'});
     const [customLabel,setCustomLabel]=React.useState(''),[customType,setCustomType]=React.useState('text');
     const scope=React.useRef(null),epoch=React.useRef(0),sequence=React.useRef(0),mounted=React.useRef(true);
-    scope.current={workspaceId:props.workspaceId,sessionId:props.sessionId};
-    const scopeKey=String(props.workspaceId||'')+'\0'+String(props.sessionId||'');
+    scope.current={workspaceId:props.workspaceId,sessionId:props.sessionId,targetPlatform:props.targetPlatform,view};
+    const scopeKey=String(props.workspaceId||'')+'\0'+String(props.sessionId||'')+'\0'+String(props.targetPlatform||'')+'\0'+view;
     const currentKey=React.useRef(scopeKey);currentKey.current=scopeKey;
     const loading=React.useRef(false);
     function defaultColumns(){return {columnOrder:D.COLUMNS.map(c=>c.id),visibleColumns:D.COLUMNS.filter(c=>c.defaultVisible).map(c=>c.id),customFields:[]};}
@@ -45,28 +45,28 @@ export function createCandidatesPanel(React,api){
       return {columnOrder:[...new Set([...(value?.columnOrder||[]),...all])].filter(id=>all.includes(id)),visibleColumns:Array.isArray(value?.visibleColumns)?value.visibleColumns.filter(id=>all.includes(id)):defaults.visibleColumns,customFields:fields};
     }
     async function reload(){
-      const generation=epoch.current,ticket=++sequence.current,key=currentKey.current,args={workspaceId:scope.current.workspaceId,...onlySession&&scope.current.sessionId?{sessionId:scope.current.sessionId}:{}};
+      const generation=epoch.current,ticket=++sequence.current,key=currentKey.current,args={workspaceId:scope.current.workspaceId,targetPlatform:scope.current.targetPlatform,view,...onlySession&&scope.current.sessionId?{sessionId:scope.current.sessionId}:{}};
       loading.current=true;
       try{const next=await api.rpc('snapshot',args);if(mounted.current&&generation===epoch.current&&ticket===sequence.current&&key===currentKey.current){setData(next);setColumns(cleanColumns(next.preferences?.columns));setError('');}}
       catch(e){if(mounted.current&&generation===epoch.current&&ticket===sequence.current&&key===currentKey.current)setError(e.message||t('候选库加载失败，请重试。'));}
       finally{if(ticket===sequence.current)loading.current=false;}
     }
-    React.useEffect(()=>{mounted.current=true;epoch.current++;setData(null);setError('');setSelected([]);setModal(null);reload();
+    React.useEffect(()=>{mounted.current=true;epoch.current++;setData(null);setError('');setSelected([]);setModal(null);setModalError('');setBusy(false);reload();
       return()=>{epoch.current++;mounted.current=false;};
-    },[props.workspaceId,props.sessionId,onlySession]);
+    },[props.workspaceId,props.sessionId,props.targetPlatform,view,onlySession]);
     React.useEffect(()=>{
       if(typeof document!=='object'||props.visible===false)return;
       const timer=setInterval(()=>{if(document.visibilityState==='visible'&&!loading.current&&!modal&&!busy)reload();},5000);
       return()=>clearInterval(timer);
-    },[props.visible,props.workspaceId,props.sessionId,onlySession,modal,busy]);
+    },[props.visible,props.workspaceId,props.sessionId,props.targetPlatform,view,onlySession,modal,busy]);
     async function mutate(action,args,close=true){
       if(busy)return false;const key=currentKey.current;setBusy(true);setModalError('');
-      try{await api.rpc(action,args);if(key!==currentKey.current||!mounted.current)return false;if(close)setModal(null);setSelected([]);await reload();return true;}
+      try{await api.rpc(action,{...args,scope:{...scope.current}});if(key!==currentKey.current||!mounted.current)return false;if(close)setModal(null);setSelected([]);await reload();return true;}
       catch(e){if(key===currentKey.current&&mounted.current)setModalError(e.message||t('操作失败，请重试。'));return false;}
       finally{if(key===currentKey.current&&mounted.current)setBusy(false);}
     }
     function open(kind,row){setModalError('');setModal({kind,row});setMatches([]);if(kind==='transfer')setForm({title:row.title,sku:''});if(kind==='edit')setForm(row?{...emptyForm(),...row,platform:normalizePlatform(row.platform),keywords:(row.keywords||[]).join(', '),...Object.fromEntries(['price','revenue','sales','bsr','weight'].map(k=>[k,row[k]??'']))}:emptyForm());if(kind==='advanced')setAdvanced({...filter});if(kind==='columns'){setColumnDraft(structuredClone(columns||defaultColumns()));setCustomLabel('');}}
-    async function showProduct(row){const key=currentKey.current;setBusy(true);try{const result=await api.rpc('getProduct',{id:row.id});if(key===currentKey.current&&mounted.current)setModal({kind:'product',row,product:result.product});}catch(e){if(key===currentKey.current&&mounted.current)setModalError(e.message);}finally{if(key===currentKey.current&&mounted.current)setBusy(false);}}
+    async function showProduct(row){const key=currentKey.current;setBusy(true);try{const result=await api.rpc('getProduct',{id:row.id,scope:scope.current});if(key===currentKey.current&&mounted.current)setModal({kind:'product',row,product:result.product});}catch(e){if(key===currentKey.current&&mounted.current)setModalError(e.message);}finally{if(key===currentKey.current&&mounted.current)setBusy(false);}}
     async function checkTransfer(){const key=currentKey.current;setBusy(true);setModalError('');try{const result=await api.rpc('checkTransfer',{id:modal.row.id,sku:form.sku,name:form.title,scope:scope.current});if(key===currentKey.current&&mounted.current)setMatches(result.products);}catch(e){if(key===currentKey.current&&mounted.current)setModalError(e.message);}finally{if(key===currentKey.current&&mounted.current)setBusy(false);}}
     function transfer(product){if(!product&&!form.sku.trim()){setModalError(t('请填写内部SKU'));return;}if(!form.title.trim()){setModalError(t('请填写产品标题'));return;}return mutate('transferCandidate',{id:modal.row.id,scope:scope.current,sku:form.sku,name:form.title,...product?{productId:product.id,expectedUpdated:product.updated}:{}});}
     const btn=(label,onClick,attrs={})=>h('button',{type:'button',onClick,disabled:busy||!!error,...attrs},t(label));
@@ -76,9 +76,10 @@ export function createCandidatesPanel(React,api){
     function changeMarket(key,value){setForm(previous=>{const platform=key==='platform'?value:previous.platform;const site=key==='site'?value:M.marketInfo(platform,previous.site)?.name||'美国';return {...previous,platform,site,currency:M.currencyFor(platform,site),price:'',revenue:''};});}
     async function saveCandidate(){
       if(!form.title.trim()){setModalError(t('请填写产品标题'));return false;}
+      if(!modal.row&&!validURL(form.image)){setModalError(t('新增候选必须提供真实商品图片链接'));return false;}
       const currency=form.currency??M.currencyFor(form.platform,form.site);
       const candidate={...form,currency,keywords:M.parseSeeds(form.keywords)};
-      for(const k of ['id','contexts','source','workspaceId','sessionId','addedAt','updatedAt','siteCode','transferStatus','libraryId'])delete candidate[k];
+      for(const k of ['id','contexts','source','workspaceId','sessionId','addedAt','updatedAt','siteCode','transferStatus','libraryId','targetPlatform','targetSiteCode'])delete candidate[k];
       for(const k of ['price','revenue','sales','bsr','weight']){
         if(form[k]===''||form[k]==null)candidate[k]=null;
         else if(!Number.isFinite(Number(form[k]))||Number(form[k])<0){setModalError(t('数值必须不小于 0'));return false;}else candidate[k]=Number(form[k]);
@@ -100,7 +101,7 @@ export function createCandidatesPanel(React,api){
     let visible=[];
     try{visible=D.filterCandidates(rows.map(c=>({...c,platform:normalizePlatform(c.platform)})),{...filter,search,platform,status});}catch{}
     const allColumns=[...D.COLUMNS,...(columns?.customFields||[])],visibleIds=columns?.visibleColumns||[],ordered=(columns?.columnOrder||[]).filter(id=>visibleIds.includes(id));
-    const titleFor=id=>t(allColumns.find(c=>c.id===id)?.label||id);
+    const titleFor=id=>t(id==='platform'?'来源平台 / 站点':allColumns.find(c=>c.id===id)?.label||id);
     const sortValue=(row,key)=>key.startsWith('custom-')?row.custom?.[key]:row[key];
     const numericSort=['price','revenue','sales','bsr','weight'].includes(sort.key)||allColumns.find(c=>c.id===sort.key)?.type==='number';
     const dateSort=['addedAt','updatedAt'].includes(sort.key)||allColumns.find(c=>c.id===sort.key)?.type==='date';
@@ -125,25 +126,27 @@ export function createCandidatesPanel(React,api){
       return ['status','source','transferStatus'].includes(id)?t(value):String(value);
     }
     return h('div',{className:'dsa-candidates'},
+      h('div',{className:'dsa-library-heading'},h('span',null,t('目标候选库：{platform}',{platform:props.targetPlatform?M.platformLabel(normalizePlatform(props.targetPlatform)):t('待确定')})),
+        h('select',{name:'library-view',value:view,'aria-label':t('查看范围'),onChange:e=>setView(e.target.value)},h('option',{value:'active'},t('待流转候选')),h('option',{value:'transferred'},t('已转入预开发')),h('option',{value:'unassigned'},t('待确认归属（{count}）',{count:data?.unassignedCount??0})))),
       h('div',{className:'dsa-overview'},...[[rows.length,'候选总数',''],[rows.filter(c=>c.status==='待评估').length,'待评估',''],[rows.filter(c=>c.transferStatus!=='已入库').length,'待核对','accent']].map(([count,label,color])=>h('div',{key:label,className:'dsa-overview-item '+color},h('b',null,count),h('span',null,t(label)))),h('div',{className:'dsa-header-actions'},h('button',{type:'button','data-action':'reload',disabled:busy,className:'dsa-icon-btn',onClick:reload,'aria-label':t('刷新'),title:t('刷新')},icon('refresh')),props.onToggleExpanded&&h('button',{type:'button',className:'dsa-icon-btn',onClick:props.onToggleExpanded,'aria-label':t(props.expanded?'恢复左右布局':'放大候选库'),title:t(props.expanded?'恢复左右布局':'放大候选库')},icon(props.expanded?'collapse':'expand')))),
       h('div',{className:'dsa-filter-toolbar'},h('div',{className:'dsa-quick-filters'},
         h('select',{name:'date-filter',value:quickDate,onChange:e=>changeDate(e.target.value),'aria-label':t('加入时间')},h('option',{value:''},t('加入时间：全部')),h('option',{value:'7'},t('最近 7 天')),h('option',{value:'30'},t('最近 30 天'))),
         h('select',{name:'status-filter',value:status,onChange:e=>setStatus(e.target.value),'aria-label':t('状态')},h('option',{value:''},t('状态：全部')),...states.map(s=>h('option',{key:s,value:s},t(s)))),
-        h('select',{name:'platform-filter',value:platform,onChange:e=>setPlatform(e.target.value),'aria-label':t('平台')},h('option',{value:''},t('平台：全部')),...M.PLATFORMS.map(p=>h('option',{key:p,value:p},M.platformLabel(p))))),
+        h('select',{name:'platform-filter',value:platform,onChange:e=>setPlatform(e.target.value),'aria-label':t('来源平台')},h('option',{value:''},t('来源平台：全部')),...M.PLATFORMS.map(p=>h('option',{key:p,value:p},M.platformLabel(p))))),
         h('div',{className:'dsa-filter-controls'},h('label',{className:'dsa-search-box'},icon('search'),h('input',{type:'search',name:'search',value:search,placeholder:t('搜索产品 / 商品编号'),onChange:e=>setSearch(e.target.value),'aria-label':t('搜索候选产品')})),h('button',{type:'button',className:'dsa-text-btn','data-action':'advanced',disabled:busy||!!error,onClick:()=>open('advanced')},icon('filter'),t('高级筛选')))),
       h('div',{className:'dsa-filter-subrow'},filterCount>0&&h('span',{className:'dsa-filter-tag'},t('已应用 {count} 项筛选',{count:filterCount})),filterCount>0&&btn('清除筛选',clearFilters,{'data-action':'clear-filters',className:'dsa-text-btn dsa-muted'}),props.sessionId&&btn(onlySession?'本次会话':'全部调研',()=>setOnlySession(v=>!v),{className:'dsa-text-btn dsa-scope-btn'})),
-      h('div',{className:'dsa-table-toolbar'},h('div',null,h('h3',null,t('产品列表')),h('span',{className:'dsa-table-result'},t('显示 {visible} 条 / 共 {total} 条',{visible:visible.length,total:rows.length}))),h('div',{className:'dsa-table-actions'},h('button',{type:'button',className:'dsa-btn-primary','data-action':'add',disabled:busy||!data||!!error,onClick:()=>open('edit')},icon('plus'),t('添加候选产品')),h('button',{type:'button',className:'dsa-icon-btn dsa-bordered','data-action':'columns',onClick:()=>open('columns'),disabled:busy||!data||!!error,'aria-label':t('列显示与顺序'),title:t('列显示与顺序')},icon('columns')))),
+      h('div',{className:'dsa-table-toolbar'},h('div',null,h('h3',null,t('产品列表')),h('span',{className:'dsa-table-result'},t('显示 {visible} 条 / 共 {total} 条',{visible:visible.length,total:rows.length}))),h('div',{className:'dsa-table-actions'},h('button',{type:'button',className:'dsa-btn-primary','data-action':'add',disabled:busy||!data||!!error||view!=='active'||!props.targetPlatform,onClick:()=>open('edit')},icon('plus'),t('添加候选产品')),h('button',{type:'button',className:'dsa-icon-btn dsa-bordered','data-action':'columns',onClick:()=>open('columns'),disabled:busy||!data||!!error,'aria-label':t('列显示与顺序'),title:t('列显示与顺序')},icon('columns')))),
       selected.length>0&&h('div',{className:'dsa-selection-toolbar'},h('span',null,t('已选 {count} 个候选',{count:selected.length})),
-        selected.length?btn('移除已选',()=>open('remove'),{'data-action':'remove-selected'}):null,
-        selected.length?h('select',{'aria-label':t('批量标记'),value:'',disabled:busy,onChange:e=>{if(e.target.value)mutate('updateStatus',{ids:selected,status:e.target.value},false);}},h('option',{value:''},t('批量标记')),...states.map(s=>h('option',{key:s,value:s},t(s)))):null,
+        selected.length?btn('删除',()=>open('remove'),{'data-action':'remove-selected'}):null,
+        view==='unassigned'?btn('确认归属',()=>{setForm({targetSite:''});open('assign');},{'data-action':'assign-ownership'}):h('select',{'aria-label':t('批量标记'),value:'',disabled:busy,onChange:e=>{if(e.target.value)mutate('updateStatus',{ids:selected,status:e.target.value},false);}},h('option',{value:''},t('批量标记')),...states.map(s=>h('option',{key:s,value:s},t(s)))),
         btn('取消选择',()=>setSelected([]),{className:'dsa-text-btn'})),
       h('div',{className:'dsa-table-wrap'},h('table',{className:'dsa-table'},
         h('thead',null,h('tr',null,h('th',null,h('input',{type:'checkbox',disabled:!visible.length,checked:visible.length>0&&visible.every(c=>selected.includes(c.id)),'aria-label':t('全选'),onChange:e=>setSelected(e.target.checked?visible.map(c=>c.id):[])})),h('th',null,t('主图')),h('th',null,t('标题')),...ordered.map(columnHead),h('th',null,t('查重结果')),h('th',null,t('操作')))),
         h('tbody',null,...visible.map(row=>h('tr',{key:row.id,'data-candidate':row.id},h('td',null,h('input',{type:'checkbox','data-select':row.id,checked:selected.includes(row.id),onChange:()=>toggle(row.id),'aria-label':t('选择')+' '+row.title})),
           h('td',null,h('div',{className:'dsa-product-art'},validURL(row.image)&&!failedImages.includes(row.image)?h('button',{type:'button',className:'dsa-image-button','data-action':'preview-image','aria-label':t('查看商品图片'),title:t('查看商品图片'),onClick:()=>open('image',row)},h('img',{src:validURL(row.image),alt:row.title,loading:'lazy',referrerPolicy:'no-referrer',onError:()=>setFailedImages(current=>[...current,row.image])})):h('span',{className:'dsa-image-missing',title:t(row.image?'图片加载失败':'未提供图片')},icon('box'),h('small',null,t(row.image?'加载失败':'无图片'))))),
-          h('td',null,h('button',{type:'button',className:'dsa-title-button',onClick:()=>open('detail',row)},row.title),h('div',{className:'dsa-product-meta'},M.platformLabel(normalizePlatform(row.platform))+' · '+row.site)),...ordered.map(id=>h('td',{key:id,'data-label':titleFor(id)},id==='status'?h('span',{className:'dsa-status-pill '+(row.status==='值得跟进'?'good':'')},valueFor(row,id)):valueFor(row,id))),
+          h('td',null,h('button',{type:'button',className:'dsa-title-button',onClick:()=>open('detail',row)},row.title),h('div',{className:'dsa-product-meta'},t('来源')+'：'+M.platformLabel(normalizePlatform(row.platform))+' · '+row.site),h('div',{className:'dsa-product-meta'},t('目标')+'：'+(row.targetPlatform?M.platformLabel(normalizePlatform(row.targetPlatform)):t('待确认归属'))+' · '+(row.targetSite||t('待确定')))),...ordered.map(id=>h('td',{key:id,'data-label':titleFor(id)},id==='status'?h('span',{className:'dsa-status-pill '+(row.status==='值得跟进'?'good':'')},valueFor(row,id)):valueFor(row,id))),
           h('td',null,h('span',{className:'dsa-status-pill'},t('未检查'))),
-          h('td',null,btn(row.libraryId?'查看产品':'加入预开发',()=>row.libraryId?showProduct(row):open('transfer',row), {'data-action':'row-import',disabled:busy||!data?.library?.connected,title:t(data?.library?.connected?'加入预开发':'产品库未连接'),className:'dsa-row-import'}),btn('编辑',()=>open('edit',row),{className:'dsa-text-btn'})))))),
+          h('td',null,btn(row.libraryId?'查看产品':'加入预开发',()=>row.libraryId?showProduct(row):open('transfer',row), {'data-action':'row-import',disabled:busy||!data?.library?.connected||!row.targetPlatform,title:t(data?.library?.connected?'加入预开发':'产品库未连接'),className:'dsa-row-import'}),btn('编辑',()=>open('edit',row),{className:'dsa-text-btn',disabled:busy||view==='unassigned'})))))),
         error?h('div',{className:'dsa-empty dsa-load-error',role:'alert'},h('h3',null,t('候选库加载失败')),h('p',null,error),btn('重试',reload,{disabled:busy})):!data?h('div',{className:'dsa-empty'},t('正在加载候选库…')):!visible.length?h('div',{className:'dsa-empty'},h('span',{className:'dsa-empty-icon'},icon('box')),h('h3',null,t(rows.length?'没有符合条件的候选产品':'还没有候选产品')),h('p',null,t(rows.length?'调整筛选条件或清除筛选。':'添加产品，或让 Agent 将真实调研结果保存到这里。'))):null),
       h('footer',{className:'dsa-table-footer'},h('span',null,t('显示 {visible} 条 / 共 {total} 条',{visible:visible.length,total:rows.length})),h('div',null,h('span',{className:'dsa-library-state'},t(data?.library?.connected?'加入预开发后可在ERP查看':'候选商品独立暂存，产品库未连接')))),
       modalError&&!modal?h('p',{className:'dsa-error',role:'alert'},modalError):null,
@@ -164,10 +167,11 @@ export function createCandidatesPanel(React,api){
         modal.product.archived&&h('p',null,t('此产品已归档，请到ERP核对。')),foot(btn('关闭',close)));
       if(kind==='image')return h(Modal,{title:modal.row.title,onClose:close},h('img',{className:'dsa-image-preview',src:validURL(modal.row.image),alt:modal.row.title,referrerPolicy:'no-referrer'}),foot(btn('关闭',close)));
       if(kind==='library')return h(Modal,{title:t('我的产品库'),onClose:close},h('p',null,t('产品库未连接，暂不支持查重或入库。')),foot(btn('关闭',close)));
-      if(kind==='remove')return h(Modal,{title:t('移除候选'),onClose:close},h('p',null,t('确定移除选中的 {count} 个候选？',{count:selected.length})),h('p',null,t('仅移除候选记录，不会删除正式产品库中的产品。')),problem,foot(btn('取消',close),btn('确认移除',()=>mutate('deleteCandidates',{ids:selected}),{'data-action':'confirm-remove'})));
+      if(kind==='assign')return h(Modal,{title:t('确认候选归属'),onClose:close},h('p',null,t('将 {count} 条旧候选归入当前工作区的 {platform} 候选库；来源保持不变',{count:selected.length,platform:props.targetPlatform})),select('目标销售站点','targetSite',form.targetSite||'',[{value:'',label:t('待确定')},...(M.SITES[normalizePlatform(props.targetPlatform)]||[]).map(s=>({value:s.name,label:s.name}))],v=>patchForm('targetSite',v)),problem,foot(btn('取消',close),btn('确认归属',()=>mutate('assignOwnership',{ids:selected,targetSite:form.targetSite}),{'data-action':'confirm-ownership'})));
+      if(kind==='remove')return h(Modal,{title:t('删除候选'),onClose:close},h('p',null,t('删除当前工作区、{platform}候选库中选中的 {count} 个候选？',{platform:view==='unassigned'?t('待确认归属'):props.targetPlatform,count:selected.length})),h('p',null,t('仅删除候选，不会删除ERP产品、来源聊天或报告')),problem,foot(btn('取消',close),btn('确认删除',()=>mutate('deleteCandidates',{ids:selected}),{'data-action':'confirm-remove'})));
       if(kind==='detail'){
         const row=modal.row;
-        return h(Modal,{title:row.title,onClose:close},h('dl',null,...[...D.COLUMNS.map(c=>c.id),'summary','notes'].flatMap(id=>[h('dt',{key:id+'-label'},id==='summary'?t('调研结论'):id==='notes'?t('备注'):titleFor(id)),h('dd',{key:id},valueFor(row,id))])),
+        return h(Modal,{title:row.title,onClose:close},h('p',null,t('目标')+'：'+(row.targetPlatform||t('待确认归属'))+' / '+(row.targetSite||t('待确定'))),h('dl',null,...[...D.COLUMNS.map(c=>c.id),'summary','notes'].flatMap(id=>[h('dt',{key:id+'-label'},id==='summary'?t('调研结论'):id==='notes'?t('备注'):titleFor(id)),h('dd',{key:id},valueFor(row,id))])),
           validURL(row.url)&&h('a',{href:validURL(row.url),target:'_blank',rel:'noopener noreferrer'},t('打开商品链接')),
           h('h3',null,t('来源与证据')),h('ul',null,...(row.evidence||[]).map((e,i)=>h('li',{key:i},validURL(e.url)&&h('a',{href:validURL(e.url),target:'_blank',rel:'noopener noreferrer'},e.title||e.url),e.note&&h('p',null,e.note),e.observedAt&&h('small',null,e.observedAt)))),
           h('dl',null,...(row.contexts||[]).flatMap((c,i)=>[h('dt',{key:i+'s'},t(c.source)),h('dd',{key:i},c.sessionId||t('手动添加'))])),foot(btn('关闭',close),btn('编辑',()=>open('edit',row))));
@@ -176,9 +180,10 @@ export function createCandidatesPanel(React,api){
         h('div',{className:'dsa-form-grid'},
           field('标题','title',form.title,value=>patchForm('title',value),{required:true,maxLength:1000}),
           field('商品编号','itemId',form.itemId,value=>patchForm('itemId',value)),
-          select('平台','platform',form.platform,M.PLATFORMS.map(p=>({value:p,label:M.platformLabel(p)})),value=>changeMarket('platform',value)),
-          select('站点 / 国家','site',form.site,M.SITES[form.platform].map(s=>s.name),value=>changeMarket('site',value)),
-          field('商品链接','url',form.url,value=>patchForm('url',value),{type:'url'}),field('主图链接','image',form.image,value=>patchForm('image',value),{type:'url'}),
+          select('来源平台','platform',form.platform,M.PLATFORMS.map(p=>({value:p,label:M.platformLabel(p)})),value=>changeMarket('platform',value)),
+          select('来源站点','site',form.site,M.SITES[form.platform].map(s=>s.name),value=>changeMarket('site',value)),
+          select('目标销售站点','targetSite',form.targetSite||'',[{value:'',label:t('待确定')},...(M.SITES[normalizePlatform(props.targetPlatform)]||[]).map(s=>({value:s.name,label:s.name}))],v=>patchForm('targetSite',v)),
+          field('商品链接','url',form.url,value=>patchForm('url',value),{type:'url'}),field('主图链接','image',form.image,value=>patchForm('image',value),{type:'url',required:!modal.row}),
           h('div',{className:'dsa-field'},h('label',null,t('价格')+' ('+(currency||t('币种待核对'))+')'),h('input',{name:'price',type:'number',min:0,step:'any',value:form.price,disabled:!currency,onChange:e=>patchForm('price',e.target.value)})),
           ...[['revenue','销售额/月'],['sales','销量/月'],['bsr','BSR'],['weight','重量（克）']].map(([k,label])=>field(label,k,form[k],value=>patchForm(k,value),{type:'number',min:0,step:'any',disabled:k==='revenue'&&!currency})),
           ...[['category','品类'],['keywords','关键词'],['brand','品牌'],['model','型号'],['variant','规格'],['size','尺寸'],['fulfillment','配送']].map(([k,label])=>field(label,k,form[k],value=>patchForm(k,value))),

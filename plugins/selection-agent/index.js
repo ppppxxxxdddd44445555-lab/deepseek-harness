@@ -10,7 +10,7 @@ export const inject=['connection','storageDomain','tools','workspaceRegistry'];
 export const Config=Schema.object({
   maxCandidates:Schema.natural().min(1).max(100000).default(10000).description('候选产品保存数量上限；预开发产品由ERP保存。'),
 });
-const stateSchema=z.object({version:z.literal(1),revision:z.number().int().nonnegative(),
+const stateSchema=z.object({version:z.union([z.literal(1),z.literal(2)]),revision:z.number().int().nonnegative(),
   candidates:z.array(z.json()),preferences:z.array(z.json())}).strict();
 
 export async function apply(ctx,config={}){
@@ -19,7 +19,8 @@ export async function apply(ctx,config={}){
   let service;
   const pending=new Set();
   ctx.effect(()=>async()=>{await service?.close();await Promise.allSettled([...pending]);await domain.close();},'selection-agent: service and storage');
-  service=new SelectionService({read:()=>table.get('main'),write:value=>table.put('main',stateSchema.parse(value)),maxCandidates:config.maxCandidates??10000,library:()=>ctx.get('erpProducts')});
+  service=new SelectionService({read:()=>table.get('main'),write:value=>table.put('main',stateSchema.parse(value)),maxCandidates:config.maxCandidates??10000,library:()=>ctx.get('erpProducts'),workspaceRegistry:ctx.workspaceRegistry});
+  await service.initialize();
   const facade={dispatch(action,args,context){
     const call=service.dispatch(action,args,context);pending.add(call);
     call.then(()=>pending.delete(call),()=>pending.delete(call));return call;

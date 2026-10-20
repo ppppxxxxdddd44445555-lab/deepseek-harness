@@ -58,10 +58,13 @@ export function createClient(React, modules) {
       function ScopeCandidates(props){
         useLocale();
         const workspaces=props.useWorkspaces?.(s=>s);
-        const workspaceId=workspaces?.items?.find(w=>w.sessionIds.includes(props.sessionId))?.workspaceId;
+        const [chosenWorkspace,setChosenWorkspace]=React.useState('');
+        const [targetPlatform,setTargetPlatform]=React.useState(()=>ctx.get?.('businessPlatform')?.getSnapshot());
+        React.useEffect(()=>{const platform=ctx.get?.('businessPlatform');if(!platform)return;const update=()=>setTargetPlatform(platform.getSnapshot());update();return platform.subscribe(update);},[]);
+        const workspaceId=workspaces?.items?.find(w=>w.sessionIds.includes(props.sessionId))?.workspaceId||chosenWorkspace;
         const info=props.useTabInfo?.();
         return h('div',{className:'dsa-root',style:{height:'100%',width:'100%',flex:'1 1 auto',minWidth:0,minHeight:0,overflow:'hidden'}},
-          h('style',null,css),h(Candidates,{...props,workspaceId,visible:info?.tab.visible??true}));
+          h('style',null,css),!workspaceId&&h('select',{'aria-label':t('选择候选所属工作区'),value:chosenWorkspace,onChange:e=>setChosenWorkspace(e.target.value)},h('option',{value:''},t('选择候选所属工作区')),...(workspaces?.items||[]).map(w=>h('option',{key:w.workspaceId,value:w.workspaceId},w.name||w.workspaceId))),h(Candidates,{...props,workspaceId,targetPlatform:targetPlatform==='amazon'?'Amazon':targetPlatform==='tiktok'?'TikTok Shop':undefined,visible:info?.tab.visible??true}));
       }
       function Dock(props){
         useLocale();
@@ -92,7 +95,7 @@ export function createClient(React, modules) {
               return accepted===true;
             },
             loadPreferences:async()=>{
-              const result=await rpc('snapshot',{workspaceId:target.workspaceId});
+              const result=await rpc('getPreferences',{workspaceId:target.workspaceId,sessionId:target.sessionId});
               return result.preferences?.methods||null;
             },
             savePreferences:value=>rpc('savePreferences',{key:'methods',value,workspaceId:target.workspaceId})

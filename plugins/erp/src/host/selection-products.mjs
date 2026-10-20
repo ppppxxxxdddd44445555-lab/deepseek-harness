@@ -23,13 +23,13 @@ export function selectionProductOperation(business,payload){
   const parsed=request.safeParse(payload);
   if(!parsed.success)throw new BusinessError('validation','请核对候选商品、内部SKU和产品名称。');
   const input=parsed.data,c=input.candidate;
-  const key=createHash('sha256').update(JSON.stringify([input.workspaceId,c.platform,c.siteCode,c.itemId||c.url||c.id])).digest('hex');
+  const key=createHash('sha256').update(JSON.stringify([input.workspaceId,...c.targetPlatform?[c.targetPlatform]:[],c.platform,c.siteCode,c.itemId||c.url||c.id])).digest('hex');
   const origins=p=>p.selectionOrigins||[];
-  const linked=business.products.find(p=>origins(p).some(origin=>origin.key===key));
+  const linked=business.products.find(p=>origins(p).some(origin=>origin.key===key||!origin.targetPlatform&&origin.workspaceId===input.workspaceId&&origin.candidateId===c.id));
   const matches=business.products.filter(p=>p===linked||input.sku&&p.sku===input.sku||p.name===input.name).filter(p=>!p.archivedAt);
   if(input.action==='lookup')return {result:{products:matches.map(summary)}};
   if(linked){if(linked.archivedAt)throw new BusinessError('archived-product','已关联的产品已归档，请在ERP中核对后重试。');return {result:{product:structuredClone(linked),created:false}};}
-  const origin={key,candidateId:c.id,workspaceId:input.workspaceId,platform:c.platform,site:c.siteCode,itemId:c.itemId||'',url:c.url||''};
+  const origin={key,candidateId:c.id,workspaceId:input.workspaceId,platform:c.platform,site:c.siteCode,itemId:c.itemId||'',url:c.url||'',...c.targetPlatform?{targetPlatform:c.targetPlatform,targetSite:c.targetSiteCode??null}:{}};
   let product;
   if(input.action==='associate'){
     product=business.products.find(p=>p.id===input.productId&&!p.archivedAt);
