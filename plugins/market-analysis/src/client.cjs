@@ -2,6 +2,7 @@
 const Audit=require('./report-audit.cjs');
 
 module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, UI={}) {
+  const {createFormDrafts}=require('./form-drafts.cjs');
   const h = React.createElement;
   const NativeContext=React.createContext?.(null);
   const NS = 'localMarketAnalysis';
@@ -113,7 +114,9 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     const nativeSession=props.useSession?.(state=>state);
     const nativeRef=React.useRef(null),draftGate=React.useRef(null),draftChoiceResolve=React.useRef(null),workspaceRef=React.useRef(null),dragRef=React.useRef(null);
     const [draftChoice,setDraftChoice]=React.useState(null),[splitWidth,setSplitWidth]=React.useState(44),[expanded,setExpanded]=React.useState(false),[mobileView,setMobileView]=React.useState('chat');
-    const [form,setForm] = React.useState(() => ({type:'market',query:'',region:config.defaultRegion || 'US',period:config.defaultPeriod || '30d',subtype:'overview',brand:'',seller:'',notes:'',categories:[],newProductAge:'180d',listingSample:100,headListings:10,filters:{},checkTypes:['product','listing','ip'],startDate:'',endDate:''}));
+    const drafts=React.useRef(null);if(!drafts.current)drafts.current=createFormDrafts(config);
+    const formOwner=React.useRef(props.sessionId);
+    const [form,setForm] = React.useState(() => drafts.current.open(props.sessionId));
     const [builder,setBuilder] = React.useState(false);
     const [prompt,setPrompt] = React.useState('');
     const [promptBrief,setPromptBrief] = React.useState(null);
@@ -174,6 +177,11 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     },[nativeMode,reportSnapshot,reportSource]);
     React.useEffect(()=>()=>{draftChoiceResolve.current?.('cancel');draftChoiceResolve.current=null;},[]);
     React.useEffect(()=>{draftChoiceResolve.current?.('cancel');draftChoiceResolve.current=null;setDraftChoice(null);setBuilder(false);setNotice(null);draftGate.current=null;},[props.sessionId]);
+    React.useEffect(()=>{
+      if(formOwner.current===props.sessionId)return;
+      drafts.current.save(formOwner.current,form);formOwner.current=props.sessionId;
+      setForm(drafts.current.open(props.sessionId));
+    },[props.sessionId]);
     function say(text,error=false) {setNotice({text,error});}
     function save(transform) {
       const result=store.update(transform);
@@ -192,7 +200,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
       return UI.NativeDraft.createDraftGate({actions:target.actions,getInput:()=>nativeRef.current?.input,isCurrent:()=>nativeRef.current?.sessionId===target.sessionId&&nativeRef.current?.actions===target.actions,choose:info=>new Promise(resolve=>{draftChoiceResolve.current?.('cancel');draftChoiceResolve.current=resolve;setDraftChoice(info);})});
     }
     function finishDraftChoice(decision){const resolve=draftChoiceResolve.current;draftChoiceResolve.current=null;setDraftChoice(null);resolve?.(decision);}
-    function choose(type) {if(nativeMode&&!builder)draftGate.current=captureNativeDraft();setForm(previous=>({...previous,type,subtype:'overview',...(type==='market'?{brand:'',seller:'',notes:''}:{categories:[],manualCategoryText:''})}));setBuilder(true);setNotice(null);}
+    function choose(type) {if(nativeMode&&!builder)draftGate.current=captureNativeDraft();drafts.current.save(props.sessionId,form);setForm(drafts.current.open(props.sessionId,type));setBuilder(true);setNotice(null);}
     function makeBrief(input=form) {
       if(UI.SavedState) return UI.SavedState.normalizeMarketBrief(Core,UI.Fields,UI.Categories,input,UI.CategorySelection);
       const query=input.query?.trim() || input.categories?.map(item=>item.path.map(part=>part.name).join(' > ')).join(' / ').slice(0,500) || '';
@@ -211,7 +219,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
       const prepared=UI.ReportProtocol.buildNativeReportPrompt({prompt:text,brief,analysisId:crypto.randomUUID()});
       const accepted=await stage(prepared);
       if(nativeRef.current?.sessionId!==target?.sessionId||nativeRef.current?.actions!==target?.actions)return false;
-      if(accepted){setPrompt(text);setPromptBrief(brief);setBuilder(false);draftGate.current=null;say(t('nativeGenerated'));}
+      if(accepted){const restored={...drafts.current.reset(props.sessionId,brief.type),...brief};setForm(restored);drafts.current.save(props.sessionId,restored);setPrompt(text);setPromptBrief(brief);setBuilder(false);draftGate.current=null;say(t('nativeGenerated'));}
       else say(t('draftRetained'));
       return accepted;
     }
@@ -353,6 +361,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
           !report && activeTask?.status!=='submitted' && h('div',{className:'ma-empty'},h(Icon,{name:'chart',size:28}),h('h2',null,t('emptyResults')),h('p',null,t('emptyResultsHelp'))));
     const builderPanel=builder && h(ModalShell,{enabled:nativeMode,onClose:()=>setBuilder(false),label:t('generatorTitle')},h('section',{className:'ma-builder'},h('div',{className:'ma-section-title'},h('strong',null,t('generatorTitle')),h('button',{className:'ma-icon-button',onClick:()=>setBuilder(false),'aria-label':t('close')},h(Icon,{name:'close',size:16}))),
             h('div',{className:'ma-builder-tabs',role:'tablist','aria-label':t('generator')},Core.ANALYSES.map(item=>h('button',{key:item.id,role:'tab','aria-selected':form.type===item.id,className:form.type===item.id?'is-active':'',onClick:()=>choose(item.id)},t('analysis.'+item.id)))),
+            h('button',{type:'button',className:'ma-secondary','data-testid':'new-analysis-task',onClick:()=>{setForm(drafts.current.reset(props.sessionId,form.type));setNotice(null);}},t('newAnalysisTask')),
             h('form',{onSubmit:event=>{event.preventDefault();generate();}},form.type==='market' && UI.Fields ? h(MarketPanel,{t,form,onChange:update,onSelectCategory:()=>setCategoryOpen(true)}) : h('div',{className:'ma-form-grid'},
               field(t('query'),h('input',{value:form.query,onChange:event=>update('query',event.target.value),placeholder:t('queryHint'),maxLength:500,required:true,'data-testid':'analysis-query'}),true),
               field(t('region'),h('select',{'data-testid':'analysis-region',value:form.region,onChange:event=>update('region',event.target.value)},Core.REGIONS.map(item=>option(item.id,t('region.'+item.id))))),

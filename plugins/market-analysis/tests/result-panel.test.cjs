@@ -47,6 +47,18 @@ for(const language of ['zh','en'])test(`completed reports open in research mater
   await act(async()=>document.querySelector('[data-analysis-type=compliance]').click());
   const builder=document.querySelector('.ma-builder-dialog');
   assert.ok(builder.open);
+  const change=async(node,value)=>{await act(async()=>require('react-dom/test-utils').Simulate.change(node,{target:{value}}));};
+  await change(builder.querySelector('[data-testid=analysis-query]'),'Keep my compliance work');
+  await change(builder.querySelector('textarea'),'Only this compliance draft');
+  const analysisTab=type=>[...builder.querySelectorAll('[role=tab]')].find(x=>x.textContent===t('analysis.'+type));
+  await act(async()=>analysisTab('keywords').click());
+  assert.equal(builder.querySelector('[data-testid=analysis-query]').value,'');
+  assert.equal(builder.querySelector('textarea').value,'');
+  await act(async()=>analysisTab('compliance').click());
+  assert.equal(builder.querySelector('textarea').value,'Only this compliance draft');
+  await act(async()=>builder.querySelector('[data-testid=new-analysis-task]').click());
+  assert.equal(builder.querySelector('[data-testid=analysis-query]').value,'');
+  assert.equal(builder.querySelector('textarea').value,'');
   reports=[report];outcome={status:'completed'};await publish();
   assert.equal(document.querySelector('.ma-builder-dialog'),builder,'report arrival retains the open form');
   assert.ok(builder.closest('.ma-left')===null,'an open modal must remain outside the pane hidden by materials navigation');

@@ -319,5 +319,6 @@
   "manualCategoryHint": "One category name, link or ID per line, up to 20",
   "manualCategoryNote": "No category catalog is available for this marketplace. Enter your categories manually; these entries are user supplied and unverified.",
   "auditField.manualCategoryText": "Manual categories",
-  "noResultCandidates": "This report has no candidates. Review the summary and coverage details."
+  "noResultCandidates": "This report has no candidates. Review the summary and coverage details.",
+  "newAnalysisTask": "New task (clear this form)"
 }
