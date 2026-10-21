@@ -60,6 +60,10 @@ function requestBrief(value) {
 function buildProtocolPrompt(prompt, request) {
   nonempty(prompt, 'Analysis prompt', 1_000_000);
   const identity=request.version===2?'analysisId':'requestId';
+  const productResearch=['market','competitor'].includes(request.brief.type);
+  const coverage=productResearch
+    ? '报告必须列出“请求条件 / 实际覆盖 / 未完成原因”表，分别记录卡位数、去重商品数、父变体分组数；listingSample 是去重商品目标数，headListings 是头部统计数量，未达到时写明偏差。缺少上架日期时，newProductAge 及新品筛选标记未验证，不能假定已执行。'
+    : '报告必须列出“请求条件 / 实际覆盖 / 未完成原因”表；'+({reviews:'记录评论原文条数、涉及商品数、主题提及次数及样本偏差；不把主题提及数当评论数。',keywords:'分别记录工具观察词与模型生成候选词数量，注明语言、来源与周期；没有搜索量数据时写未取得。',compliance:'记录实际检查的产品属性、声明和权利类型；缺少证据不等于违规或不存在。'})[request.brief.type]+'本次不要求无关的市场卡位、父变体、销量汇总或新品指标。';
   const encoded = JSON.stringify(jsonCopy(request)).replace(/</g,'\\u003c').replace(/>/g,'\\u003e');
   if(utf8Bytes(encoded)>MAX_JSON)throw new RangeError('Encoded JSON scope is too large');
   return `${prompt}\n\n` +
@@ -67,11 +71,10 @@ function buildProtocolPrompt(prompt, request) {
     '该代码块供市场工作台读取，必须是最终消息的最后一部分。仅在研究结束后输出；等待授权或还需调用工具时不要输出。' +
     '保持原请求的站点、类目路径、过滤条件和分析类型。最多返回20个候选；没有可确认匹配项时返回 items: []，在 summary 说明原因，不得为满足数量而凑候选。仅填写具体研究对象 query、唯一 id 和基于报告的 reason；' +
     '请勿捏造销量、金额、排名或数据来源。缺少证据时在 summary 和 reason 中明确说明待验证。' +
-    '报告必须列出“请求条件 / 实际覆盖 / 未完成原因”表，分别记录卡位数、去重商品数、父变体分组数；listingSample 是去重商品目标数，headListings 是头部统计数量，未达到时写明偏差。' +
-    '缺少上架日期时，newProductAge 及新品筛选标记未验证，不能假定已执行。' +
+    coverage +
     '同一父变体、重复卡位或无法确认互不重叠的销量区间不得求和，不能称为销量下限；只能逐条展示观测值及来源、周期、变体限制。摘要和候选理由也必须遵守。' +
     '在 JSON 中追加 audit：verification 为 verified/partial/unverified（仅为模型声明，非外部认证）；coverage 每项为 key、actual、status、reason。key 对应原请求的 query、非空 brand/seller/checkTypes、region、period、subtype、日期、listingSample、headListings、newProductAge 及非空 asins/categories/filters/manualCategoryText；actual 保留原值类型，复杂数组或对象用 JSON 字符串，无数据用 null。status 使用上述三值。' +
-    '可选 sales 只在取得原始观测后填写：nonOverlapping 是否已确认互不重叠、source 为可核对URL、period 同原请求、unit 固定 units、observations 为 groupId（去重销售分组ID）和非负整数 lowerBound；自定义周期还需 startDate/endDate。不能确认去重时 nonOverlapping=false，缺销量来源则不填 sales。所有证据限制须在正文保留。' +
+    (productResearch?'可选 sales 只在取得原始观测后填写：nonOverlapping 是否已确认互不重叠、source 为可核对URL、period 同原请求、unit 固定 units、observations 为 groupId（去重销售分组ID）和非负整数 lowerBound；自定义周期还需 startDate/endDate。不能确认去重时 nonOverlapping=false，缺销量来源则不填 sales。':'本次省略无关的 sales 字段。')+'所有证据限制须在正文保留。' +
     `${identity} 必须逐字复制以下请求数据。结构如下（示例内容需替换）：\n` +
     '```dsh-market-analysis\n' +
     JSON.stringify({[identity]:request[identity],summary:'报告结论与证据限制',audit:{verification:'unverified',coverage:[]},items:[{id:'candidate-1',query:'具体市场或产品关键词',reason:'选择依据、来源或待验证事项'}]}) +

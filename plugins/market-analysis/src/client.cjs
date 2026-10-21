@@ -74,6 +74,8 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
 
   function AuditView({report,t}){
     const result=Audit.assessAudit(report.audit);
+    const type=(report.brief||report.items[0]?.brief)?.type;
+    const showSales=['market','competitor'].includes(type)||!!report.audit?.sales;
     const value=entry=>entry===null?t('notObtained'):String(entry);
     const headings=h('tr',null,...['parameter','requested','actual','verification','reason'].map(key=>h('th',{key},t(key))));
     const rows=result.coverage.map(row=>h('tr',{key:row.key},h('th',null,t('auditField.'+row.key)),h('td',null,value(row.requested)),h('td',null,value(row.actual)),h('td',null,t('verification.'+row.status)),h('td',null,row.reason||t('notObtained'))));
@@ -82,7 +84,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
       h('p',{className:'ma-audit-notice'},t(report.audit?'declaredVerification':'legacyAudit'),report.audit?' · '+t('verification.'+result.verification):''),
       report.audit?.invalid&&h('p',{className:'ma-audit-notice'},t('invalidAudit')),
       report.audit&&h('details',null,h('summary',null,t('coverageTitle')),table),
-      h('p',{className:'ma-audit-notice'},result.sales.total===null?t('salesUnavailable'):t('salesDeclared')+' '+result.sales.total),
+      showSales&&h('p',{className:'ma-audit-notice'},result.sales.total===null?t('salesUnavailable'):t('salesDeclared')+' '+result.sales.total),
       report.audit?.sales&&h('details',null,h('summary',null,t('salesObservations')),h('p',null,result.sales.period+' · '+result.sales.source),
         h('ul',null,result.sales.observations.map((row,index)=>h('li',{key:index},row.groupId+' · '+row.lowerBound+' '+t('salesUnits'))))));
   }

@@ -126,6 +126,13 @@ for(const language of ['zh','en'])test(`completed reports open in research mater
   await act(async()=>{const picker=document.querySelector('[data-testid=report-picker]');picker.value='request-1';picker.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
   assert.ok(document.querySelector('[data-result-id=large]'));
   assert.equal(props.store.read().bookmarks.length,1,'an empty report must not add or remove followed candidates');
+  for(const type of ['reviews','compliance','keywords']){
+   const typed={...report,requestId:'typed-'+type,items:[{...report.items[0],brief:{...brief,type}}]};
+   reports=[typed];tasks=[{...tasks[0],requestId:typed.requestId,brief:{...brief,type}}];await publish();
+   await act(async()=>{const picker=document.querySelector('[data-testid=report-picker]');picker.value='';picker.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
+   assert.ok(!document.querySelector('[data-testid=report-audit]').textContent.includes(t('salesUnavailable')));
+   assert.equal(document.querySelector('[data-testid=follow-selected]').textContent,t('followSelected'));
+  }
  }finally{
   if(root)await act(async()=>root.unmount());
   for(const cleanup of cleanups.reverse())cleanup?.();dom.window.close();
