@@ -1,3 +1,4 @@
+import {createViewMemory} from '../src/view-memory.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +12,7 @@ async function load() {
   assert.ok(fs.existsSync(sourcePath), 'the native candidate panel module must exist');
   return import('data:text/javascript;base64,' + fs.readFileSync(sourcePath).toString('base64'));
 }
-function harness(factory, rpc, initialProps = { workspaceId: 'ws-a', sessionId: 'session-a', targetPlatform:'Amazon' }) {
+function harness(factory, rpc, initialProps = { workspaceId: 'ws-a', sessionId: 'session-a', targetPlatform:'Amazon' }, viewMemory=createViewMemory(()=>undefined)) {
   const hooks = []; let cursor = 0; let dirty = true; let tree; let props = initialProps; let effects = [];
   const React = {
     createElement(type, properties, ...children) { return { type, props: properties || {}, children: children.flat(Infinity).filter(x => x !== false && x != null) }; },
@@ -19,7 +20,7 @@ function harness(factory, rpc, initialProps = { workspaceId: 'ws-a', sessionId: 
     useRef(initial) { const index = cursor++; if (!hooks[index]) hooks[index] = { current: initial }; return hooks[index]; },
     useEffect(callback, deps) { const index = cursor++; const previous = hooks[index]; if (!previous || deps.some((value, i) => value !== previous.deps[i])) { hooks[index] = { deps, cleanup: previous?.cleanup }; effects.push(() => { hooks[index].cleanup?.(); hooks[index].cleanup = callback(); }); } },
   };
-  const Component = factory(React, { rpc, domain, methodsCore, translate: text => text });
+  const Component = factory(React, { rpc, domain, methodsCore, viewMemory, translate: text => text });
   async function flush() { for (let i = 0; i < 12; i++) { if (dirty) { dirty = false; cursor = 0; tree = Component(props); const pending = effects; effects = []; pending.forEach(fn => fn()); } await Promise.resolve(); } return tree; }
   function nodes(node = tree) { if (node == null || typeof node !== 'object') return []; return [node, ...node.children.flatMap(child => nodes(child))]; }
   return { flush, nodes, text: () => nodes().flatMap(node => node.children.filter(child => typeof child === 'string' || typeof child === 'number')).join(' '),
@@ -289,4 +290,29 @@ test('an empty target library points to retained legacy candidates and opens the
   assert.equal(calls.at(-1)[1].sessionId,undefined);
   assert.equal(ui.nodes().filter(node=>node.props['data-candidate']).length,1);
   assert.equal(calls.some(([action])=>action!=='snapshot'),false);
+});
+
+test('a new chat starts at unassigned and restores its last range after switching chats and reopening',async()=>{
+  const {createCandidatesPanel}=await load(),values=new Map();
+  const storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
+  const fresh={workspaceId:'ws-a',sessionId:'new-chat',targetPlatform:'Amazon',sessionBlank:true,sessionReady:true};
+  const ui=harness(createCandidatesPanel,async()=>snap([]),fresh,createViewMemory(()=>storage));await ui.flush();
+  assert.equal(ui.get('name','library-view').props.value,'unassigned');
+  ui.get('name','library-view').props.onChange({target:{value:'transferred'}});await ui.flush();
+  ui.setProps({...fresh,sessionId:'old-chat',sessionBlank:false});await ui.flush();
+  assert.equal(ui.get('name','library-view').props.value,'active');
+  ui.get('name','library-view').props.onChange({target:{value:'unassigned'}});await ui.flush();
+  ui.setProps({...fresh,sessionBlank:false});await ui.flush();
+  assert.equal(ui.get('name','library-view').props.value,'transferred');
+  const reopened=harness(createCandidatesPanel,async()=>snap([]),{...fresh,sessionBlank:false},createViewMemory(()=>storage));await reopened.flush();
+  assert.equal(reopened.get('name','library-view').props.value,'transferred');
+});
+
+test('a loading chat cannot store old defaults over the new-chat initial range',async()=>{
+  const {createCandidatesPanel}=await load(),values=new Map();
+  const memory=createViewMemory(()=>({getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)}));
+  const ui=harness(createCandidatesPanel,async()=>snap([]),{workspaceId:'ws-a',sessionId:'loading',targetPlatform:'Amazon',sessionReady:false},memory);await ui.flush();
+  assert.equal(values.size,0);
+  ui.setProps({workspaceId:'ws-a',sessionId:'loading',targetPlatform:'Amazon',sessionReady:true,sessionBlank:true});await ui.flush();
+  assert.equal(ui.get('name','library-view').props.value,'unassigned');
 });

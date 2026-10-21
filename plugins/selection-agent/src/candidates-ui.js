@@ -26,7 +26,13 @@ export function createCandidatesPanel(React,api){
   return function CandidatesPanel(props){
     const [data,setData]=React.useState(null),[error,setError]=React.useState(''),[busy,setBusy]=React.useState(false);
     const [search,setSearch]=React.useState(''),[platform,setPlatform]=React.useState(''),[status,setStatus]=React.useState(''),[quickDate,setQuickDate]=React.useState('');
-    const [onlySession,setOnlySession]=React.useState(false),[filter,setFilter]=React.useState({}),[selected,setSelected]=React.useState([]),[view,setView]=React.useState('active');
+    const [filter,setFilter]=React.useState({}),[selected,setSelected]=React.useState([]),[,refreshRange]=React.useState(0);
+    const identity=props.workspaceId&&props.sessionId&&props.targetPlatform&&props.sessionReady!==false?[props.workspaceId,props.sessionId,props.targetPlatform]:null;
+    const identityKey=JSON.stringify(identity),defaults={view:props.sessionBlank?'unassigned':'active',onlySession:false};
+    const {view,onlySession}=api.viewMemory.read('candidates',identity,defaults);
+    React.useEffect(()=>api.viewMemory.initialize('candidates',identity,defaults),[identityKey]);
+    function setView(value){api.viewMemory.update('candidates',identity,{view:value},defaults);refreshRange(n=>n+1);}
+    function setOnlySession(value){const latest=api.viewMemory.read('candidates',identity,defaults);api.viewMemory.update('candidates',identity,{onlySession:typeof value==='function'?value(latest.onlySession):value},defaults);refreshRange(n=>n+1);}
     const [modal,setModal]=React.useState(null),[form,setForm]=React.useState(emptyForm),[modalError,setModalError]=React.useState('');
     const [columns,setColumns]=React.useState(null),[columnDraft,setColumnDraft]=React.useState(null),[advanced,setAdvanced]=React.useState({});
     const [failedImages,setFailedImages]=React.useState([]);

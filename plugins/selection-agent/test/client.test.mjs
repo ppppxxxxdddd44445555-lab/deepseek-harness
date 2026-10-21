@@ -1,3 +1,4 @@
+import {createViewMemory} from '../src/view-memory.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 const {createClient}=await import('../src/client.js').catch(()=>({}));
@@ -11,7 +12,7 @@ function harness(){
     uiWorkspace:{registerConversationPanel:()=>()=>{}},connection:{rpc:{call:async()=>({ok:true,value:{}})}},sidebarRight:{openTab(){}},layout:{selectPanel(){}},
   };
   const React={createElement:()=>({}),createContext:defaultValue=>({defaultValue,Provider:{}})};
-  const plugin=createClient(React,{createCandidatesPanel:()=>()=>null,createMethodsUI(){},createDraftGate(){},rootLocale:{zh:{},en:{}},methodsLocale:{zh:{},en:{}},candidatesLocale:{zh:{},en:{}},css:''});
+  const plugin=createClient(React,{createViewMemory,createCandidatesPanel:()=>()=>null,createMethodsUI(){},createDraftGate(){},rootLocale:{zh:{},en:{}},methodsLocale:{zh:{},en:{}},candidatesLocale:{zh:{},en:{}},css:''});
   plugin.apply(ctx);
   return{ctx,plugin,registrations,types,dicts,dispose(){cleanups.reverse().forEach(fn=>fn());}};
 }

@@ -14,6 +14,8 @@ Research tools, Benchmark and Methods sit above the composer and share the marke
 
 The plugin registers an independent conversation panel with `uiWorkspace`. Each Workspace restores its last selection chat; New Session creates a chat in this plugin. The shared sidebar shows ordinary chat titles without category labels, and history opens the owning plugin. Drafts and tasks follow native Session identities. Routing pointers persist in this browser; earlier unowned chats remain ordinary Conversations. Disabling this plugin preserves ownership and prevents opening its chats until it is enabled again.
 
+The selected workbench tab, expansion and split width are remembered per conversation on this device. Candidate range and current-chat filtering are remembered per conversation, workspace and target platform. A new blank conversation first opens Candidate products with Ownership to confirm; later choices survive sending messages, switching conversations and reloading. Existing conversations restore saved positions; without a saved position they retain the research-chat and active-candidate defaults. Loading conversations do not overwrite saved preferences. These preferences do not move candidates or retain selected rows.
+
 ## Build and install
 
 Run `npm run build`, `npm test`, then `npm pack --pack-destination ..` in this directory. The build restores the category snapshot from the tracked `../local-dsh-selection-agent-1.1.2.tgz` when needed, so keep that archive. Generated client code and the snapshot are ignored by Git. No network is required.

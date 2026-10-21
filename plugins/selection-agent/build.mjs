@@ -19,14 +19,14 @@ client+=`const categoryScope={AmazonCategorySnapshot:${snapshotText}};\n`;
 client+=`const categories=${pure(await read('vendor/amazon-categories.cjs'),'AmazonCategories','categoryScope')};\n`;
 client+=`const methodsCore=${pure(await read('vendor/methods-core.cjs'),'SelectionMethods','{AmazonCategories:categories}')};\n`;
 client+=`const domain=${pure(await read('vendor/domain.cjs'),'SelectionDomain')};\n`;
-for(const [name,entry] of [['draft','createDraftGate'],['methods-ui','createMethodsUI'],['candidates-ui','createCandidatesPanel'],['client','createClient']]){
+for(const [name,entry] of [['view-memory','createViewMemory'],['draft','createDraftGate'],['methods-ui','createMethodsUI'],['candidates-ui','createCandidatesPanel'],['client','createClient']]){
   const source=await read('src/'+name+'.js');
   if(/^import\s/m.test(source))throw new Error('Unexpected unbundled import: '+name);
   client+=`const ${entry}=(function(){\n`+source.replace(/^export\s+(?=(?:async\s+)?(?:function|const|let|class)\b)/gm,'')+`\nreturn ${entry};})();\n`;
 }
 const [rootLocale,methodsLocale,candidatesLocale]=await Promise.all(['client','methods','candidates'].map(name=>read('src/'+name+'-locales.json').then(JSON.parse)));
 const css=(await Promise.all(['client','methods','candidates'].map(name=>read('src/'+name+'.css')))).join('\n');
-client+=`return createClient(React,{methodsCore,categories,domain,createMethodsUI,createCandidatesPanel,createDraftGate,rootLocale:${JSON.stringify(rootLocale)},methodsLocale:${JSON.stringify(methodsLocale)},candidatesLocale:${JSON.stringify(candidatesLocale)},css:${JSON.stringify(css)}});\n}});\n`;
+client+=`return createClient(React,{methodsCore,categories,domain,createMethodsUI,createCandidatesPanel,createDraftGate,createViewMemory,rootLocale:${JSON.stringify(rootLocale)},methodsLocale:${JSON.stringify(methodsLocale)},candidatesLocale:${JSON.stringify(candidatesLocale)},css:${JSON.stringify(css)}});\n}});\n`;
 await writeFile(new URL('client.js',base),client);
 await writeFile(new URL('build-info.json',base),JSON.stringify({package:'@local/dsh-selection-agent',targetDSH:'0.2.1-alpha.4',categoryPlacements:snapshot.nodes.length,categoryIds:new Set(snapshot.nodes.map(n=>n.categoryId)).size,sourceUpdatedAt:snapshot.sourceUpdatedAt,clientBytes:Buffer.byteLength(client),clientSha256:createHash('sha256').update(client).digest('hex'),snapshotSha256:createHash('sha256').update(snapshotText).digest('hex')},null,2)+'\n');
 console.log('Built native client with '+snapshot.nodes.length+' category paths ('+Buffer.byteLength(client)+' bytes).');

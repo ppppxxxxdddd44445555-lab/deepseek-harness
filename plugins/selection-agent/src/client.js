@@ -2,12 +2,13 @@ export function createClient(React, modules) {
   const h=React.createElement;
   // Scope controls to this conversation occurrence, even when the same session is also open on the main page.
   const WorkbenchContext=React.createContext(false);
-  const {methodsCore,categories,domain,createMethodsUI,createCandidatesPanel,createDraftGate,
+  const {methodsCore,categories,domain,createMethodsUI,createCandidatesPanel,createDraftGate,createViewMemory,
     rootLocale,methodsLocale,candidatesLocale,css}=modules;
   const ID='@local/dsh-selection-agent';
   return {
     inject:['slots','locale','connection','sidebarRight','sidebarRightTabs','layout','uiWorkspace'],
     apply(ctx) {
+      const viewMemory=createViewMemory();
       ctx.effect(()=>ctx.uiWorkspace.registerConversationPanel(ID));
       let active=true;
       const requests=new Set();
@@ -53,10 +54,11 @@ export function createClient(React, modules) {
       }
       const button=(label,fn,extra={})=>h('button',{type:'button',className:'dsa-button',onClick:fn,...extra},t(label));
       const Candidates=createCandidatesPanel(React,{
-        rpc,translate:ctx.locale.bind('selection-agent-candidates'),domain,methodsCore
+        rpc,translate:ctx.locale.bind('selection-agent-candidates'),domain,methodsCore,viewMemory
       });
       function ScopeCandidates(props){
         useLocale();
+        const session=props.useSession?.(s=>s);
         const workspaces=props.useWorkspaces?.(s=>s);
         const [chosenWorkspace,setChosenWorkspace]=React.useState('');
         const [targetPlatform,setTargetPlatform]=React.useState(()=>ctx.get?.('businessPlatform')?.getSnapshot());
@@ -64,7 +66,7 @@ export function createClient(React, modules) {
         const workspaceId=workspaces?.items?.find(w=>w.sessionIds.includes(props.sessionId))?.workspaceId||chosenWorkspace;
         const info=props.useTabInfo?.();
         return h('div',{className:'dsa-root',style:{height:'100%',width:'100%',flex:'1 1 auto',minWidth:0,minHeight:0,overflow:'hidden'}},
-          h('style',null,css),!workspaceId&&h('select',{'aria-label':t('选择候选所属工作区'),value:chosenWorkspace,onChange:e=>setChosenWorkspace(e.target.value)},h('option',{value:''},t('选择候选所属工作区')),...(workspaces?.items||[]).map(w=>h('option',{key:w.workspaceId,value:w.workspaceId},w.name||w.workspaceId))),h(Candidates,{...props,workspaceId,targetPlatform:targetPlatform==='amazon'?'Amazon':targetPlatform==='tiktok'?'TikTok Shop':undefined,visible:info?.tab.visible??true}));
+          h('style',null,css),!workspaceId&&h('select',{'aria-label':t('选择候选所属工作区'),value:chosenWorkspace,onChange:e=>setChosenWorkspace(e.target.value)},h('option',{value:''},t('选择候选所属工作区')),...(workspaces?.items||[]).map(w=>h('option',{key:w.workspaceId,value:w.workspaceId},w.name||w.workspaceId))),h(Candidates,{...props,workspaceId,sessionBlank:session?.blank===true,sessionReady:session?.openState==='open',targetPlatform:targetPlatform==='amazon'?'Amazon':targetPlatform==='tiktok'?'TikTok Shop':undefined,visible:info?.tab.visible??true}));
       }
       function Dock(props){
         useLocale();
@@ -139,7 +141,14 @@ export function createClient(React, modules) {
       function PageRoot({renderSlot}){return renderSlot('selection-agent.page');}
       function Page(props){
         useLocale();
-        const [width,setWidth]=React.useState(44),[expanded,setExpanded]=React.useState(false),[view,setView]=React.useState('chat'),[available,setAvailable]=React.useState(0);
+        const session=props.useSession(s=>s);
+        const identity=props.sessionId&&session?.openState==='open'?[props.sessionId]:null;
+        const identityKey=JSON.stringify(identity),defaults={width:44,expanded:false,view:session?.blank?'candidates':'chat'};
+        const [available,setAvailable]=React.useState(0),[,refreshLayout]=React.useState(0);
+        const {width,expanded,view}=viewMemory.read('page',identity,defaults);
+        React.useEffect(()=>viewMemory.initialize('page',identity,defaults),[identityKey]);
+        function updateLayout(patch){viewMemory.update('page',identity,patch,defaults);refreshLayout(n=>n+1);}
+        const setWidth=value=>updateLayout({width:value});
         const workspace=React.useRef(null),drag=React.useRef(null);
         React.useEffect(()=>{
           const element=workspace.current;
@@ -148,7 +157,6 @@ export function createClient(React, modules) {
           observer.observe(element);
           return()=>observer.disconnect();
         },[]);
-        const session=props.useSession(s=>s);
         const summary=props.useSessions(s=>props.sessionId?s.byId[props.sessionId]:undefined);
         const sessionTitle=session?.blank?t('新会话'):summary?.displayTitle||summary?.title||t('请选择工作区');
         const hero=props.sessionId===undefined;
@@ -165,7 +173,7 @@ export function createClient(React, modules) {
           onKeyDown:event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();setWidth(event.key==='Home'?minimum:event.key==='End'?maximum:clamp(visibleWidth+(event.key==='ArrowRight'?2:-2)));}}});
         return h('div',{className:'dsa-root dsa-workbench',style:{height:'100%'}},h('style',null,css),
           h('header',{className:'dsa-app-header'},h('div',{className:'dsa-brand'},h('h1',null,t('选品工作台')),h('span',{className:'dsa-header-context'},t('商品调研与候选整理')))),
-          h('nav',{className:'dsa-mobile-switch','aria-label':t('工作台视图')},...['chat','candidates'].map(key=>h('button',{key,type:'button',className:view===key?'active':'','aria-pressed':view===key,onClick:()=>{setView(key);setExpanded(false);}},t(key==='chat'?'调研对话':'候选产品')))),
+          h('nav',{className:'dsa-mobile-switch','aria-label':t('工作台视图')},...['chat','candidates'].map(key=>h('button',{key,type:'button',className:view===key?'active':'','aria-pressed':view===key,onClick:()=>updateLayout({view:key,expanded:false})},t(key==='chat'?'调研对话':'候选产品')))),
           h('main',{ref:workspace,className:'dsa-workspace'+(expanded?' dsa-expanded':'')+' dsa-mobile-'+view,style:{'--dsa-agent-width':visibleWidth+'%'}},
             h('aside',{className:'dsa-agent-panel','data-region':'research',hidden:expanded},
               h('div',{className:'dsa-agent-header'},h('h2',null,t('选品助手')),h('p',null,t('从调研线索，找到值得进一步评估的产品'))),
@@ -173,7 +181,7 @@ export function createClient(React, modules) {
               h('div',{className:'dsa-native-conversation'},
                 h(WorkbenchContext.Provider,{value:true},
                   props.renderFactorySlot('conversation.content',{variant:'embedded',phase,hero},{slots:contentSlots})))),
-            split,h('section',{className:'dsa-candidate-pane','data-region':'candidates'},h(ScopeCandidates,{...props,expanded,onToggleExpanded:()=>{setExpanded(value=>!value);setView('candidates');}}))));
+            split,h('section',{className:'dsa-candidate-pane','data-region':'candidates'},h(ScopeCandidates,{...props,expanded,onToggleExpanded:()=>updateLayout({expanded:!expanded,view:'candidates'})}))));
       }
       ctx.effect(()=>ctx.sidebarRightTabs.register({id:ID,kind:'selection-agent',title:()=>t('候选库'),guide:[{id:'candidates',title:()=>t('候选库'),description:()=>t('查看并管理调研候选产品'),order:30}]}));
       for(const [name,options,component] of [
