@@ -43,7 +43,7 @@ Three rows set the text font (interface and conversation text), the code font (c
 
 ### Dropdown menus
 
-The default application styles single-choice dropdowns and shared custom menus with rounded surfaces, soft elevation and an accent-filled selected row. Supporting browsers use customizable native select pickers, retaining form values, disabled options, groups, validation and keyboard behavior. Multiple-selection and expanded list controls keep their existing presentation; browsers without customizable-select support retain their native picker. Picker widths remain inside the viewport, and menu colors follow the active theme. Content Studio owns its equivalent styling inside its shadow root.
+The default application styles single-choice dropdowns and shared custom menus with rounded surfaces, soft elevation and an accent-filled selected row. Supporting browsers use customizable native select pickers, retaining form values, disabled options, groups, validation and keyboard behavior. Multiple-selection and expanded list controls keep their existing presentation; browsers without customizable-select support retain their native picker. Picker widths remain inside the viewport, and menu colors follow the active theme. Content Studio owns its equivalent styling inside its shadow root. Its creation menus, selected options, parameter groups and assistant strip use the active theme surfaces and text colors.
 
 ### Registering a theme
 

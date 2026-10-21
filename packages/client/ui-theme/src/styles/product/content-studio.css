@@ -163,13 +163,13 @@
 }
 
 /* Creation controls use theme surfaces; media previews retain their own fills. */
-:host([data-olda-content-theme="active"]) .oldaai-root :is(.skip-link, .image-studio, .is-config, .is-create-footer, .is-results-toolbar, .is-results > .is-settings, .is-result-card, .is-image-card, .is-example-grid > article, .is-history button, .is-setting-icon, .is-quantity > div, .is-select-bar, .segment button, .avatar-card, .recent-card, .v-settings > .bottom-actions, .brand-settings-panel, .brand-terms-entry, .brand-term-tag, .brand-settings-editor .lib-swatch-input, .brand-settings-platforms .lib-check) {
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.composer-popover, .assistant-strip, .skip-link, .image-studio, .is-config, .is-create-footer, .is-results-toolbar, .is-results > .is-settings, .is-result-card, .is-image-card, .is-example-grid > article, .is-history button, .is-setting-icon, .is-quantity > div, .is-select-bar, .segment button, .avatar-card, .recent-card, .v-settings > .bottom-actions, .brand-settings-panel, .brand-terms-entry, .brand-term-tag, .brand-settings-editor .lib-swatch-input, .brand-settings-platforms .lib-check) {
   background: var(--paper);
   border-color: var(--line);
   color: var(--ink);
 }
 
-:host([data-olda-content-theme="active"]) .oldaai-root :is(.is-results, .is-reference-empty, .is-model, .is-settings .is-setting-link, .brand-settings-identity, .brand-terms-editor) {
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.composer-mention-item:focus-visible, .composer-ratios, .composer-counts, .composer-resolution, .composer-duration-number, .composer-mention-thumb, .is-results, .is-reference-empty, .is-model, .is-settings .is-setting-link, .brand-settings-identity, .brand-terms-editor) {
   background: var(--back);
   border-color: var(--line);
   color: var(--ink);
@@ -193,7 +193,7 @@
   color: var(--ink);
 }
 
-:host([data-olda-content-theme="active"]) .oldaai-root :is(.segment button.active, .is-filter-tabs button.active, .is-output-thumbs > button.active, .is-image-card.selected, .v-task-row.active, .vf-filter button.active, .brand-settings-platforms .lib-check:has(input:checked)) {
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.composer-option.selected, .composer-ratios .selected, .composer-counts .selected, .segment button.active, .is-filter-tabs button.active, .is-output-thumbs > button.active, .is-image-card.selected, .v-task-row.active, .vf-filter button.active, .brand-settings-platforms .lib-check:has(input:checked)) {
   background: var(--tint);
   border-color: var(--orange);
   color: var(--orange);
@@ -217,6 +217,11 @@
 }
 
 @media (hover: hover) {
+  :host([data-olda-content-theme="active"]) .oldaai-root :is(.composer-option:not(.selected):not(:disabled), .composer-mention-item):hover {
+    background: var(--back);
+    color: var(--ink);
+  }
+
   body[data-olda-appearance="active"] :is(.la-workspace, .la-hub, .la-result) .la-button.la-primary:hover:not(:disabled),
   body[data-olda-appearance="active"] .ads-wb .ads-primary:hover:not(:disabled),
   :host([data-olda-content-theme="active"]) .oldaai-root :is(.btn.primary, .image-studio .is-create-footer > .btn):hover:not(:disabled) {
