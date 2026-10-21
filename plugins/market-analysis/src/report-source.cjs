@@ -1,5 +1,14 @@
 'use strict';
 
+/** Execution belongs to one request; session activity may concern a later turn. */
+function taskState(task,outcome,sessionRunning) {
+  if(task?.status==='failed')return 'submissionFailed';
+  if(['completed','stopped','failed'].includes(outcome?.status))return outcome.status;
+  if(['invalid','error'].includes(outcome?.status))return 'failed';
+  if(outcome?.status==='running')return sessionRunning===false?'interrupted':'running';
+  return 'submitted';
+}
+
 /** Consume Host-computed projections through the Session Controller's shared store. */
 function createDshReportSource(ctx, {Core, Results, buildReportPrompt, normalizeBrief} = {}) {
   const tasks=new Map(), watches=new Map(), listeners=new Set();
@@ -9,7 +18,7 @@ function createDshReportSource(ctx, {Core, Results, buildReportPrompt, normalize
   const viewFor=(catalog,sessionId)=>catalog.projectionsBySession?.[sessionId]?.values?.localMarketAnalysis ?? catalog.byId?.[sessionId]?.projectionValues?.localMarketAnalysis;
 
   function observedTask(sessionId,raw) {
-    if(!identifier(raw?.requestId) || !['running','completed','failed'].includes(raw?.status) ||
+    if(!identifier(raw?.requestId) || !['running','completed','failed','stopped'].includes(raw?.status) ||
       !identifier(raw?.analysisId) || typeof raw.submittedAt!=='string' || raw.submittedAt.length>80 || !Number.isFinite(Date.parse(raw.submittedAt)))return null;
     try {
       const encoded=JSON.stringify(raw.brief);
@@ -110,4 +119,4 @@ function createDshReportSource(ctx, {Core, Results, buildReportPrompt, normalize
   };
 }
 
-module.exports={createDshReportSource};
+module.exports={createDshReportSource,taskState};

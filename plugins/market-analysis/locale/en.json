@@ -320,5 +320,17 @@
   "manualCategoryNote": "No category catalog is available for this marketplace. Enter your categories manually; these entries are user supplied and unverified.",
   "auditField.manualCategoryText": "Manual categories",
   "noResultCandidates": "This report has no candidates. Review the summary and coverage details.",
-  "newAnalysisTask": "New task (clear this form)"
+  "newAnalysisTask": "New task (clear this form)",
+  "taskStatus.submitted": "Submitted",
+  "taskStatus.running": "Analyzing",
+  "taskStatus.completed": "Completed",
+  "taskStatus.stopped": "Stopped",
+  "taskStatus.failed": "Analysis failed",
+  "taskStatus.submissionFailed": "Submission failed",
+  "taskStatus.interrupted": "Interrupted",
+  "taskHelp.stopped": "You stopped this analysis. No new report was created. Open the conversation to continue.",
+  "taskHelp.failed": "This analysis did not produce a readable report. Open the conversation for details or edit and retry.",
+  "taskHelp.submissionFailed": "Submission failed. Open the conversation for details or retry.",
+  "taskHelp.interrupted": "This analysis was interrupted without a new report. Open the conversation for details.",
+  "taskHelp.completed": "The report is temporarily unavailable. Reopen the conversation."
 }

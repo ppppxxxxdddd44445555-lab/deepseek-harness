@@ -16,7 +16,7 @@ test('old report candidates remain selectable after a newer stopped task, includ
   const brief=Core.createBrief({query:'cup'}),report={sessionId:'s1',requestId:'old',status:'completed',completedAt:'2026-10-17T01:00:00Z',summary:'Old saved evidence',items:[{id:'candidate-old',brief,reason:'Source missing'}]};
   const tasks=[{sessionId:'s1',requestId:'stopped',status:'submitted',brief,submittedAt:'2026-10-17T02:00:00Z'},{sessionId:'s1',requestId:'old',status:'submitted',brief,submittedAt:report.completedAt}];
   const reports=[report];
-  const reportSource={getSnapshot:()=>reports,getTasks:()=>tasks,subscribe:()=>()=>{},getOutcome:t=>({status:t?.requestId==='old'?'completed':'failed',error:'Stopped'}),watchSession:()=>()=>{}};
+  const reportSource={getSnapshot:()=>reports,getTasks:()=>tasks,subscribe:()=>()=>{},getOutcome:t=>({status:t?.requestId==='old'?'completed':'stopped'}),watchSession:()=>()=>{}};
   const rows=[];const ctx={effect:fn=>{const dispose=fn();cleanups.push(dispose);return dispose;},locale:{register:()=>()=>{},bind:()=>key=>key},slots:{inject:(_n,fn)=>{cleanups.push(fn());},register:(options,component)=>{rows.push({options,component});return()=>{};}},sessions:{create:async()=> 's1'},remote:{session:{prompt:async()=>({})}},uiWorkspace:{openSession(){},registerConversationPanel:()=>()=>{}},layout:{selectPanel(){}}};
   createClient(React,Core,require('../src/bridge.cjs'),'',null,require('../src/state.cjs'),{Results,reportSource}).apply(ctx,{});
   const page=rows.find(r=>r.options.name==='market-analysis.page');
@@ -32,12 +32,13 @@ test('old report candidates remain selectable after a newer stopped task, includ
   assert.ok(document.querySelector('.ma-right [data-testid="analysis-results"]'));
   assert.equal(document.querySelector('.ma-left [data-testid="analysis-results"]'),null);
   assert.ok(document.body.textContent.includes('legacyAudit'));
-  assert.ok(document.body.textContent.includes('Stopped'),'keep the latest failed-task notice while viewing history');
+  assert.ok(document.body.textContent.includes('taskHelp.stopped'),'keep the latest stopped-task notice while viewing history');
   await act(async()=>document.querySelector('[data-result-id="candidate-old"]').click());
   await act(async()=>document.querySelector('[data-testid="follow-selected"]').click());
   assert.equal(props.store.read().bookmarks.length,1);
   await act(async()=>[...document.querySelectorAll('[role="tab"]')].find(e=>e.textContent.startsWith('historyTab')).click());
   const view=[...document.querySelectorAll('[data-testid="view-report"]')];assert.equal(view.length,1);
+  assert.deepEqual([...document.querySelectorAll('.ma-history-card .ma-status')].map(x=>x.textContent),['taskStatus.stopped','taskStatus.completed']);
   await act(async()=>view[0].click());assert.ok(document.querySelector('.ma-right [data-result-id="candidate-old"]'));
   assert.ok(document.querySelector('.ma-page').classList.contains('ma-view-markets'),'history results open the research panel on narrow windows');
   await act(async()=>root.render(React.createElement(page.component,{...props,sessionId:'s2'})));

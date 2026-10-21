@@ -320,5 +320,17 @@
   "manualCategoryNote": "该站点没有类目目录，请手动填写；内容由用户提供，尚未核验。",
   "auditField.manualCategoryText": "手动类目",
   "noResultCandidates": "本次报告没有候选项，请查看摘要与覆盖说明",
-  "newAnalysisTask": "新建任务（清空当前表单）"
+  "newAnalysisTask": "新建任务（清空当前表单）",
+  "taskStatus.submitted": "已提交",
+  "taskStatus.running": "分析中",
+  "taskStatus.completed": "已完成",
+  "taskStatus.stopped": "已停止",
+  "taskStatus.failed": "分析失败",
+  "taskStatus.submissionFailed": "提交失败",
+  "taskStatus.interrupted": "已中断",
+  "taskHelp.stopped": "你已停止本次分析，没有生成新报告。可打开会话继续",
+  "taskHelp.failed": "本次分析未生成可读取的报告。请打开会话查看详情或编辑后重试",
+  "taskHelp.submissionFailed": "任务提交失败。请打开会话查看详情或重试",
+  "taskHelp.interrupted": "本次分析已中断，没有生成新报告。请打开会话查看详情",
+  "taskHelp.completed": "报告暂时无法读取，请重新打开会话"
 }

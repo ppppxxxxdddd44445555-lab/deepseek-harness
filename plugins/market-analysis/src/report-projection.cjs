@@ -167,7 +167,7 @@ function validTimestamp(value) { return typeof value==='string' && Number.isFini
 function validateView(value) {
   if (!isRecord(value) || !Array.isArray(value.reports) || !Array.isArray(value.outcomes) || value.reports.length > MAX_REPORTS || value.outcomes.length > MAX_REPORTS) throw new TypeError('Invalid market projection view');
   for (const item of value.outcomes) {
-    if (!isRecord(item) || !['running','completed','failed'].includes(item.status)) throw new TypeError('Invalid market outcome');
+    if (!isRecord(item) || !['running','completed','failed','stopped'].includes(item.status)) throw new TypeError('Invalid market outcome');
     nonempty(item.requestId,'Outcome request ID',160);
     if(item.analysisId!==undefined)nonempty(item.analysisId,'Outcome analysis ID',160);
     if(item.brief!==undefined)requestBrief(item.brief);
@@ -218,7 +218,7 @@ const stateSchema = {parse(value) {
 function createReportProjection() {
   return {
     key:KEY,
-    stateVersion:3,
+    stateVersion:4,
     stateSchema,
     init(header, inheritedEventCount = 0) {
       return {sessionId:nonempty(header.id,'Session ID',160),inheritedEventCount,currentTurn:null,active:null,answer:null,view:{reports:[],outcomes:[]}};
@@ -263,7 +263,8 @@ function createReportProjection() {
         const kind = event.data.reason?.kind;
         const reason = kind === 'completed' ? state.answer?.error || 'The conversation finished without a valid structured market result. Open its report to review or retry.'
           : `The analysis turn did not complete (${typeof kind === 'string' ? kind.slice(0,80) : 'unknown'}). Open the conversation for details.`;
-        view = outcome(state.view,state.active,'failed',reason);
+        view = kind==='aborted'&&event.data.reason.reason?.kind==='user'
+          ? outcome(state.view,state.active,'stopped') : outcome(state.view,state.active,'failed',reason);
       }
       return {...state,currentTurn:null,active:null,answer:null,view};
     },
