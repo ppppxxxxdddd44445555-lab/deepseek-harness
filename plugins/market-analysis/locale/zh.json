@@ -188,6 +188,8 @@
   "categoryLeaf": "当前目录中的末级类目，可勾选使用。",
   "categoryUnavailable": "暂时无法加载此类目的下级类目。",
   "analysisResults": "分析结果",
+  "collapseReport": "收起报告",
+  "expandReport": "展开报告",
   "researchMaterials": "研究资料",
   "emptyResults": "还没有分析结果",
   "emptyResultsHelp": "分析完成后，报告与候选方向会显示在这里",

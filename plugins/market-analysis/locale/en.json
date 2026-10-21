@@ -188,6 +188,8 @@
   "categoryLeaf": "This is a leaf in the snapshot. Select its checkbox to include it.",
   "categoryUnavailable": "Subcategories are unavailable.",
   "analysisResults": "Analysis results",
+  "collapseReport": "Collapse report",
+  "expandReport": "Expand report",
   "researchMaterials": "Research materials",
   "emptyResults": "No analysis results yet",
   "emptyResultsHelp": "Completed reports and candidate markets appear here.",

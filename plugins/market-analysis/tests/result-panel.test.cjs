@@ -52,6 +52,8 @@ for(const language of ['zh','en'])test(`completed reports open in research mater
    resultsInMaterials:document.querySelectorAll('.ma-right .ma-results').length,
    candidateCount:document.querySelectorAll('.ma-right [data-result-id]').length,
    materialsSelected:document.querySelector('.ma-page').classList.contains('ma-view-markets'),
+   reportToggle:document.querySelector('[data-testid=toggle-report]').textContent,
+   reportExpanded:document.querySelector('[data-testid=toggle-report]').getAttribute('aria-expanded'),
   });
   assert.deepEqual(presentation(),JSON.parse(readFileSync(join(__dirname,`fixtures/result-panel-${language}.expected.json`),'utf8')));
   const tab=label=>[...document.querySelectorAll('.ma-right [role=tab]')].find(node=>node.textContent.startsWith(t(label)));
@@ -60,6 +62,21 @@ for(const language of ['zh','en'])test(`completed reports open in research mater
   assert.equal(document.querySelector('.ma-right [role=tab][aria-selected=true]').textContent,t('followTab'),'unchanged reports must not override a manually chosen tab');
   await act(async()=>tab('analysisResults').click());
   await act(async()=>document.querySelector('[data-result-id=car]').click());
+  const toggle=()=>document.querySelector('[data-testid=toggle-report]');
+  assert.ok(toggle(),'completed reports have an explicit collapse control');
+  assert.equal(toggle().textContent,t('collapseReport'));
+  await act(async()=>toggle().click());
+  assert.equal(toggle().getAttribute('aria-expanded'),'false');
+  assert.equal(toggle().textContent,t('expandReport'));
+  assert.equal(document.querySelector('.ma-report-body').hidden,true);
+  assert.ok(document.querySelector('.ma-right [data-testid=report-picker]'));
+  assert.ok(document.querySelector('.ma-results > .ma-result-meta'));
+  reports=[report];await publish();
+  assert.equal(document.querySelector('.ma-report-body').hidden,true,'refreshing the same report retains its folded state');
+  await act(async()=>toggle().click());
+  assert.equal(document.querySelector('.ma-report-body').hidden,false);
+  assert.equal(document.querySelector('[data-result-id=car]').checked,true,'folding retains selected candidates');
+  assert.equal(props.store.read().bookmarks.length,0,'folding does not follow or change saved data');
   await act(async()=>document.querySelector('[data-testid=follow-selected]').click());
   assert.equal(props.store.read().bookmarks.length,1);
   assert.equal(props.store.read().bookmarks[0].query,'Car travel bowls');
@@ -68,6 +85,10 @@ for(const language of ['zh','en'])test(`completed reports open in research mater
   assert.equal(document.querySelector('[data-result-id=large]').checked,false);
   assert.equal(document.querySelector('[data-testid=follow-selected]').disabled,true);
   assert.ok(document.querySelector('.ma-left [data-native-transcript]'),'changing materials tabs retains the native transcript');
+  await act(async()=>toggle().click());
+  const next={...report,requestId:'request-2',completedAt:'2026-10-21T08:02:00Z'};
+  tasks=[{...tasks[0],requestId:'request-2'},...tasks];reports=[next,report];await publish();
+  assert.equal(toggle().getAttribute('aria-expanded'),'true','a newly completed report starts expanded');
  }finally{
   if(root)await act(async()=>root.unmount());
   for(const cleanup of cleanups.reverse())cleanup?.();dom.window.close();

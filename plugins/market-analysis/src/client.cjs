@@ -16,6 +16,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
   const zh = Locale?.zh || {
     panel:'市场分析', heading:'市场分析 Agent', introduction:'从一个市场问题开始，让工具与证据帮你找到答案。',
     researchMaterials:'研究资料', emptyResults:'还没有分析结果', emptyResultsHelp:'分析完成后，报告与候选方向会显示在这里',
+    collapseReport:'收起报告', expandReport:'展开报告',
     subtitle:'探索市场，发现下一步机会', connected:'使用当前分析工具', conversation:'返回对话',
     'analysis.market':'市场洞察','analysis.competitor':'竞品分析','analysis.reviews':'评论分析','analysis.compliance':'合规检测','analysis.keywords':'关键词分析',
     generator:'提示词生成', generatorTitle:'设置分析范围', region:'目标市场', period:'数据时间', brand:'品牌', seller:'卖家', optional:'选填',
@@ -43,7 +44,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     'subtype.keywords.overview':'关键词概览','subtype.keywords.discovery':'关键词拓展','subtype.keywords.clustering':'关键词聚类','subtype.keywords.listing':'Listing 词布局',
     defaultMarket:'新市场', privacy:'当前设备', noReport:'任务指令', prompt:'分析指令',
   };
-  const en = Locale?.en || {...zh, panel:'Market analysis',heading:'Market analysis Agent',researchMaterials:'Research materials',emptyResults:'No analysis results yet',emptyResultsHelp:'Completed reports and candidate markets appear here.',introduction:'Start with a market question. Find your next move through tools and evidence.',subtitle:'Explore markets. Find your next opportunity.',connected:'Current analysis tools',conversation:'Back to conversation',
+  const en = Locale?.en || {...zh, panel:'Market analysis',heading:'Market analysis Agent',researchMaterials:'Research materials',emptyResults:'No analysis results yet',emptyResultsHelp:'Completed reports and candidate markets appear here.',collapseReport:'Collapse report',expandReport:'Expand report',introduction:'Start with a market question. Find your next move through tools and evidence.',subtitle:'Explore markets. Find your next opportunity.',connected:'Current analysis tools',conversation:'Back to conversation',
     'analysis.market':'Market insights','analysis.competitor':'Competitors','analysis.reviews':'Reviews','analysis.compliance':'Compliance','analysis.keywords':'Keywords',
     generator:'Prompt templates',generatorTitle:'Analysis scope',region:'Marketplace',period:'Data period',brand:'Brand',seller:'Seller',optional:'Optional',query:'Analysis subject',notes:'Additional requirements',notesHint:'E.g. price segments, growth opportunities and review pain points',queryHint:'Category, keyword, ASIN or product URL',brandHint:'E.g. Anker',sellerHint:'E.g. AnkerDirect',customStart:'Start date',customEnd:'End date',subtype:'Focus',checks:'Checks',
     'check.product':'Product / certification','check.listing':'Listing compliance','check.ip':'Intellectual property','period.7d':'Last 7 days','period.30d':'Last 30 days','period.90d':'Last 90 days','period.180d':'Last 180 days','period.365d':'Last year','period.all':'All time','period.custom':'Custom',
@@ -124,6 +125,8 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     const [storageError,setStorageError] = React.useState(false);
     const [resultSelection,setResultSelection] = React.useState({key:'',ids:[]});
     const [reportSelection,setReportSelection]=React.useState(null);
+    const [reportFold,setReportFold]=React.useState({key:'',collapsed:false});
+    const reportBodyId=React.useId();
     const [lastTask,setLastTask] = React.useState(null);
     const [attachments,setAttachments] = React.useState([]);
     const [categoryOpen,setCategoryOpen] = React.useState(false);
@@ -232,6 +235,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     const report=!busy ? selectedRequest?sessionReports.find(item=>item.requestId===selectedRequest):sessionReports.find(item=>nativeMode?(!nativeTask||item.requestId===nativeTask.requestId):lastTask?matchesTask(item,lastTask):saved.history.some(task=>matchesTask(item,task))) : null;
     function viewReport(task){setReportSelection({sessionId:task.sessionId,requestId:task.requestId});setTab('results');setMobileView('markets');if(task.sessionId!==props.sessionId)openSession(task.sessionId);}
     const reportKey=report?JSON.stringify([report.sessionId,report.requestId,report.completedAt]):'';
+    const reportCollapsed=reportFold.key===reportKey&&reportFold.collapsed;
     React.useEffect(()=>{
       if(!reportKey||revealedReport.current===reportKey)return;
       revealedReport.current=reportKey;
@@ -330,15 +334,19 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
           nativeMode&&sessionReports.length>0&&h('label',{className:'ma-report-picker'},h('span',null,t('chooseReport')),h('select',{'data-testid':'report-picker',value:selectedRequest,onChange:event=>setReportSelection(event.target.value?{sessionId:props.sessionId,requestId:event.target.value}:null)},h('option',{value:''},t('latestTask')),sessionReports.map(item=>h('option',{key:item.requestId,value:item.requestId},t('analysis.'+item.items[0].brief.type)+' · '+new Date(item.completedAt).toLocaleString()+' · '+item.requestId.slice(-8))))),
           report&&selectedRequest&&['failed','invalid','error'].includes(resultOutcome?.status)&&h('p',{className:'ma-audit-notice',role:'status'},t('latestTaskFailed')+' '+(resultOutcome.error||'')),
           report && h('section' ,{className:'ma-results','data-testid':'analysis-results','aria-label':t('analysisResults')},
-            h('div',{className:'ma-results-heading'},h('h2',null,t('analysisResults')),h('span',{className:'ma-result-badge'},t(report.preview?'exampleResults':'analysisComplete'))),
+            h('div',{className:'ma-results-heading'},h('h2',null,t('analysisResults')),h('div',{className:'ma-report-controls'},
+              h('span',{className:'ma-result-badge'},t(report.preview?'exampleResults':'analysisComplete')),
+              h('button',{type:'button',className:'ma-text-button','data-testid':'toggle-report','aria-expanded':!reportCollapsed,'aria-controls':reportBodyId,
+                onClick:()=>setReportFold({key:reportKey,collapsed:!reportCollapsed})},t(reportCollapsed?'expandReport':'collapseReport')))),
             h('p',{className:'ma-result-meta'},t('analysis.'+report.items[0].brief.type)+' · '+new Date(report.completedAt).toLocaleString()+' · '+t('analysisComplete')),
+            h('div',{className:'ma-report-body',id:reportBodyId,hidden:reportCollapsed},
             h('p',{className:'ma-results-summary'},report.summary),
             h(AuditView,{report,t}),
             h('p',{className:'ma-results-guidance'},t('chooseResultMarkets')),
             h('div',{className:'ma-result-options'},report.items.map(item=>{const followed=followedKeys.has(bookmarkKey(item.brief));return h('label',{className:'ma-result-option'+(followed?' is-followed':selectedIds.includes(item.id)?' is-selected':''),key:item.id},
               h('input',{type:'checkbox','data-result-id':item.id,checked:followed||selectedIds.includes(item.id),disabled:followed,onChange:event=>selectResult(item.id,event.target.checked)}),
               h('span',{className:'ma-result-copy'},h('strong',null,item.brief.query),h('span',{className:'ma-result-meta'},item.brief.region+' · '+t('analysis.'+item.brief.type),followed&&h('span',null,t('alreadyFollowed'))),item.reason&&h('span',{className:'ma-result-reason'},item.reason)));})),
-            h('div',{className:'ma-results-actions'},h('span',null,t('resultsToRight')),h('button',{type:'button',className:'ma-primary','data-testid':'follow-selected',disabled:!selectableIds.length,onClick:followSelected},h(Icon,{name:'star',size:14}),t('followSelected'),selectableIds.length>0&&h('span',null,selectableIds.length)))),
+            h('div',{className:'ma-results-actions'},h('span',null,t('resultsToRight')),h('button',{type:'button',className:'ma-primary','data-testid':'follow-selected',disabled:!selectableIds.length,onClick:followSelected},h(Icon,{name:'star',size:14}),t('followSelected'),selectableIds.length>0&&h('span',null,selectableIds.length))))),
           !report && activeTask?.status==='submitted' && reportSource && h('div',{className:'ma-analysis-progress',role:'status'},!['failed','invalid','error'].includes(resultOutcome?.status)&&h('span',{className:'ma-spinner'}),h('span',null,['failed','invalid','error'].includes(resultOutcome?.status)?t('resultsUnavailable'):t('waitingForResults')),h('button',{className:'ma-text-button',onClick:()=>openSession(activeTask.sessionId)},t('viewSession'))),
           !report && activeTask?.status!=='submitted' && h('div',{className:'ma-empty'},h(Icon,{name:'chart',size:28}),h('h2',null,t('emptyResults')),h('p',null,t('emptyResultsHelp'))));
     const page=h('div',{className:'ma-page ma-view-'+mobileView+(expanded?' ma-expanded':'')+(nativeMode?' ma-native-mode':'')},h('style',null,CSS),

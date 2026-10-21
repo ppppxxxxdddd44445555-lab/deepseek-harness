@@ -131,6 +131,9 @@
 .ma-page .ma-icon-button { border-radius: var(--dsw-radius-sm); }
 .ma-page .ma-results { border-radius: 10px; padding: 16px; margin-bottom: 14px; }
 .ma-page .ma-results-heading h2 { font-size: 14px; }
+.ma-page .ma-results-heading { flex-wrap: wrap; }
+.ma-page .ma-report-controls { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.ma-page .ma-report-controls > button { min-height: 30px; white-space: nowrap; }
 .ma-page .ma-result-badge { color: var(--ma-muted); font-size: 10px; }
 .ma-page .ma-result-option { border-radius: 7px; padding: 11px; }
 .ma-page .ma-result-option.is-selected { border-color: var(--ma-accent); background: var(--dsw-alias-interactive-bg-active); }

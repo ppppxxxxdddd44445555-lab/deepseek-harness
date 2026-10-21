@@ -6,5 +6,7 @@
   "resultsInConversation": 0,
   "resultsInMaterials": 1,
   "candidateCount": 2,
-  "materialsSelected": true
+  "materialsSelected": true,
+  "reportToggle": "收起报告",
+  "reportExpanded": "true"
 }
