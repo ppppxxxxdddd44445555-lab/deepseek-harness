@@ -76,7 +76,11 @@ module.exports = function createMarketPanel(React, Fields, Regions = require('./
           name: 'analysis-query', value: form.query || '', maxLength: 500,
           placeholder: text('market.queryHint', '关键词或商品链接（选填）'), 'data-testid': 'analysis-query',
           onChange: event => onChange('query', event.target.value),
-        }), true)),
+        }), true),
+        field('subtype', '分析方向', select('subtype', require('./core.cjs').ANALYSES[0].subtypes.map(item=>[item.id,text('subtype.market.'+item.id,item.label)]), 'analysis-subtype')),
+        field('brand', '品牌', h('input',{value:form.brand||'',maxLength:120,onChange:event=>onChange('brand',event.target.value),placeholder:text('brandHint','例如 Anker')})),
+        field('seller', '卖家', h('input',{value:form.seller||'',maxLength:120,onChange:event=>onChange('seller',event.target.value),placeholder:text('sellerHint','例如 AnkerDirect')})),
+        field('notes', '补充要求', h('textarea',{value:form.notes||'',rows:2,maxLength:4000,'data-testid':'analysis-notes',placeholder:text('notesHint','例如：重点看价格带、增长机会和差评痛点'),onChange:event=>onChange('notes',event.target.value)}),true)),
       h('details', { className: 'ma-advanced-filter' },
         h('summary', null, h('span', null, text('market.advanced', '高级过滤条件')), h('span', { className: 'ma-filter-chevron', 'aria-hidden': true }, '⌄')),
         h('div', { className: 'ma-filter-groups' }, Fields.FILTER_GROUPS.map(filterGroup))));
