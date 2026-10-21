@@ -65,7 +65,7 @@ function buildProtocolPrompt(prompt, request) {
   return `${prompt}\n\n` +
     '完成上述分析后，请先正常呈现报告，并在最后追加一个且仅一个 dsh-market-analysis JSON 代码块。' +
     '该代码块供市场工作台读取，必须是最终消息的最后一部分。仅在研究结束后输出；等待授权或还需调用工具时不要输出。' +
-    '保持原请求的站点、类目路径、过滤条件和分析类型。最多返回20个候选，仅填写具体研究对象 query、唯一 id 和基于报告的 reason；' +
+    '保持原请求的站点、类目路径、过滤条件和分析类型。最多返回20个候选；没有可确认匹配项时返回 items: []，在 summary 说明原因，不得为满足数量而凑候选。仅填写具体研究对象 query、唯一 id 和基于报告的 reason；' +
     '请勿捏造销量、金额、排名或数据来源。缺少证据时在 summary 和 reason 中明确说明待验证。' +
     '报告必须列出“请求条件 / 实际覆盖 / 未完成原因”表，分别记录卡位数、去重商品数、父变体分组数；listingSample 是去重商品目标数，headListings 是头部统计数量，未达到时写明偏差。' +
     '缺少上架日期时，newProductAge 及新品筛选标记未验证，不能假定已执行。' +
@@ -122,10 +122,10 @@ function readAnswer(event, active) {
   try {
     const answer = JSON.parse(matches[0][1]);
     const identityMatches=active.analysisId?answer?.analysisId===active.analysisId:answer?.requestId===active.requestId;
-    if (!isRecord(answer) || !identityMatches || !Array.isArray(answer.items) || answer.items.length < 1 || answer.items.length > MAX_CANDIDATES) return null;
+    if (!isRecord(answer) || !identityMatches || !Array.isArray(answer.items) || answer.items.length > MAX_CANDIDATES) return null;
     // Bound repeated wire scope before materializing any candidate objects. Scope
     // references remain shared in memory; JSON transport will repeat them.
-    if (jsonBytes(active.brief) * answer.items.length + utf8Bytes(matches[0][1]) > MAX_REPORT_BYTES - 1024) {
+    if (jsonBytes(active.brief) * Math.max(1,answer.items.length) + utf8Bytes(matches[0][1]) > MAX_REPORT_BYTES - 1024) {
       return {error:'The structured report exceeds the size limit. Use fewer categories or candidates and retry.'};
     }
     const seen = new Set();
@@ -139,7 +139,7 @@ function readAnswer(event, active) {
     const title = answer.title === undefined ? '' : nonempty(answer.title,'Report title',200);
     const summary = nonempty(answer.summary,'Report summary',4000);
     const audit=Audit.normalizeAudit(answer.audit,active.brief);
-    return {title,summary,items,...audit?{audit}:{}};
+    return {title,summary,items,...items.length===0?{brief:active.brief}:{},...audit?{audit}:{}};
   } catch { return null; }
 }
 
@@ -176,7 +176,8 @@ function validateView(value) {
     if (item.error !== undefined) nonempty(item.error,'Outcome error',2000);
   }
   for (const report of value.reports) {
-    if (!isRecord(report) || report.status !== 'completed' || !Array.isArray(report.items) || report.items.length < 1 || report.items.length > MAX_CANDIDATES) throw new TypeError('Invalid completed market report');
+    if (!isRecord(report) || report.status !== 'completed' || !Array.isArray(report.items) || report.items.length > MAX_CANDIDATES) throw new TypeError('Invalid completed market report');
+    if(report.brief!==undefined || report.items.length===0)requestBrief(report.brief);
     nonempty(report.sessionId,'Report session ID',160);
     nonempty(report.requestId,'Report request ID',160);
     if(report.analysisId!==undefined)nonempty(report.analysisId,'Report analysis ID',160);
@@ -217,7 +218,7 @@ const stateSchema = {parse(value) {
 function createReportProjection() {
   return {
     key:KEY,
-    stateVersion:2,
+    stateVersion:3,
     stateSchema,
     init(header, inheritedEventCount = 0) {
       return {sessionId:nonempty(header.id,'Session ID',160),inheritedEventCount,currentTurn:null,active:null,answer:null,view:{reports:[],outcomes:[]}};

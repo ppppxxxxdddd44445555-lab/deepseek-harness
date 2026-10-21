@@ -99,6 +99,21 @@ for(const language of ['zh','en'])test(`completed reports open in research mater
   const next={...report,requestId:'request-2',completedAt:'2026-10-21T08:02:00Z'};
   tasks=[{...tasks[0],requestId:'request-2'},...tasks];reports=[next,report];await publish();
   assert.equal(toggle().getAttribute('aria-expanded'),'true','a newly completed report starts expanded');
+  const empty={...report,requestId:'empty-report',brief:{...brief,type:'competitor',seller:'Amazon.com'},summary:'No verified seller match',items:[],completedAt:'2026-10-21T08:03:00Z'};
+  tasks=[{...tasks[0],requestId:empty.requestId,brief:empty.brief},...tasks];reports=[empty,next,report];await publish();
+  assert.ok(document.querySelector('.ma-results-summary').textContent.includes(empty.summary));
+  assert.equal(document.querySelectorAll('[data-result-id]').length,0);
+  assert.equal(document.querySelector('[data-testid=follow-selected]'),null);
+  assert.equal(document.querySelector('.ma-results-actions'),null);
+  assert.equal(document.querySelector('[data-testid=no-result-candidates]').textContent,t('noResultCandidates'));
+  assert.ok(document.querySelector('.ma-results > .ma-result-meta').textContent.includes(t('analysis.competitor')));
+  await act(async()=>tab('historyTab').click());
+  await act(async()=>document.querySelector('[data-testid=view-report]').click());
+  assert.equal(document.querySelector('[data-testid=report-picker]').value,'empty-report');
+  assert.ok(document.querySelector('[data-testid=no-result-candidates]'));
+  await act(async()=>{const picker=document.querySelector('[data-testid=report-picker]');picker.value='request-1';picker.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
+  assert.ok(document.querySelector('[data-result-id=large]'));
+  assert.equal(props.store.read().bookmarks.length,1,'an empty report must not add or remove followed candidates');
  }finally{
   if(root)await act(async()=>root.unmount());
   for(const cleanup of cleanups.reverse())cleanup?.();dom.window.close();
