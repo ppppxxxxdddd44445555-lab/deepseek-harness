@@ -70,7 +70,7 @@ function buildProtocolPrompt(prompt, request) {
     '报告必须列出“请求条件 / 实际覆盖 / 未完成原因”表，分别记录卡位数、去重商品数、父变体分组数；listingSample 是去重商品目标数，headListings 是头部统计数量，未达到时写明偏差。' +
     '缺少上架日期时，newProductAge 及新品筛选标记未验证，不能假定已执行。' +
     '同一父变体、重复卡位或无法确认互不重叠的销量区间不得求和，不能称为销量下限；只能逐条展示观测值及来源、周期、变体限制。摘要和候选理由也必须遵守。' +
-    '在 JSON 中追加 audit：verification 为 verified/partial/unverified（仅为模型声明，非外部认证）；coverage 每项为 key、actual、status、reason。key 对应原请求的 query、非空 brand/seller/checkTypes、region、period、subtype、日期、listingSample、headListings、newProductAge 及非空 asins/categories/filters；actual 保留原值类型，复杂数组或对象用 JSON 字符串，无数据用 null。status 使用上述三值。' +
+    '在 JSON 中追加 audit：verification 为 verified/partial/unverified（仅为模型声明，非外部认证）；coverage 每项为 key、actual、status、reason。key 对应原请求的 query、非空 brand/seller/checkTypes、region、period、subtype、日期、listingSample、headListings、newProductAge 及非空 asins/categories/filters/manualCategoryText；actual 保留原值类型，复杂数组或对象用 JSON 字符串，无数据用 null。status 使用上述三值。' +
     '可选 sales 只在取得原始观测后填写：nonOverlapping 是否已确认互不重叠、source 为可核对URL、period 同原请求、unit 固定 units、observations 为 groupId（去重销售分组ID）和非负整数 lowerBound；自定义周期还需 startDate/endDate。不能确认去重时 nonOverlapping=false，缺销量来源则不填 sales。所有证据限制须在正文保留。' +
     `${identity} 必须逐字复制以下请求数据。结构如下（示例内容需替换）：\n` +
     '```dsh-market-analysis\n' +

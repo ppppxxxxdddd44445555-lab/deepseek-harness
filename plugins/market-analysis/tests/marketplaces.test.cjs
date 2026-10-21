@@ -73,7 +73,8 @@ test('the market form enables only the selected marketplace snapshot and lists e
     const selector = tree.find(node => node.props['data-testid'] === 'analysis-region');
     assert.equal(selector.children.length, 23);
     assert.ok(selector.children.every(option => !option.children[0].startsWith('region.')));
-    assert.equal(tree.find(node => node.props['data-testid'] === 'choose-category').props.disabled, region === 'JP');
+    assert.equal(Boolean(tree.find(node => node.props['data-testid'] === 'choose-category')), region === 'DE');
+    assert.equal(Boolean(tree.find(node => node.props['data-testid'] === 'manual-category')), region === 'JP');
   }
 });
 

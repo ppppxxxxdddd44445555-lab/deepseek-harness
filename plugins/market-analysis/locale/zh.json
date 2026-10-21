@@ -314,5 +314,9 @@
   "region.SG": "新加坡（amazon.sg）",
   "region.ZA": "南非（amazon.co.za）",
   "categoryOffline": "当前站点公开快照 · 支持离线多选",
-  "categoryPartial": "当前站点公开快照 · 部分类目数据不完整"
+  "categoryPartial": "当前站点公开快照 · 部分类目数据不完整",
+  "manualCategory": "手动填写类目",
+  "manualCategoryHint": "每行一个类目名称、链接或 ID，最多20个",
+  "manualCategoryNote": "该站点没有类目目录，请手动填写；内容由用户提供，尚未核验。",
+  "auditField.manualCategoryText": "手动类目"
 }

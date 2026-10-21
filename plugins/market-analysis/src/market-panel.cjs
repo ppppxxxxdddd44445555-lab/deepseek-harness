@@ -64,12 +64,13 @@ module.exports = function createMarketPanel(React, Fields, Regions = require('./
         ])),
         field('market.listingSample', 'Listing 样本数量', select('listingSample', [50, 100, 200].map(value => [value, text('sample.top', '前') + value + text('sample.rank', '名')]))),
         field('market.headListings', '头部 Listing 数量', select('headListings', [10, 20, 50].map(value => [value, text('sample.top', '前') + value + text('sample.rank', '名')]))),
-        field('market.category', '类目', h('div',{className:'ma-category-field'},h('button', {
+        field('market.category', '类目', h('div',{className:'ma-category-field'},categoryAvailable&&h('button', {
           type: 'button', className: 'ma-category-trigger' + (categoryPath ? ' has-category' : ''),
           onClick: onSelectCategory, title: categoryPath || text('market.categoryHint', '请选择类目'),
           'data-testid': 'choose-category',disabled:!categoryAvailable,
         }, h('span', null, categorySummary), h('span', { 'aria-hidden': true }, '⌄')),
-        h('small',{className:'ma-category-source-label'},categoryAvailable?(categoryMetadata.stats.complete===false?text('categoryPartial','当前站点公开快照 · 部分类目数据不完整'):text('categoryOffline','当前站点公开快照 · 支持离线多选')):text('categoryUnavailable','该站点类目数据尚未接入，可暂不限定类目。')),
+        (!categoryAvailable||form.manualCategoryText)&&h('textarea',{rows:3,maxLength:10000,'data-testid':'manual-category',value:form.manualCategoryText || '',placeholder:text('manualCategoryHint','每行一个类目名称、链接或 ID，最多20个'),onChange:event=>onChange('manualCategoryText',event.target.value),'aria-label':text('manualCategory','手动填写类目')}),
+        h('small',{className:'ma-category-source-label'},categoryAvailable?(categoryMetadata.stats.complete===false?text('categoryPartial','当前站点公开快照 · 部分类目数据不完整'):text('categoryOffline','当前站点公开快照 · 支持离线多选')):text('manualCategoryNote','该站点没有类目目录，请手动填写；内容由用户提供，尚未核验。')),
         categories.length>0&&h('div',{className:'ma-confirmed-categories'},categories.map(item=>h('div',{className:'ma-confirmed-category',key:item.id,'data-selected-placement':item.id},h('span',null,categoryLabel(item)),h('button',{type:'button','aria-label':text('removeCategory','移除类目')+' '+item.name,onClick:()=>onChange('categories',categories.filter(selected=>selected.id!==item.id))},'×')))))),
         field('query', '分析对象', h('input', {
           name: 'analysis-query', value: form.query || '', maxLength: 500,

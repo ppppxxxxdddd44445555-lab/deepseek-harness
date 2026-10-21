@@ -196,7 +196,10 @@ export function createMethodsUI(options) {
     var session = methods.createDraftSession(savedPreferences);
     const sidebarPlatform = currentPlatform();
     const saved = session.getConfig();
-    session.update(methods.changeMarket(saved, sidebarPlatform, methods.marketInfo(sidebarPlatform, saved.site)?.name || '美国'));
+    const sidebarSite = methods.marketInfo(sidebarPlatform, saved.site)?.name || '美国';
+    if (saved.platform !== sidebarPlatform || saved.site !== sidebarSite) {
+      session.update(methods.changeMarket(saved, sidebarPlatform, sidebarSite));
+    }
     var details = {};
     var categoryLayer = null;
     var refreshCategories = null;
@@ -209,6 +212,11 @@ export function createMethodsUI(options) {
     function categoryName(node) { return node.name + (node.nameZh ? ' (' + node.nameZh + ')' : ''); }
     function categoryPath(node) { return (node.path || []).map(categoryName).join(' > '); }
     function categoryControl(cfg) {
+      var site = methods.marketInfo(cfg.platform, cfg.site);
+      if (cfg.platform === 'Amazon' && categories.metadata(site.code).availability !== 'snapshot') {
+        return '<div class="field"><label for="methods-manual-category">手动填写类目</label><textarea id="methods-manual-category" class="input" rows="3" maxlength="10000" data-config="manualCategoryText" placeholder="每行一个类目名称、链接或 ID，最多20个">' + esc(cfg.manualCategoryText || '') + '</textarea><div class="helper">该站点没有类目目录，请手动填写；内容由用户提供，尚未核验。</div><div class="error-text" data-error="manualCategoryText"></div></div>';
+      }
+
       return '<div class="field"><div class="ms-section-top"><label for="methods-category" style="margin:0">类目 <span style="font-weight:400">· 可多选</span></label><button type="button" class="ms-small-link" data-methods-action="clear-categories">清空</button></div><button id="methods-category" type="button" class="input ms-category-trigger" data-methods-action="choose-category" aria-haspopup="dialog"><span class="' + (cfg.categories.length ? 'category-path' : 'placeholder') + '">' + (cfg.categories.length ? '已选 ' + cfg.categories.length + ' 个类目，点击继续选择' : '选择一个或多个亚马逊类目，不选择则不限定') + '</span><span aria-hidden="true">⌄</span></button>' +
         '<div class="ms-selected-categories">' + cfg.categories.map(function (category) { return '<div class="ms-category-tag" data-selected-category="' + esc(category.id) + '"><span>' + esc(category.path.length + ' 级 · ' + categoryPath(category)) + '</span><button type="button" data-remove-selected-category="' + esc(category.id) + '" aria-label="移除类目 ' + esc(categoryPath(category)) + '">×</button></div>'; }).join('') + '</div>' +
         (cfg.platform === 'TikTok' ? '<div class="helper">使用 Amazon 美国类目目录作为选品方向参考；目标市场为 TikTok Shop ' + esc(cfg.site) + '。</div>' : '') + '<div class="error-text" data-error="categories"></div></div>';

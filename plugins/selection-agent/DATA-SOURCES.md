@@ -11,7 +11,7 @@
 
 `vendor/category-snapshot.json` 包含数据及获取时间、完整性审计摘要；节点的 `pl_...` 是内部路径位置 ID，真实 `categoryId`、Amazon URL 与来源分别保存。同一分类的不同路径保留为不同位置。没有中文名称时保留来源原文。
 
-这是第三方公开快照，不是 Amazon 官方实时目录；未提供实时商品数量。英国、德国、加拿大和阿联酋类目来自同一供应方各站点的公开目录，并由 `../amazon-category-snapshots-20261021.json.gz` 提供；构建生成 `vendor/regional-category-snapshots.json`，记录各自来源、更新时间与遍历审计。美国原快照字节保留。其他未接入类目的 Amazon 站点显示不可用；TikTok 的目标市场可以使用 Amazon 美国类目作为方向参考，不能当作 TikTok 官方类目。
+这是第三方公开快照，不是 Amazon 官方实时目录；未提供实时商品数量。英国、德国、加拿大和阿联酋类目来自同一供应方各站点的公开目录，并由 `../amazon-category-snapshots-20261021.json.gz` 提供；构建生成 `vendor/regional-category-snapshots.json`，记录各自来源、更新时间与遍历审计。美国原快照字节保留。其他未接入类目的 Amazon 站点提供手动输入，每行一个名称、链接或 ID。内容为未核验的用户素材，单独保存在 `manualCategoryText` 中，不填入快照 `categories`，不推断分类标识或路径；TikTok 的目标市场可以使用 Amazon 美国类目作为方向参考，不能当作 TikTok 官方类目。
 
 插件不附带第三方数据源凭据，不自动检索商品，不产生预测销量或假查重结果。Agent 使用已有 Skill 和工具取得证据后，可显式调用候选保存工具。商品指标缺失时保留为空。TikTok 七个未核实计价币种的市场保留空币种，价格条件不可用。
 

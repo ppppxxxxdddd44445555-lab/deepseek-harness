@@ -314,5 +314,9 @@
   "region.SG": "Singapore",
   "region.ZA": "South Africa",
   "categoryOffline": "Marketplace public snapshot · Offline multiselect",
-  "categoryPartial": "Marketplace public snapshot · Some category branches are incomplete"
+  "categoryPartial": "Marketplace public snapshot · Some category branches are incomplete",
+  "manualCategory": "Enter categories manually",
+  "manualCategoryHint": "One category name, link or ID per line, up to 20",
+  "manualCategoryNote": "No category catalog is available for this marketplace. Enter your categories manually; these entries are user supplied and unverified.",
+  "auditField.manualCategoryText": "Manual categories"
 }

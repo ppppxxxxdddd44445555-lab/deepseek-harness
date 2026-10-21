@@ -80,7 +80,12 @@ function normalizeMarketOptions(input = {}) {
   if ((!isEmpty(input.listingSample) && !['number', 'string'].includes(typeof input.listingSample)) || ![50, 100, 200].includes(listingSample)) throw new RangeError('Listing 样本数量选项无效');
   const headListings = isEmpty(input.headListings) ? DEFAULT_MARKET_OPTIONS.headListings : Number(input.headListings);
   if ((!isEmpty(input.headListings) && !['number', 'string'].includes(typeof input.headListings)) || ![10, 20, 50].includes(headListings)) throw new RangeError('头部 Listing 数量选项无效');
-  return { newProductAge, listingSample, headListings, filters: normalizeMarketFilters(input.filters) };
+  const manualCategoryText = input.manualCategoryText === undefined ? '' : input.manualCategoryText;
+  if (typeof manualCategoryText !== 'string' || manualCategoryText.length > 10000 ||
+      manualCategoryText.split(/\r?\n/).filter(line => line.trim()).length > 20 ||
+      manualCategoryText.split(/\r?\n/).some(line => line.length > 500)) throw new RangeError('手动类目最多20行，每行不超过500字');
+  return { newProductAge, listingSample, headListings, filters: normalizeMarketFilters(input.filters),
+    ...(manualCategoryText.trim() ? { manualCategoryText: manualCategoryText.trim() } : {}) };
 }
 
 module.exports = { FILTER_GROUPS, DEFAULT_MARKET_OPTIONS, normalizeMarketFilters, normalizeMarketOptions };

@@ -9,7 +9,7 @@ const compact=value=>typeof value==='string'?value:JSON.stringify(value);
 function requestedValues(brief={}) {
   const result={};
   if(!isRecord(brief))return result;
-  for(const key of ['query','brand','seller','region','period','subtype','startDate','endDate','listingSample','headListings','newProductAge']) {
+  for(const key of ['query','brand','seller','region','period','subtype','startDate','endDate','listingSample','headListings','newProductAge','manualCategoryText']) {
     if(brief[key]!==undefined&&brief[key]!=='')result[key]=brief[key];
   }
   for(const key of ['asins','checkTypes','categories','filters']) {
