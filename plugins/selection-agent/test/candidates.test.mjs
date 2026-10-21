@@ -275,3 +275,18 @@ test('legacy ownership confirmation names the target library and deletion retain
   const args=calls.find(([action])=>action==='assignOwnership')[1];
   assert.equal(args.scope.targetPlatform,'Amazon');assert.equal(args.scope.view,'unassigned');assert.deepEqual(args.ids,['old']);
 });
+
+test('an empty target library points to retained legacy candidates and opens them without session or source filters',async()=>{
+  const {createCandidatesPanel}=await load();const calls=[];
+  const ui=harness(createCandidatesPanel,async(action,args)=>{calls.push([action,args]);return{...snap(args.view==='unassigned'?[entry('old',{targetPlatform:null})]:[]),unassignedCount:8};});
+  await ui.flush();
+  assert.doesNotMatch(ui.text(),/还没有候选产品/);
+  assert.match(ui.text(),/8 条旧候选/);
+  ui.get('name','platform-filter').props.onChange({target:{value:'Amazon'}});await ui.flush();
+  ui.get('data-action','view-unassigned').props.onClick();await ui.flush();
+  assert.equal(ui.get('name','library-view').props.value,'unassigned');
+  assert.equal(ui.get('name','platform-filter').props.value,'');
+  assert.equal(calls.at(-1)[1].sessionId,undefined);
+  assert.equal(ui.nodes().filter(node=>node.props['data-candidate']).length,1);
+  assert.equal(calls.some(([action])=>action!=='snapshot'),false);
+});

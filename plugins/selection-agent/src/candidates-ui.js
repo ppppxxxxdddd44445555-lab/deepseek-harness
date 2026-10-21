@@ -88,6 +88,7 @@ export function createCandidatesPanel(React,api){
       return mutate('saveCandidate',{candidate,scope:{workspaceId:props.workspaceId,sessionId:props.sessionId},...(modal.row?{id:modal.row.id}:{})});
     }
     const rows=data?.candidates||[],currency=form.currency??M.currencyFor(form.platform,form.site);
+    const hasUnassigned=view==='active'&&rows.length===0&&(data?.unassignedCount??0)>0;
     const filterCount=Object.keys(filter).length+(search?1:0)+(platform?1:0)+(status?1:0);
     function clearFilters(){setFilter({});setSearch('');setPlatform('');setStatus('');setQuickDate('');}
     function changeDate(value){
@@ -147,7 +148,7 @@ export function createCandidatesPanel(React,api){
           h('td',null,h('button',{type:'button',className:'dsa-title-button',onClick:()=>open('detail',row)},row.title),h('div',{className:'dsa-product-meta'},t('来源')+'：'+M.platformLabel(normalizePlatform(row.platform))+' · '+row.site),h('div',{className:'dsa-product-meta'},t('目标')+'：'+(row.targetPlatform?M.platformLabel(normalizePlatform(row.targetPlatform)):t('待确认归属'))+' · '+(row.targetSite||t('待确定')))),...ordered.map(id=>h('td',{key:id,'data-label':titleFor(id)},id==='status'?h('span',{className:'dsa-status-pill '+(row.status==='值得跟进'?'good':'')},valueFor(row,id)):valueFor(row,id))),
           h('td',null,h('span',{className:'dsa-status-pill'},t('未检查'))),
           h('td',null,btn(row.libraryId?'查看产品':'加入预开发',()=>row.libraryId?showProduct(row):open('transfer',row), {'data-action':'row-import',disabled:busy||!data?.library?.connected||!row.targetPlatform,title:t(data?.library?.connected?'加入预开发':'产品库未连接'),className:'dsa-row-import'}),btn('编辑',()=>open('edit',row),{className:'dsa-text-btn',disabled:busy||view==='unassigned'})))))),
-        error?h('div',{className:'dsa-empty dsa-load-error',role:'alert'},h('h3',null,t('候选库加载失败')),h('p',null,error),btn('重试',reload,{disabled:busy})):!data?h('div',{className:'dsa-empty'},t('正在加载候选库…')):!visible.length?h('div',{className:'dsa-empty'},h('span',{className:'dsa-empty-icon'},icon('box')),h('h3',null,t(rows.length?'没有符合条件的候选产品':'还没有候选产品')),h('p',null,t(rows.length?'调整筛选条件或清除筛选。':'添加产品，或让 Agent 将真实调研结果保存到这里。'))):null),
+        error?h('div',{className:'dsa-empty dsa-load-error',role:'alert'},h('h3',null,t('候选库加载失败')),h('p',null,error),btn('重试',reload,{disabled:busy})):!data?h('div',{className:'dsa-empty'},t('正在加载候选库…')):!visible.length?h('div',{className:'dsa-empty'},h('span',{className:'dsa-empty-icon'},icon('box')),h('h3',null,t(rows.length?'没有符合条件的候选产品':hasUnassigned?'旧候选仍在，等待确认归属':'还没有候选产品')),h('p',null,t(rows.length?'调整筛选条件或清除筛选。':hasUnassigned?'当前工作区有 {count} 条旧候选待确认归属，尚未分配到目标候选库':'添加产品，或让 Agent 将真实调研结果保存到这里。',{count:data.unassignedCount})),hasUnassigned&&btn('查看待确认归属',()=>{clearFilters();setOnlySession(false);setView('unassigned');},{'data-action':'view-unassigned'})):null),
       h('footer',{className:'dsa-table-footer'},h('span',null,t('显示 {visible} 条 / 共 {total} 条',{visible:visible.length,total:rows.length})),h('div',null,h('span',{className:'dsa-library-state'},t(data?.library?.connected?'加入预开发后可在ERP查看':'候选商品独立暂存，产品库未连接')))),
       modalError&&!modal?h('p',{className:'dsa-error',role:'alert'},modalError):null,
       modal&&renderModal()

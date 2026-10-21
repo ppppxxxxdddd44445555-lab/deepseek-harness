@@ -281,7 +281,10 @@
     "仅删除候选，不会删除ERP产品、来源聊天或报告": "仅删除候选，不会删除ERP产品、来源聊天或报告",
     "确认删除": "确认删除",
     "来源站点": "来源站点",
-    "新增候选必须提供真实商品图片链接": "新增候选必须提供真实商品图片链接"
+    "新增候选必须提供真实商品图片链接": "新增候选必须提供真实商品图片链接",
+    "旧候选仍在，等待确认归属": "旧候选仍在，等待确认归属",
+    "当前工作区有 {count} 条旧候选待确认归属，尚未分配到目标候选库": "当前工作区有 {count} 条旧候选待确认归属，尚未分配到目标候选库",
+    "查看待确认归属": "查看待确认归属"
   },
   "en": {
     "数值必须不小于 0": "Values must be zero or greater",
@@ -565,6 +568,9 @@
     "仅删除候选，不会删除ERP产品、来源聊天或报告": "Delete candidates only; retain ERP products, source chats and reports",
     "确认删除": "Confirm deletion",
     "来源站点": "Source market",
-    "新增候选必须提供真实商品图片链接": "New candidates require a real product image URL"
+    "新增候选必须提供真实商品图片链接": "New candidates require a real product image URL",
+    "旧候选仍在，等待确认归属": "Existing candidates are awaiting ownership confirmation",
+    "当前工作区有 {count} 条旧候选待确认归属，尚未分配到目标候选库": "This workspace retains {count} legacy candidates awaiting assignment to a target library",
+    "查看待确认归属": "View candidates awaiting ownership"
   }
 }
