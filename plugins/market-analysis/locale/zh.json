@@ -332,5 +332,22 @@
   "taskHelp.failed": "本次分析未生成可读取的报告。请打开会话查看详情或编辑后重试",
   "taskHelp.submissionFailed": "任务提交失败。请打开会话查看详情或重试",
   "taskHelp.interrupted": "本次分析已中断，没有生成新报告。请打开会话查看详情",
-  "taskHelp.completed": "报告暂时无法读取，请重新打开会话"
+  "taskHelp.completed": "报告暂时无法读取，请重新打开会话",
+  "originalScope": "本次确认的研究范围与资料",
+  "sourceEvidence": "来源对照",
+  "sourceMatchLimit": "仅核对摘录是否出现在本次资料或工具返回中，不证明结论正确、来源真实或覆盖完整",
+  "sourceEvidenceMissing": "这份报告没有结构化来源对照，事实与出处尚待核对",
+  "sourceKind.user": "本次用户资料",
+  "sourceKind.tool": "申报为本次工具观察",
+  "sourceKind.history": "历史复用",
+  "sourceKind.inference": "分析假设",
+  "sourceMatch.user-input": "摘录对应本次资料",
+  "sourceMatch.current-tool": "摘录与链接对应本次工具返回",
+  "sourceMatch.unmatched": "未找到对应原文，请核验",
+  "sourceMatch.history": "历史资料，未在本次重新核验",
+  "sourceMatch.inference": "待验证推断",
+  "sourceLoggedAt": "本次工具返回记录时间：",
+  "sourceDateDeclared": "来源日期（模型申报）：",
+  "sourcePeriodDeclared": "数据周期（模型申报）：",
+  "auditField.notes": "本次补充要求"
 }

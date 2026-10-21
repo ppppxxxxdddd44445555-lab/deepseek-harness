@@ -74,6 +74,7 @@ function buildProtocolPrompt(prompt, request) {
     coverage +
     '同一父变体、重复卡位或无法确认互不重叠的销量区间不得求和，不能称为销量下限；只能逐条展示观测值及来源、周期、变体限制。摘要和候选理由也必须遵守。' +
     '在 JSON 中追加 audit：verification 为 verified/partial/unverified（仅为模型声明，非外部认证）；coverage 每项为 key、actual、status、reason。key 对应原请求的 query、非空 brand/seller/checkTypes、region、period、subtype、日期、listingSample、headListings、newProductAge 及非空 asins/categories/filters/manualCategoryText；actual 保留原值类型，复杂数组或对象用 JSON 字符串，无数据用 null。status 使用上述三值。' +
+    'audit.evidence 最多20条关键证据，每条为唯一 id、kind（user/tool/history/inference）、claim、excerpt（原文短摘录，推断可为空），可选 url、sourceDate、period；tool 只用于本次请求的成功工具返回，history 用于历史复用。url 与 excerpt 必须同时原样出现在对应工具返回中，否则标为未核对；系统只核对摘录对应，不证明推断正确或外部事实真实。user 摘录须来自本次确认资料，缺少包装、图片或规格不能补造；不要自行输出 sourceMatch 或 loggedAt。没有证据时 evidence=[]，正文、摘要和候选均保留限制。' +
     (productResearch?'可选 sales 只在取得原始观测后填写：nonOverlapping 是否已确认互不重叠、source 为可核对URL、period 同原请求、unit 固定 units、observations 为 groupId（去重销售分组ID）和非负整数 lowerBound；自定义周期还需 startDate/endDate。不能确认去重时 nonOverlapping=false，缺销量来源则不填 sales。':'本次省略无关的 sales 字段。')+'所有证据限制须在正文保留。' +
     `${identity} 必须逐字复制以下请求数据。结构如下（示例内容需替换）：\n` +
     '```dsh-market-analysis\n' +
@@ -128,7 +129,7 @@ function readAnswer(event, active) {
     if (!isRecord(answer) || !identityMatches || !Array.isArray(answer.items) || answer.items.length > MAX_CANDIDATES) return null;
     // Bound repeated wire scope before materializing any candidate objects. Scope
     // references remain shared in memory; JSON transport will repeat them.
-    if (jsonBytes(active.brief) * Math.max(1,answer.items.length) + utf8Bytes(matches[0][1]) > MAX_REPORT_BYTES - 1024) {
+    if (jsonBytes(active.brief) * (answer.items.length+1) + utf8Bytes(matches[0][1]) > MAX_REPORT_BYTES - 1024) {
       return {error:'The structured report exceeds the size limit. Use fewer categories or candidates and retry.'};
     }
     const seen = new Set();
@@ -141,8 +142,8 @@ function readAnswer(event, active) {
     });
     const title = answer.title === undefined ? '' : nonempty(answer.title,'Report title',200);
     const summary = nonempty(answer.summary,'Report summary',4000);
-    const audit=Audit.normalizeAudit(answer.audit,active.brief);
-    return {title,summary,items,...items.length===0?{brief:active.brief}:{},...audit?{audit}:{}};
+    const audit=Audit.normalizeAudit(answer.audit,active.brief,active.observations||[]);
+    return {title,summary,items,brief:active.brief,...audit?{audit}:{}};
   } catch { return null; }
 }
 
@@ -214,6 +215,9 @@ const stateSchema = {parse(value) {
     if(value.active.analysisId!==undefined)nonempty(value.active.analysisId,'Analysis ID',160);
     if(value.active.submittedAt!==undefined && !validTimestamp(value.active.submittedAt))throw new TypeError('Invalid submission time');
     requestBrief(value.active.brief);
+    if(value.active.observations!==undefined){
+      if(!Array.isArray(value.active.observations)||value.active.observations.length>10||value.active.observations.some(item=>!isRecord(item)||typeof item.text!=='string'||item.text.length>50000||!validTimestamp(item.loggedAt)))throw new TypeError('Invalid current tool observations');
+    }
   }
   return jsonCopy(value,MAX_STATE_BYTES);
 }};
@@ -221,7 +225,7 @@ const stateSchema = {parse(value) {
 function createReportProjection() {
   return {
     key:KEY,
-    stateVersion:4,
+    stateVersion:5,
     stateSchema,
     init(header, inheritedEventCount = 0) {
       return {sessionId:nonempty(header.id,'Session ID',160),inheritedEventCount,currentTurn:null,active:null,answer:null,view:{reports:[],outcomes:[]}};
@@ -247,6 +251,13 @@ function createReportProjection() {
         return {...state,active:{...request,turn:state.currentTurn},answer:null,view};
       }
       if (!state.active) return state;
+      if(event.type==='tool/result'&&event.data?.turn===state.active.turn&&!event.data.message?.isError){
+        const text=textContent(event.data.message);
+        if(text&&text.length<=50000&&Number.isFinite(event.time)){
+          const observation={text,loggedAt:new Date(event.time).toISOString()};
+          return {...state,active:{...state.active,observations:[...(state.active.observations||[]),observation].slice(-10)}};
+        }
+      }
       if (event.type === 'assistant/message') {
         if (event.data?.turn !== state.active.turn) return state;
         return {...state,answer:readAnswer(event,state.active)};

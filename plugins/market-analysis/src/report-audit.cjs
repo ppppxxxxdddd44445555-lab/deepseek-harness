@@ -20,7 +20,7 @@ function requestedValues(brief={}) {
 }
 
 /** Optional metadata is bounded and validated separately from the original report text. */
-function normalizeAudit(raw,brief) {
+function normalizeAudit(raw,brief,observations) {
   if(raw===undefined)return undefined;
   const requested=requestedValues(brief);
   try {
@@ -32,6 +32,27 @@ function normalizeAudit(raw,brief) {
     });
     const audit={requested,verification:raw.verification,coverage};
     if(raw.invalid===true)audit.invalid=true;
+    if(raw.evidence!==undefined){
+      if(!Array.isArray(raw.evidence)||raw.evidence.length>20)throw new Error('Invalid evidence');
+      const ids=new Set();
+      audit.evidence=raw.evidence.map(item=>{
+        if(!isRecord(item)||typeof item.id!=='string'||!item.id.trim()||item.id.length>80||ids.has(item.id)||!['user','tool','history','inference'].includes(item.kind)||typeof item.claim!=='string'||!item.claim.trim()||item.claim.length>1000||typeof item.excerpt!=='string'||item.excerpt.length>2000)throw new Error('Invalid evidence');
+        ids.add(item.id);
+        const row={id:item.id,kind:item.kind,claim:item.claim,excerpt:item.excerpt};
+        if(item.url){const url=new URL(item.url);if(!['http:','https:'].includes(url.protocol)||url.username||url.password||item.url.length>2000)throw new Error('Invalid source URL');row.url=item.url;}
+        for(const key of ['sourceDate','period'])if(item[key]!==undefined){if(typeof item[key]!=='string'||item[key].length>80)throw new Error('Invalid source date or period');row[key]=item[key];}
+        if(observations!==undefined){
+          const found=item.kind==='tool'&&row.url&&item.excerpt.trim()?observations.find(source=>source.text.includes(row.url)&&source.text.includes(item.excerpt)):null;
+          row.sourceMatch=item.kind==='inference'?'inference':item.kind==='history'?'history':item.kind==='user'&&item.excerpt.trim()&&[brief?.notes,brief?.query,brief?.brand,brief?.seller].some(text=>typeof text==='string'&&text.includes(item.excerpt))?'user-input':found?'current-tool':'unmatched';
+          if(found)row.loggedAt=found.loggedAt;
+        }else{
+          if(!['inference','history','user-input','current-tool','unmatched'].includes(item.sourceMatch))throw new Error('Invalid source match');
+          row.sourceMatch=item.sourceMatch;
+          if(item.loggedAt!==undefined){if(typeof item.loggedAt!=='string'||!Number.isFinite(Date.parse(item.loggedAt)))throw new Error('Invalid tool result time');row.loggedAt=item.loggedAt;}
+        }
+        return row;
+      });
+    }
     if(raw.sales!==undefined) {
       const sales=raw.sales;
       if(!isRecord(sales)||typeof sales.nonOverlapping!=='boolean'||typeof sales.source!=='string'||sales.source.length>2000||typeof sales.period!=='string'||sales.period.length>40||sales.unit!=='units'||!Array.isArray(sales.observations)||sales.observations.length>200)throw new Error('Invalid sales');
@@ -68,7 +89,7 @@ function assessAudit(audit) {
       if(Number.isSafeInteger(sum)){total=sum;reason='declared';}else reason='invalid';
     }
   }
-  const verification=!audit||audit.invalid?'unverified':audit.verification==='verified'&&coverage.length&&coverage.every(row=>row.status==='verified')&&(!raw||total!==null)?'verified':audit.verification==='unverified'?'unverified':'partial';
+  const verification=!audit||audit.invalid||audit.evidence?.some(row=>row.sourceMatch==='unmatched')?'unverified':audit.verification==='verified'&&coverage.length&&coverage.every(row=>row.status==='verified')&&(!raw||total!==null)?'verified':audit.verification==='unverified'?'unverified':'partial';
   return {verification,coverage,sales:{total,reason,source:raw?.source??'',period:raw?.period??'',observations:raw?.observations??[]}};
 }
 

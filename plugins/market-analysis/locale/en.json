@@ -332,5 +332,22 @@
   "taskHelp.failed": "This analysis did not produce a readable report. Open the conversation for details or edit and retry.",
   "taskHelp.submissionFailed": "Submission failed. Open the conversation for details or retry.",
   "taskHelp.interrupted": "This analysis was interrupted without a new report. Open the conversation for details.",
-  "taskHelp.completed": "The report is temporarily unavailable. Reopen the conversation."
+  "taskHelp.completed": "The report is temporarily unavailable. Reopen the conversation.",
+  "originalScope": "Confirmed research scope and supplied material",
+  "sourceEvidence": "Source comparison",
+  "sourceMatchLimit": "Only checks whether excerpts appear in this request or its tool results. It does not establish correct conclusions, authentic sources or complete coverage.",
+  "sourceEvidenceMissing": "This report has no structured source comparison. Facts and sources still need review.",
+  "sourceKind.user": "Current supplied material",
+  "sourceKind.tool": "Declared current tool observation",
+  "sourceKind.history": "Historical reuse",
+  "sourceKind.inference": "Analysis hypothesis",
+  "sourceMatch.user-input": "Excerpt matches current supplied material",
+  "sourceMatch.current-tool": "Excerpt and URL match a current tool result",
+  "sourceMatch.unmatched": "No matching source text found; review required",
+  "sourceMatch.history": "Historical material; not rechecked in this request",
+  "sourceMatch.inference": "Unverified inference",
+  "sourceLoggedAt": "Current tool result logged at:",
+  "sourceDateDeclared": "Source date (model declared):",
+  "sourcePeriodDeclared": "Data period (model declared):",
+  "auditField.notes": "Current additional requirements"
 }

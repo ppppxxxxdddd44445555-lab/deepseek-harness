@@ -311,3 +311,6 @@ body:has(.ma-page) .ecw-navigation .ecw-nav-row[aria-current="page"] {
   background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, var(--dsw-specific-sidebar-fill));
   box-shadow: inset 2px 0 var(--dsw-alias-brand-primary);
 }
+.ma-source-excerpt{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.ma-evidence-row{padding:12px 0;border-bottom:1px solid var(--dsw-alias-border-l2)}
+.ma-evidence-row a{overflow-wrap:anywhere}
