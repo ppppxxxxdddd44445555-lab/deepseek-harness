@@ -36,7 +36,7 @@ test('task completion reveals its result and selects the scenario tab without a 
       window: { __ModuleLoader__: { load(value) { entry = value; } } }, document: dom.window.document,
       fetch, AbortController, URL, Blob, setTimeout, clearTimeout, console, crypto: { randomUUID: () => 'request' },
     });
-    const client = entry.factory(() => React);
+    const client = entry.factory(name => name === 'react' ? React : { Tooltip: ({ children }) => children });
     dispose = client.apply({ effect: setup => setup(), locale: { register: () => () => {} },
       slots: { inject: (_name, setup) => setup(), register(options, component) { if (options.name === 'listing.agent.workspace') Workspace = component; return () => {}; } },
       uiWorkspace: { registerConversationPanel: () => () => {} }, uiConversation: { events: { register: () => () => {} } },
@@ -101,7 +101,7 @@ test('loading an old version can return to the latest saved draft without saving
       window: { __ModuleLoader__: { load(value) { entry = value; } } }, document: dom.window.document,
       fetch, AbortController, URL, Blob, setTimeout, clearTimeout, console, crypto: { randomUUID: () => 'request1' },
     });
-    const client = entry.factory(() => React);
+    const client = entry.factory(name => name === 'react' ? React : { Tooltip: ({ children }) => children });
     dispose = client.apply({ effect: setup => setup(), locale: { register: () => () => {} },
       slots: { inject: (_name, setup) => setup(), register(options, component) { if (options.name === 'conversation.chat.node') Card = component; return () => {}; } },
       uiWorkspace: { registerConversationPanel: () => () => {} },

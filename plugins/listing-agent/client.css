@@ -44,6 +44,12 @@
 .la-composer-card{border:1px solid var(--la-line);border-radius:16px 16px 0 0;border-bottom:0;background:var(--la-panel);padding:16px 16px 0;display:flex;flex-direction:column;gap:10px;min-width:0}
 .la-scenario-pill{border:1px solid var(--la-line);border-radius:6px;padding:3px 8px;font-size:11px;white-space:nowrap}
 .la-composer-status{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.la-composer-header{border-bottom:1px solid var(--la-line);padding-bottom:10px}
+.la-task-entry{border-bottom:1px solid var(--la-line);min-width:0}
+.la-task-entry>.la-task-row{border-bottom:0}
+.la-task-result>.la-result{margin-top:0}
+.la-brief-form>.la-row:first-child{flex-wrap:wrap;gap:10px}
+.la-brief-form>.la-row:first-child>.la-row{flex-wrap:wrap}
 .la-callout{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px dashed var(--la-line);border-radius:10px;padding:18px 12px}
 .la-callout>div{min-width:0}.la-callout strong{font-size:12px;font-weight:500;display:block}.la-callout p{margin:3px 0 0;font-size:11px;color:var(--la-muted)}
 .la-resource-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 4px 2px;width:100%}

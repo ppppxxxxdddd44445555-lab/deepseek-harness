@@ -127,4 +127,6 @@ macOS / Linux: `dsh plugin --profile desktop remove '@local/dsh-listing-agent'`.
 
 ## Shared products and saved results
 
+The brief form offers Clear form beside Fill example. It clears scenario fields, validation and any pending insertion, while retaining the scenario, marketplace, language, selected products, attachments and native message draft. Free-input instructions appear on hover or keyboard focus of Free input; a subtle divider separates the brief header from the input area. Each task opens its result directly below its own row. Collapse result keeps the editor mounted, including unsaved edits; switching to another result remains blocked until edits are saved or discarded. Collapsing does not change saved copy or versions.
+
 The materials panel pages through selected product fields via `localData`, and retrieves the basic facts needed for the task when a product is chosen. The native task keeps an input snapshot with its internal id and revision; later product edits do not silently change a prepared task. `listing_result` exposes completed saved copy, its original site and its version only within the calling Session after Host workspace-membership validation. Cross-Session result sharing awaits explicit task/platform association. Reading performs no reconciliation, model call or product-fact write.

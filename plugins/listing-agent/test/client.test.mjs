@@ -14,7 +14,11 @@ function loadClient(react = {}, globals = {}) {
     crypto: { randomUUID: () => 'client-test-request' },
     ...globals,
   });
-  return entry.factory(name => { assert.equal(name, 'react'); return react; });
+  return entry.factory(name => {
+    if (name === 'react') return react;
+    assert.equal(name, '@deepseek-ai/dsh-client-ui-primitives');
+    return { Tooltip: ({ children }) => children };
+  });
 }
 
 test('completed tasks open once without replacing an edited result or reopening on refresh', () => {
