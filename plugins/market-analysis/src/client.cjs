@@ -128,7 +128,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     const nativeSession=props.useSession?.(state=>state);
     const nativeRef=React.useRef(null),draftGate=React.useRef(null),draftChoiceResolve=React.useRef(null),workspaceRef=React.useRef(null),dragRef=React.useRef(null);
     const [draftChoice,setDraftChoice]=React.useState(null),[splitWidth,setSplitWidth]=React.useState(44),[expanded,setExpanded]=React.useState(false),[mobileView,setMobileView]=React.useState('chat');
-    const drafts=React.useRef(null);if(!drafts.current)drafts.current=createFormDrafts(config);
+    const drafts=React.useRef(null);if(!drafts.current)drafts.current=props.formDrafts||createFormDrafts(config);
     const formOwner=React.useRef(props.sessionId);
     const [form,setForm] = React.useState(() => drafts.current.open(props.sessionId));
     const [builder,setBuilder] = React.useState(false);
@@ -191,6 +191,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     },[nativeMode,reportSnapshot,reportSource]);
     React.useEffect(()=>()=>{draftChoiceResolve.current?.('cancel');draftChoiceResolve.current=null;},[]);
     React.useEffect(()=>{draftChoiceResolve.current?.('cancel');draftChoiceResolve.current=null;setDraftChoice(null);setBuilder(false);setNotice(null);draftGate.current=null;},[props.sessionId]);
+    React.useEffect(()=>{drafts.current.save(formOwner.current,form);},[form]);
     React.useEffect(()=>{
       if(formOwner.current===props.sessionId)return;
       drafts.current.save(formOwner.current,form);formOwner.current=props.sessionId;
@@ -430,6 +431,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     inject:['slots','locale','layout','sessions','uiWorkspace','remote','remote.session',...(UI.createDshReportSource?['fileUpload']:[])],
     apply(ctx,config={}) {
       const bridge=Bridge.createDshBridge(ctx,config);
+      const formDrafts=createFormDrafts(config);
       let storage;try{storage=globalThis.localStorage;}catch{}
       const storeCore=UI.SavedState?{...Core,normalizeSavedState:UI.SavedState.createUiStateNormalizer(Core,UI.Fields,UI.Categories,UI.CategorySelection)}:Core;
       const store=State.createSavedStore(storage,storeCore,STORAGE_KEY);
@@ -439,7 +441,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
       ctx.effect(()=>ctx.locale.register(NS,{zh,en}),'market-analysis:locale');
       ctx.effect(()=>ctx.uiWorkspace.registerConversationPanel('market-analysis'),'market-analysis:conversation');
       const t=ctx.locale.bind(NS);
-      const injectPage=()=>({bridge,store,config,reportSource,sessionStore:typeof ctx.sessions.list?.subscribe==='function'?ctx.sessions.list:undefined});
+      const injectPage=()=>({bridge,store,config,reportSource,formDrafts,sessionStore:typeof ctx.sessions.list?.subscribe==='function'?ctx.sessions.list:undefined});
       ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:'market-analysis',locale:NS,inject:injectPage,children:{'market-analysis.page':{kind:'single',scope:'session-maybe'}}},PageRoot));
       ctx.slots.inject('market-analysis.page',()=>ctx.slots.register({name:'market-analysis.page',locale:NS,inject:injectPage},Page));
       ctx.slots.inject('conversation.input.dock',()=>ctx.slots.register({name:'conversation.input.dock',id:'market-analysis-templates',order:32,locale:NS},NativeDock));

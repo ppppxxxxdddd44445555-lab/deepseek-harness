@@ -45,7 +45,7 @@ for(const language of ['zh','en'])test(`completed reports open in research mater
    items:[{id:'car',brief:{...brief,query:'Car travel bowls'},reason:'Check usable capacity'},
     {id:'large',brief:{...brief,query:'Large dog bowls'},reason:'Check demand'}]};
   await act(async()=>document.querySelector('[data-analysis-type=compliance]').click());
-  const builder=document.querySelector('.ma-builder-dialog');
+  let builder=document.querySelector('.ma-builder-dialog');
   assert.ok(builder.open);
   const change=async(node,value)=>{await act(async()=>require('react-dom/test-utils').Simulate.change(node,{target:{value}}));};
   await change(builder.querySelector('[data-testid=analysis-query]'),'Keep my compliance work');
@@ -56,6 +56,20 @@ for(const language of ['zh','en'])test(`completed reports open in research mater
   assert.equal(builder.querySelector('textarea').value,'');
   await act(async()=>analysisTab('compliance').click());
   assert.equal(builder.querySelector('textarea').value,'Only this compliance draft');
+  await act(async()=>root.render(null));
+  await render();
+  await act(async()=>document.querySelector('[data-analysis-type=compliance]').click());
+  builder=document.querySelector('.ma-builder-dialog');
+  assert.equal(builder.querySelector('textarea').value,'Only this compliance draft','changing panels must not discard an unfinished form');
+  await act(async()=>root.render(React.createElement(page.component,{...props,sessionId:'s2'})));
+  await act(async()=>document.querySelector('[data-analysis-type=compliance]').click());
+  builder=document.querySelector('.ma-builder-dialog');
+  assert.equal(builder.querySelector('textarea').value,'','a different conversation starts with its own form');
+  await change(builder.querySelector('textarea'),'Other conversation only');
+  await render();
+  await act(async()=>document.querySelector('[data-analysis-type=compliance]').click());
+  builder=document.querySelector('.ma-builder-dialog');
+  assert.equal(builder.querySelector('textarea').value,'Only this compliance draft','returning restores this conversation without taking another conversation’s notes');
   await act(async()=>builder.querySelector('[data-testid=new-analysis-task]').click());
   assert.equal(builder.querySelector('[data-testid=analysis-query]').value,'');
   assert.equal(builder.querySelector('textarea').value,'');

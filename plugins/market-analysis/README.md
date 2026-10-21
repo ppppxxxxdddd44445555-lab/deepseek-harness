@@ -42,7 +42,7 @@ Compliance instructions separate law, platform policy, testing services and mark
 
 The market form exposes overview, opportunity discovery and demand trends, plus optional brand, seller and additional requirements. These values remain in generated drafts and exported task instructions; restoring a task retains its original focus and category selections.
 
-Open forms keep separate in-memory drafts per conversation and analysis type. Switching types starts with that type's draft or a blank form; returning retains unfinished edits. New task clears only the current form. Editing a historical task restores its confirmed scope after the guarded composer insertion succeeds; neither action changes approval mode or sends a request.
+Open forms keep separate in-memory drafts per conversation and analysis type for the plugin's active lifetime, including panel unmounts and remounts. Switching types starts with that type's draft or a blank form; returning retains unfinished edits. New task clears only the current form. Editing a historical task restores its confirmed scope after the guarded composer insertion succeeds; neither action changes approval mode or sends a request.
 
 Task history derives execution status from each request's Host outcome. User stops are distinct from failures and do not create reports; stopped and failed tasks keep earlier reports available through explicit selection. Status and recovery messages are localized. Restart rebuilds derived outcomes from Session events without rewriting those events.
 
