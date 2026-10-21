@@ -75,6 +75,7 @@ function buildProtocolPrompt(prompt, request) {
     '同一父变体、重复卡位或无法确认互不重叠的销量区间不得求和，不能称为销量下限；只能逐条展示观测值及来源、周期、变体限制。摘要和候选理由也必须遵守。' +
     '在 JSON 中追加 audit：verification 为 verified/partial/unverified（仅为模型声明，非外部认证）；coverage 每项为 key、actual、status、reason。key 对应原请求的 query、非空 brand/seller/checkTypes、region、period、subtype、日期、listingSample、headListings、newProductAge 及非空 asins/categories/filters/manualCategoryText；actual 保留原值类型，复杂数组或对象用 JSON 字符串，无数据用 null。status 使用上述三值。' +
     'audit.evidence 最多20条关键证据，每条为唯一 id、kind（user/tool/history/inference）、claim、excerpt（原文短摘录，推断可为空），可选 url、sourceDate、period；tool 只用于本次请求的成功工具返回，history 用于历史复用。url 与 excerpt 必须同时原样出现在对应工具返回中，否则标为未核对；系统只核对摘录对应，不证明推断正确或外部事实真实。user 摘录须来自本次确认资料，缺少包装、图片或规格不能补造；不要自行输出 sourceMatch 或 loggedAt。没有证据时 evidence=[]，正文、摘要和候选均保留限制。' +
+    '正文涉及字符数、字节、词频、去重、比例或单位价格时，在 audit.calculations 提供对应原始输入，最多10项；每项为唯一 id、operation、input、可选 label 和 reported（正文申报值）。operation/input：characters 或 utf8Bytes 用 {text}；wordFrequency 用 {text,word}；duplicates 用 {text}；overlap 用 {text,otherText}；percentage 用 {numerator,denominator}（样本整数，非增长率）；unitPrice 用 {price,quantity}（包装数量必须已确认）；uniqueCount 用 {values:[文本]}。duplicates/overlap 的 reported 为词数组，其余为数字。字符按 Unicode 代码点含空格计数；词按字母数字分词、小写比较；比例与单价保留两位小数。不要自行填 calculated 或 matches；程序会复算并标出不一致。输入仍需对应来源；没有数据时 calculations=[]，不声称已完成程序核对，不推算未知包装数量。' +
     (productResearch?'可选 sales 只在取得原始观测后填写：nonOverlapping 是否已确认互不重叠、source 为可核对URL、period 同原请求、unit 固定 units、observations 为 groupId（去重销售分组ID）和非负整数 lowerBound；自定义周期还需 startDate/endDate。不能确认去重时 nonOverlapping=false，缺销量来源则不填 sales。':'本次省略无关的 sales 字段。')+'所有证据限制须在正文保留。' +
     `${identity} 必须逐字复制以下请求数据。结构如下（示例内容需替换）：\n` +
     '```dsh-market-analysis\n' +
@@ -225,7 +226,7 @@ const stateSchema = {parse(value) {
 function createReportProjection() {
   return {
     key:KEY,
-    stateVersion:5,
+    stateVersion:6,
     stateSchema,
     init(header, inheritedEventCount = 0) {
       return {sessionId:nonempty(header.id,'Session ID',160),inheritedEventCount,currentTurn:null,active:null,answer:null,view:{reports:[],outcomes:[]}};

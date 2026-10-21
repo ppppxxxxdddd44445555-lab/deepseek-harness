@@ -36,6 +36,10 @@ npm pack --pack-destination ..
 
 报告保留原始确认请求，与候选措辞分开。可选的 `audit.evidence` 记录结论、摘录、类型（`user`、`tool`、`history`、`inference`）、链接及来源日期与周期。Host 在当前请求最近十次成功提交的工具文字结果中核对摘录和链接，每次最多 50,000 字符；用户摘录与当前请求字段核对。更大或更早的结果保留为未对应。工具返回记录时间由 Host 填写，不代替来源发布日期。未对应的证据使展示状态降为未验证。这些检查只确认文字对应，不证明来源真实、结论成立或检索完整。没有证据记录的旧报告仍可查看。
 
+可选的 `audit.calculations` 最多十项，包含 `id`、`operation`、`input`，以及可选的 `label` 和 `reported`。支持 Unicode 代码点数、UTF-8 字节数、不区分大小写的词频、重复词与交集、样本比例、单位价格及文本项去重。分词采用 Unicode 字母和数字，文本项去首尾空白并忽略大小写。比例和单位价格保留两位小数；单位价格必须提供正整数包装数量。Host 与 Client 重新计算，不采信模型自填的计算结果；发现差异时明确显示并降为未验证。缺少输入不代表检查通过，来源事实、币种及平台限制仍需核验，历史正文保持原样。
+
+合规指令区分法律、平台政策、检测服务和营销声明，要求按产品核实适用性，并区分检索计划与已执行查询。参考入口包括[德国 LFGB](https://www.gesetze-im-internet.de/lfgb/BJNR261810005.html)、[OEHHA 企业指引](https://www.p65warnings.ca.gov/business-resources/frequently-asked-questions-businesses)、[USPTO 商标检索](https://www.uspto.gov/trademarks/search)和 [Patent Center](https://patentcenter.uspto.gov/)。Agent 仍须重新核对现行官方要求及逐件记录，通用入口不证明产品合规或 FTO 通过。
+
 市场表单提供市场概览、机会发现和需求趋势，以及选填的品牌、卖家和补充要求。生成草稿和导出任务指令保留这些值；恢复任务保留原分析方向及类目选择。
 
 表单按对话和分析类型分别保留内存草稿。切换类型打开该类型的草稿或空白表单，返回时保留尚未完成的编辑。“新建任务”只清空当前表单。编辑历史任务时，原生输入框确认插入成功后恢复其原始范围；这些操作不改变批准模式，也不发送请求。

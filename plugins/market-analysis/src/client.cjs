@@ -88,6 +88,13 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
       h('details',{'data-testid':'report-evidence'},h('summary',null,t('sourceEvidence')),h('p',{className:'ma-audit-notice'},t('sourceMatchLimit')),
         !report.audit?.evidence?.length&&h('p',null,t('sourceEvidenceMissing')),
         report.audit?.evidence?.map(row=>h('article',{key:row.id,className:'ma-evidence-row'},h('p',null,row.claim),h('p',{className:'ma-audit-notice'},t('sourceKind.'+row.kind)+' · '+t('sourceMatch.'+row.sourceMatch)),row.excerpt&&h('blockquote',{className:'ma-source-excerpt'},row.excerpt),row.url&&h('a',{href:row.url,target:'_blank',rel:'noreferrer'},row.url),row.loggedAt&&h('p',null,t('sourceLoggedAt')+' '+row.loggedAt),row.sourceDate&&h('p',null,t('sourceDateDeclared')+' '+row.sourceDate),row.period&&h('p',null,t('sourcePeriodDeclared')+' '+row.period)))),
+      (type==='keywords'||report.audit?.calculations)&&h('details',{'data-testid':'report-calculations'},h('summary',null,t('calculationsTitle')),h('p',{className:'ma-audit-notice'},t('calculationsLimit')),
+        !report.audit?.calculations?.length&&h('p',null,t('calculationsMissing')),
+        report.audit?.calculations?.some(row=>row.matches===false)&&h('p',{role:'status'},t('calculationsMismatch')),
+        report.audit?.calculations?.map(row=>{
+          const display=value=>value===undefined?t('notObtained'):Array.isArray(value)?value.join(', ')||t('calculationEmpty'):String(value);
+          return h('article',{key:row.id,className:'ma-evidence-row'},h('p',null,t('calculation.'+row.operation)+(row.label?' · '+row.label:'')),h('p',null,t('calculationReported')+' '+display(row.reported)+' · '+t('calculationComputed')+' '+display(row.calculated)),h('p',null,t(row.matches===true?'calculationMatches':row.matches===false?'calculationDiffers':'calculationUnreported')),h('details',null,h('summary',null,t('calculationInputs')),h('pre',{className:'ma-source-excerpt'},JSON.stringify(row.input,null,2))));
+        })),
       showSales&&h('p',{className:'ma-audit-notice'},result.sales.total===null?t('salesUnavailable'):t('salesDeclared')+' '+result.sales.total),
       report.audit?.sales&&h('details',null,h('summary',null,t('salesObservations')),h('p',null,result.sales.period+' · '+result.sales.source),
         h('ul',null,result.sales.observations.map((row,index)=>h('li',{key:index},row.groupId+' · '+row.lowerBound+' '+t('salesUnits'))))));
