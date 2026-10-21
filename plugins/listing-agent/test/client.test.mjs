@@ -21,6 +21,17 @@ function loadClient(react = {}, globals = {}) {
   });
 }
 
+test('Listing and selection switch to one pane at the same available width', () => {
+  const listing = fs.readFileSync(new URL('../client.css', import.meta.url), 'utf8');
+  const selection = fs.readFileSync(new URL('../../selection-agent/src/client.css', import.meta.url), 'utf8');
+  const paneRule = (css, container, selector) => [...css.matchAll(/@container ([\w-]+) \(max-width:(\d+)px\)\{([\s\S]*?)(?=@container|@media|$)/g)]
+    .find(match => match[1] === container && match[3].includes(selector));
+  const actual = paneRule(listing, 'listing-workbench', '[data-mobile-tab=conversation] .la-materials{display:none}');
+  const reference = paneRule(selection, 'dsa-workbench', '.dsa-mobile-chat .dsa-candidate-pane{display:none}');
+  assert.ok(actual && reference);
+  assert.equal(Number(actual[2]), Number(reference[2]), 'both plugins must leave split view at the same container width');
+});
+
 test('completed tasks open once without replacing an edited result or reopening on refresh', () => {
   const client = loadClient();
   const old = { id: 'old', status: 'completed', completedSeq: 8 };

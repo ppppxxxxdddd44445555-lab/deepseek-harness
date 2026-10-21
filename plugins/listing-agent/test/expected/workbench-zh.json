@@ -2,15 +2,37 @@
   "expanded": {
     "freeInput": "自由输入",
     "instructions": "自由输入：直接在下方输入框描述需求并发送；场景与站点设置仍会用于后续任务。",
-    "taskActions": ["恢复创作资料", "收起结果"],
+    "taskActions": [
+      "恢复创作资料",
+      "收起结果"
+    ],
     "resultInsideTask": true,
-    "collapsed": false
+    "collapsed": false,
+    "workspaceViews": {
+      "labels": [
+        "创作对话",
+        "商品资料"
+      ],
+      "active": "materials",
+      "maxWidth": 1040
+    }
   },
   "collapsed": {
     "freeInput": "自由输入",
     "instructions": "自由输入：直接在下方输入框描述需求并发送；场景与站点设置仍会用于后续任务。",
-    "taskActions": ["恢复创作资料", "查看结果"],
+    "taskActions": [
+      "恢复创作资料",
+      "查看结果"
+    ],
     "resultInsideTask": true,
-    "collapsed": true
+    "collapsed": true,
+    "workspaceViews": {
+      "labels": [
+        "创作对话",
+        "商品资料"
+      ],
+      "active": "materials",
+      "maxWidth": 1040
+    }
   }
 }

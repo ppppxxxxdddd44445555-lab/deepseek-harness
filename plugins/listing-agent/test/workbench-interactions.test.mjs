@@ -102,6 +102,24 @@ test('free-input instructions belong to the button tooltip, with a separate comp
   assert.ok(doc.querySelector('.la-composer-header'));
 });
 
+test('switching workspace panes retains creation fields, product references and native content', async t => {
+  const { doc, click } = await mount(t, { workbench: { scenario: 'create', site: 'US', language: 'en-US',
+    products: [{ id: 'own1', name: 'Retained product', role: 'own' }], fields: {} } });
+  await click('guideFill');
+  await click('fillExample');
+  const form = doc.querySelector('.la-brief-form');
+  const values = [...form.querySelectorAll('input,textarea')].map(node => node.value);
+  const native = doc.querySelector('.la-native');
+  await click('materials', doc.querySelector('.la-mobile-tabs'));
+  assert.equal(doc.querySelector('.la-workspace').dataset.mobileTab, 'materials');
+  await click('conversation', doc.querySelector('.la-mobile-tabs'));
+  assert.equal(doc.querySelector('.la-workspace').dataset.mobileTab, 'conversation');
+  assert.equal(doc.querySelector('.la-native'), native);
+  assert.equal(doc.querySelector('.la-brief-form'), form);
+  assert.deepEqual([...form.querySelectorAll('input,textarea')].map(node => node.value), values);
+  assert.match(doc.querySelector('.la-chips').textContent, /Retained product/);
+});
+
 test('each task expands inline and collapsing retains saved copy and unsaved edits', async t => {
   const tasks = ['first', 'second'].map((id, i) => ({ id, scenario: 'create', status: 'completed', createdAt: '2026-10-21',
     completedSeq: i + 1, products: [{ id: 'p1', name: 'Cup' }] }));
@@ -137,6 +155,11 @@ for (const language of ['zh', 'en']) test(`workbench controls retain their local
   const { doc } = await mount(t, { language, tasks: [{ id: 'task1', status: 'completed', scenario: 'create',
     createdAt: '2026-10-21', products: [{ id: 'p1', name: 'Cup' }] }] });
   const read = () => ({
+    workspaceViews: {
+      labels: [...doc.querySelectorAll('.la-mobile-tabs button')].map(node => node.textContent),
+      active: doc.querySelector('.la-workspace').dataset.mobileTab,
+      maxWidth: Number(doc.querySelector('style').textContent.match(/@container listing-workbench \(max-width:(\d+)px\)\{\.la-columns\{display:flex/)[1]),
+    },
     freeInput: doc.querySelector('.la-mode-toggle button').textContent,
     instructions: doc.querySelector('[data-tooltip]').getAttribute('data-tooltip'),
     taskActions: [...doc.querySelector('.la-task-row').querySelectorAll('button')].map(x => x.textContent),
