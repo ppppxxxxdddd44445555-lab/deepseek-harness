@@ -76,6 +76,8 @@ for(const language of ['zh','en'])test(`completed reports open in research mater
    reportExpanded:document.querySelector('[data-testid=toggle-report]').getAttribute('aria-expanded'),
   });
   assert.deepEqual(presentation(),JSON.parse(readFileSync(join(__dirname,`fixtures/result-panel-${language}.expected.json`),'utf8')));
+  assert.doesNotMatch(document.querySelector('.ma-right-footer').textContent,/关注市场|followed markets/i);
+  assert.doesNotMatch(document.querySelector('.ma-results-actions').textContent,/关注市场|followed markets/i);
   await act(async()=>builder.querySelector('button[aria-label]').click());
   assert.equal(document.querySelector('.ma-builder-dialog'),null);
   const tab=label=>[...document.querySelectorAll('.ma-right [role=tab]')].find(node=>node.textContent.startsWith(t(label)));
