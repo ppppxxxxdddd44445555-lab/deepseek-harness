@@ -33,6 +33,7 @@
     "README.md",
     "locale",
     "data/category-snapshot.json",
+    "data/regional-category-snapshots.json",
     "src/category-multiselect.cjs",
     "src/category-multiselect.css",
     "src/amazon-category-data.cjs",

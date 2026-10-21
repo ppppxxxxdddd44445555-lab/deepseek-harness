@@ -230,7 +230,8 @@
     "希腊": "希腊",
     "葡萄牙": "葡萄牙",
     "匈牙利": "匈牙利",
-    "最近配置已保存。": "最近配置已保存。"
+    "最近配置已保存。": "最近配置已保存。",
+    "当前站点公开快照 · 部分类目数据不完整": "当前站点公开快照 · 部分类目数据不完整"
   },
   "en": {
     "关闭": "Close",
@@ -463,6 +464,7 @@
     "希腊": "Greece",
     "葡萄牙": "Portugal",
     "匈牙利": "Hungary",
-    "最近配置已保存。": "Recent settings saved."
+    "最近配置已保存。": "Recent settings saved.",
+    "当前站点公开快照 · 部分类目数据不完整": "Marketplace public snapshot · Some category branches are incomplete"
   }
 }

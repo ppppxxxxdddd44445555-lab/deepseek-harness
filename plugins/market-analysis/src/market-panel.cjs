@@ -1,6 +1,6 @@
 'use strict';
 
-module.exports = function createMarketPanel(React, Fields) {
+module.exports = function createMarketPanel(React, Fields, Regions = require('./core.cjs').REGIONS, Categories) {
   const h = React.createElement;
   const defaults = Fields.DEFAULT_MARKET_OPTIONS;
   return function MarketPanel({ t, form, onChange, onSelectCategory }) {
@@ -51,10 +51,11 @@ module.exports = function createMarketPanel(React, Fields) {
     const categoryLabel=item=>item.path.map(part=>part.name+(part.nameZh?'（'+part.nameZh+'）':'')).join(' > ');
     const categoryPath=categories.length?categories.map(categoryLabel).join('\n'):Array.isArray(form.category?.path)?form.category.path.join(' > '):'';
     const categorySummary=categories.length?text('categoryChosenCount','已选 {count} 个类目，点击继续选择').replace('{count}',categories.length):categoryPath || text('market.categoryHint','请选择一个或多个类目');
-    const sourceUS=(form.region || 'US')==='US';
+    const categoryMetadata=Categories?.metadata(form.region || 'US');
+    const categoryAvailable=categoryMetadata?.availability==='snapshot';
     return h('div', { className: 'ma-market-panel' },
       h('div', { className: 'ma-form-grid' },
-        field('market.region', '选择站点', select('region', ['US', 'UK', 'DE', 'JP'].map(value => [value, text('region.' + value, value)]), 'analysis-region')),
+        field('market.region', '选择站点', select('region', Regions.map(region => [region.id, text('region.' + region.id, region.label)]), 'analysis-region')),
         field('market.period', '选择月份', select('period', ['7d', '30d', '90d', '180d', '365d', 'all', 'custom'].map(value => [value, text('period.' + value, value)]), 'analysis-period')),
         form.period === 'custom' && field('customStart', '开始日期', h('input', { type: 'date', value: form.startDate || '', required: true, 'data-testid': 'analysis-start', onChange: event => onChange('startDate', event.target.value) })),
         form.period === 'custom' && field('customEnd', '结束日期', h('input', { type: 'date', value: form.endDate || '', required: true, 'data-testid': 'analysis-end', onChange: event => onChange('endDate', event.target.value) })),
@@ -66,9 +67,9 @@ module.exports = function createMarketPanel(React, Fields) {
         field('market.category', '类目', h('div',{className:'ma-category-field'},h('button', {
           type: 'button', className: 'ma-category-trigger' + (categoryPath ? ' has-category' : ''),
           onClick: onSelectCategory, title: categoryPath || text('market.categoryHint', '请选择类目'),
-          'data-testid': 'choose-category',disabled:!sourceUS,
+          'data-testid': 'choose-category',disabled:!categoryAvailable,
         }, h('span', null, categorySummary), h('span', { 'aria-hidden': true }, '⌄')),
-        h('small',{className:'ma-category-source-label'},text(sourceUS?'categoryOfflineUS':'categoryUSOnly',sourceUS?'美国站公开快照 · 支持离线多选':'类目快照仅提供美国站。')),
+        h('small',{className:'ma-category-source-label'},categoryAvailable?(categoryMetadata.stats.complete===false?text('categoryPartial','当前站点公开快照 · 部分类目数据不完整'):text('categoryOffline','当前站点公开快照 · 支持离线多选')):text('categoryUnavailable','该站点类目数据尚未接入，可暂不限定类目。')),
         categories.length>0&&h('div',{className:'ma-confirmed-categories'},categories.map(item=>h('div',{className:'ma-confirmed-category',key:item.id,'data-selected-placement':item.id},h('span',null,categoryLabel(item)),h('button',{type:'button','aria-label':text('removeCategory','移除类目')+' '+item.name,onClick:()=>onChange('categories',categories.filter(selected=>selected.id!==item.id))},'×')))))),
         field('query', '分析对象', h('input', {
           name: 'analysis-query', value: form.query || '', maxLength: 500,

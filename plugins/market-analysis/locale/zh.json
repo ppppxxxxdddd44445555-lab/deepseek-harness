@@ -186,7 +186,7 @@
   "categoryLoadFailed": "下级类目加载失败，请重试。",
   "categoryRetry": "重试",
   "categoryLeaf": "当前目录中的末级类目，可勾选使用。",
-  "categoryUnavailable": "暂时无法加载此类目的下级类目。",
+  "categoryUnavailable": "该站点类目数据尚未接入，可暂不限定类目。",
   "analysisResults": "分析结果",
   "collapseReport": "收起报告",
   "expandReport": "展开报告",
@@ -293,5 +293,26 @@
   "meta": {
     "title": "市场分析",
     "description": "Amazon 市场洞察、竞品、评论、合规与关键词分析。"
-  }
+  },
+  "region.FR": "法国（amazon.fr）",
+  "region.CA": "加拿大（amazon.ca）",
+  "region.IT": "意大利（amazon.it）",
+  "region.ES": "西班牙（amazon.es）",
+  "region.MX": "墨西哥（amazon.com.mx）",
+  "region.IN": "印度（amazon.in）",
+  "region.AE": "阿联酋（amazon.ae）",
+  "region.AU": "澳大利亚（amazon.com.au）",
+  "region.BR": "巴西（amazon.com.br）",
+  "region.SA": "沙特（amazon.sa）",
+  "region.IE": "爱尔兰（amazon.ie）",
+  "region.BE": "比利时（amazon.com.be）",
+  "region.NL": "荷兰（amazon.nl）",
+  "region.SE": "瑞典（amazon.se）",
+  "region.PL": "波兰（amazon.pl）",
+  "region.TR": "土耳其（amazon.com.tr）",
+  "region.EG": "埃及（amazon.eg）",
+  "region.SG": "新加坡（amazon.sg）",
+  "region.ZA": "南非（amazon.co.za）",
+  "categoryOffline": "当前站点公开快照 · 支持离线多选",
+  "categoryPartial": "当前站点公开快照 · 部分类目数据不完整"
 }

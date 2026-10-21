@@ -6,6 +6,8 @@
  * The client never replays the session log and the plugin adds no event type.
  */
 const Audit=require('./report-audit.cjs');
+const { REGIONS } = require('./core.cjs');
+const marketplaceIds = new Set(REGIONS.map(region => region.id));
 const KEY = 'localMarketAnalysis';
 const OPEN = '<dsh-market-analysis-request>';
 const CLOSE = '</dsh-market-analysis-request>';
@@ -50,7 +52,7 @@ function requestBrief(value) {
   const copy = jsonCopy(value);
   nonempty(copy.query, 'Research query', 500);
   if (!['market','competitor','reviews','compliance','keywords'].includes(copy.type)) throw new TypeError('Unsupported analysis type');
-  if (!['US','UK','DE','JP'].includes(copy.region)) throw new TypeError('Unsupported marketplace');
+  if (!marketplaceIds.has(copy.region)) throw new TypeError('Unsupported marketplace');
   return copy;
 }
 
@@ -187,7 +189,7 @@ function validateView(value) {
     for (const candidate of report.items) {
       nonempty(candidate.id,'Candidate ID',120);
       nonempty(candidate.reason,'Candidate reason',2000);
-      if (!isRecord(candidate.brief) || !['US','UK','DE','JP'].includes(candidate.brief.region)) throw new TypeError('Invalid candidate scope');
+      if (!isRecord(candidate.brief) || !marketplaceIds.has(candidate.brief.region)) throw new TypeError('Invalid candidate scope');
       nonempty(candidate.brief.query,'Candidate query',500);
     }
   }

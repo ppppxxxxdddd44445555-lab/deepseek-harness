@@ -6,11 +6,13 @@ Each plugin uses its own native Sessions. The shared sidebar keeps ordinary chat
 
 Version `0.4.12` targets DSH `0.2.1-alpha.4`. The plugin uses the native conversation editor for analysis requests, with market, competitor, review, compliance and keyword templates.
 
+All five templates support 23 Amazon marketplaces with matching domains and currencies. Offline category trees cover the US, UK, Germany, Canada and the UAE. UK, German and Canadian source trees have incomplete branches, which are labelled in the selector; UAE coverage matches its public source. The existing tree, search, multiselect, parent coverage and selection fields are retained; changing marketplace clears incompatible categories. Other marketplaces remain usable without category filtering and show that their category data is unavailable.
+
 ## Source and build
 
 Edit `src/client.cjs` for client components and `src/workbench.css` for workbench styling. The template buttons and native editor share the same horizontal inset. The workbench follows the application theme: warm white, oatmeal and terracotta under OLDA AI, with dark-theme support. Wide windows start with a 44% / 56% conversation / research-materials split. Dragging or keyboard resizing keeps the conversation at least 560 px and 35% wide, the research-materials area at least 480 px, and the conversation at most 60%. At content widths of 1100 px or less, tabs switch between chat and research materials, including after browser zoom or sidebar resizing. The editor has a 200 px minimum height and uses the theme panel radius; content-sized template buttons form a compact wrapping toolbar with a 30 px minimum button height. Blank research conversations have no centered welcome illustration or instructions. Model, permissions, attachments, send and stop remain native DSH controls. Focus is indicated on the outer composer border; the internal editable text has no separate outline.
 
-`npm run build` generates `client.js` from the sources and reads category data and the original distribution documentation from the tracked `../local-dsh-market-analysis-0.4.0.tgz` archive. Keep that archive: generated client code, data and distribution docs are ignored by Git. No network is required for the build.
+`npm run build` generates `client.js` from the sources and reads category data and the original distribution documentation from the tracked `../local-dsh-market-analysis-0.4.0.tgz` archive. Additional marketplace trees come from the shared `../amazon-category-snapshots-20261021.json.gz` archive. Keep both archives: generated client code, data and distribution docs are ignored by Git. No network is required for the build.
 
 ```powershell
 npm run build

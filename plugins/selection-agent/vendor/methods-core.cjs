@@ -180,7 +180,7 @@
       && category.path[category.path.length - 1].id === category.id;
     if (!shape) return false;
     if (category.dataKind !== 'public-snapshot' && category.id.indexOf('pl_') !== 0) return true;
-    return category.dataKind === 'public-snapshot' && countryAlias(category.site) === 'US'
+    return category.dataKind === 'public-snapshot' && !!findSite('Amazon', category.site)
       && typeof category.source === 'string' && !!category.source.trim()
       && category.path.every(function (node) {
         return node.id.indexOf('pl_') === 0 && node.dataKind === 'public-snapshot'

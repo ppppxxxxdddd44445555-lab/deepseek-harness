@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-OLDA AI selection workbench, package `@local/dsh-selection-agent`, version `1.1.8`, for this DeepSeek Harness `0.2.1-alpha.4` checkout. It uses native conversations beside a candidate-product panel, with category selection, research methods and draft insertion. See [data sources](DATA-SOURCES.md) for the bundled category catalog.
+OLDA AI selection workbench, package `@local/dsh-selection-agent`, version `1.1.8`, for this DeepSeek Harness `0.2.1-alpha.4` checkout. It uses native conversations beside a candidate-product panel, with category selection, research methods and draft insertion. Offline category trees cover the US, UK, Germany, Canada and the UAE. UK, German and Canadian source trees have incomplete branches, which are labelled in the selector; UAE coverage matches its public source. Tree navigation, search, multiselect and category-record fields stay the same across marketplaces; other marketplaces show unavailable category data without borrowing US nodes. See [data sources](DATA-SOURCES.md) for the bundled category catalog.
 
 The workbench inherits the application’s light or dark theme. Research starts in the left 44% of the page, with candidates on the right; pointer and keyboard resizing preserve at least 520px for research and 480px for candidates. Workbenches at most 1040px wide use Research chat and Candidate products tabs. Search, date, status and platform filters remain available alongside advanced filters and column settings. Candidate counts describe stored records; refresh and expansion share the statistics row. Narrow candidate panels show product cards instead of overlapping fixed columns.
 
@@ -18,7 +18,7 @@ The selected workbench tab, expansion and split width are remembered per convers
 
 ## Build and install
 
-Run `npm run build`, `npm test`, then `npm pack --pack-destination ..` in this directory. The build restores the category snapshot from the tracked `../local-dsh-selection-agent-1.1.2.tgz` when needed, so keep that archive. Generated client code and the snapshot are ignored by Git. No network is required.
+Run `npm run build`, `npm test`, then `npm pack --pack-destination ..` in this directory. The build restores the category snapshot from the tracked `../local-dsh-selection-agent-1.1.2.tgz` when needed, so keep that archive. Additional marketplace trees use the shared `../amazon-category-snapshots-20261021.json.gz` archive, which must also be retained. Generated client code and the snapshot are ignored by Git. No network is required.
 
 Install the new archive through the DSH Plugins page or `dsh plugin --profile web add`, with `DSH_HOME` set to this checkout’s `.dsh-local`. Select the bundle and restart the Web service. This version requires the independent-conversation navigation API implemented in this checkout. Reinstall the original archive to roll back.
 

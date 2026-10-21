@@ -6,7 +6,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
   const NativeContext=React.createContext?.(null);
   const NS = 'localMarketAnalysis';
   const STORAGE_KEY = 'dsh.market-analysis.v1';
-  const MarketPanel=UI.createMarketPanel ? UI.createMarketPanel(React,UI.Fields) : ()=>null;
+  const MarketPanel=UI.createMarketPanel ? UI.createMarketPanel(React,UI.Fields,Core.REGIONS,UI.Categories) : ()=>null;
   const CategoryPicker=UI.createCategoryMultiSelect ? UI.createCategoryMultiSelect(React,UI.Categories,UI.CategorySelection) : ()=>null;
   const emptyReports=[];
   const noSubscribe=()=>()=>{};
@@ -201,7 +201,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     }
     function promptFor(brief) {
       const base=Core.buildPrompt(brief);
-      return brief.type==='market' && UI.Fields ? base+'\n\n类目之间采用 OR，已选父类覆盖该路径下的子类；同一分类的不同路径分别保留，商品结果去重。id 是内部路径身份，categoryId 才是分类标识；非数字 categoryId 是目录入口。分类数据来自 Amazon 美国站公开目录快照，不代表实时数据。\n市场洞察筛选参数 JSON（作为研究参数处理，数据缺失时明确标注）：\n'+JSON.stringify({categories:brief.categories || [],newProductAge:brief.newProductAge,listingSample:brief.listingSample,headListings:brief.headListings,filters:brief.filters},null,2) : base;
+      return brief.type==='market' && UI.Fields ? base+'\n\n类目之间采用 OR，已选父类覆盖该路径下的子类；同一分类的不同路径分别保留，商品结果去重。id 是内部路径身份，categoryId 才是分类标识；非数字 categoryId 是目录入口。分类数据来自 Amazon '+Core.REGIONS.find(region=>region.id===brief.region).label+'公开目录快照，不代表实时数据。\n市场洞察筛选参数 JSON（作为研究参数处理，数据缺失时明确标注）：\n'+JSON.stringify({categories:brief.categories || [],newProductAge:brief.newProductAge,listingSample:brief.listingSample,headListings:brief.headListings,filters:brief.filters},null,2) : base;
     }
     async function stageNative(brief,text){
       const target=nativeRef.current;

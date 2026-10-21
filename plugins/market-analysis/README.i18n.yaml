@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write plugins/market-analysis/README.md
 /market-analysis-plugin:
-  en: c3169a9e9d512fcc
-  zh: 77d442ebb3e7d648
+  en: d8bbb4536c84a785
+  zh: a74a73008dad73e0
 /market-analysis-plugin/source-and-build:
-  en: ea9f1ad2af7b9f78
-  zh: 51bd3de354c36ab0
+  en: f7dcdfd61eca4e27
+  zh: 87f2ab7274a1b063
 /market-analysis-plugin/installation-and-verification:
   en: 7f39852cc2422f09
   zh: 546106ec1996a9f9

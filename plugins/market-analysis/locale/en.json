@@ -186,7 +186,7 @@
   "categoryLoadFailed": "Could not load subcategories. Try again.",
   "categoryRetry": "Retry",
   "categoryLeaf": "This is a leaf in the snapshot. Select its checkbox to include it.",
-  "categoryUnavailable": "Subcategories are unavailable.",
+  "categoryUnavailable": "Category data for this marketplace is unavailable. You can continue without a category.",
   "analysisResults": "Analysis results",
   "collapseReport": "Collapse report",
   "expandReport": "Expand report",
@@ -293,5 +293,26 @@
   "meta": {
     "title": "Market Analysis",
     "description": "Amazon market insights, competitors, reviews, compliance and keyword analysis."
-  }
+  },
+  "region.FR": "France",
+  "region.CA": "Canada",
+  "region.IT": "Italy",
+  "region.ES": "Spain",
+  "region.MX": "Mexico",
+  "region.IN": "India",
+  "region.AE": "United Arab Emirates",
+  "region.AU": "Australia",
+  "region.BR": "Brazil",
+  "region.SA": "Saudi Arabia",
+  "region.IE": "Ireland",
+  "region.BE": "Belgium",
+  "region.NL": "Netherlands",
+  "region.SE": "Sweden",
+  "region.PL": "Poland",
+  "region.TR": "Turkey",
+  "region.EG": "Egypt",
+  "region.SG": "Singapore",
+  "region.ZA": "South Africa",
+  "categoryOffline": "Marketplace public snapshot · Offline multiselect",
+  "categoryPartial": "Marketplace public snapshot · Some category branches are incomplete"
 }

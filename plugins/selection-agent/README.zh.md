@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-OLDA AI 选品工作台，包名 `@local/dsh-selection-agent`，版本 `1.1.8`，面向本仓库的 DeepSeek Harness `0.2.1-alpha.4`。工作台在候选商品面板旁使用原生对话，提供类目选择、调研方法和草稿插入。内置类目目录见[数据来源](DATA-SOURCES.md)。
+OLDA AI 选品工作台，包名 `@local/dsh-selection-agent`，版本 `1.1.8`，面向本仓库的 DeepSeek Harness `0.2.1-alpha.4`。工作台在候选商品面板旁使用原生对话，提供类目选择、调研方法和草稿插入。美国、英国、德国、加拿大和阿联酋提供离线类目树；英国、德国、加拿大的来源存在不完整分支，选择器明确提示，阿联酋与公开来源数量一致，沿用相同的逐级展开、搜索、多选及类目记录字段；其他站点显示数据未接入，不借用美国节点。内置类目目录见[数据来源](DATA-SOURCES.md)。
 
 工作台跟随应用的浅色或深色主题。左侧调研区默认占页面的 44%，右侧管理候选商品；拖动或键盘调整分隔条时，调研区至少保留 520px，候选区至少保留 480px。工作台宽度不超过 1040px 时使用“调研对话”和“候选产品”页签。搜索、日期、状态和平台筛选与高级筛选、列设置继续可用。候选统计来自已保存的记录；刷新和放大按钮合并到统计行。窄候选面板使用商品卡片，避免固定列互相遮挡。
 
@@ -18,7 +18,7 @@ OLDA AI 选品工作台，包名 `@local/dsh-selection-agent`，版本 `1.1.8`�
 
 ## 构建与安装
 
-在本目录执行 `npm run build`、`npm test`，然后执行 `npm pack --pack-destination ..`。构建会在需要时从已跟踪的 `../local-dsh-selection-agent-1.1.2.tgz` 恢复类目快照，请保留该原始包。生成的客户端代码和快照已由 Git 忽略。构建不需要网络。
+在本目录执行 `npm run build`、`npm test`，然后执行 `npm pack --pack-destination ..`。构建会在需要时从已跟踪的 `../local-dsh-selection-agent-1.1.2.tgz` 恢复类目快照，请保留该原始包，以及提供其他站点目录的共用归档 `../amazon-category-snapshots-20261021.json.gz`。生成的客户端代码和快照已由 Git 忽略。构建不需要网络。
 
 通过 DSH 插件页或 `dsh plugin --profile web add` 安装新包，将 `DSH_HOME` 设为本仓库的 `.dsh-local`。选中 bundle 并重启 Web 服务。本版需要本仓库实现的独立会话导航 API。重新安装原始包即可回滚。
 
