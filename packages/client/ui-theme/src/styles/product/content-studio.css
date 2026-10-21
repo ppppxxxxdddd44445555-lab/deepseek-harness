@@ -169,7 +169,7 @@
   color: var(--ink);
 }
 
-:host([data-olda-content-theme="active"]) .oldaai-root :is(.composer-mention-item:focus-visible, .composer-ratios, .composer-counts, .composer-resolution, .composer-duration-number, .composer-mention-thumb, .is-results, .is-reference-empty, .is-model, .is-settings .is-setting-link, .brand-settings-identity, .brand-terms-editor) {
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.composer-mention-item:focus-visible, .composer-ratios, .composer-counts, .composer-resolutions, .composer-resolution, .composer-duration-number, .composer-mention-thumb, .is-results, .is-reference-empty, .is-model, .is-settings .is-setting-link, .brand-settings-identity, .brand-terms-editor) {
   background: var(--back);
   border-color: var(--line);
   color: var(--ink);
@@ -193,7 +193,7 @@
   color: var(--ink);
 }
 
-:host([data-olda-content-theme="active"]) .oldaai-root :is(.composer-option.selected, .composer-ratios .selected, .composer-counts .selected, .segment button.active, .is-filter-tabs button.active, .is-output-thumbs > button.active, .is-image-card.selected, .v-task-row.active, .vf-filter button.active, .brand-settings-platforms .lib-check:has(input:checked)) {
+:host([data-olda-content-theme="active"]) .oldaai-root :is(.composer-option.selected, .composer-ratios .selected, .composer-counts .selected, .composer-resolutions .selected, .segment button.active, .is-filter-tabs button.active, .is-output-thumbs > button.active, .is-image-card.selected, .v-task-row.active, .vf-filter button.active, .brand-settings-platforms .lib-check:has(input:checked)) {
   background: var(--tint);
   border-color: var(--orange);
   color: var(--orange);
