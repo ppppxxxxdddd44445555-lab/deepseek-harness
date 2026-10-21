@@ -1,0 +1,76 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {join}=require('node:path');
+const {JSDOM}=require('jsdom');
+const React=require('react'),{act}=React;
+const {createRoot}=require('react-dom/client');
+const Core=require('../src/core.cjs');
+const createClient=require('../src/client.cjs');
+
+// node:test runs these cases serially; each case restores its own DOM globals.
+for(const language of ['zh','en'])test(`completed reports open in research materials and preserve manual navigation (${language})`,async()=>{
+ const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost'});
+ const globals={window:dom.window,document:dom.window.document,Event:dom.window.Event,IS_REACT_ACT_ENVIRONMENT:true};
+ const previous=new Map(Object.keys(globals).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
+ let root;const cleanups=[];
+ try{
+  for(const [key,value]of Object.entries(globals))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
+  const locale={zh:require('../locale/zh.json'),en:require('../locale/en.json')},t=key=>locale[language][key];
+  let reports=[],tasks=[],outcome={status:'submitted'};
+  const listeners=new Set(),rows=[];
+  const reportSource={getSnapshot:()=>reports,getTasks:()=>tasks,getOutcome:()=>outcome,
+   subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn);},watchSession:()=>()=>{}};
+  const ctx={effect:fn=>{const dispose=fn();cleanups.push(dispose);return dispose;},locale:{register:()=>()=>{},bind:()=>t},
+   slots:{inject:(_name,fn)=>{cleanups.push(fn());},register:(options,component)=>{rows.push({options,component});return()=>{};}},
+   sessions:{create:async()=> 's1'},remote:{session:{prompt:async()=>{throw Error('UI navigation must not send a model request');}}},
+   uiWorkspace:{openSession(){},registerConversationPanel:()=>()=>{}},layout:{selectPanel(){}}};
+  createClient(React,Core,require('../src/bridge.cjs'),'',locale,require('../src/state.cjs'),{Results:require('../src/analysis-results.cjs'),reportSource}).apply(ctx,{});
+  const page=rows.find(row=>row.options.name==='market-analysis.page');
+  const props={...page.options.inject(),t,sessionId:'s1',useSession:fn=>fn({openState:'open',blank:false}),
+   useSessions:fn=>fn({byId:{}}),renderFactorySlot:()=>React.createElement('div',{'data-native-transcript':true},'Native transcript')};
+  root=createRoot(document.getElementById('root'));
+  const render=async()=>{await act(async()=>root.render(React.createElement(page.component,props)));};
+  const publish=async()=>{await act(async()=>{for(const listener of listeners)listener();});};
+  await render();
+  assert.ok(document.querySelector('.ma-right').textContent.includes(t('emptyResults')));
+  assert.ok(document.querySelector('.ma-left [data-native-transcript]'));
+  const brief=Core.createBrief({query:'Travel bowls'});
+  tasks=[{sessionId:'s1',requestId:'request-1',status:'submitted',brief,submittedAt:'2026-10-21T08:00:00Z'}];
+  reports=[];await publish();
+  assert.ok(document.querySelector('.ma-right .ma-analysis-progress'));
+  const report={sessionId:'s1',requestId:'request-1',status:'completed',completedAt:'2026-10-21T08:01:00Z',summary:'Existing research; sales unavailable',
+   items:[{id:'car',brief:{...brief,query:'Car travel bowls'},reason:'Check usable capacity'},
+    {id:'large',brief:{...brief,query:'Large dog bowls'},reason:'Check demand'}]};
+  reports=[report];outcome={status:'completed'};await publish();
+  const presentation=()=>({
+   title:document.querySelector('.ma-panel-heading h2').textContent,
+   tabs:[...document.querySelectorAll('.ma-right [role=tab]')].map(node=>node.textContent.replace(/\d+$/,'')),
+   activeTab:document.querySelector('.ma-right [role=tab][aria-selected=true]').textContent.replace(/\d+$/,''),
+   mobileViews:[...document.querySelectorAll('.ma-mobile-switch button')].map(node=>node.textContent),
+   resultsInConversation:document.querySelectorAll('.ma-left .ma-results').length,
+   resultsInMaterials:document.querySelectorAll('.ma-right .ma-results').length,
+   candidateCount:document.querySelectorAll('.ma-right [data-result-id]').length,
+   materialsSelected:document.querySelector('.ma-page').classList.contains('ma-view-markets'),
+  });
+  assert.deepEqual(presentation(),JSON.parse(readFileSync(join(__dirname,`fixtures/result-panel-${language}.expected.json`),'utf8')));
+  const tab=label=>[...document.querySelectorAll('.ma-right [role=tab]')].find(node=>node.textContent.startsWith(t(label)));
+  await act(async()=>tab('followTab').click());
+  reports=[report];await publish();
+  assert.equal(document.querySelector('.ma-right [role=tab][aria-selected=true]').textContent,t('followTab'),'unchanged reports must not override a manually chosen tab');
+  await act(async()=>tab('analysisResults').click());
+  await act(async()=>document.querySelector('[data-result-id=car]').click());
+  await act(async()=>document.querySelector('[data-testid=follow-selected]').click());
+  assert.equal(props.store.read().bookmarks.length,1);
+  assert.equal(props.store.read().bookmarks[0].query,'Car travel bowls');
+  await act(async()=>tab('analysisResults').click());
+  assert.equal(document.querySelector('[data-result-id=car]').disabled,true);
+  assert.equal(document.querySelector('[data-result-id=large]').checked,false);
+  assert.equal(document.querySelector('[data-testid=follow-selected]').disabled,true);
+  assert.ok(document.querySelector('.ma-left [data-native-transcript]'),'changing materials tabs retains the native transcript');
+ }finally{
+  if(root)await act(async()=>root.unmount());
+  for(const cleanup of cleanups.reverse())cleanup?.();dom.window.close();
+  for(const [key,descriptor]of previous){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}
+ }
+});

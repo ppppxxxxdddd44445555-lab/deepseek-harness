@@ -23,9 +23,14 @@ test('old report candidates remain selectable after a newer stopped task, includ
   const props={...page.options.inject(),t:key=>key,sessionId:'s1',useSession:fn=>fn({openState:'open',blank:false}),useSessions:fn=>fn({byId:{}}),renderFactorySlot:()=>React.createElement('div',null,'Native')};
   root=createRoot(document.getElementById('root'));await act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(page.component,props))));
   assert.equal(props.store.read().history.length,2,'repeated mounting must not duplicate native task history');
+  assert.deepEqual([...document.querySelectorAll('.ma-right [role="tab"]')].map(node=>node.textContent.replace(/\d+$/,'')),['analysisResults','followTab','historyTab']);
+  assert.equal(document.querySelector('.ma-left .ma-report-picker'),null,'report navigation must not crowd the conversation');
+  assert.ok(document.querySelector('.ma-right .ma-report-picker'));
   const picker=document.querySelector('[data-testid="report-picker"]');assert.ok(picker,'saved reports need a selection control after a stopped task');
   await act(async()=>{picker.value='old';picker.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
   assert.ok(document.querySelector('[data-result-id="candidate-old"]'));
+  assert.ok(document.querySelector('.ma-right [data-testid="analysis-results"]'));
+  assert.equal(document.querySelector('.ma-left [data-testid="analysis-results"]'),null);
   assert.ok(document.body.textContent.includes('legacyAudit'));
   assert.ok(document.body.textContent.includes('Stopped'),'keep the latest failed-task notice while viewing history');
   await act(async()=>document.querySelector('[data-result-id="candidate-old"]').click());
@@ -33,7 +38,8 @@ test('old report candidates remain selectable after a newer stopped task, includ
   assert.equal(props.store.read().bookmarks.length,1);
   await act(async()=>[...document.querySelectorAll('[role="tab"]')].find(e=>e.textContent.startsWith('historyTab')).click());
   const view=[...document.querySelectorAll('[data-testid="view-report"]')];assert.equal(view.length,1);
-  await act(async()=>view[0].click());assert.ok(document.querySelector('[data-result-id="candidate-old"]'));
+  await act(async()=>view[0].click());assert.ok(document.querySelector('.ma-right [data-result-id="candidate-old"]'));
+  assert.ok(document.querySelector('.ma-page').classList.contains('ma-view-markets'),'history results open the research panel on narrow windows');
   await act(async()=>root.render(React.createElement(page.component,{...props,sessionId:'s2'})));
   assert.equal(document.querySelector('[data-result-id="candidate-old"]'),null,'selection must not leak into another session');
  }finally{

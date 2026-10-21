@@ -15,6 +15,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
   const emptySessionsSnapshot=()=>emptySessions;
   const zh = Locale?.zh || {
     panel:'市场分析', heading:'市场分析 Agent', introduction:'从一个市场问题开始，让工具与证据帮你找到答案。',
+    researchMaterials:'研究资料', emptyResults:'还没有分析结果', emptyResultsHelp:'分析完成后，报告与候选方向会显示在这里',
     subtitle:'探索市场，发现下一步机会', connected:'使用当前分析工具', conversation:'返回对话',
     'analysis.market':'市场洞察','analysis.competitor':'竞品分析','analysis.reviews':'评论分析','analysis.compliance':'合规检测','analysis.keywords':'关键词分析',
     generator:'提示词生成', generatorTitle:'设置分析范围', region:'目标市场', period:'数据时间', brand:'品牌', seller:'卖家', optional:'选填',
@@ -42,7 +43,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     'subtype.keywords.overview':'关键词概览','subtype.keywords.discovery':'关键词拓展','subtype.keywords.clustering':'关键词聚类','subtype.keywords.listing':'Listing 词布局',
     defaultMarket:'新市场', privacy:'当前设备', noReport:'任务指令', prompt:'分析指令',
   };
-  const en = Locale?.en || {...zh, panel:'Market analysis',heading:'Market analysis Agent',introduction:'Start with a market question. Find your next move through tools and evidence.',subtitle:'Explore markets. Find your next opportunity.',connected:'Current analysis tools',conversation:'Back to conversation',
+  const en = Locale?.en || {...zh, panel:'Market analysis',heading:'Market analysis Agent',researchMaterials:'Research materials',emptyResults:'No analysis results yet',emptyResultsHelp:'Completed reports and candidate markets appear here.',introduction:'Start with a market question. Find your next move through tools and evidence.',subtitle:'Explore markets. Find your next opportunity.',connected:'Current analysis tools',conversation:'Back to conversation',
     'analysis.market':'Market insights','analysis.competitor':'Competitors','analysis.reviews':'Reviews','analysis.compliance':'Compliance','analysis.keywords':'Keywords',
     generator:'Prompt templates',generatorTitle:'Analysis scope',region:'Marketplace',period:'Data period',brand:'Brand',seller:'Seller',optional:'Optional',query:'Analysis subject',notes:'Additional requirements',notesHint:'E.g. price segments, growth opportunities and review pain points',queryHint:'Category, keyword, ASIN or product URL',brandHint:'E.g. Anker',sellerHint:'E.g. AnkerDirect',customStart:'Start date',customEnd:'End date',subtype:'Focus',checks:'Checks',
     'check.product':'Product / certification','check.listing':'Listing compliance','check.ip':'Intellectual property','period.7d':'Last 7 days','period.30d':'Last 30 days','period.90d':'Last 90 days','period.180d':'Last 180 days','period.365d':'Last year','period.all':'All time','period.custom':'Custom',
@@ -115,7 +116,8 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     const [prompt,setPrompt] = React.useState('');
     const [promptBrief,setPromptBrief] = React.useState(null);
     const [saved,setSaved] = React.useState(() => store.read());
-    const [tab,setTab] = React.useState('bookmarks');
+    const [tab,setTab] = React.useState('results');
+    const revealedReport=React.useRef('');
     const [search,setSearch] = React.useState('');
     const [busy,setBusy] = React.useState(false);
     const [notice,setNotice] = React.useState(null);
@@ -228,8 +230,13 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     const sessionReports=reportCandidates.filter(item=>!nativeMode||item.sessionId===props.sessionId).slice().sort((a,b)=>Date.parse(b.completedAt)-Date.parse(a.completedAt));
     const selectedRequest=reportSelection?.sessionId===props.sessionId?reportSelection.requestId:'';
     const report=!busy ? selectedRequest?sessionReports.find(item=>item.requestId===selectedRequest):sessionReports.find(item=>nativeMode?(!nativeTask||item.requestId===nativeTask.requestId):lastTask?matchesTask(item,lastTask):saved.history.some(task=>matchesTask(item,task))) : null;
-    function viewReport(task){setReportSelection({sessionId:task.sessionId,requestId:task.requestId});setMobileView('chat');if(task.sessionId!==props.sessionId)openSession(task.sessionId);}
+    function viewReport(task){setReportSelection({sessionId:task.sessionId,requestId:task.requestId});setTab('results');setMobileView('markets');if(task.sessionId!==props.sessionId)openSession(task.sessionId);}
     const reportKey=report?JSON.stringify([report.sessionId,report.requestId,report.completedAt]):'';
+    React.useEffect(()=>{
+      if(!reportKey||revealedReport.current===reportKey)return;
+      revealedReport.current=reportKey;
+      setTab('results');setMobileView('markets');
+    },[reportKey]);
     const activeTask=nativeMode?nativeTask:lastTask || saved.history.find(task=>task.status==='submitted');
     const resultOutcome=reportSource?.getOutcome?.(activeTask);
     const bookmarkKey=brief=>JSON.stringify([brief.region,brief.type,brief.query.trim().toLowerCase()]);
@@ -319,12 +326,7 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
     const parentPending=nativeSession?.subagent?.address.mode==='continuable'&&nativeSession.subagent.parentAvailable===undefined;
     const phase=hero?'hero':!nativeSession||nativeSession.openState==='loading'||parentPending?'settling':'active';
     const nativeContent=nativeMode?h('div',{className:'ma-native-conversation'},props.renderFactorySlot('conversation.content',{variant:'embedded',phase,hero},{slots:{views:NativeViews}})):null;
-    const page=h('div',{className:'ma-page ma-view-'+mobileView+(expanded?' ma-expanded':'')+(nativeMode?' ma-native-mode':'')},h('style',null,CSS),
-      h('header',{className:'ma-banner'},h('div',{className:'ma-agent-heading'},h('h1',null,t('assistantTitle')),h('p',{className:'ma-agent-context'},t('region')+' · '+t('region.'+form.region)))),
-      h('nav',{className:'ma-mobile-switch','aria-label':t('workbenchView')},['chat','markets'].map(view=>h('button',{type:'button',key:view,className:mobileView===view?'is-active':'','aria-pressed':mobileView===view,onClick:()=>{setMobileView(view);setExpanded(false);}},t(view==='chat'?'researchChat':'followTab')))),
-      h('div',{ref:workspaceRef,className:'ma-workspace',style:{'--ma-agent-width':visibleWidth+'%'}},
-        h('section',{className:'ma-left','aria-label':t('heading')},
-          h('div',{className:'ma-left-main'},
+    const reportPanel=h(React.Fragment,null,
           nativeMode&&sessionReports.length>0&&h('label',{className:'ma-report-picker'},h('span',null,t('chooseReport')),h('select',{'data-testid':'report-picker',value:selectedRequest,onChange:event=>setReportSelection(event.target.value?{sessionId:props.sessionId,requestId:event.target.value}:null)},h('option',{value:''},t('latestTask')),sessionReports.map(item=>h('option',{key:item.requestId,value:item.requestId},t('analysis.'+item.items[0].brief.type)+' · '+new Date(item.completedAt).toLocaleString()+' · '+item.requestId.slice(-8))))),
           report&&selectedRequest&&['failed','invalid','error'].includes(resultOutcome?.status)&&h('p',{className:'ma-audit-notice',role:'status'},t('latestTaskFailed')+' '+(resultOutcome.error||'')),
           report && h('section' ,{className:'ma-results','data-testid':'analysis-results','aria-label':t('analysisResults')},
@@ -338,6 +340,13 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
               h('span',{className:'ma-result-copy'},h('strong',null,item.brief.query),h('span',{className:'ma-result-meta'},item.brief.region+' · '+t('analysis.'+item.brief.type),followed&&h('span',null,t('alreadyFollowed'))),item.reason&&h('span',{className:'ma-result-reason'},item.reason)));})),
             h('div',{className:'ma-results-actions'},h('span',null,t('resultsToRight')),h('button',{type:'button',className:'ma-primary','data-testid':'follow-selected',disabled:!selectableIds.length,onClick:followSelected},h(Icon,{name:'star',size:14}),t('followSelected'),selectableIds.length>0&&h('span',null,selectableIds.length)))),
           !report && activeTask?.status==='submitted' && reportSource && h('div',{className:'ma-analysis-progress',role:'status'},!['failed','invalid','error'].includes(resultOutcome?.status)&&h('span',{className:'ma-spinner'}),h('span',null,['failed','invalid','error'].includes(resultOutcome?.status)?t('resultsUnavailable'):t('waitingForResults')),h('button',{className:'ma-text-button',onClick:()=>openSession(activeTask.sessionId)},t('viewSession'))),
+          !report && activeTask?.status!=='submitted' && h('div',{className:'ma-empty'},h(Icon,{name:'chart',size:28}),h('h2',null,t('emptyResults')),h('p',null,t('emptyResultsHelp'))));
+    const page=h('div',{className:'ma-page ma-view-'+mobileView+(expanded?' ma-expanded':'')+(nativeMode?' ma-native-mode':'')},h('style',null,CSS),
+      h('header',{className:'ma-banner'},h('div',{className:'ma-agent-heading'},h('h1',null,t('assistantTitle')),h('p',{className:'ma-agent-context'},t('region')+' · '+t('region.'+form.region)))),
+      h('nav',{className:'ma-mobile-switch','aria-label':t('workbenchView')},['chat','markets'].map(view=>h('button',{type:'button',key:view,className:mobileView===view?'is-active':'','aria-pressed':mobileView===view,onClick:()=>{setMobileView(view);setExpanded(false);}},t(view==='chat'?'researchChat':'researchMaterials')))),
+      h('div',{ref:workspaceRef,className:'ma-workspace',style:{'--ma-agent-width':visibleWidth+'%'}},
+        h('section',{className:'ma-left','aria-label':t('heading')},
+          h('div',{className:'ma-left-main'},
           builder && h(ModalShell,{enabled:nativeMode,onClose:()=>setBuilder(false),label:t('generatorTitle')},h('section',{className:'ma-builder'},h('div',{className:'ma-section-title'},h('strong',null,t('generatorTitle')),h('button',{className:'ma-icon-button',onClick:()=>setBuilder(false),'aria-label':t('close')},h(Icon,{name:'close',size:16}))),
             h('div',{className:'ma-builder-tabs',role:'tablist','aria-label':t('generator')},Core.ANALYSES.map(item=>h('button',{key:item.id,role:'tab','aria-selected':form.type===item.id,className:form.type===item.id?'is-active':'',onClick:()=>choose(item.id)},t('analysis.'+item.id)))),
             h('form',{onSubmit:event=>{event.preventDefault();generate();}},form.type==='market' && UI.Fields ? h(MarketPanel,{t,form,onChange:update,onSelectCategory:()=>setCategoryOpen(true)}) : h('div',{className:'ma-form-grid'},
@@ -363,12 +372,13 @@ module.exports = function createClient(React, Core, Bridge, CSS, Locale, State, 
             notice && h('div',{className:'ma-notice'+(notice.error?' is-error':''),role:notice.error?'alert':'status'},h(Icon,{name:notice.error?'close':'check',size:15}),h('span',null,notice.text)),
             lastTask?.status==='submitted' && !reportSource && h('div',{className:'ma-submitted'},h('p',null,t('submittedDescription')),h('button',{className:'ma-text-button',onClick:()=>openSession(lastTask.sessionId)},t('viewSession'),h(Icon,{name:'chevron',size:14}))))),
         splitter,h('section',{className:'ma-right'},
-          h('div',{className:'ma-panel-heading'},h('div',null,h('h2',null,t('followTab'),h('span',{className:'ma-count'},saved.bookmarks.length)),h('p',null,t('followDescription'))),h('button',{className:'ma-icon-button','aria-label':t(expanded?'restorePanels':'expandMarkets'),'aria-pressed':expanded,onClick:()=>{setExpanded(value=>!value);setMobileView('markets');}},h(Icon,{name:expanded?'collapse':'expand',size:17}))),
+          h('div',{className:'ma-panel-heading'},h('h2',null,t('researchMaterials')),h('button',{className:'ma-icon-button','aria-label':t(expanded?'restorePanels':'expandMarkets'),'aria-pressed':expanded,onClick:()=>{setExpanded(value=>!value);setMobileView('markets');}},h(Icon,{name:expanded?'collapse':'expand',size:17}))),
           h('div',{className:'ma-summary-strip'},h('div',null,h('strong',null,saved.bookmarks.length),h('span',null,t('followTab'))),h('div',null,h('strong',null,saved.history.length),h('span',null,t('analysisTasks'))),h('div',null,h('strong',null,reportCandidates.length),h('span',null,t('completedReports')))),
-          h('div',{className:'ma-right-header'},h('div',{className:'ma-view-tabs',role:'tablist','aria-label':t('panel')},h('button',{role:'tab','aria-selected':tab==='bookmarks',className:tab==='bookmarks'?'is-active':'',onClick:()=>setTab('bookmarks')},t('followTab'),saved.bookmarks.length>0 && h('span',{className:'ma-count'},saved.bookmarks.length)),h('button',{role:'tab','aria-selected':tab==='history',className:tab==='history'?'is-active':'',onClick:()=>setTab('history')},t('historyTab'),saved.history.length>0 && h('span',{className:'ma-count'},saved.history.length))),
+          h('div',{className:'ma-right-header'},h('div',{className:'ma-view-tabs',role:'tablist','aria-label':t('panel')},h('button',{role:'tab','aria-selected':tab==='results',className:tab==='results'?'is-active':'',onClick:()=>setTab('results')},t('analysisResults')),h('button',{role:'tab','aria-selected':tab==='bookmarks',className:tab==='bookmarks'?'is-active':'',onClick:()=>setTab('bookmarks')},t('followTab'),saved.bookmarks.length>0 && h('span',{className:'ma-count'},saved.bookmarks.length)),h('button',{role:'tab','aria-selected':tab==='history',className:tab==='history'?'is-active':'',onClick:()=>setTab('history')},t('historyTab'),saved.history.length>0 && h('span',{className:'ma-count'},saved.history.length))),
             null),
           tab==='bookmarks' && h('div',{className:'ma-search'},h(Icon,{name:'search',size:16}),h('input',{value:search,onChange:event=>setSearch(event.target.value),placeholder:t('search'),'aria-label':t('search')}),search && h('button',{className:'ma-icon-button',onClick:()=>setSearch(''),'aria-label':t('clearSearch')},h(Icon,{name:'close',size:14}))),
-          h('div',{className:'ma-right-content'},
+          h('div',{className:'ma-right-content','data-materials-tab':tab},
+            tab==='results'&&reportPanel,
             tab==='bookmarks'&&h('div',{className:'ma-list-table-head','aria-hidden':true},h('span',null,t('marketColumn')),h('span',null,t('marketScopeColumn')),h('span',null,t('actionsColumn'))),
             tab==='bookmarks' && (saved.bookmarks.length===0 ? h('div',{className:'ma-empty'},h(Illustration),h('h2',null,t('emptyTitle')),h('p',null,t('emptyDescription'))) : shown.length===0 ? h('div',{className:'ma-empty'},h(Icon,{name:'search',size:28}),h('p',null,t('noMatch'))) : h('div',{className:'ma-market-list'},shown.map(record=>{const brief=record.brief||record;return h('article',{className:'ma-market-card',key:record.id},h('div',{className:'ma-card-top'},h('div',{className:'ma-market-icon'},h(Icon,{name:analysisIcon[brief.type],size:20})),h('button',{className:'ma-icon-button ma-star-active',onClick:()=>save(latest=>({...latest,bookmarks:latest.bookmarks.filter(item=>item.id!==record.id)})),'aria-label':t('remove')+' '+brief.query,title:t('remove')},h(Icon,{name:'star',size:16}))),h('h3',null,brief.query),h('div',{className:'ma-market-meta'},h('span',null,h(Icon,{name:'globe',size:12}),brief.region),h('span',null,t('analysis.'+brief.type))),h('div',{className:'ma-card-actions'},h('button',{className:'ma-text-button',onClick:()=>applyBookmark(record)},t('reuse')),h('button',{className:'ma-secondary',disabled:busy,onClick:()=>applyBookmark(record,true)},t('analyze'),h(Icon,{name:'chevron',size:13}))));}))),
             tab==='history' && (saved.history.length===0 ? h('div',{className:'ma-empty'},h('div',{className:'ma-history-empty'},h(Icon,{name:'clock',size:30})),h('h2',null,t('emptyHistory')),h('p',null,t('emptyHistoryDescription'))) : h('div',{className:'ma-history-list'},saved.history.map(task=>h('article',{key:task.id,className:'ma-history-card'},h('div',{className:'ma-history-heading'},h('h3',null,task.brief?.query || t('defaultMarket')),h('span',{className:'ma-status'+(task.status==='failed'?' is-error':'')},task.status==='failed'?t('failed'):sessions?.byId?.[task.sessionId]?.running?t('running'):t('idle'))),h('p',{className:'ma-task-meta'},(task.brief?.region || '')+' · '+t('analysis.'+(task.brief?.type||'market'))+' · '+new Date(task.submittedAt).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})),task.status==='failed'&&h('p',{className:'ma-task-error'},task.error),h('div',{className:'ma-history-actions'},reportCandidates.some(report=>report.sessionId===task.sessionId&&report.requestId===task.requestId)&&h('button',{className:'ma-secondary','data-testid':'view-report',onClick:()=>viewReport(task)},t('viewReport')),h('button',{className:'ma-text-button',onClick:()=>exportTask(task)},h(Icon,{name:'export',size:14}),t('export')),h('button',{className:'ma-text-button',onClick:()=>editTask(task)},t('editPrompt')),task.status==='failed'&&h('button',{className:'ma-secondary',disabled:busy,onClick:()=>nativeMode?editTask(task):submit(task)},t('retry')),task.sessionId&&h('button',{className:'ma-secondary',onClick:()=>openSession(task.sessionId)},t('viewSession'),h(Icon,{name:'chevron',size:13})))))))),
