@@ -384,9 +384,10 @@ window.ViewMounts = window.ViewMounts || {};
     return `<section class="v-section"><h3>商品素材</h3><p class="small muted" style="margin:2px 0 8px">上传图片或视频，保留商品真实外观。</p>${uploadThumbs()}</section>`;
   }
   let videoEditorExpanded=false;
+  window.ViewActions['video-editor-reset']=()=>{videoEditorExpanded=false;};
   window.ViewActions['video-editor-expand']=()=>{videoEditorExpanded=!videoEditorExpanded;render();document.querySelector('[data-action=video-editor-expand]')?.focus();};
   function planningModelSelector(){return bridge.planningModelSelector?.() || "";}
-  function videoScriptActions(v){return `<div class="v-script-controls">${planningModelSelector()}<div class="bottom-actions">${H.btn('保存草稿','video-save-draft')}${H.btn(v.script?'重新生成脚本':'生成脚本','video-script-rewrite')}${H.btn('确认脚本，生成分镜 '+icon('arrow'),'video-build-storyboard',true,v.script?.trim()?'':'disabled')}</div></div>`;}
+  function videoScriptActions(v){return `<div class="v-script-controls">${planningModelSelector()}<div class="bottom-actions">${H.btn('保存草稿','video-save-draft')}${H.btn(v.script?'重写脚本':'生成脚本','video-script-rewrite',false,'aria-label="'+(v.script?'重新生成脚本':'生成脚本')+'"')}${H.btn('生成分镜','video-build-storyboard',true,'aria-label="确认脚本，生成分镜" '+(v.script?.trim()?'':'disabled'))}</div></div>`;}
   function videoOutput(v){
     const tabs=`<div class="ar-tabs">${[['script','脚本'],['storyboard','分镜'],['result','生成结果']].map(([k,label])=>`<button type="button" data-action="video-right-tab" data-value="${k}" class="${v.tab===k?'active':''}" aria-pressed="${v.tab===k}">${label}</button>`).join('')}</div><div class="v-editor-toolbar">${H.btn(videoEditorExpanded?'收起编辑':'展开编辑','video-editor-expand',false,'aria-expanded="'+videoEditorExpanded+'"')}</div>`;
     if(v.tab==='script')return tabs+`<section class="v-script-editor"><div class="section-head"><h3>视频脚本</h3></div><p class="small muted">先生成或填写脚本，编辑确认后再生成分镜。</p><textarea aria-label="视频脚本" data-input="video-script-text" rows="10" placeholder="在这里编写脚本，或选择文字模型生成初稿">${escape(v.script||'')}</textarea>${v.planDocument?`<details class="v-skill-document"><summary>创作方案与备选 · ${escape(v.planSkill?.name||'Skill')}</summary><pre>${escape(v.planDocument)}</pre></details>`:''}${videoEditorExpanded?videoScriptActions(v):''}</section>`;
@@ -398,7 +399,7 @@ window.ViewMounts = window.ViewMounts || {};
     return tabs+`<div class="v-result">${videoPreview(images[1],25,'Your everyday companion')}<div class="bottom-actions">${H.btn(icon('download')+' 下载成片','video-download')}${H.btn('导出视频方案','export-video')}${H.route('在素材与作品中查看','assets',true)}</div><p class="small muted">成片已自动保存到「素材与作品」；演示结果尚未接入真实视频生成服务。</p></div>`;
   }
   function videoTaskRow(p){const badge=p.status==='已完成'?'green':p.status==='生成中'?'orange':'';return `<button type="button" class="v-task-row ${videoState().projectId===p.id?'active':''}" data-action="video-project-open" data-id="${escape(p.id)}"><strong>${escape(p.name)}</strong><span class="badge ${badge}">${p.status}</span><small>${escape(p.duration)} · ${escape(p.source)}</small><span class="v-task-go">${p.status==='已完成'?'查看':p.status==='生成中'?'查看进度':'继续'}</span></button>`;}
-  function videoTaskList(){const open=state.videoTasksOpen===true;const filter=state.videoFilter||'全部';const all=videoProjects();const count=s=>all.filter(p=>p.status===s).length;const list=all.filter(p=>filter==='全部'||p.status===filter);return `<section class="panel v-tasks"><button type="button" class="v-tasks-toggle" data-action="video-tasks-toggle" aria-expanded="${open}"><h3>视频项目</h3><span class="v-tasks-summary">${all.length} 个项目 · ${count('生成中')} 个生成中</span><span class="v-tasks-chevron">${icon(open?'down':'chevron')}</span></button>${open?`<div class="v-tasks-body"><div class="vf-filter">${['全部','草稿','生成中','已完成'].map(f=>`<button type="button" data-action="video-filter" data-value="${f}" class="${filter===f?'active':''}" aria-pressed="${filter===f}">${f}<span>${f==='全部'?all.length:count(f)}</span></button>`).join('')}</div>${list.length?`<div class="v-task-list">${list.map(videoTaskRow).join('')}</div>`:''}</div>`:''}</section>`;}
+  function videoTaskList(){const open=state.videoTasksOpen===true;const filter=state.videoFilter||'全部';const all=videoProjects();const count=s=>all.filter(p=>p.status===s).length;const list=all.filter(p=>filter==='全部'||p.status===filter);return `<section class="v-project-history"><div class="v-project-toolbar"><button type="button" class="btn v-history-trigger" data-action="video-tasks-toggle" aria-expanded="${open}">${icon('video')}<span>历史项目</span><span class="v-history-count">${all.length}</span>${icon(open?'down':'chevron')}</button>${count('生成中')?`<span class="small muted">${count('生成中')} 个生成中</span>`:''}${H.btn(icon('plus')+' 新建视频','new-video',true)}</div>${open?`<div class="panel v-tasks-body"><div class="vf-filter">${['全部','草稿','生成中','已完成'].map(f=>`<button type="button" data-action="video-filter" data-value="${f}" class="${filter===f?'active':''}" aria-pressed="${filter===f}">${f}<span>${f==='全部'?all.length:count(f)}</span></button>`).join('')}</div>${list.length?`<div class="v-task-list">${list.map(videoTaskRow).join('')}</div>`:'<p class="small muted">暂无此类项目</p>'}</div>`:''}</section>`;}
   window.Views.video=()=>{const v=videoState();return `<div class="video-studio">
     ${videoTaskList()}
     <div class="video-modes" role="group" aria-label="视频创作模式">${videoModes.map(([id,title,desc])=>`<button type="button" class="video-mode ${v.mode===id?'active':''}" data-action="video-mode" data-value="${id}" aria-pressed="${v.mode===id}"><strong>${title}</strong><small>${desc}</small></button>`).join('')}</div>
@@ -1807,6 +1808,17 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     return video;
   }
 
+  function saveVideoDraft(video) {
+    state().videoProjects ||= [];
+    let project = state().videoProjects.find(item => item.id === video.projectId);
+    if (!project) { project = { id: 'vp-' + freshId(), name: (video.productName || video.productInfo?.split('\n')[0] || '视频') + ' · 草稿', status: '草稿', mode: video.mode || 'amazon', source: video.mode === 'remix' ? '参考爆款' : video.mode === 'talking' ? '数字人口播' : '商品素材', duration: String(video.duration || 25) + '秒' }; state().videoProjects.unshift(project); video.projectId = project.id; }
+    project.video = structuredClone(video); project.script = structuredClone(state().script || []); project.productId = video.productId || null; project.mode = video.mode || 'amazon';
+    project.projectImages = structuredClone(state().projectImages || []);
+    project.projectAssets = structuredClone(state().projectAssets || []);
+    project.videoVersions = structuredClone(state().videoVersions || []);
+    controller.markDirty();
+  }
+
   async function submitVideo(planning = false, scriptOnly = false) {
     const video = captureVideo();
     if (!video.productInfo?.trim() && !video.request?.trim() && !video.script?.trim()) throw new Error('请填写产品信息或视频创作要求。');
@@ -1992,7 +2004,17 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
   async function action(name, button) {
 
     if (name === 'new-video') {
-      state().video = { mode: 'amazon', stage: 'draft', tab: 'script', refSource: '视频链接' }; state().script = []; state().projectImages = []; state().projectAssets = [];
+      const video = captureVideo();
+      const settings = Object.fromEntries(['mode', 'modelId', 'planModelId', 'ratio', 'resolution', 'duration', 'platform', 'language', 'voice', 'shootingStyle']
+        .filter(key => video[key] !== undefined).map(key => [key, video[key]]));
+      if (video.projectId || video.productInfo?.trim() || video.request?.trim() || video.script?.trim() || video.refUrl?.trim()
+        || video.refAsset || video.avatarAssetId || video.resultAssetId || state().projectImages?.length || state().script?.length) {
+        saveVideoDraft(video);
+        await controller.flush();
+      }
+      state().video = { ...settings, mode: video.mode || 'amazon', stage: 'draft', tab: 'script', refSource: '视频链接' };
+      state().script = []; state().projectImages = []; state().projectAssets = []; state().videoVersions = []; state().videoTasksOpen = false;
+      scope.ViewActions?.['video-editor-reset']?.();
       controller.markDirty(); studio().navigate('video'); return;
     }
     if (name === 'composer-model') {
@@ -2052,15 +2074,15 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     if (name === 'video-project-open') {
       const project = (state().videoProjects || []).find(item => item.id === button.dataset.id); if (!project) throw new Error('视频项目已不存在。');
       state().video = { ...(project.video || {}), projectId: project.id, productId: project.productId || project.video?.productId || null, mode: project.mode || 'amazon', stage: project.status === '已完成' ? 'generated' : project.script?.length ? 'planned' : 'draft', tab: 'script', resultAssetId: project.resultAssetId };
+      state().projectImages = structuredClone(project.projectImages || []);
+      state().projectAssets = structuredClone(project.projectAssets || []);
+      state().videoVersions = structuredClone(project.videoVersions || []);
       state().script = structuredClone(project.script || []); controller.markDirty(); studio().render(); studio().toast('已载入项目：' + project.name); return;
     }
     if (name === 'video-avatar') { state().video ||= {}; state().video.avatar = Number(button.dataset.index); delete state().video.avatarAssetId; controller.markDirty(); studio().render(); return; }
     if (name === 'video-save-draft') {
-      const video = captureVideo(); state().videoProjects ||= [];
-      let project = state().videoProjects.find(item => item.id === video.projectId);
-      if (!project) { project = { id: 'vp-' + freshId(), name: (video.productName || video.productInfo?.split('\n')[0] || '视频') + ' · 草稿', status: '草稿', mode: video.mode || 'amazon', source: video.mode === 'remix' ? '参考爆款' : video.mode === 'talking' ? '数字人口播' : '商品素材', duration: String(video.duration || 25) + '秒' }; state().videoProjects.unshift(project); video.projectId = project.id; }
-      project.video = structuredClone(video); project.script = structuredClone(state().script || []); project.productId = video.productId || null; project.mode = video.mode || 'amazon';
-      controller.markDirty(); studio().render(); studio().toast('草稿已保存。'); return;
+      saveVideoDraft(captureVideo());
+      studio().render(); studio().toast('草稿已保存。'); return;
     }
     if (name === 'video-script-ai') return submitVideo(true, true);
     if (name === 'video-generate') return submitVideo(false);
@@ -2234,13 +2256,28 @@ const integrationCss = `
 .oldaai-root .v-script-controls{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);min-width:0}
 .oldaai-root .v-script-controls .v-planning-model{font-size:12px;flex-wrap:wrap;gap:6px}
 .oldaai-root .v-script-controls .v-planning-model select{max-width:none;padding:8px;min-height:34px}
-.oldaai-root .v-script-controls .bottom-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:0;border-top:0}
-.oldaai-root .v-script-controls .btn{font-size:12px;padding:8px 10px;min-height:34px;white-space:normal}
-.oldaai-root .v-script-controls .btn.primary{flex:1 1 140px}
+.oldaai-root .v-script-controls .bottom-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;padding-top:0;border-top:0;justify-content:stretch}
+.oldaai-root .v-script-controls .btn{font-size:12px;padding:8px 4px;min-height:36px;white-space:nowrap;min-width:0;justify-content:center}
+.oldaai-root .v-settings .upload-thumbs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.oldaai-root .v-settings .upload-thumbs>div{aspect-ratio:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--back);overflow:hidden}
+.oldaai-root .v-settings .upload-thumbs img{width:100%;height:100%!important;object-fit:contain!important;border-radius:0}
+.oldaai-root .v-settings .upload-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.oldaai-root .v-settings .upload-tools .btn{min-width:0;font-size:12px;justify-content:center}
+.oldaai-root .v-project-history{margin-bottom:14px}
+.oldaai-root .v-project-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.oldaai-root .v-project-toolbar>.btn:last-child{margin-left:auto}
+.oldaai-root .v-history-count{color:var(--muted)}
+.oldaai-root .v-tasks-body{max-height:340px;overflow:auto}
+.oldaai-root .v-tasks-body .v-task-row{width:100%}
+.oldaai-root .v-output{position:sticky;top:110px;align-self:start}
+.oldaai-root .v-output .ar-tabs{padding-right:110px}
+.oldaai-root .v-editor-toolbar{position:absolute;right:24px;top:18px;margin:0}
+.oldaai-root .v-script-editor .section-head{margin:16px 0 10px}
+
 .oldaai-root .video-work.is-expanded{grid-template-columns:minmax(0,1fr)}
 .oldaai-root .video-work.is-expanded>.v-settings{display:none}
-@container oldaai (max-width:800px){.oldaai-root .video-work{grid-template-columns:minmax(0,1fr)}}
-@container oldaai (max-width:600px){.oldaai-root .v-output{padding:14px}.oldaai-root .v-shot{padding:14px}.oldaai-root .v-planning-model{flex-basis:100%;flex-wrap:wrap}}
+@container oldaai (max-width:800px){.oldaai-root .video-work{grid-template-columns:minmax(0,1fr)}.oldaai-root .v-output{position:relative;top:auto}.oldaai-root .v-task-row{grid-template-columns:minmax(0,1fr) auto}.oldaai-root .v-task-row small{grid-column:1}.oldaai-root .v-task-go{grid-column:2}}
+@container oldaai (max-width:600px){.oldaai-root .v-output{padding:14px}.oldaai-root .v-output .ar-tabs{padding-right:0}.oldaai-root .v-editor-toolbar{position:static;margin:0 0 12px}.oldaai-root .v-shot{padding:14px}.oldaai-root .v-planning-model{flex-basis:100%;flex-wrap:wrap}}
 @container oldaai (max-width:700px){.modal-backdrop{padding:12px;padding-top:28px}.prototype-controls{gap:6px}.prototype-page strong{display:none}}
 `;
 

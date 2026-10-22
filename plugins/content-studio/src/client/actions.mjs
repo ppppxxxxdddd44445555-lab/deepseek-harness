@@ -120,6 +120,17 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     return video;
   }
 
+  function saveVideoDraft(video) {
+    state().videoProjects ||= [];
+    let project = state().videoProjects.find(item => item.id === video.projectId);
+    if (!project) { project = { id: 'vp-' + freshId(), name: (video.productName || video.productInfo?.split('\n')[0] || '视频') + ' · 草稿', status: '草稿', mode: video.mode || 'amazon', source: video.mode === 'remix' ? '参考爆款' : video.mode === 'talking' ? '数字人口播' : '商品素材', duration: String(video.duration || 25) + '秒' }; state().videoProjects.unshift(project); video.projectId = project.id; }
+    project.video = structuredClone(video); project.script = structuredClone(state().script || []); project.productId = video.productId || null; project.mode = video.mode || 'amazon';
+    project.projectImages = structuredClone(state().projectImages || []);
+    project.projectAssets = structuredClone(state().projectAssets || []);
+    project.videoVersions = structuredClone(state().videoVersions || []);
+    controller.markDirty();
+  }
+
   async function submitVideo(planning = false, scriptOnly = false) {
     const video = captureVideo();
     if (!video.productInfo?.trim() && !video.request?.trim() && !video.script?.trim()) throw new Error('请填写产品信息或视频创作要求。');
@@ -297,7 +308,17 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
       studio().openModal('新建内容', `<p class="muted" style="margin-bottom:18px">选择一个创作方式，开始制作商品内容。</p><div class="grid two">${scope.H.route('单图与 A+ ' + scope.H.icon('arrow'), 'image-single')}${scope.H.btn('视频创作 ' + scope.H.icon('arrow'), 'new-video')}${scope.H.route('素材与作品 ' + scope.H.icon('arrow'), 'assets')}</div>`); return;
     }
     if (name === 'new-video') {
-      state().video = { mode: 'amazon', stage: 'draft', tab: 'script', refSource: '视频链接' }; state().script = []; state().projectImages = []; state().projectAssets = [];
+      const video = captureVideo();
+      const settings = Object.fromEntries(['mode', 'modelId', 'planModelId', 'ratio', 'resolution', 'duration', 'platform', 'language', 'voice', 'shootingStyle']
+        .filter(key => video[key] !== undefined).map(key => [key, video[key]]));
+      if (video.projectId || video.productInfo?.trim() || video.request?.trim() || video.script?.trim() || video.refUrl?.trim()
+        || video.refAsset || video.avatarAssetId || video.resultAssetId || state().projectImages?.length || state().script?.length) {
+        saveVideoDraft(video);
+        await controller.flush();
+      }
+      state().video = { ...settings, mode: video.mode || 'amazon', stage: 'draft', tab: 'script', refSource: '视频链接' };
+      state().script = []; state().projectImages = []; state().projectAssets = []; state().videoVersions = []; state().videoTasksOpen = false;
+      scope.ViewActions?.['video-editor-reset']?.();
       controller.markDirty(); studio().navigate('video'); return;
     }
     if (name === 'composer-model') {
@@ -358,15 +379,15 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     if (name === 'video-project-open') {
       const project = (state().videoProjects || []).find(item => item.id === button.dataset.id); if (!project) throw new Error('视频项目已不存在。');
       state().video = { ...(project.video || {}), projectId: project.id, productId: project.productId || project.video?.productId || null, mode: project.mode || 'amazon', stage: project.status === '已完成' ? 'generated' : project.script?.length ? 'planned' : 'draft', tab: 'script', resultAssetId: project.resultAssetId };
+      state().projectImages = structuredClone(project.projectImages || []);
+      state().projectAssets = structuredClone(project.projectAssets || []);
+      state().videoVersions = structuredClone(project.videoVersions || []);
       state().script = structuredClone(project.script || []); controller.markDirty(); studio().render(); studio().toast('已载入项目：' + project.name); return;
     }
     if (name === 'video-avatar') { state().video ||= {}; state().video.avatar = Number(button.dataset.index); delete state().video.avatarAssetId; controller.markDirty(); studio().render(); return; }
     if (name === 'video-save-draft') {
-      const video = captureVideo(); state().videoProjects ||= [];
-      let project = state().videoProjects.find(item => item.id === video.projectId);
-      if (!project) { project = { id: 'vp-' + freshId(), name: (video.productName || video.productInfo?.split('\n')[0] || '视频') + ' · 草稿', status: '草稿', mode: video.mode || 'amazon', source: video.mode === 'remix' ? '参考爆款' : video.mode === 'talking' ? '数字人口播' : '商品素材', duration: String(video.duration || 25) + '秒' }; state().videoProjects.unshift(project); video.projectId = project.id; }
-      project.video = structuredClone(video); project.script = structuredClone(state().script || []); project.productId = video.productId || null; project.mode = video.mode || 'amazon';
-      controller.markDirty(); studio().render(); studio().toast('草稿已保存。'); return;
+      saveVideoDraft(captureVideo());
+      studio().render(); studio().toast('草稿已保存。'); return;
     }
     if (name === 'video-script-ai') return submitVideo(true, true);
     if (name === 'video-generate') return submitVideo(false);

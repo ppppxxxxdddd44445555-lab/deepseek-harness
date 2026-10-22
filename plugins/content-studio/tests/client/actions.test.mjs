@@ -4,12 +4,12 @@ import { createActions, applyCanvasVersion } from '../../src/client/actions.mjs'
 import { createController } from '../../src/client/controller.mjs';
 
 const config = () => ({ productInfo: '真实产品', referenceImages: ['/api/oldaai/file?id=f1'], resolution: '2K', ratio: '1:1', aplusEnabled: false, mainEnabled: true, mainCount: 2, countWhite: 1, countScene: 0, countSelling: 0, countDetail: 0, countCover: 0 });
-function setup(models) {
+function setup(models, { failSave = false } = {}) {
   const state = { assets: [{ id: 'asset1', fileId: 'f1', type: '图片', image: '/api/oldaai/file?id=f1' }], tasks: [], assetProducts: [], context: {}, imageStudio: config() };
   let sent;
-  const controller = createController({ snapshot: { revision: 1, state, capabilities: { models }, settings: {} }, call: async (operation, payload) => { sent = { operation, payload }; return { revision: 2, state: controller.state, task: { id: 'real-task', status: '等待中' } }; } });
-  const scope = { Studio: { state: controller.state, toast() {}, render() {} } };
-  const actions = createActions({ controller, scope, root: {}, realDocument: {}, uploadFile: async () => { throw new Error('unexpected upload'); }, download() {} });
+  const controller = createController({ snapshot: { revision: 1, state, capabilities: { models }, settings: {} }, call: async (operation, payload) => { if (failSave && operation === 'save') throw new Error('保存失败'); sent = { operation, payload }; return { revision: 2, state: controller.state, task: { id: 'real-task', status: '等待中' } }; } });
+  const scope = { Studio: { state: controller.state, toast() {}, render() {}, navigate() {} } };
+  const actions = createActions({ controller, scope, root: { querySelector: () => null, querySelectorAll: () => [] }, realDocument: {}, uploadFile: async () => { throw new Error('unexpected upload'); }, download() {} });
   return { controller, actions, get sent() { return sent; } };
 }
 
@@ -66,6 +66,42 @@ test('opening a video project loads that project script instead of a different a
   await env.actions.action('video-project-open', { dataset: { id: 'first' } });
   assert.equal(env.controller.state.script[0].text, '第一项目');
   assert.equal(env.controller.state.video.projectId, 'first');
+  env.controller.dispose();
+});
+
+test('new video saves the current product and references before clearing while retaining common settings', async () => {
+  const env = setup([]);
+  env.actions.root.querySelector = () => null;
+  env.actions.root.querySelectorAll = () => [];
+  Object.assign(env.controller.state, { video: { productInfo: '产品甲', script: '台词甲', modelId: 'video-model', planModelId: 'writer', ratio: '9:16', duration: 5, resultAssetId: 'old-result', refUrl: 'https://example.com/ref', planDocument: '方案甲' }, script: [{ text: '台词甲' }], projectImages: ['/api/oldaai/file?id=f1'], projectAssets: ['asset1'] });
+  const result = await env.controller.transaction(() => env.actions.action('new-video'));
+  assert.equal(result.ok, true);
+  const project = env.controller.state.videoProjects[0];
+  assert.equal(project.video.script, '台词甲');
+  assert.deepEqual(project.projectImages, ['/api/oldaai/file?id=f1']);
+  assert.equal(env.controller.state.video.planModelId, 'writer');
+  assert.equal(env.controller.state.video.ratio, '9:16');
+  for (const key of ['projectId', 'productInfo', 'script', 'resultAssetId', 'refUrl', 'planDocument']) assert.equal(env.controller.state.video[key], undefined);
+  assert.deepEqual(env.controller.state.script, []);
+  assert.deepEqual(env.controller.state.projectImages, []);
+  assert.equal(env.controller.state.assets.length, 1);
+  await env.controller.transaction(() => env.actions.action('new-video'));
+  assert.equal(env.controller.state.videoProjects.length, 1, 'starting again from an empty page must not add empty history');
+  await env.actions.action('video-project-open', { dataset: { id: project.id } });
+  assert.equal(env.controller.state.video.script, '台词甲');
+  assert.deepEqual(env.controller.state.projectImages, ['/api/oldaai/file?id=f1']);
+  env.controller.dispose();
+});
+
+test('a failed save keeps the current product on the page instead of starting a new one', async () => {
+  const env = setup([], { failSave: true });
+  env.actions.root.querySelector = () => null;
+  env.actions.root.querySelectorAll = () => [];
+  env.controller.state.video = { productInfo: '不能丢失的产品' };
+  const before = structuredClone(env.controller.state);
+  const result = await env.controller.transaction(() => env.actions.action('new-video'));
+  assert.equal(result.ok, false);
+  assert.deepEqual(env.controller.state, before);
   env.controller.dispose();
 });
 
