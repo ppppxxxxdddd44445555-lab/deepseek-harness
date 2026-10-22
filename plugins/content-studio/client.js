@@ -398,8 +398,7 @@ window.ViewMounts = window.ViewMounts || {};
     if(v.stage!=='generated')return tabs+`<div class="v-guide">${icon('video')}<strong>生成视频后</strong><p>完成分镜并生成视频后，可在这里播放、预览与下载成片。</p></div>`;
     return tabs+`<div class="v-result">${videoPreview(images[1],25,'Your everyday companion')}<div class="bottom-actions">${H.btn(icon('download')+' 下载成片','video-download')}${H.btn('导出视频方案','export-video')}${H.route('在素材与作品中查看','assets',true)}</div><p class="small muted">成片已自动保存到「素材与作品」；演示结果尚未接入真实视频生成服务。</p></div>`;
   }
-  function videoTaskRow(p){const badge=p.status==='已完成'?'green':p.status==='生成中'?'orange':'';return `<button type="button" class="v-task-row ${videoState().projectId===p.id?'active':''}" data-action="video-project-open" data-id="${escape(p.id)}"><strong>${escape(p.name)}</strong><span class="badge ${badge}">${p.status}</span><small>${escape(p.duration)} · ${escape(p.source)}</small><span class="v-task-go">${p.status==='已完成'?'查看':p.status==='生成中'?'查看进度':'继续'}</span></button>`;}
-  function videoTaskList(){const open=state.videoTasksOpen===true;const filter=state.videoFilter||'全部';const all=videoProjects();const count=s=>all.filter(p=>p.status===s).length;const list=all.filter(p=>filter==='全部'||p.status===filter);return `<section class="v-project-history"><div class="v-project-toolbar"><button type="button" class="btn v-history-trigger" data-action="video-tasks-toggle" aria-expanded="${open}">${icon('video')}<span>历史项目</span><span class="v-history-count">${all.length}</span>${icon(open?'down':'chevron')}</button>${count('生成中')?`<span class="small muted">${count('生成中')} 个生成中</span>`:''}${H.btn(icon('plus')+' 新建视频','new-video',true)}</div>${open?`<div class="panel v-tasks-body"><div class="vf-filter">${['全部','草稿','生成中','已完成'].map(f=>`<button type="button" data-action="video-filter" data-value="${f}" class="${filter===f?'active':''}" aria-pressed="${filter===f}">${f}<span>${f==='全部'?all.length:count(f)}</span></button>`).join('')}</div>${list.length?`<div class="v-task-list">${list.map(videoTaskRow).join('')}</div>`:'<p class="small muted">暂无此类项目</p>'}</div>`:''}</section>`;}
+  function videoTaskList(){const all=videoProjects(),running=all.filter(p=>p.status==='生成中').length;return `<section class="v-project-history"><div class="v-project-toolbar"><button type="button" class="btn v-history-trigger" data-action="video-tasks-toggle" aria-haspopup="dialog">${icon('video')}<span>历史项目</span><span class="v-history-count">${all.length}</span>${icon('chevron')}</button>${running?`<span class="small muted">${running} 个生成中</span>`:''}${H.btn(icon('plus')+' 新建视频','new-video',true)}</div></section>`;}
   window.Views.video=()=>{const v=videoState();return `<div class="video-studio">
     ${videoTaskList()}
     <div class="video-modes" role="group" aria-label="视频创作模式">${videoModes.map(([id,title,desc])=>`<button type="button" class="video-mode ${v.mode===id?'active':''}" data-action="video-mode" data-value="${id}" aria-pressed="${v.mode===id}"><strong>${title}</strong><small>${desc}</small></button>`).join('')}</div>
@@ -475,8 +474,6 @@ window.ViewMounts = window.ViewMounts || {};
     'optimize-script':(...args) => bridge.action("optimize-script",...args),
     'play-video':(...args) => bridge.action("play-video",...args),
     'export-video':(...args) => bridge.action("export-video",...args),
-    'video-tasks-toggle':()=>{state.videoTasksOpen=!(state.videoTasksOpen===true);save();render();},
-    'video-filter':b=>{state.videoFilter=b.dataset.value;save();render();},
     'video-mode':b=>{const v=videoState();v.mode=b.dataset.value;v.stage='draft';v.tab='script';const p=videoProject();if(p)p.mode=v.mode;save();render();},
     'video-right-tab':b=>{videoState().tab=b.dataset.value;save();render();},
     'video-project-open':(...args) => bridge.action("video-project-open",...args),
@@ -1954,6 +1951,8 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
   }
 
   function attachViews() {
+    scope.ViewActions['video-tasks-toggle'] = () => action('video-tasks-toggle');
+    scope.ViewActions['video-filter'] = button => action('video-filter', button);
     scope.ViewActions['video-script-rewrite'] = () => action('video-script-rewrite');
     scope.ViewActions['video-build-storyboard'] = () => action('video-build-storyboard');
     scope.ViewActions['composer-model'] = () => action('composer-model');
@@ -2002,6 +2001,21 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
   }
 
   async function action(name, button) {
+    if (name === 'video-tasks-toggle' || name === 'video-filter') {
+      if (name === 'video-filter') { state().videoFilter = button.dataset.value; controller.markDirty(); }
+      const all = state().videoProjects || [], filter = state().videoFilter || '全部';
+      const count = status => all.filter(project => project.status === status).length;
+      const list = all.filter(project => filter === '全部' || project.status === filter);
+      const body = `<div class="v-history-dialog"><div class="vf-filter">${['全部', '草稿', '生成中', '已完成'].map(value => `<button type="button" data-action="video-filter" data-value="${value}" class="${filter === value ? 'active' : ''}" aria-pressed="${filter === value}">${value}<span>${value === '全部' ? all.length : count(value)}</span></button>`).join('')}</div><div class="v-history-list">${list.length ? list.map(project => `<button type="button" class="v-task-row ${state().video?.projectId === project.id ? 'active' : ''}" data-action="video-project-open" data-id="${escapeHtml(project.id)}"><strong>${escapeHtml(project.name)}</strong><span class="badge">${escapeHtml(project.status)}</span><small>${escapeHtml(project.duration || '')} · ${escapeHtml(project.source || '')}</small><span class="v-task-go">打开</span></button>`).join('') : '<p class="small muted">暂无此类项目</p>'}</div></div>`;
+      controller.effect(() => {
+        const current = root.querySelector('.v-history-dialog');
+        if (current && name === 'video-filter') {
+          current.outerHTML = body;
+          [...root.querySelectorAll('.v-history-dialog [data-action=video-filter]')].find(item => item.dataset.value === filter)?.focus();
+        } else studio().openModal('历史项目', body);
+      });
+      return;
+    }
 
     if (name === 'new-video') {
       const video = captureVideo();
@@ -2077,7 +2091,7 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
       state().projectImages = structuredClone(project.projectImages || []);
       state().projectAssets = structuredClone(project.projectAssets || []);
       state().videoVersions = structuredClone(project.videoVersions || []);
-      state().script = structuredClone(project.script || []); controller.markDirty(); studio().render(); studio().toast('已载入项目：' + project.name); return;
+      state().script = structuredClone(project.script || []); controller.markDirty(); studio().closeModal(); studio().render(); studio().toast('已载入项目：' + project.name); return;
     }
     if (name === 'video-avatar') { state().video ||= {}; state().video.avatar = Number(button.dataset.index); delete state().video.avatarAssetId; controller.markDirty(); studio().render(); return; }
     if (name === 'video-save-draft') {
@@ -2267,8 +2281,12 @@ const integrationCss = `
 .oldaai-root .v-project-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .oldaai-root .v-project-toolbar>.btn:last-child{margin-left:auto}
 .oldaai-root .v-history-count{color:var(--muted)}
-.oldaai-root .v-tasks-body{max-height:340px;overflow:auto}
-.oldaai-root .v-tasks-body .v-task-row{width:100%}
+.oldaai-root .modal:has(.v-history-dialog){width:min(760px,100%);max-height:calc(100dvh - 160px);display:flex;flex-direction:column;overflow:hidden}
+.oldaai-root .v-history-dialog{display:flex;flex-direction:column;min-height:0;gap:12px}
+.oldaai-root .v-history-dialog .vf-filter{flex-wrap:wrap;flex-shrink:0}
+.oldaai-root .v-history-list{min-height:0;overflow:auto;padding:2px;max-height:60dvh}
+.oldaai-root .v-history-list .v-task-row{width:100%}
+.oldaai-root .v-history-list strong{white-space:normal;overflow-wrap:anywhere}
 .oldaai-root .v-output{position:sticky;top:110px;align-self:start}
 .oldaai-root .v-output .ar-tabs{padding-right:110px}
 .oldaai-root .v-editor-toolbar{position:absolute;right:24px;top:18px;margin:0}

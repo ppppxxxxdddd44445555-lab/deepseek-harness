@@ -39,8 +39,12 @@ const integrationCss = `
 .oldaai-root .v-project-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .oldaai-root .v-project-toolbar>.btn:last-child{margin-left:auto}
 .oldaai-root .v-history-count{color:var(--muted)}
-.oldaai-root .v-tasks-body{max-height:340px;overflow:auto}
-.oldaai-root .v-tasks-body .v-task-row{width:100%}
+.oldaai-root .modal:has(.v-history-dialog){width:min(760px,100%);max-height:calc(100dvh - 160px);display:flex;flex-direction:column;overflow:hidden}
+.oldaai-root .v-history-dialog{display:flex;flex-direction:column;min-height:0;gap:12px}
+.oldaai-root .v-history-dialog .vf-filter{flex-wrap:wrap;flex-shrink:0}
+.oldaai-root .v-history-list{min-height:0;overflow:auto;padding:2px;max-height:60dvh}
+.oldaai-root .v-history-list .v-task-row{width:100%}
+.oldaai-root .v-history-list strong{white-space:normal;overflow-wrap:anywhere}
 .oldaai-root .v-output{position:sticky;top:110px;align-self:start}
 .oldaai-root .v-output .ar-tabs{padding-right:110px}
 .oldaai-root .v-editor-toolbar{position:absolute;right:24px;top:18px;margin:0}
