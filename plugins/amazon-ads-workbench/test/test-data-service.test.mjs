@@ -15,6 +15,15 @@ test('late replies from the previous data source are rejected after a switch',as
  const old=s.dispatch('snapshot');await s.dispatch('testData',{enabled:true},'ui');gate.resolve({mode:'ziniao'});await assert.rejects(old,/DATA_SOURCE_CHANGED/);await s.close();await assert.rejects(s.dispatch('snapshot'),/DISPOSED/);
 });
 
+test('fixed sample AI summaries retain the page exchange-rate calculation',async()=>{
+ const f=fixture();try{
+ await f.service.dispatch('testData',{enabled:true},'ui');
+ const c=await f.service.dispatch('context',{view:'keywords',currency:'USD'});
+ const actual={currency:c.currency,rowCount:c.rowCount,rowsTruncated:c.rowsTruncated,metrics:c.metrics,exchangeRates:c.exchangeRates};
+ assert.deepEqual(actual,JSON.parse(await readFile(new URL('./fixtures/ai-context.expected.json',import.meta.url),'utf8')));
+ }finally{await f.service.close();}
+});
+
 
 test('simulated budget edits remain in memory and leaving samples discards them',async()=>{
  const f=fixture();try{

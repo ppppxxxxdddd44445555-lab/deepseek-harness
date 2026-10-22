@@ -167,11 +167,15 @@ export function buildAiContext({ data, scope = {}, view = 'campaigns', range, mo
     'actor', 'origin', 'method', 'linkStatus', 'source', 'asin', 'sku', 'available', 'dailyUnits', 'breakEvenAcos', 'sourceAds',
     'productId','brand','material','description','productDimensions','dimensionUnit','testData'];
   const selected = Array.isArray(selectedIds) ? rows.filter(row => selectedIds.includes(row.id)) : rows;
+  const rates = data.rates || { [currency]: 1 };
+  const exchangeRates = Object.fromEntries([...new Set([currency, ...selected.map(row => row.currency || currency)])]
+    .filter(code => rates[code] !== undefined).map(code => [code, rates[code]]));
   const scopeLabels = [data.stores?.find(row => row.id === scope.storeId)?.name || '全部店铺', scope.adType,
     data.campaigns?.find(row => row.storeId === scope.storeId && row.id === scope.campaignId)?.name,
     data.adGroups?.find(row => row.storeId === scope.storeId && row.id === scope.adGroupId)?.name].filter(Boolean);
   return { scope: { ...scope }, scopeLabels, timeZones: (data.stores || []).filter(row => !scope.storeId || scope.storeId === 'all' || row.id === scope.storeId).map(row => row.timeZone),
-    view, range, currency, rowCount: selected.length,
+    view, range, currency, rowCount: selected.length, rowsTruncated: selected.length > 20,
+    metrics: aggregateMetrics(selected, { currency, rates }), exchangeRates,
     rows: selected.slice(0, 20).map(row => Object.fromEntries(allowed.filter(key => row[key] !== undefined).map(key => [key, row[key]]))),
     dataSource: { mode, source: mode === 'demo' ? 'fictional_sample_data' : mode === 'live' ? 'amazon_ads_api' : 'not_connected', generatedAt: new Date().toISOString() } };
 }

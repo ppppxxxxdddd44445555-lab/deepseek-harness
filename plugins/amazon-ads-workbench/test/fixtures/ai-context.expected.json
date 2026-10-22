@@ -1,0 +1,27 @@
+{
+  "currency": "USD",
+  "rowCount": 7,
+  "rowsTruncated": false,
+  "metrics": {
+    "currency": "USD",
+    "spend": 1962.1250000000002,
+    "sales": 9423.345000000001,
+    "totalSales": 24500.696999999996,
+    "directSales": 7727.147500000001,
+    "directOrders": 226,
+    "clicks": 2365,
+    "impressions": 620000,
+    "orders": 287,
+    "acos": 20.82195865693127,
+    "roas": 4.802622157100083,
+    "tacos": 8.00844563728126,
+    "cpc": 0.8296511627906977,
+    "ctr": 0.3814516129032258,
+    "cvr": 12.135306553911205,
+    "cpa": 6.836672473867597
+  },
+  "exchangeRates": {
+    "USD": 1,
+    "GBP": 1.25
+  }
+}

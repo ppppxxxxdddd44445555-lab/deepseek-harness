@@ -112,6 +112,23 @@ test('AI respects an explicitly empty filtered row set', () => {
   const context = buildAiContext({ data, scope, view: 'keywords', selectedIds: [] });
   assert.equal(context.rowCount, 0); assert.deepEqual(context.rows, []);
 });
+
+test('AI receives the page currency totals before row truncation and only scoped exchange rates', () => {
+  const fixture = { rates: { USD: 1, GBP: 1.25, EUR: 1.1 }, keywords: Array.from({ length: 21 }, (_, i) => ({
+    id: String(i), storeId: i === 20 ? 'uk' : 'us', currency: i === 20 ? 'GBP' : 'USD', spend: 10, sales: 50,
+  })) };
+  const context = buildAiContext({ data: fixture, view: 'keywords', currency: 'USD' });
+  assert.equal(context.rowCount, 21); assert.equal(context.rows.length, 20);
+  assert.equal(context.rowsTruncated, true);
+  assert.equal(context.metrics.spend, 212.5); assert.equal(context.metrics.sales, 1062.5);
+  assert.equal(context.metrics.acos, 20);
+  assert.deepEqual(context.exchangeRates, { USD: 1, GBP: 1.25 });
+  const filtered = buildAiContext({ data: fixture, view: 'keywords', selectedIds: ['20'] });
+  assert.equal(filtered.metrics.spend, 12.5); assert.equal(filtered.rowsTruncated, false);
+  const empty = buildAiContext({ data: fixture, view: 'keywords', selectedIds: [] });
+  assert.equal(empty.metrics.spend, null);
+  assert.deepEqual(empty.exchangeRates, { USD: 1 });
+});
 test('product diagnosis combines advertising amounts while counting inventory only once per store and SKU', () => {
   const fixture = { ads: [{ id: 'a', storeId: 'us', sku: 'SKU-1', asin: 'ASIN-1', currency: 'USD', spend: 10, sales: 50, available: 145, dailyUnits: 16 },
     { id: 'b', storeId: 'us', sku: 'SKU-1', asin: 'ASIN-1', currency: 'USD', spend: 20, sales: 150, available: 145, dailyUnits: 16 }] };
