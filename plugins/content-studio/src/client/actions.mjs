@@ -266,6 +266,8 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
   }
 
   function attachViews() {
+    scope.ViewActions['video-tasks-toggle'] = () => action('video-tasks-toggle');
+    scope.ViewActions['video-filter'] = button => action('video-filter', button);
     scope.ViewActions['video-script-rewrite'] = () => action('video-script-rewrite');
     scope.ViewActions['video-build-storyboard'] = () => action('video-build-storyboard');
     scope.ViewActions['composer-model'] = () => action('composer-model');
@@ -304,6 +306,21 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
   }
 
   async function action(name, button) {
+    if (name === 'video-tasks-toggle' || name === 'video-filter') {
+      if (name === 'video-filter') { state().videoFilter = button.dataset.value; controller.markDirty(); }
+      const all = state().videoProjects || [], filter = state().videoFilter || '全部';
+      const count = status => all.filter(project => project.status === status).length;
+      const list = all.filter(project => filter === '全部' || project.status === filter);
+      const body = `<div class="v-history-dialog"><div class="vf-filter">${['全部', '草稿', '生成中', '已完成'].map(value => `<button type="button" data-action="video-filter" data-value="${value}" class="${filter === value ? 'active' : ''}" aria-pressed="${filter === value}">${value}<span>${value === '全部' ? all.length : count(value)}</span></button>`).join('')}</div><div class="v-history-list">${list.length ? list.map(project => `<button type="button" class="v-task-row ${state().video?.projectId === project.id ? 'active' : ''}" data-action="video-project-open" data-id="${escapeHtml(project.id)}"><strong>${escapeHtml(project.name)}</strong><span class="badge">${escapeHtml(project.status)}</span><small>${escapeHtml(project.duration || '')} · ${escapeHtml(project.source || '')}</small><span class="v-task-go">打开</span></button>`).join('') : '<p class="small muted">暂无此类项目</p>'}</div></div>`;
+      controller.effect(() => {
+        const current = root.querySelector('.v-history-dialog');
+        if (current && name === 'video-filter') {
+          current.outerHTML = body;
+          [...root.querySelectorAll('.v-history-dialog [data-action=video-filter]')].find(item => item.dataset.value === filter)?.focus();
+        } else studio().openModal('历史项目', body);
+      });
+      return;
+    }
     if (name === 'new-content') {
       studio().openModal('新建内容', `<p class="muted" style="margin-bottom:18px">选择一个创作方式，开始制作商品内容。</p><div class="grid two">${scope.H.route('单图与 A+ ' + scope.H.icon('arrow'), 'image-single')}${scope.H.btn('视频创作 ' + scope.H.icon('arrow'), 'new-video')}${scope.H.route('素材与作品 ' + scope.H.icon('arrow'), 'assets')}</div>`); return;
     }
@@ -382,7 +399,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
       state().projectImages = structuredClone(project.projectImages || []);
       state().projectAssets = structuredClone(project.projectAssets || []);
       state().videoVersions = structuredClone(project.videoVersions || []);
-      state().script = structuredClone(project.script || []); controller.markDirty(); studio().render(); studio().toast('已载入项目：' + project.name); return;
+      state().script = structuredClone(project.script || []); controller.markDirty(); studio().closeModal(); studio().render(); studio().toast('已载入项目：' + project.name); return;
     }
     if (name === 'video-avatar') { state().video ||= {}; state().video.avatar = Number(button.dataset.index); delete state().video.avatarAssetId; controller.markDirty(); studio().render(); return; }
     if (name === 'video-save-draft') {

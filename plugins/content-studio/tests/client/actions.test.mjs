@@ -8,7 +8,7 @@ function setup(models, { failSave = false } = {}) {
   const state = { assets: [{ id: 'asset1', fileId: 'f1', type: '图片', image: '/api/oldaai/file?id=f1' }], tasks: [], assetProducts: [], context: {}, imageStudio: config() };
   let sent;
   const controller = createController({ snapshot: { revision: 1, state, capabilities: { models }, settings: {} }, call: async (operation, payload) => { if (failSave && operation === 'save') throw new Error('保存失败'); sent = { operation, payload }; return { revision: 2, state: controller.state, task: { id: 'real-task', status: '等待中' } }; } });
-  const scope = { Studio: { state: controller.state, toast() {}, render() {}, navigate() {} } };
+  const scope = { Studio: { state: controller.state, toast() {}, render() {}, navigate() {}, closeModal() {} } };
   const actions = createActions({ controller, scope, root: { querySelector: () => null, querySelectorAll: () => [] }, realDocument: {}, uploadFile: async () => { throw new Error('unexpected upload'); }, download() {} });
   return { controller, actions, get sent() { return sent; } };
 }
@@ -66,6 +66,22 @@ test('opening a video project loads that project script instead of a different a
   await env.actions.action('video-project-open', { dataset: { id: 'first' } });
   assert.equal(env.controller.state.script[0].text, '第一项目');
   assert.equal(env.controller.state.video.projectId, 'first');
+  env.controller.dispose();
+});
+
+test('history opens a filterable dialog and selecting a project closes it', async () => {
+  const env = setup([]);
+  env.controller.state.videoProjects = [{ id: 'first', name: '<产品甲>', status: '草稿', script: [], video: {} }];
+  let modal, closed = false;
+  env.actions.scope.Studio.openModal = (title, body) => { modal = { title, body }; };
+  env.actions.scope.Studio.closeModal = () => { closed = true; };
+  await env.actions.action('video-tasks-toggle');
+  assert.equal(modal.title, '历史项目');
+  assert.match(modal.body, /&lt;产品甲&gt;/);
+  await env.actions.action('video-filter', { dataset: { value: '已完成' } });
+  assert.match(modal.body, /暂无此类项目/);
+  await env.actions.action('video-project-open', { dataset: { id: 'first' } });
+  assert.equal(closed, true);
   env.controller.dispose();
 });
 
