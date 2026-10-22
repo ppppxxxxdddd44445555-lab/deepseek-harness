@@ -11,6 +11,7 @@ import { DesktopHostProcess } from '../src/host-process.ts'
 import { DesktopProjectManager } from '../src/project-manager.ts'
 import { resolveDesktopPaths } from '../src/paths.ts'
 import { connectDesktopWelcome, type DesktopWelcomeBackend } from '../src/welcome-backend.ts'
+import { authenticateWebHost } from '../src/web-document.ts'
 import { DESKTOP_HOST_PROTOCOL_VERSION } from '../src/host-protocol.ts'
 import { prepareDevelopmentProject } from '../scripts/development-project.ts'
 
@@ -66,19 +67,10 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
         await host?.stop()
         host = new DesktopHostProcess(process.execPath, project, paths.profile)
         const { url } = await host.start()
-        let cookie = ''
-        const send: typeof fetch = async (input, init) => {
-          const headers = new Headers(init?.headers)
-          if (cookie !== '') headers.set('cookie', cookie)
-          const response = await fetch(input, { ...init, headers, redirect: 'manual' })
-          if (response.status !== 303) return response
-          cookie = response.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
-          await response.body?.cancel()
-          return fetch(new URL(response.headers.get('location')!, url), { headers: { cookie } })
-        }
-        backend = await connectDesktopWelcome(url, send)
-        const response = await send(new URL('/api/account/getState', url).href, {
-          method: 'POST', headers: { 'content-type': 'application/json' },
+        const cookie = await authenticateWebHost(url)
+        backend = await connectDesktopWelcome(url, fetch, cookie)
+        const response = await fetch(new URL('/api/account/getState', url).href, {
+          method: 'POST', headers: { 'content-type': 'application/json', cookie },
           body: JSON.stringify({ type: 'client-request', rpcId: 'account-absence', method: 'account/getState', payload: { args: {} } }),
         })
         expect(response.status).toBe(404)

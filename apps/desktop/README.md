@@ -128,6 +128,8 @@ The [thin-wrapper decision](../../.agents/notes/implemented/architecture/2026-09
 
 Welcome uses the shared theme tokens and localized shell dictionaries.
 
+Native welcome requests use the cookie from the current owned Host's authentication exchange through Node HTTP. They neither read nor populate Chromium's cookie jar, so cookies from earlier Host ports cannot accumulate in these requests.
+
 <a id="bundled-command-runtime"></a>
 
 ## Bundled command runtime

@@ -128,6 +128,8 @@ Desktop/SDK 共享运行时构建器在复制或签名产物前，裁剪 NumPy �
 
 Welcome 使用共享主题变量和桌面壳本地化词典。
 
+原生欢迎页通过 Node HTTP 使用当前自有 Host 认证交换得到的 Cookie，不读取或写入 Chromium 的 Cookie 存储，因此不会在这些请求中累积旧 Host 端口的 Cookie。
+
 <a id="bundled-command-runtime"></a>
 
 ## 内置命令运行时
