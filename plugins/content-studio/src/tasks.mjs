@@ -339,8 +339,22 @@ export class TaskEngine {
   async #run(id, signal) {
     let task = this.get(id);
     task.status = '生成中'; task.phase = 'processing'; this.#save(task);
-    if (task.composition) {
-      try {
+    try {
+      if (task.kind.startsWith('video.') && task.kind !== 'video.plan' && task.items.some(item => !item.providerJobId && !item.resultDescriptor && item.state !== 'succeeded')) {
+        const selected = this.#model('video', task.snapshot.params);
+        const limits = selected.capabilities.referenceImageLimits;
+        const images = task.snapshot.referenceFiles.filter(ref => ref.mime.startsWith('image/'));
+        if (limits && images.length) {
+          if (!this.renderer?.probeImage) throw new StudioError('image-probe-unavailable', '生成前需要检查商品图片尺寸，请检查本地媒体组件。');
+          for (const [index, ref] of images.entries()) {
+            const { width, height } = await abortable(this.renderer.probeImage({ path: this.store.filePath(ref.fileId), signal }), signal);
+            if (width < limits.minSide || height < limits.minSide || width > limits.maxSide || height > limits.maxSide || width / height < limits.minRatio || width / height > limits.maxRatio) {
+              throw new StudioError('invalid-video-image-size', `第 ${index + 1} 张商品图为 ${width}×${height} 像素。所选视频模型要求宽高均为 ${limits.minSide}–${limits.maxSide} 像素，宽高比为 ${limits.minRatio}–${limits.maxRatio}；请换用符合规格的原图。`);
+            }
+          }
+        }
+      }
+      if (task.composition) {
         if (!this.renderer?.check || !this.renderer?.compose) throw new StudioError('renderer-not-configured', '分镜成片需要本地 FFmpeg，请先配置 OLDAAI_FFMPEG_PATH。');
         await abortable(this.renderer.check({ signal }), signal);
         if ((task.composition.narration || task.composition.dialogue) && !this.#model('speech', {}).model) throw new StudioError('speech-not-configured', '分镜包含口播，请先配置 MiniMax 配音模型与声音。');
@@ -360,12 +374,12 @@ export class TaskEngine {
           await this.#makeSpeech(task, task.composition.narration, '配音', signal, task.composition);
           if (task.composition.audioDurationMs > task.items.reduce((total, item) => total + item.spec.trimDuration, 0) * 1000 + 40) throw new StudioError('narration-too-long', '配音长于分镜总时长，请缩短台词或延长镜头。');
         }
-      } catch (error) {
-        if (signal.aborted || this.closed) return;
-        task = this.get(id); task.status = '失败'; task.phase = 'preflight'; task.composition.error = userError(error);
-        for (const item of task.items) if (item.state !== 'succeeded') { item.state = 'failed'; item.error = userError(error); }
-        this.#save(task); this.#projectTask(task); return;
       }
+    } catch (error) {
+      if (signal.aborted || this.closed) return;
+      task = this.get(id); task.status = '失败'; task.phase = 'preflight'; if (task.composition) task.composition.error = userError(error);
+      for (const item of task.items) if (item.state !== 'succeeded') { item.state = 'failed'; item.error = userError(error); }
+      this.#save(task); this.#projectTask(task); return;
     }
     for (let index = 0; index < task.items.length; index++) {
       task = this.get(id);

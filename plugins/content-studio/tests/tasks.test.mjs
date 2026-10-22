@@ -536,3 +536,27 @@ test('reference analysis freezes its configured model and connection revision be
   assert.equal(engine.get(task.id).status, '已完成');
   assert.equal(engine.get(task.id).snapshot.params.visionModelId, 'vision-a');
 });
+
+
+test('undersized Seedance product references fail before speech or video requests and retain the original file', async t => {
+  let paid = 0, dimensions = { width: 228, height: 223 };
+  const mp4 = Buffer.from('000000146674797069736f6d0000020069736f6d', 'hex');
+  const { store, engine } = await setup(t, {
+    listModels: () => [{ kind: 'video', provider: 'seedance', id: 'video', configured: true, capabilities: { referenceImageLimits: { minSide: 300, maxSide: 6000, minRatio: 0.4, maxRatio: 2.5 } } }],
+    submitVideo: async () => { paid++; return { provider: 'seedance', taskId: 'accepted' }; },
+    pollVideo: async () => ({ status: 'succeeded', outputs: [{ bytes: mp4, kind: 'video', mimeType: 'video/mp4' }] }), synthesizeSpeech: async () => { paid++; }
+  }, { renderer: { check: async () => {}, compose: async () => ({ bytes: mp4 }), probeImage: async () => dimensions } });
+  const file = store.putFile({ name: 'small.png', mime: 'image/png', bytes: png });
+  const before = store.read(); store.write({ ...before.state, assets: [{ id: 'small', type: '图片', fileId: file.id }] }, before.revision);
+  const task = engine.submit({ requestId: 'small-product-reference', kind: 'video.render', referenceAssetIds: ['small'], params: { scenes: [{ desc: '商品', text: '台词', duration: 4 }] } });
+  await engine.waitForIdle();
+  assert.equal(engine.get(task.id).items[0].error.code, 'invalid-video-image-size');
+  assert.match(engine.get(task.id).items[0].error.message, /228.*223.*300/);
+  assert.equal(paid, 0);
+  assert.deepEqual(store.readFile(file.id).bytes, png);
+  dimensions = { width: 300, height: 300 };
+  const legal = engine.submit({ requestId: 'legal-product-reference', kind: 'video.render', referenceAssetIds: ['small'], params: { scenes: [{ desc: '商品', duration: 4 }] } });
+  await engine.waitForIdle();
+  assert.equal(engine.get(legal.id).status, '已完成');
+  assert.equal(paid, 1);
+});
