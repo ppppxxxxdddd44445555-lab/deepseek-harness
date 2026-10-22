@@ -88,6 +88,24 @@ test('video creation presents the editable script before a separate storyboard c
   assert.match(markup, /只展示瓶身外观/);
   assert.doesNotMatch(markup, /data-action="video-build-storyboard"[^>]*disabled/);
   assert.doesNotMatch(markup, /生成完成的成片会自动保存/);
+  assert.doesNotMatch(markup, /<span class="small muted">DeepSeek<\/span>/);
+});
+
+test('storyboard editing offers expansion without changing scenes or script', () => {
+  const { javascript } = compilePrototype(prototype);
+  const ctx = vm.createContext({ structuredClone, console, crypto });
+  vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
+  const env = environment(); ctx.runPrototype(env);
+  env.window.Studio.state.video = { mode: 'amazon', stage: 'planned', tab: 'storyboard', script: '已确认台词' };
+  env.window.Studio.state.script = [{ time: '0–5s', text: '已确认台词', desc: '完整镜头说明', duration: 5 }];
+  assert.match(env.window.Views.video(), /data-action="video-editor-expand"/);
+  const before = JSON.stringify(env.window.Studio.state);
+  env.bridge.deferRender = () => true;
+  env.window.ViewActions['video-editor-expand']();
+  assert.match(env.window.Views.video(), /video-work is-expanded/);
+  assert.equal(JSON.stringify(env.window.Studio.state), before);
+  env.window.ViewActions['video-editor-expand']();
+  assert.doesNotMatch(env.window.Views.video(), /video-work is-expanded/);
 });
 
 

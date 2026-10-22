@@ -326,7 +326,7 @@ export async function createStudioService({ dataDir, providerConfig = {}, provid
     if (closed) throw new StudioError('closed', '工作室服务已经关闭。');
     signal?.throwIfAborted();
     switch (operation) {
-      case 'bootstrap': case 'refresh': await modelPackages.call('list',{});return bootstrap();
+      case 'bootstrap': case 'refresh': await modelPackages.call('list',{});await registry.refreshPlanningModels?.();return bootstrap();
       case 'save': return save(payload);
       case 'submit': { const task = engine.submit(modelPackages.prepareSubmission(payload)); return { task, ...bootstrap() }; }
       case 'taskAction': {

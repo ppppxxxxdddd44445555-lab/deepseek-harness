@@ -20,6 +20,7 @@ function fixture({ answer, finish = 'stop', selection = { provider: 'deepseek', 
   };
   const llm = {
     listProviders: () => [{ id: 'deepseek' }, { id: 'other' }],
+    listModels: async provider => [{ id: provider === 'deepseek' ? 'deepseek-chat' : 'other-model', name: provider === 'deepseek' ? 'DeepSeek Chat' : '预设模型' }],
     async prepareCall(config) {
       calls.push({ config });
       return { config, adapterDefaults: {}, async *stream(request) {
@@ -92,12 +93,24 @@ test('reference-video analysis is passed to DeepSeek as limited evidence, never 
   assert.ok(!JSON.stringify(data).includes('data:image'));
 });
 
-test('a non-DeepSeek host selection does not silently use MiniMax or another model', async () => {
+test('the configured host default may use a non-DeepSeek provider', async () => {
   const f = fixture({ selection: { provider: 'other', model: 'other-model' } });
-  assert.equal(f.registry.listModels().some(model => model.kind === 'text' && model.configured), false);
-  await assert.rejects(f.registry.planVideo({ prompt: '商品展示', duration: 5 }), { code: 'deepseek-not-configured' });
-  assert.equal(f.calls.length, 0);
+  await f.registry.planVideo({ prompt: '商品展示', duration: 5 });
+  assert.equal(f.calls[0].config.provider, 'other');
+  assert.equal(f.calls[0].config.model, 'other-model');
   assert.equal(f.visualCalls, 0);
+});
+
+test('an explicit settings model routes planning and rejects a removed preset without fallback', async () => {
+  const f = fixture();
+  await f.registry.refreshPlanningModels();
+  const model = f.registry.listModels().find(item => item.kind === 'text' && item.provider === 'other');
+  assert.ok(model);
+  await f.registry.planVideo({ prompt: '商品展示', duration: 5, planModelId: model.id });
+  assert.equal(f.calls[0].config.provider, 'other');
+  assert.equal(f.calls[0].config.model, 'other-model');
+  await assert.rejects(f.registry.planVideo({ prompt: '商品展示', duration: 5, planModelId: 'removed' }), { code: 'planning-model-unavailable' });
+  assert.equal(f.calls.length, 1);
 });
 
 test('invalid or truncated plans fail without resubmission', async () => {

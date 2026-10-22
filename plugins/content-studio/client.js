@@ -383,12 +383,15 @@ window.ViewMounts = window.ViewMounts || {};
     }
     return `<section class="v-section"><h3>商品素材</h3><p class="small muted" style="margin:2px 0 8px">上传图片或视频，保留商品真实外观。</p>${uploadThumbs()}</section>`;
   }
+  let videoEditorExpanded=false;
+  window.ViewActions['video-editor-expand']=()=>{videoEditorExpanded=!videoEditorExpanded;render();document.querySelector('[data-action=video-editor-expand]')?.focus();};
+  function planningModelSelector(){return bridge.planningModelSelector?.() || "";}
   function videoOutput(v){
-    const tabs=`<div class="ar-tabs">${[['script','脚本'],['storyboard','分镜'],['result','生成结果']].map(([k,label])=>`<button type="button" data-action="video-right-tab" data-value="${k}" class="${v.tab===k?'active':''}" aria-pressed="${v.tab===k}">${label}</button>`).join('')}</div>`;
-    if(v.tab==='script')return tabs+`<section class="v-script-editor"><div class="section-head"><h3>视频脚本</h3><span class="small muted">DeepSeek</span></div><p class="small muted">先生成或填写脚本，编辑确认后再生成分镜。</p><textarea aria-label="视频脚本" data-input="video-script-text" rows="10" placeholder="在这里编写脚本，或使用 DeepSeek 生成初稿">${escape(v.script||'')}</textarea>${v.planDocument?`<details class="v-skill-document"><summary>创作方案与备选 · ${escape(v.planSkill?.name||'Skill')}</summary><pre>${escape(v.planDocument)}</pre></details>`:''}<div class="bottom-actions">${H.btn(v.script?'重新生成脚本':'生成脚本','video-script-rewrite')}${H.btn('确认脚本，生成分镜 '+icon('arrow'),'video-build-storyboard',true,v.script?.trim()?'':'disabled')}</div></section>`;
+    const tabs=`<div class="ar-tabs">${[['script','脚本'],['storyboard','分镜'],['result','生成结果']].map(([k,label])=>`<button type="button" data-action="video-right-tab" data-value="${k}" class="${v.tab===k?'active':''}" aria-pressed="${v.tab===k}">${label}</button>`).join('')}</div><div class="v-editor-toolbar">${H.btn(videoEditorExpanded?'收起编辑':'展开编辑','video-editor-expand',false,'aria-expanded="'+videoEditorExpanded+'"')}</div>`;
+    if(v.tab==='script')return tabs+`<section class="v-script-editor"><div class="section-head"><h3>视频脚本</h3></div><p class="small muted">先生成或填写脚本，编辑确认后再生成分镜。</p><textarea aria-label="视频脚本" data-input="video-script-text" rows="10" placeholder="在这里编写脚本，或选择文字模型生成初稿">${escape(v.script||'')}</textarea>${v.planDocument?`<details class="v-skill-document"><summary>创作方案与备选 · ${escape(v.planSkill?.name||'Skill')}</summary><pre>${escape(v.planDocument)}</pre></details>`:''}<div class="bottom-actions">${planningModelSelector()}${H.btn(v.script?'重新生成脚本':'生成脚本','video-script-rewrite')}${H.btn('确认脚本，生成分镜 '+icon('arrow'),'video-build-storyboard',true,v.script?.trim()?'':'disabled')}</div></section>`;
     if(v.tab==='storyboard'){
       if(v.stage!=='planned'&&v.stage!=='generated')return tabs+`<div class="v-guide">${icon('magic')}<strong>等待确认脚本</strong><p>先在「脚本」中生成并确认内容，再生成可编辑分镜。</p></div>`;
-      return tabs+`<div class="v-plan"><div class="section-head"><h3>分镜脚本</h3><span class="badge">25 秒 · ${getScenes().length} 个镜头</span></div>${getScenes().map((s,i)=>`<div class="v-shot"><span class="v-shot-index">${i+1}</span><div class="v-shot-media">${(s.image ? H.img(s.image) : '<span class="muted small">分镜画面待生成</span>')}<small>${escape(s.time)}</small></div><label class="field"><span>口播文案</span><textarea rows="2" data-input="script-text" data-index="${i}">${escape(s.text)}</textarea></label><label class="field"><span>镜头说明</span><textarea rows="2" data-input="script-desc" data-index="${i}">${escape(s.desc)}</textarea></label></div>`).join('')}<div class="bottom-actions">${H.btn(icon('magic')+' 生成另一版','optimize-script')}${H.btn('保存草稿','video-save-draft')}${H.btn('生成视频 '+icon('arrow'),'video-generate',true)}</div></div>`;
+      return tabs+`<div class="v-plan"><div class="section-head"><h3>分镜脚本</h3><span class="badge">25 秒 · ${getScenes().length} 个镜头</span></div>${getScenes().map((s,i)=>`<div class="v-shot"><span class="v-shot-index">${i+1}</span><div class="v-shot-media">${(s.image ? H.img(s.image) : '<span class="muted small">分镜画面待生成</span>')}<small>${escape(s.time)}</small></div><label class="field"><span>口播文案</span><textarea rows="4" aria-label="口播文案" data-input="script-text" data-index="${i}">${escape(s.text)}</textarea></label><label class="field"><span>镜头说明</span><textarea rows="7" aria-label="镜头说明" data-input="script-desc" data-index="${i}">${escape(s.desc)}</textarea></label></div>`).join('')}<div class="bottom-actions">${planningModelSelector()}${H.btn(icon('magic')+' 生成另一版','optimize-script')}${H.btn('保存草稿','video-save-draft')}${H.btn('生成视频 '+icon('arrow'),'video-generate',true)}</div></div>`;
     }
     if(v.stage!=='generated')return tabs+`<div class="v-guide">${icon('video')}<strong>生成视频后</strong><p>完成分镜并生成视频后，可在这里播放、预览与下载成片。</p></div>`;
     return tabs+`<div class="v-result">${videoPreview(images[1],25,'Your everyday companion')}<div class="bottom-actions">${H.btn(icon('download')+' 下载成片','video-download')}${H.btn('导出视频方案','export-video')}${H.route('在素材与作品中查看','assets',true)}</div><p class="small muted">成片已自动保存到「素材与作品」；演示结果尚未接入真实视频生成服务。</p></div>`;
@@ -398,8 +401,8 @@ window.ViewMounts = window.ViewMounts || {};
   window.Views.video=()=>{const v=videoState();return `<div class="video-studio">
     ${videoTaskList()}
     <div class="video-modes" role="group" aria-label="视频创作模式">${videoModes.map(([id,title,desc])=>`<button type="button" class="video-mode ${v.mode===id?'active':''}" data-action="video-mode" data-value="${id}" aria-pressed="${v.mode===id}"><strong>${title}</strong><small>${desc}</small></button>`).join('')}</div>
-    <div class="video-work">
-      <section class="panel v-settings">${videoModeMaterials(v)}<section class="v-section"><div class="v-section-head"><h3>产品信息</h3>${H.btn(icon('plus')+' 读取产品资料','video-read-product',false,'aria-label="从产品资料读取"')}</div><textarea data-input="video-product-info" rows="4" placeholder="产品名称、SKU、规格、卖点与适用场景…">${escape(v.productInfo||'')}</textarea>${v.productName?`<p class="small muted" style="margin-top:6px">已关联：${escape(v.productName)}</p>`:''}</section><section class="v-section"><h3>视频要求</h3><div class="form-row three">${H.select('目标平台',['亚马逊','TikTok Shop','Instagram'])}${H.select('视频语言',['英文','泰语','中文'])}${H.select('视频比例',['9:16 竖屏','16:9 横屏','1:1 方形'])}</div><label class="field-label">视频时长</label>${H.segment(['15 秒','25 秒','30 秒'],'25 秒')}<textarea data-input="video-request" rows="3" placeholder="描述画面、节奏与卖点表达方式" style="margin-top:10px">${escape(v.request||'')}</textarea></section><div class="bottom-actions">${H.btn('保存草稿','video-save-draft')}${H.btn('生成脚本 '+icon('arrow'),'video-plan',true)}</div></section>
+    <div class="video-work ${videoEditorExpanded?'is-expanded':''}">
+      <section class="panel v-settings">${videoModeMaterials(v)}<section class="v-section"><div class="v-section-head"><h3>产品信息</h3>${H.btn(icon('plus')+' 读取产品资料','video-read-product',false,'aria-label="从产品资料读取"')}</div><textarea data-input="video-product-info" rows="4" placeholder="产品名称、SKU、规格、卖点与适用场景…">${escape(v.productInfo||'')}</textarea>${v.productName?`<p class="small muted" style="margin-top:6px">已关联：${escape(v.productName)}</p>`:''}</section><section class="v-section"><h3>视频要求</h3><div class="form-row three">${H.select('目标平台',['亚马逊','TikTok Shop','Instagram'])}${H.select('视频语言',['英文','泰语','中文'])}${H.select('视频比例',['9:16 竖屏','16:9 横屏','1:1 方形'])}</div><label class="field-label">视频时长</label>${H.segment(['15 秒','25 秒','30 秒'],'25 秒')}<textarea data-input="video-request" rows="3" placeholder="描述画面、节奏与卖点表达方式" style="margin-top:10px">${escape(v.request||'')}</textarea></section><div class="bottom-actions">${H.btn('保存草稿','video-save-draft')}</div></section>
       <section class="panel v-output">${videoOutput(v)}</section>
     </div></div>`;};
   const sceneDefaults=[
@@ -505,6 +508,7 @@ window.ViewMounts = window.ViewMounts || {};
     'canvas-zoom':el=>{const im=document.querySelector('#image-canvas>img');im.style.transform=`scale(${parseInt(el.value)/100})`;},
     'script-text':el=>{getScenes()[Number(el.dataset.index)].text=el.value;save();},
     'script-desc':el=>{getScenes()[Number(el.dataset.index)].desc=el.value;save();},
+    'video-plan-model':el=>{videoState().planModelId=el.value;save();},
     'video-product-info':el=>{videoState().productInfo=el.value;save();},
     'video-request':el=>{videoState().request=el.value;save();},
     'video-ref-url':el=>{videoState().refUrl=el.value;save();},
@@ -1711,7 +1715,7 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     if (!model) {
       if (capability === 'productReference') throw new Error('商品参考图需要配置 Seedream；MiniMax image-01 只支持人物参考，不能保留商品外观。');
       if (capability === 'editing') throw new Error('图片编辑需要配置支持编辑的 Seedream 模型。');
-      if (kind === 'text') throw new Error('请先在 OLDA AI 模型设置中配置并选择 DeepSeek，再生成视频方案。');
+      if (kind === 'text') throw new Error('请先在 OLDA AI 模型设置中配置文字模型，再生成脚本或分镜。');
       throw new Error(`请先在插件设置中配置${kind === 'video' ? ' Seedance 视频' : kind === 'vision' ? ' MiniMax 视觉分析' : '图像'}服务。`);
     }
     return model;
@@ -1806,6 +1810,7 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     const video = captureVideo();
     if (!video.productInfo?.trim() && !video.request?.trim() && !video.script?.trim()) throw new Error('请填写产品信息或视频创作要求。');
     if(planning)needModel('text');else if(!models().some(model=>model.id===video.modelId&&model.kind==='video'&&model.configured))throw new Error(videoCopy.unconfigured);
+    if (planning && video.planModelId && !models().some(model => model.kind === 'text' && model.configured && model.id === video.planModelId)) throw new Error('所选文字模型不可用，请重新选择或检查模型设置。');
     if (planning && video.mode === 'remix' && !controller.capabilities.referenceVideoAnalysis) throw new Error('尚未配置参考视频分析模型；请配置视觉分析服务并上传本地参考视频。');
     if (!planning && video.mode === 'talking') {
       const actors = controller.capabilities.actors || [];
@@ -2166,6 +2171,12 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
   }
 
   return {
+    planningModelSelector: () => {
+      const id = state().video?.planModelId || '';
+      const available = models().filter(model => model.kind === 'text');
+      const missing = id && !available.some(model => model.id === id);
+      return `<label class="v-planning-model"><span>文字模型</span><select aria-label="脚本与分镜模型" data-input="video-plan-model"><option value="">跟随设置默认模型</option>${missing ? `<option value="${escapeHtml(id)}" selected disabled>所选模型已不可用</option>` : ''}${available.map(model => `<option value="${escapeHtml(model.id)}"${id === model.id ? ' selected' : ''}${model.configured ? '' : ' disabled'}>${escapeHtml(model.name || model.id)}</option>`).join('')}</select></label>`;
+    },
     root, scope, action, upload, afterRender, videoPreview, attachViews, submitImages, submitComposer,
     pickerProducts, pickerProduct, captureVideo,
     recentWorks: () => {
@@ -2203,6 +2214,26 @@ const integrationCss = `
 .prototype-bar{position:sticky;bottom:0;margin-top:20px;left:auto;right:auto}.modal-backdrop{position:absolute;min-height:100%;align-items:flex-start;padding-top:40px}#toast{position:sticky;left:50%;bottom:22px;width:max-content;max-width:90%;margin:auto;z-index:110}
 .oldaai-root[data-busy="true"] .main,.oldaai-root[data-busy="true"] .modal{pointer-events:none}
 .lib-detail-image:empty{display:none}video{max-width:100%}
+.oldaai-root .video-work{grid-template-columns:minmax(280px,.55fr) minmax(0,1.45fr);gap:20px}
+.oldaai-root .v-output{min-width:0;padding:24px}
+.oldaai-root .v-editor-toolbar{display:flex;justify-content:flex-end;margin-bottom:16px}
+.oldaai-root .v-shot{grid-template-columns:28px minmax(0,1fr);gap:12px 16px;padding:20px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+.oldaai-root .v-shot-index{font-weight:500}
+.oldaai-root .v-shot-media{display:flex;align-items:center;gap:12px;min-width:0}
+.oldaai-root .v-shot-media small{font-size:14px;margin:0}
+.oldaai-root .v-shot>.field{grid-column:1/-1;min-width:0}
+.oldaai-root .v-shot .field>span{font-size:14px;color:var(--ink);margin-bottom:8px}
+.oldaai-root .v-shot textarea,.oldaai-root .v-script-editor>textarea{width:100%;box-sizing:border-box;font-size:15px;line-height:1.75;padding:14px;min-height:120px;resize:vertical;field-sizing:content}
+.oldaai-root .v-shot [data-input=script-desc]{min-height:210px}
+.oldaai-root .v-script-editor>textarea{min-height:320px}
+.oldaai-root .v-planning-model{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:0;color:var(--ink);font-size:14px}
+.oldaai-root .v-planning-model>span{flex-shrink:0}
+.oldaai-root .v-planning-model select{min-width:0;width:100%;max-width:360px;font:inherit;background:var(--back);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+.oldaai-root .v-output .bottom-actions{flex-wrap:wrap;gap:10px}
+.oldaai-root .video-work.is-expanded{grid-template-columns:minmax(0,1fr)}
+.oldaai-root .video-work.is-expanded>.v-settings{display:none}
+@container oldaai (max-width:800px){.oldaai-root .video-work{grid-template-columns:minmax(0,1fr)}}
+@container oldaai (max-width:600px){.oldaai-root .v-output{padding:14px}.oldaai-root .v-shot{padding:14px}.oldaai-root .v-planning-model{flex-basis:100%;flex-wrap:wrap}}
 @container oldaai (max-width:700px){.modal-backdrop{padding:12px;padding-top:28px}.prototype-controls{gap:6px}.prototype-page strong{display:none}}
 `;
 
