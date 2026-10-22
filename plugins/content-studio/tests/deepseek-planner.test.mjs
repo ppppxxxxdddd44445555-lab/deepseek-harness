@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { withDeepSeekPlanner } from '../src/deepseek-planner.mjs';
 
 
-function fixture({ answer, finish = 'stop', selection = { provider: 'deepseek', model: 'deepseek-chat', reasoningEffort: 'high' }, checkpoint = true, failWriter = false, closeWriter = async () => {} } = {}) {
+function fixture({ visualFailure, answer, finish = 'stop', selection = { provider: 'deepseek', model: 'deepseek-chat', reasoningEffort: 'high' }, checkpoint = true, failWriter = false, closeWriter = async () => {} } = {}) {
   const events = [], calls = [];
   let visualCalls = 0, checkpoints = 0, writers = 0, closedWriters = 0;
   const sessions = {
@@ -33,7 +33,7 @@ function fixture({ answer, finish = 'stop', selection = { provider: 'deepseek', 
   };
   const legacy = {
     listModels: () => [{ id: 'minimax-text', provider: 'minimax', kind: 'text', configured: true }, { id: 'seedance', provider: 'seedance', kind: 'video', configured: true }],
-    async planVideo() { visualCalls++; return { title: '视觉方案' }; },
+    async planVideo() { visualCalls++; if (visualFailure) throw visualFailure; return { title: '视觉方案' }; },
   };
   const persistence = { async create() { if (failWriter) throw new Error('disk unavailable'); writers++; return { async close() { await closeWriter(); closedWriters++; } }; } };
   const registry = withDeepSeekPlanner(legacy, { llm, selection: () => selection, sessions, persistence, maxTokens: 8192 });
@@ -203,4 +203,13 @@ test('planner unload waits for the writer close and releases it after rejected o
   gate.resolve();
   await Promise.all([failure, closing]);
   assert.equal(f.closedWriters, 1);
+});
+
+
+test('visual provider access failures retain their actionable report and stop the writing model', async () => {
+  const failure = Object.assign(new Error('请开通所选视觉模型'), { name: 'ProviderError', code: 'PROVIDER_HTTP_ERROR' });
+  const f = fixture({ visualFailure: failure });
+  await assert.rejects(f.registry.planVideo({ mode: 'remix', prompt: '参考改编', duration: 5, frames: [{ time: 0, url: 'data:image/png;base64,aA==' }] }), error => error === failure);
+  assert.equal(f.visualCalls, 1);
+  assert.equal(f.calls[0].request, undefined);
 });

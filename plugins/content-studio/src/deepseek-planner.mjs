@@ -144,7 +144,7 @@ export function withDeepSeekPlanner(registry, { llm, selection, sessions, persis
         return { ...parsePlan(text, req.duration, req.phase === 'storyboard' ? req.confirmedScript : ''), skill: { id: skill.id, name: skill.name, sha256: skill.sha256 }, auditSessionId: session.id };
       } catch (error) {
         reason = signal.aborted ? { kind: 'aborted', reason: { kind: 'legacy' } } : { kind: 'error', error: { code: error instanceof StudioError ? error.code : 'deepseek-request-failed', message: '视频方案未完成。' } };
-        if (error instanceof StudioError) throw error;
+        if (error instanceof StudioError || error?.name === 'ProviderError') throw error;
         signal.throwIfAborted();
         throw new StudioError('deepseek-request-failed', '文字模型方案生成失败，请检查模型连接、凭据或额度后重试。');
       } finally {

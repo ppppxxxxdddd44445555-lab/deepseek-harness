@@ -125,7 +125,7 @@ function legacyAsset(asset, store) {
 export async function createStudioService({ dataDir, providerConfig = {}, providers, taskOptions = {}, ffmpegPath, credentials, productSource, catalogSource, planner } = {}) {
   const store = new StudioStore(dataDir,{productSource});
   let engine,modelPackages;
-  try{modelPackages=await createModelPackages({store,credentials,registry:providers||createProviderRegistry(providerConfig),createBase:createBaseRegistry,isActive:id=>engine?.list().some(task=>!['已完成','失败','已取消','部分失败'].includes(task.status)&&String(task.snapshot.params.model||'').startsWith('pkg:'+id+':'))});}
+  try{modelPackages=await createModelPackages({store,credentials,registry:providers||createProviderRegistry(providerConfig),createBase:createBaseRegistry,isActive:id=>engine?.list().some(task=>!['已完成','失败','已取消','部分失败'].includes(task.status)&&[task.snapshot.params.model,task.snapshot.params.visionModelId].some(model=>String(model||'').startsWith('pkg:'+id+':')))});}
   catch(error){store.close();throw error;}
   const { withDeepSeekPlanner } = await import('./deepseek-planner.mjs');
   const registry=planner ? withDeepSeekPlanner(modelPackages.registry, planner) : modelPackages.registry;

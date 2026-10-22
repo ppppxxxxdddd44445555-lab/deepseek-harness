@@ -1,5 +1,6 @@
 /** Official model IDs; capability ranges are supplied by the Host adapters. */
 export const modelPresets = [
+  { id: 'doubao-seed-2-0-mini-260428', name: 'Doubao Seed 2.0 Mini · 视觉分析', provider: 'doubao', kind: 'vision', capabilities: { editableShotPlan: true, referenceVideoAnalysis: true, frameAnalysis: true, audioTranscription: false, maxFrames: 12 } },
   { id: 'doubao-seedance-2-5-260628', name: 'Seedance 2.5', provider: 'seedance', kind: 'video', capabilities: { minDuration: 4, maxDuration: 30, resolutions: ['480p', '720p', '1080p'], ratios: ['16:9','4:3','1:1','3:4','9:16','21:9','adaptive'], referenceImages: true } },
   { id: 'doubao-seedance-2-0-260128', name: 'Seedance 2.0', provider: 'seedance', kind: 'video', capabilities: { minDuration: 4, maxDuration: 15, resolutions: ['480p','720p','1080p','4k'], ratios: ['16:9','4:3','1:1','3:4','9:16','21:9','adaptive'], referenceImages: true } },
   ...[['fast-260128','Fast'],['mini-260615','Mini']].map(([id,name])=>({ id: 'doubao-seedance-2-0-'+id, name: 'Seedance 2.0 '+name, provider: 'seedance', kind: 'video', capabilities: { minDuration: 4, maxDuration: 15, resolutions: ['480p','720p'], ratios: ['16:9','4:3','1:1','3:4','9:16','21:9','adaptive'], referenceImages: true } })),
