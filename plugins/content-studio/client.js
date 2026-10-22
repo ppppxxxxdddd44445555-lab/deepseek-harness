@@ -1710,7 +1710,8 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     if (!model) {
       if (capability === 'productReference') throw new Error('商品参考图需要配置 Seedream；MiniMax image-01 只支持人物参考，不能保留商品外观。');
       if (capability === 'editing') throw new Error('图片编辑需要配置支持编辑的 Seedream 模型。');
-      throw new Error(`请先在插件设置中配置${kind === 'video' ? ' Seedance 视频' : kind === 'text' ? ' MiniMax 文本' : kind === 'vision' ? ' MiniMax 视觉分析' : '图像'}服务。`);
+      if (kind === 'text') throw new Error('请先在 OLDA AI 模型设置中配置并选择 DeepSeek，再生成视频方案。');
+      throw new Error(`请先在插件设置中配置${kind === 'video' ? ' Seedance 视频' : kind === 'vision' ? ' MiniMax 视觉分析' : '图像'}服务。`);
     }
     return model;
   };

@@ -284,6 +284,10 @@ test('Host resolves visual model and explicit approved-asset JSON without invent
   const empty = api.resolveHostOptions({ dataDir: 'tests/.tmp/config-only' }, {});
   assert.deepEqual(empty.providerConfig.ark.avatars, []);
   assert.deepEqual(empty.providerConfig.ark.approvedAssets, []);
+  assert.deepEqual(empty.plannerLimits, { maxTokens: 8192, timeoutMs: 120000 });
+  for (const invalid of [{ planMaxTokens: 10 }, { planTimeoutMs: 0 }, { planMaxTokens: '8192' }]) {
+    assert.throws(() => api.resolveHostOptions({ dataDir: 'tests/.tmp/config-only', ...invalid }, {}), { code: 'oldaai/config-invalid' });
+  }
 });
 
 test('Host rejects malformed or ambiguous approved-asset configuration before opening business storage', () => {

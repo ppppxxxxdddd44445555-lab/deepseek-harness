@@ -122,12 +122,13 @@ function legacyAsset(asset, store) {
   return result;
 }
 
-export async function createStudioService({ dataDir, providerConfig = {}, providers, taskOptions = {}, ffmpegPath, credentials, productSource } = {}) {
+export async function createStudioService({ dataDir, providerConfig = {}, providers, taskOptions = {}, ffmpegPath, credentials, productSource, planner } = {}) {
   const store = new StudioStore(dataDir,{productSource});
   let engine,modelPackages;
   try{modelPackages=await createModelPackages({store,credentials,registry:providers||createProviderRegistry(providerConfig),createBase:createBaseRegistry,isActive:id=>engine?.list().some(task=>!['已完成','失败','已取消','部分失败'].includes(task.status)&&String(task.snapshot.params.model||'').startsWith('pkg:'+id+':'))});}
   catch(error){store.close();throw error;}
-  const registry=modelPackages.registry;
+  const { withDeepSeekPlanner } = await import('./deepseek-planner.mjs');
+  const registry=planner ? withDeepSeekPlanner(modelPackages.registry, planner) : modelPackages.registry;
   let renderer;
   if (ffmpegPath || process.env.OLDAAI_FFMPEG_PATH) {
     const { createVideoRenderer } = await import('./media.mjs');
@@ -339,5 +340,11 @@ export async function createStudioService({ dataDir, providerConfig = {}, provid
       default: throw new StudioError('unsupported-operation', '不支持该工作室操作。');
     }
   }
-  return { modelPackages, call, upload, readFile, importFile, async close() { if (closed) return; closed = true; await engine.close(); store.close(); } };
+  return { modelPackages, call, upload, readFile, importFile, async close() {
+    if (closed) return;
+    closed = true;
+    await engine.close();
+    if (planner) await registry.closePlanner();
+    store.close();
+  } };
 }

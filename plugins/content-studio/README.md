@@ -24,4 +24,6 @@ Run `node --test tests/*.test.mjs tests/providers/*.test.mjs tests/client/*.test
 
 ## Reference
 
+Text-only video plans use the DeepSeek model selected in the host's default model settings, including its credentials and reasoning selection. Configure and select DeepSeek before using Generate plan. The plugin's `planMaxTokens` (default 8192) and `planTimeoutMs` (default 120000) limit each request. Inputs and model output are recorded in a separate Harness Session; the saved plan retains its `auditSessionId`. Invalid or incomplete JSON fails the task without an automatic paid retry. Reference-video analysis uses the configured vision provider; video generation and speech retain their selected media providers.
+
 The [full reference](reference.md) retains the supplied Chinese implementation and usage notes. Its local verification records describe the recorded environment and do not establish acceptance on another computer.

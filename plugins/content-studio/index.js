@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import { resolve } from 'node:path';
 
 export const name = 'oldaai-content-studio';
-export const inject = ['connection', 'tools', 'credentials'];
+export const inject = ['connection', 'tools', 'credentials', 'llm', 'agentDefaultModel', 'sessions'];
 
 const OPERATIONS = new Set(['bootstrap', 'save', 'submit', 'refresh', 'taskAction', 'exportFiles', 'exportBackup', 'importData']);
 const FILE_ROUTE = '/api/oldaai/file';
@@ -326,11 +326,20 @@ export function resolveHostOptions(config = {}, env = process.env) {
   for (const field of ['avatars', 'approvedAssets']) {
     if (Object.hasOwn(providerConfig.seedance || {}, field)) providerConfig.seedance[field] = approvedList(providerConfig.seedance[field], `providers.seedance.${field}`);
   }
-  return { dataDir: resolve(configuredDirectory), providerConfig, ffmpegPath: config.ffmpegPath || env.OLDAAI_FFMPEG_PATH };
+  const planMaxTokens = config.planMaxTokens ?? 8192;
+  const planTimeoutMs = config.planTimeoutMs ?? 120000;
+  if (!Number.isInteger(planMaxTokens) || planMaxTokens < 1024 || planMaxTokens > 32768
+    || !Number.isInteger(planTimeoutMs) || planTimeoutMs < 1000 || planTimeoutMs > 600000) {
+    throw new HostInputError('oldaai/config-invalid', 'planMaxTokens 须为 1024–32768，planTimeoutMs 须为 1000–600000。');
+  }
+  return { dataDir: resolve(configuredDirectory), providerConfig, ffmpegPath: config.ffmpegPath || env.OLDAAI_FFMPEG_PATH,
+    plannerLimits: { maxTokens: planMaxTokens, timeoutMs: planTimeoutMs } };
 }
 
 export async function apply(ctx, config = {}) {
   const options = resolveHostOptions(config);
+  options.planner = { llm: ctx.llm, selection: () => ctx.agentDefaultModel?.currentSelection(), sessions: ctx.sessions,
+    ...options.plannerLimits };
   const { createStudioService } = await import('./src/service.mjs');
   if(config.sharedMock===true){ctx.inject(['sharedMockData'],async bound=>{
     const service=await createStudioService({...options,dataDir:resolve(options.dataDir,'shared-mock'),credentials:ctx.credentials,

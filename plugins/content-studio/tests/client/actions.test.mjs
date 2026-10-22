@@ -79,7 +79,7 @@ test('selecting an authorized actor card clears a previously uploaded unregister
 });
 
 test('video submission sends a numeric aspect ratio while preserving the existing labeled control', async () => {
-  const env = setup([{ provider: 'minimax', id: 'text', kind: 'text', configured: true, capabilities: {} }]);
+  const env = setup([{ provider: 'deepseek', id: 'deepseek-chat', kind: 'text', configured: true, capabilities: {} }]);
   env.controller.state.video = { productInfo: '商品资料', mode: 'amazon' };
   env.actions.root.querySelector = selector => selector.includes('视频比例') ? { value: '9:16 竖屏' } : null;
   env.actions.root.querySelectorAll = () => [];

@@ -607,7 +607,7 @@ export class TaskEngine {
       else Object.assign(project, { script, status: '草稿' });
     }
     this.store.write(snapshot.state, snapshot.revision);
-    task.plan = { title: result.title, script };
+    task.plan = { title: result.title, script, ...(result.auditSessionId ? { auditSessionId: result.auditSessionId } : {}) };
   }
   #projectTask(task) {
     const snapshot = this.store.read();
