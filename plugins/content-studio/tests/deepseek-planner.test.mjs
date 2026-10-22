@@ -170,8 +170,8 @@ test('missing Skill bindings stop before preparing a paid model call', async () 
 });
 
 
-test('storyboard generation cannot replace the confirmed editable script', async () => {
-  const f = fixture();
+test('storyboard generation rejects spoken words outside the confirmed script', async () => {
+  const f = fixture({ answer: JSON.stringify({ title: '方案', script: '用户已确认的台词', document: '分镜', shots: [{ prompt: '画面', narration: '模型新增的台词', duration: 5 }] }) });
   await assert.rejects(f.registry.planVideo({ prompt: '拆分镜头', duration: 5, phase: 'storyboard', confirmedScript: '用户已确认的台词' }), { code: 'invalid-plan' });
   assert.equal(f.calls.length, 1);
 });
@@ -234,4 +234,17 @@ test('talking plans retain spoken words with a silent video model and allow sile
   assert.equal(plan.shots[0].narration, answer.shots[0].narration);
   assert.equal(plan.shots[1].narration, '');
   assert.match(f.calls[0].request.system, /不能因视频模型不支持声音/);
+});
+
+
+test('storyboard keeps the confirmed draft when the model omits editorial notes', async () => {
+  const confirmedScript = '【镜1】\nNo filter — this is what it actually looks like.\n【替换提示】资料确认后再替换卖点。';
+  const f = fixture({ answer: JSON.stringify({ title: '口播', script: 'No filter — this is what it actually looks like.', document: '分镜', shots: [
+    { prompt: '人物手持产品说话', narration: 'No filter — this is what it actually looks like.', duration: 3 },
+    { prompt: '产品特写', narration: '', duration: 1 },
+  ] }) });
+  const plan = await f.registry.planVideo({ prompt: '生成分镜', duration: 4, mode: 'talking', phase: 'storyboard', confirmedScript });
+  assert.equal(plan.script, confirmedScript);
+  assert.equal(plan.shots[0].narration, 'No filter — this is what it actually looks like.');
+  assert.equal(f.calls.length, 1);
 });

@@ -14,9 +14,9 @@ function parsePlan(text, duration, confirmedScript, mode) {
     || plan.shots.reduce((sum, shot) => sum + shot.duration, 0) !== duration) {
     throw new StudioError('invalid-plan', '文字模型分镜字段或总时长不符合要求，未保存方案，请调整要求后重试。');
   }
-  if (confirmedScript && plan.script.trim() !== confirmedScript.trim()) throw new StudioError('invalid-plan', '分镜改动了已确认脚本，未保存方案，请保留原脚本后重试。');
+  if (confirmedScript && plan.shots.some(shot => shot.narration.trim() && !confirmedScript.includes(shot.narration.trim()))) throw new StudioError('invalid-plan', '分镜包含已确认脚本中没有的台词，未保存方案，请保留原台词后重新生成分镜。');
   if (mode === 'talking' && !plan.shots.some(shot => shot.narration.trim())) throw new StudioError('missing-plan-narration', '口播方案缺少台词，未保存方案。若沿用了旧的静音脚本，请先重新生成口播脚本，再确认生成分镜。');
-  return { title: plan.title, script: plan.script, document: plan.document, shots: plan.shots.map(({ prompt, narration, duration }) => ({ prompt, narration, duration })) };
+  return { title: plan.title, script: confirmedScript || plan.script, document: plan.document, shots: plan.shots.map(({ prompt, narration, duration }) => ({ prompt, narration, duration })) };
 }
 
 const planningContract = `你是 OLDA AI 内容工作室的策划，使用下列用户提供的 Skill 完成当前阶段。
