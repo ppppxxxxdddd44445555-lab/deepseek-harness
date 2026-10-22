@@ -291,6 +291,17 @@ test('writing a talking script fills the script input without marking a video as
   assert.equal(store.read().state.generated.video, undefined);
 });
 
+test('writing a product script saves editable text before storyboard generation', async t => {
+  const { store, engine } = await setup(t, { planVideo: async () => ({ title: '商品脚本', shots: [{ prompt: '展示外观', narration: '瓶身正面展示', duration: 5 }] }) });
+  const task = engine.submit({ requestId: 'product-script-first', kind: 'video.plan', params: { scriptOnly: true, mode: 'amazon', video: { stage: 'draft', productInfo: '瓶子' } } });
+  await engine.waitForIdle();
+  assert.equal(engine.get(task.id).status, '已完成');
+  assert.equal(store.read().state.video.script, '瓶身正面展示');
+  assert.equal(store.read().state.video.stage, 'scripted');
+  assert.equal(store.read().state.video.tab, 'script');
+  assert.equal(store.read().state.generated.video, undefined);
+});
+
 test('ordinary narration is prepared and checked before any paid video shot is submitted', async t => {
   let videoCalls = 0;
   const { engine } = await setup(t, {

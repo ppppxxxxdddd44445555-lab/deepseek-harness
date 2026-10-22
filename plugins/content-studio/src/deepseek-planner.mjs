@@ -62,10 +62,11 @@ export function withDeepSeekPlanner(registry, { llm, selection, sessions, maxTok
       const prompt = JSON.stringify({ requirements: req.prompt, targetDurationSeconds: req.duration, durationRule: '所有镜头 duration 之和必须严格等于 targetDurationSeconds。' });
       const systemMessage = { id: randomUUID(), role: 'system', source: { kind: 'system-prompt' }, content: [{ type: 'text', text: system }] };
       const message = { id: randomUUID(), role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: prompt }] };
-      const session = sessions.create();
+      const session = sessions.create(`session-${randomUUID()}`);
       session.append('turn/start', { turn: 1 });
       session.append('step/start', { turn: 1, step: 1 });
-      session.append('request/header', { header: { config: prepared.config, ...(prepared.adapterDefaults ? { adapterDefaults: prepared.adapterDefaults } : {}) }, reason: 'initial' });
+      session.append('request/header', { header: { config: prepared.config,
+        ...(prepared.adapterDefaults?.reasoningEffort === true || prepared.adapterDefaults?.maxTokens === true ? { adapterDefaults: prepared.adapterDefaults } : {}) }, reason: 'initial' });
       session.append('system/message', { turn: 1, step: 1, message: systemMessage }, { surfaceOp: 'append' });
       session.append('user/message', message, { surfaceOp: 'append' });
       const stream = [];

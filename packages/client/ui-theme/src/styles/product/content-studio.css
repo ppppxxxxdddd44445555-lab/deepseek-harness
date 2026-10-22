@@ -267,6 +267,121 @@
   border-color: var(--orange);
 }
 
+:host([data-olda-content-theme="active"]) .oldaai-root .v-tasks {
+  padding: 14px 16px;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-tasks .vf-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid var(--line);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-tasks .vf-filter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--muted);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-tasks .vf-filter button.active {
+  background: var(--back);
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-tasks .vf-filter button span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-task-row {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  min-width: 0;
+  padding: 12px 10px;
+  border-left: 2px solid transparent;
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .video-studio .v-tasks .v-task-row.active {
+  background: var(--back);
+  border-left-color: var(--orange);
+  color: var(--ink);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-tasks .badge {
+  background: var(--paper);
+  color: var(--muted);
+  border: 0.5px solid var(--line);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .task-running {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0.5px solid var(--line);
+  border-radius: var(--dsw-radius-sm);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .task-running[data-state="failed"] {
+  border-left: 3px solid var(--orange);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .task-running > strong {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .task-running > .muted {
+  flex: 1 1 240px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-script-editor {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-script-editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 220px;
+  resize: vertical;
+  background: var(--back);
+  color: var(--ink);
+  border: 0.5px solid var(--line);
+  border-radius: var(--dsw-radius-sm);
+}
+
+:host([data-olda-content-theme="active"]) .oldaai-root .v-script-editor .bottom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 700px) {
+  :host([data-olda-content-theme="active"]) .oldaai-root .v-task-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  :host([data-olda-content-theme="active"]) .oldaai-root .v-tasks-summary {
+    white-space: normal;
+    text-align: right;
+  }
+}
+
 /* Shared banner chrome. */
 :host-context(body[data-olda-appearance="active"]) .oldaai-root .plugin-shell > .main {
   padding-top: 10px;

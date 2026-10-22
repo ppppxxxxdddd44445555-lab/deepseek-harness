@@ -133,7 +133,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     }
     const refs = assetIds(state().projectImages || []);
     if (video.refAsset && !refs.includes(video.refAsset)) refs.push(video.refAsset);
-    if (video.mode === 'remix' && !video.refAsset && !video.refUrl?.trim()) throw new Error('请选择或上传参考视频。');
+    if (video.mode === 'remix' && !scriptOnly && !video.refAsset && !video.refUrl?.trim()) throw new Error('请选择或上传参考视频。');
     return submit(planning ? 'video.plan' : 'video.render', { video: structuredClone(video), mode: video.mode || 'amazon', scenes: structuredClone(state().script || []), scriptOnly }, refs, video.productId);
   }
 
@@ -254,6 +254,8 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
   }
 
   function attachViews() {
+    scope.ViewActions['video-script-rewrite'] = () => action('video-script-rewrite');
+    scope.ViewActions['video-build-storyboard'] = () => action('video-build-storyboard');
     scope.ViewActions['composer-model'] = () => action('composer-model');
     scope.ViewActions['select-provider-model'] = button => action('select-provider-model', button);
     scope.ViewActions['restore-asset-version'] = button => action('restore-asset-version', button);
@@ -346,7 +348,12 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
       const ids = state().selectedAssets?.filter(id => all.some(asset => asset.id === id)); return exportSelected(ids?.length ? ids : all.map(asset => asset.id));
     }
     if (name === 'cancel-task' || name === 'retry-task') { await controller.request('taskAction', { taskId: button.dataset.id, action: name === 'cancel-task' ? 'cancel' : 'retry' }); studio().render(); studio().toast(name === 'cancel-task' ? '取消请求已提交。' : '失败项已提交重试。'); return; }
-    if (name === 'video-plan' || name === 'optimize-script') return submitVideo(true);
+    if (name === 'video-plan' || name === 'video-script-rewrite') return submitVideo(true, true);
+    if (name === 'video-build-storyboard') {
+      if (!state().video?.script?.trim()) throw new Error('请先生成或填写脚本，确认后再生成分镜。');
+      return submitVideo(true);
+    }
+    if (name === 'optimize-script') return submitVideo(true);
     if (name === 'video-project-open') {
       const project = (state().videoProjects || []).find(item => item.id === button.dataset.id); if (!project) throw new Error('视频项目已不存在。');
       state().video = { ...(project.video || {}), projectId: project.id, productId: project.productId || project.video?.productId || null, mode: project.mode || 'amazon', stage: project.status === '已完成' ? 'generated' : project.script?.length ? 'planned' : 'draft', tab: 'script', resultAssetId: project.resultAssetId };
@@ -482,12 +489,13 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     openExport: () => studio().openModal('导出作品', `<p class="muted small">下载当前所选文件；多文件由工作室打包为 ZIP。</p><div class="toolbar">${scope.H.btn('导出所选/整套文件', 'export-html', true)}${scope.H.btn('导出完整备份', 'export-data')}</div>`),
     updateTaskBanner: () => {
       const element = root.getElementById('task-banner'); if (!element) return;
-      const task = state().tasks.find(item => ['生成中', '等待中'].includes(item.status)) || state().tasks.find(item => ['失败', '部分失败'].includes(item.status));
+      const latest = state().tasks[0];
+      const task = state().tasks.find(item => ['生成中', '等待中'].includes(item.status)) || (latest && ['失败', '部分失败'].includes(latest.status) ? latest : undefined);
       const failed = task && ['失败', '部分失败'].includes(task.status);
       const detail = task?.error?.message || task?.error || task?.items?.find(item => item.error)?.error?.message || task?.composition?.error?.message || task?.status;
       const phases = { queued: '等待', processing: '处理中', submitting: '提交中', upstream: '供应商生成中', downloading: '下载中', composing: '合成中', preflight: '准备检查', 'composition-failed': '合成失败', 'restore-review': '待核对' };
       const phaseLabel = Object.hasOwn(phases, task?.phase) ? phases[task.phase] : task?.status;
-      element.innerHTML = task ? `<div class="task-running">${scope.H.icon(failed ? 'info' : 'refresh')}<strong>${escapeHtml(task.title)}</strong><span class="muted">${escapeHtml(failed ? detail : phaseLabel)}</span>${Number.isFinite(task.progress) ? `<div class="progress-bar"><span style="width:${Math.max(0, Math.min(100, task.progress))}%"></span></div><span>${task.progress}%</span>` : ''}${scope.H.btn(failed ? '重试失败项' : '取消任务', failed ? 'retry-task' : 'cancel-task', false, `data-id="${escapeHtml(task.id)}"`)}</div>` : '';
+      element.innerHTML = task ? `<div class="task-running" data-state="${failed?'failed':'running'}" role="${failed?'alert':'status'}">${scope.H.icon(failed ? 'info' : 'refresh')}<strong>${escapeHtml(task.title)}</strong><span class="muted">${escapeHtml(failed ? detail : phaseLabel)}</span>${Number.isFinite(task.progress) ? `<div class="progress-bar"><span style="width:${Math.max(0, Math.min(100, task.progress))}%"></span></div><span>${task.progress}%</span>` : ''}${scope.H.btn(failed ? '重试失败项' : '取消任务', failed ? 'retry-task' : 'cancel-task', false, `data-id="${escapeHtml(task.id)}"`)}</div>` : '';
     },
   };
 }

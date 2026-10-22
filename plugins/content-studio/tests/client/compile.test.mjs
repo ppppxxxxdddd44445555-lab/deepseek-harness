@@ -72,3 +72,20 @@ test('a pending single-image revision does not insert a duplicate card ahead of 
   const ids = [...markup.matchAll(/data-action="is-image-open" data-id="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(ids, ['original', 'neighbor']);
 });
+
+test('video creation presents the editable script before a separate storyboard confirmation', () => {
+  const { javascript } = compilePrototype(prototype);
+  const ctx = vm.createContext({ structuredClone, console, crypto });
+  vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
+  const env = environment(); ctx.runPrototype(env);
+  env.window.Studio.state.video = { mode: 'amazon', stage: 'draft', tab: 'script' };
+  let markup = env.window.Views.video();
+  assert.match(markup, /aria-label="视频脚本"/);
+  assert.match(markup, /确认脚本，生成分镜/);
+  assert.doesNotMatch(markup, /data-action="video-generate"/);
+  env.window.Studio.state.video.script = '只展示瓶身外观';
+  markup = env.window.Views.video();
+  assert.match(markup, /只展示瓶身外观/);
+  assert.doesNotMatch(markup, /data-action="video-build-storyboard"[^>]*disabled/);
+  assert.doesNotMatch(markup, /生成完成的成片会自动保存/);
+});

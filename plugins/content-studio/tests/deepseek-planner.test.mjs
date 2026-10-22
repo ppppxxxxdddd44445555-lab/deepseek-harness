@@ -20,7 +20,7 @@ function fixture({ answer, finish = 'stop', selection = { provider: 'deepseek', 
     listProviders: () => [{ id: 'deepseek' }, { id: 'other' }],
     async prepareCall(config) {
       calls.push({ config });
-      return { config, async *stream(request) {
+      return { config, adapterDefaults: {}, async *stream(request) {
         assert.ok(events.some(event => event.type === 'user/message'), 'input is logged before dispatch');
         calls.at(-1).request = request;
         yield { type: 'text-delta', index: 0, text: answer ?? JSON.stringify({ title: '商品展示', shots: [{ prompt: '瓶身正面', narration: '', duration: 5 }] }) };
@@ -45,6 +45,7 @@ test('text planning uses the configured host DeepSeek route and logs request and
   assert.equal(f.calls[0].config.reasoningEffort, 'high');
   assert.equal(f.calls[0].request.tools, undefined);
   assert.equal(f.visualCalls, 0);
+  assert.equal(Object.hasOwn(f.events.find(event => event.type === 'request/header').data.header, 'adapterDefaults'), false, 'empty adapter defaults must be omitted from Session headers');
   const expected = JSON.parse(await readFile(new URL('./fixtures/deepseek-plan-request.json', import.meta.url), 'utf8'));
   assert.deepEqual({ config: f.calls[0].config, system: f.calls[0].request.system, user: JSON.parse(f.calls[0].request.messages[0].content[0].text) }, expected);
   assert.ok(f.events.some(event => event.type === 'assistant/message'));

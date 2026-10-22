@@ -196,7 +196,7 @@ export class TaskEngine {
     const outputSpecs = compoundVideo ? this.#videoSpecs(params) : params.outputs || params.outputSpecs || [{ label: request.kind.startsWith('image') ? '图片' : '成片' }];
     if (!Array.isArray(outputSpecs) || !outputSpecs.length || outputSpecs.length > 64) throw new StudioError('invalid-output-count', '生成数量必须为 1–64。');
     let projectChanged = false;
-    if (request.kind.startsWith('video.') && !params.scriptOnly) {
+    if (request.kind.startsWith('video.')) {
       params.video ||= {};
       const projectId = params.video.projectId;
       if (projectId && !state.videoProjects.some(project => project.id === projectId)) throw new StudioError('project-not-found', '此视频项目已不存在，请创建新项目。');
@@ -598,12 +598,14 @@ export class TaskEngine {
     const snapshot = this.store.read();
     const scriptOnly = task.snapshot.params.scriptOnly;
     if ((snapshot.state.video?.projectId || null) === task.snapshot.videoProjectId) {
-      if (scriptOnly) snapshot.state.video = { ...snapshot.state.video, stage: snapshot.state.video?.stage || task.snapshot.params.video?.stage || 'draft', script: script.map(shot => shot.text).filter(Boolean).join('\n') };
-      else { snapshot.state.script = script; snapshot.state.video = { ...snapshot.state.video, stage: 'planned', tab: 'script' }; }
+      if (scriptOnly) snapshot.state.video = { ...snapshot.state.video,
+        stage: task.snapshot.params.mode === 'talking' ? snapshot.state.video?.stage || task.snapshot.params.video?.stage || 'draft' : 'scripted',
+        tab: 'script', script: script.map(shot => shot.text || shot.desc).filter(Boolean).join('\n') };
+      else { snapshot.state.script = script; snapshot.state.video = { ...snapshot.state.video, stage: 'planned', tab: 'storyboard' }; }
     }
     const project = snapshot.state.videoProjects.find(item => item.id === task.snapshot.videoProjectId);
     if (project) {
-      if (scriptOnly) project.video = { ...project.video, script: script.map(shot => shot.text).filter(Boolean).join('\n') };
+      if (scriptOnly) project.video = { ...project.video, stage: 'scripted', tab: 'script', script: script.map(shot => shot.text || shot.desc).filter(Boolean).join('\n') };
       else Object.assign(project, { script, status: '草稿' });
     }
     this.store.write(snapshot.state, snapshot.revision);

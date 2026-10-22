@@ -85,6 +85,20 @@ test('video submission sends a numeric aspect ratio while preserving the existin
   env.actions.root.querySelectorAll = () => [];
   await env.actions.action('video-plan');
   assert.equal(env.sent.payload.params.video.ratio, '9:16');
+  assert.equal(env.sent.payload.params.scriptOnly, true);
+  env.controller.dispose();
+});
+
+test('storyboard generation requires the editable script and submits it after confirmation', async () => {
+  const env = setup([{ provider: 'deepseek', id: 'deepseek-chat', kind: 'text', configured: true, capabilities: {} }]);
+  env.controller.state.video = { productInfo: '瓶子', mode: 'amazon' };
+  env.actions.root.querySelector = () => null;
+  env.actions.root.querySelectorAll = () => [];
+  await assert.rejects(env.actions.action('video-build-storyboard'), /脚本/);
+  env.controller.state.video.script = '展示瓶身，不增加功效宣称';
+  await env.actions.action('video-build-storyboard');
+  assert.equal(env.sent.payload.params.scriptOnly, false);
+  assert.equal(env.sent.payload.params.video.script, '展示瓶身，不增加功效宣称');
   env.controller.dispose();
 });
 
@@ -220,4 +234,15 @@ test('the rendered task banner shows Chinese phases and falls back to its Chines
       if (phase) assert.ok(!banner.innerHTML.includes(phase), `raw phase ${phase} must stay private`);
     }
   } finally { env.controller.dispose(); }
+});
+
+test('a completed latest task clears an older failure banner while retaining its history', () => {
+  const env = setup([]), banner = { innerHTML: '' };
+  env.actions.root.getElementById = () => banner;
+  env.actions.scope.H = { icon: () => '', btn: label => `<button>${label}</button>` };
+  env.controller.state.tasks = [{ id: 'new', status: '已完成' }, { id: 'old', status: '失败', error: { message: '旧失败' } }];
+  env.actions.updateTaskBanner();
+  assert.equal(banner.innerHTML, '');
+  assert.equal(env.controller.state.tasks.length, 2);
+  env.controller.dispose();
 });
