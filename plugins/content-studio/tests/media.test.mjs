@@ -265,3 +265,18 @@ mediaTest('duration probing reports actual local audio and video duration and tr
   await assert.rejects(api.probeDuration({ path: source.audio, signal: controller.signal }), { code: 'ABORTED' });
   assert.deepEqual(await readdir(workDir), ['keep.txt']);
 });
+
+
+mediaTest('image probing reads local dimensions without modifying the source', async t => {
+  const { root, workDir } = await workspace(t);
+  const image = path.join(root, 'reference & original.png');
+  await ffmpeg(['-v', 'error', '-f', 'lavfi', '-i', 'color=c=red:s=320x360', '-frames:v', '1', '-y', image]);
+  const original = await readFile(image);
+  const api = renderer({ ffmpegPath, workDir });
+  assert.deepEqual(await api.probeImage({ path: image }), { width: 320, height: 360 });
+  assert.deepEqual(await readFile(image), original);
+  await assert.rejects(api.probeImage({ path: 'https://example.com/image.png' }), { code: 'INVALID_MEDIA_INPUT' });
+  const controller = new AbortController(); controller.abort();
+  await assert.rejects(api.probeImage({ path: image, signal: controller.signal }), { code: 'ABORTED' });
+  assert.deepEqual(await readdir(workDir), ['keep.txt']);
+});

@@ -138,6 +138,15 @@ export function createVideoRenderer({ ffmpegPath, workDir } = {}) {
     return { duration: seconds, hasVideo: /Stream #[^\r\n]*Video:/.test(metadata), hasAudio: /Stream #[^\r\n]*Audio:/.test(metadata) };
   }
 
+  async function probeImage({ path: sourcePath, signal } = {}) {
+    aborted(signal);
+    const source = await localFile(sourcePath);
+    const metadata = await run(['-v', 'info', '-xerror', '-protocol_whitelist', 'file', '-i', source, '-map', '0:v:0', '-frames:v', '1', '-f', 'null', '-'], { signal, timeoutMs: 60000 });
+    const dimensions = metadata.match(/Stream #[^\r\n]*Video:[^\r\n]*?\b(\d+)x(\d+)\b/);
+    ensure(dimensions && Number(dimensions[1]) > 0 && Number(dimensions[2]) > 0, '无法确认图片尺寸，请使用完整的本地图片。');
+    return { width: Number(dimensions[1]), height: Number(dimensions[2]) };
+  }
+
   async function probeDuration({ path: sourcePath, signal } = {}) {
     aborted(signal);
     const source = await localFile(sourcePath);
@@ -259,5 +268,5 @@ export function createVideoRenderer({ ffmpegPath, workDir } = {}) {
     });
   }
 
-  return Object.freeze({ check, compose, extractFrames, probeDuration });
+  return Object.freeze({ check, compose, extractFrames, probeDuration, probeImage });
 }

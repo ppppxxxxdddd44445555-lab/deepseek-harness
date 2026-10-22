@@ -8,6 +8,7 @@ export const modelPresets = [
   ...[['5-0-pro-260628','5.0 Pro',['1K','1.5K','2K'],1],['5-0-flash-260915','5.0 Flash',['1K','1.5K','2K'],1],['5-0-lite-260128','5.0 Lite',['2K','3K','4K'],4],['4-5-251128','4.5',['2K','4K'],4]].map(([id,name,sizes,maxImages])=>({ id:'doubao-seedream-'+id, name:'Seedream '+name, provider:'seedream', kind:'image', capabilities:{sizes,maxImages,ratios:['1:1','16:9','4:3','3:2','2:3','3:4','9:16','21:9'],productReference:true,textToImage:true,editing:true,maxReferenceImages:maxImages===1?10:14} })),
   { id:'seed-audio-1.0',name:'Seed-Audio 1.0',provider:'seed-audio',kind:'audio',capabilities:{formats:['mp3'],sampleRates:[48000],maxImages:1} },
 ];
+for (const model of modelPresets.filter(model => model.provider === 'seedance')) model.capabilities.referenceImageLimits = { minSide: 300, maxSide: 6000, minRatio: 0.4, maxRatio: 2.5 };
 
 /**
  * Normalize a composer draft against the selected model without dropping its prompt or references.
