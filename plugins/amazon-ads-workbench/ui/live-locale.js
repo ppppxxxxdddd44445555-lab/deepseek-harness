@@ -1,5 +1,12 @@
 /** Localized copy for account connection, execution plans and management controls. */
 export const livePhrases = {
+  "广告结构尚未同步": "Advertising structure has not been synchronized",
+  "店铺已授权，当前板块数据尚未同步": "Store authorized. This section has not been synchronized.",
+  "查看连接与读取页面": "Connection and page reading",
+  "尚未同步数据，暂不显示指标": "Data has not been synchronized. Metrics are unavailable.",
+  "此板块尚未取得结构化广告数据": "Structured advertising data is not available for this section yet.",
+  "紫鸟当前页面预览保留在授权与同步中，不代替完整报表": "The current Ziniao page preview is under Authorization and sync. It does not replace complete reports.",
+
   "紫鸟店铺连接": "Ziniao store connection",
   "广告页面": "Advertising page",
   "请先在设置的店铺管理中连接紫鸟账号": "Connect Ziniao under Settings > Store management first",
@@ -14,7 +21,7 @@ export const livePhrases = {
   "以下仅为页面当前已加载内容，不代表全部广告或完整历史报表。日期和币种以原页面为准。": "Only content currently loaded on the page is shown. This is not a complete campaign list or historical report. Dates and currencies follow the original page.",
   "页面内容超过读取上限，当前结果不完整": "The page exceeds the reading limit. These results are incomplete.",
   "页面文字": "Page text",
-  "本工作台复用设置中的紫鸟店铺授权。关闭此窗口后，选择店铺并读取广告页面；账户连接在设置的店铺管理中维护。": "This workbench uses Ziniao authorization from Settings. Close this window, select a store and read its advertising page. Manage authorization under Settings > Store management.",
+  "本工作台复用设置中的紫鸟店铺授权。选择店铺后，可在此读取当前广告页面；账户连接在设置的店铺管理中维护。": "This workbench uses Ziniao authorization from Settings. Select a store and read its current advertising page here. Manage authorization under Settings > Store management.",
   "该店铺已不在当前授权范围，请刷新店铺列表": "This store is no longer authorized. Refresh the store list.",
   "请在所选紫鸟店铺中切到 advertising.amazon.com 广告管理页，再重新读取": "Switch the selected Ziniao store to advertising.amazon.com advertising management, then read again.",
   "所选店铺需要登录，请先在紫鸟中完成登录或验证": "Sign in or complete verification for this store in Ziniao first.",

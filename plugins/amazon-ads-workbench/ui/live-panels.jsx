@@ -17,13 +17,13 @@ export function LiveConfirmation({plan,connection,onCancel,onExecute,onFinish,t}
  </Modal>;
 }
 
-export function AccountPanel({snapshot,rpc,onRefresh,onClose,t,storeId,onReviewPlan}){
+export function AccountPanel({snapshot,rpc,onRefresh,onClose,t,storeId,onReviewPlan,ziniaoPanel}){
  const connection=snapshot.connection,[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const initialEnd=new Date(Date.now()-86400000).toISOString().slice(0,10),[start,setStart]=useState(new Date(Date.now()-7*86400000).toISOString().slice(0,10)),[end,setEnd]=useState(initialEnd);
  const [profile,setProfile]=useState(storeId==='all'?snapshot.data.stores[0]?.id||'':storeId),[reportType,setReportType]=useState('campaigns');
  async function run(action,args={}){if(busy)return;setBusy(true);setError('');setNotice('');try{const result=await rpc(action,args);await onRefresh();setNotice(result.status==='unknown'?'报表请求结果未知，请核对任务后再提交。':'操作完成，状态已更新。');}catch(err){setError(t(failureText(err.message)));}finally{setBusy(false);}}
  return <Modal title={t("账户连接与数据")} t={t} onClose={()=>!busy&&onClose()}>
- {snapshot.mode==='ziniao'?<p>{t('本工作台复用设置中的紫鸟店铺授权。关闭此窗口后，选择店铺并读取广告页面；账户连接在设置的店铺管理中维护。')}</p>:snapshot.mode!=='live'?<><p>{t("当前为")}{snapshot.mode==='demo'?t("示例"):t("空白")}{t("模式。真实接入需在插件配置中将 mode 设为 live，并配置开发者应用及已授权店铺的环境变量。")}</p><p>{t("配置说明见插件 README，不要把密钥填入浏览器或聊天。")}</p></>:
+ {snapshot.mode==='ziniao'?<><p>{t('本工作台复用设置中的紫鸟店铺授权。选择店铺后，可在此读取当前广告页面；账户连接在设置的店铺管理中维护。')}</p>{ziniaoPanel}</>:snapshot.mode!=='live'?<><p>{t("当前为")}{snapshot.mode==='demo'?t("示例"):t("空白")}{t("模式。真实接入需在插件配置中将 mode 设为 live，并配置开发者应用及已授权店铺的环境变量。")}</p><p>{t("配置说明见插件 README，不要把密钥填入浏览器或聊天。")}</p></>:
  <><p>{t("区域：")}{connection.region} · {connection.configured?t("凭据已配置"):t("尚未配置凭据")} · {connection.allowWrites?t("允许用户确认后写入"):t("仅读取，写入已关闭")}</p>{connection.missing?.length>0&&<div className="ads-info"><p>{t("宿主进程缺少以下环境变量：")}</p>{connection.missing.map(name=><code key={name} style={{display:'block'}}>{name}</code>)}</div>}
  <div className="ads-row"><button disabled={busy||!connection.configured} className="ads-primary" onClick={()=>run('sync')}>{busy?t("处理中…"):t("发现账户并同步SP设置")}</button><span>{t("上次同步：")}{connection.sync?.at||t("尚未同步")}</span></div>
  <p className="ads-small ads-muted">{t("本版真实写入支持SP。SB、SD创意与投放接口尚未接入；库存、完整商品图片及全店销售额需要额外数据源。")}</p>
