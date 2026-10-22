@@ -333,6 +333,7 @@ body:has(#image-studio) .prototype-bar{position:static}
 .product-asset-copy>.product-asset-folder .icon{width:11px;height:11px}
 @media(max-width:700px){.pa-folders{gap:6px}.pa-folder{padding:5px 10px;font-size:11px}}
 
+.v-skill-document{margin-block:16px;color:var(--ink)}.v-script-editor .v-skill-document summary{cursor:pointer;color:var(--ink)}.v-skill-document pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;max-width:100%}
 </style>
 </head>
 <body>
@@ -553,7 +554,7 @@ window.ViewMounts = window.ViewMounts || {};
   }
   function videoOutput(v){
     const tabs=`<div class="ar-tabs">${[['script','脚本'],['storyboard','分镜'],['result','生成结果']].map(([k,label])=>`<button type="button" data-action="video-right-tab" data-value="${k}" class="${v.tab===k?'active':''}" aria-pressed="${v.tab===k}">${label}</button>`).join('')}</div>`;
-    if(v.tab==='script')return tabs+`<section class="v-script-editor"><div class="section-head"><h3>视频脚本</h3><span class="small muted">DeepSeek</span></div><p class="small muted">先生成或填写脚本，编辑确认后再生成分镜。</p><textarea aria-label="视频脚本" data-input="video-script-text" rows="10" placeholder="在这里编写脚本，或使用 DeepSeek 生成初稿">${escape(v.script||'')}</textarea><div class="bottom-actions">${H.btn(v.script?'重新生成脚本':'生成脚本','video-script-rewrite')}${H.btn('确认脚本，生成分镜 '+icon('arrow'),'video-build-storyboard',true,v.script?.trim()?'':'disabled')}</div></section>`;
+    if(v.tab==='script')return tabs+`<section class="v-script-editor"><div class="section-head"><h3>视频脚本</h3><span class="small muted">DeepSeek</span></div><p class="small muted">先生成或填写脚本，编辑确认后再生成分镜。</p><textarea aria-label="视频脚本" data-input="video-script-text" rows="10" placeholder="在这里编写脚本，或使用 DeepSeek 生成初稿">${escape(v.script||'')}</textarea>${v.planDocument?`<details class="v-skill-document"><summary>创作方案与备选 · ${escape(v.planSkill?.name||'Skill')}</summary><pre>${escape(v.planDocument)}</pre></details>`:''}<div class="bottom-actions">${H.btn(v.script?'重新生成脚本':'生成脚本','video-script-rewrite')}${H.btn('确认脚本，生成分镜 '+icon('arrow'),'video-build-storyboard',true,v.script?.trim()?'':'disabled')}</div></section>`;
     if(v.tab==='storyboard'){
       if(v.stage!=='planned'&&v.stage!=='generated')return tabs+`<div class="v-guide">${icon('magic')}<strong>等待确认脚本</strong><p>先在「脚本」中生成并确认内容，再生成可编辑分镜。</p></div>`;
       return tabs+`<div class="v-plan"><div class="section-head"><h3>分镜脚本</h3><span class="badge">25 秒 · ${getScenes().length} 个镜头</span></div>${getScenes().map((s,i)=>`<div class="v-shot"><span class="v-shot-index">${i+1}</span><div class="v-shot-media">${H.img(s.image)}<small>${escape(s.time)}</small></div><label class="field"><span>口播文案</span><textarea rows="2" data-input="script-text" data-index="${i}">${escape(s.text)}</textarea></label><label class="field"><span>镜头说明</span><textarea rows="2" data-input="script-desc" data-index="${i}">${escape(s.desc)}</textarea></label></div>`).join('')}<div class="bottom-actions">${H.btn(icon('magic')+' 生成另一版','optimize-script')}${H.btn('保存草稿','video-save-draft')}${H.btn('生成视频 '+icon('arrow'),'video-generate',true)}</div></div>`;

@@ -3,17 +3,19 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { withDeepSeekPlanner } from '../src/deepseek-planner.mjs';
 
 
-function fixture({ answer, finish = 'stop', selection = { provider: 'deepseek', model: 'deepseek-chat', reasoningEffort: 'high' }, checkpoint = true } = {}) {
+function fixture({ answer, finish = 'stop', selection = { provider: 'deepseek', model: 'deepseek-chat', reasoningEffort: 'high' }, checkpoint = true, failWriter = false, closeWriter = async () => {} } = {}) {
   const events = [], calls = [];
-  let visualCalls = 0, checkpoints = 0;
+  let visualCalls = 0, checkpoints = 0, writers = 0, closedWriters = 0;
   const sessions = {
-    create() { return { id: 'audit-session', append(type, data, options) {
+    prepare() { return { id: 'audit-session', header: { id: 'audit-session' }, append(type, data, options) {
       if (['system/message', 'user/message', 'assistant/message'].includes(type)) assert.deepEqual(options, { surfaceOp: 'append' });
       events.push({ type, data });
     } }; },
+    enter() { return () => {}; }, announce() {},
     async flush() { return typeof checkpoint === 'function' ? checkpoint(++checkpoints) : checkpoint; },
   };
   const llm = {
@@ -23,7 +25,7 @@ function fixture({ answer, finish = 'stop', selection = { provider: 'deepseek', 
       return { config, adapterDefaults: {}, async *stream(request) {
         assert.ok(events.some(event => event.type === 'user/message'), 'input is logged before dispatch');
         calls.at(-1).request = request;
-        yield { type: 'text-delta', index: 0, text: answer ?? JSON.stringify({ title: '商品展示', shots: [{ prompt: '瓶身正面', narration: '', duration: 5 }] }) };
+        yield { type: 'text-delta', index: 0, text: answer ?? JSON.stringify({ title: '商品展示', script: '这是待确认的脚本', document: '# 完整方案\n商品事实待核验', shots: [{ prompt: '瓶身正面', narration: '', duration: 5 }] }) };
         yield { type: 'finish', reason: { kind: finish } };
       } };
     },
@@ -32,8 +34,9 @@ function fixture({ answer, finish = 'stop', selection = { provider: 'deepseek', 
     listModels: () => [{ id: 'minimax-text', provider: 'minimax', kind: 'text', configured: true }, { id: 'seedance', provider: 'seedance', kind: 'video', configured: true }],
     async planVideo() { visualCalls++; return { title: '视觉方案' }; },
   };
-  const registry = withDeepSeekPlanner(legacy, { llm, selection: () => selection, sessions, maxTokens: 8192 });
-  return { registry, calls, events, get visualCalls() { return visualCalls; } };
+  const persistence = { async create() { if (failWriter) throw new Error('disk unavailable'); writers++; return { async close() { await closeWriter(); closedWriters++; } }; } };
+  const registry = withDeepSeekPlanner(legacy, { llm, selection: () => selection, sessions, persistence, maxTokens: 8192 });
+  return { registry, calls, events, get visualCalls() { return visualCalls; }, get writers() { return writers; }, get closedWriters() { return closedWriters; } };
 }
 
 test('text planning uses the configured host DeepSeek route and logs request and result', async () => {
@@ -47,7 +50,7 @@ test('text planning uses the configured host DeepSeek route and logs request and
   assert.equal(f.visualCalls, 0);
   assert.equal(Object.hasOwn(f.events.find(event => event.type === 'request/header').data.header, 'adapterDefaults'), false, 'empty adapter defaults must be omitted from Session headers');
   const expected = JSON.parse(await readFile(new URL('./fixtures/deepseek-plan-request.json', import.meta.url), 'utf8'));
-  assert.deepEqual({ config: f.calls[0].config, system: f.calls[0].request.system, user: JSON.parse(f.calls[0].request.messages[0].content[0].text) }, expected);
+  assert.deepEqual({ config: f.calls[0].config, systemSha256: createHash('sha256').update(f.calls[0].request.system).digest('hex'), user: JSON.parse(f.calls[0].request.messages[0].content[0].text) }, expected);
   assert.ok(f.events.some(event => event.type === 'assistant/message'));
   assert.equal(f.events.at(-1).data.reason.kind, 'completed');
 });
@@ -67,6 +70,8 @@ test('DeepSeek plans persist editable scenes and their audit session through tas
   assert.equal(task.status, '已完成');
   assert.equal(task.plan.script[0].desc, '瓶身正面');
   assert.equal(task.plan.auditSessionId, 'audit-session');
+  assert.equal(task.plan.planSkill.id, 'seedance-ugc');
+  assert.equal(store.read().state.video.planDocument, '# 完整方案\n商品事实待核验');
   assert.equal(store.read().state.videoProjects[0].script[0].duration, 5);
   await engine.close(); store.close();
   store = new StudioStore(directory);
@@ -76,11 +81,15 @@ test('DeepSeek plans persist editable scenes and their audit session through tas
   assert.equal(f.calls.length, 1, 'reopening completed plans must not resubmit');
 });
 
-test('reference-video analysis retains its existing vision provider', async () => {
+test('reference-video analysis is passed to DeepSeek as limited evidence, never as a transcript', async () => {
   const f = fixture();
-  await f.registry.planVideo({ frames: [{ url: 'data:image/png;base64,AA==' }], provider: 'minimax' });
+  await f.registry.planVideo({ frames: [{ url: 'data:image/png;base64,AA==' }], provider: 'minimax', prompt: '参考视频改写', duration: 5, mode: 'remix' });
   assert.equal(f.visualCalls, 1);
-  assert.equal(f.calls.length, 0);
+  assert.equal(f.calls.length, 1);
+  const data = JSON.parse(f.calls[0].request.messages[1].content[0].text);
+  assert.equal(data.referenceAnalysis.title, '视觉方案');
+  assert.match(data.referenceLimitations, /不是逐字转写/);
+  assert.ok(!JSON.stringify(data).includes('data:image'));
 });
 
 test('a non-DeepSeek host selection does not silently use MiniMax or another model', async () => {
@@ -92,7 +101,7 @@ test('a non-DeepSeek host selection does not silently use MiniMax or another mod
 });
 
 test('invalid or truncated plans fail without resubmission', async () => {
-  for (const options of [{ answer: '不是 JSON' }, { finish: 'max-tokens' }, { answer: '{"title":"方案","shots":[{"prompt":"画面","narration":"","duration":6}]}' }]) {
+  for (const options of [{ answer: '不是 JSON' }, { finish: 'max-tokens' }, { answer: '{"title":"方案","script":"脚本","document":"方案说明","shots":[{"prompt":"画面","narration":"","duration":6}]}' }]) {
     const f = fixture(options);
     await assert.rejects(f.registry.planVideo({ prompt: '商品展示', duration: 5 }), { code: 'invalid-plan' });
     assert.equal(f.calls.length, 1);
@@ -123,4 +132,62 @@ test('planner shutdown drains the final audit checkpoint before releasing host d
   await Promise.all([plan, closing]);
   assert.deepEqual(order, ['saved', 'closed']);
   await assert.rejects(f.registry.planVideo({ prompt: '商品展示', duration: 5 }), { code: 'closed' });
+});
+
+
+test('each video mode receives its supplied Skill and keeps task data separate', async () => {
+  for (const [mode, source] of [['amazon', 'seedance-ugc'], ['remix', 'viral-video-replicate'], ['talking', 'talking-director']]) {
+    const f = fixture();
+    const result = await f.registry.planVideo({ prompt: 'USER_DATA_SENTINEL', duration: 5, mode, phase: 'script', settings: { language: 'English', ratio: '16:9' } });
+    assert.equal(result.skill.id, source);
+    assert.match(f.calls[0].request.system, /Skill/);
+    assert.ok(!f.calls[0].request.system.includes('USER_DATA_SENTINEL'));
+    const data = JSON.parse(f.calls[0].request.messages[0].content[0].text);
+    assert.equal(data.phase, 'script');
+    assert.equal(data.settings.language, 'English');
+    assert.equal(f.events.find(event => event.type === 'system/message').data.message.content[0].text, f.calls[0].request.system);
+  }
+});
+
+
+test('missing Skill bindings stop before preparing a paid model call', async () => {
+  const f = fixture();
+  await assert.rejects(f.registry.planVideo({ prompt: '商品', duration: 5, mode: 'unbound' }), { code: 'planning-skill-missing' });
+  assert.equal(f.calls.length, 0);
+});
+
+
+test('storyboard generation cannot replace the confirmed editable script', async () => {
+  const f = fixture();
+  await assert.rejects(f.registry.planVideo({ prompt: '拆分镜头', duration: 5, phase: 'storyboard', confirmedScript: '用户已确认的台词' }), { code: 'invalid-plan' });
+  assert.equal(f.calls.length, 1);
+});
+
+
+test('planning acquires a durable Session writer and closes it after its final checkpoint', async () => {
+  const f = fixture();
+  await f.registry.planVideo({ prompt: '只写脚本', duration: 5 });
+  assert.equal(f.writers, 1);
+  assert.equal(f.closedWriters, 1);
+});
+
+
+test('a missing durable writer blocks both vision analysis and DeepSeek dispatch', async () => {
+  const f = fixture({ failWriter: true });
+  await assert.rejects(f.registry.planVideo({ prompt: '参考改编', duration: 5, mode: 'remix', frames: [] }), { code: 'plan-log-failed' });
+  assert.equal(f.visualCalls, 0);
+  assert.equal(f.calls[0].request, undefined);
+});
+
+test('planner unload waits for the writer close and releases it after rejected output', async () => {
+  const entered = Promise.withResolvers(), gate = Promise.withResolvers();
+  let shutdown = false;
+  const f = fixture({ answer: 'invalid JSON', closeWriter: async () => { entered.resolve(); await gate.promise; } });
+  const failure = assert.rejects(f.registry.planVideo({ prompt: '脚本', duration: 5 }), { code: 'invalid-plan' });
+  await entered.promise;
+  const closing = f.registry.closePlanner().then(() => { shutdown = true; });
+  assert.equal(shutdown, false);
+  gate.resolve();
+  await Promise.all([failure, closing]);
+  assert.equal(f.closedWriters, 1);
 });

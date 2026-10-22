@@ -480,3 +480,14 @@ test('repeated video polling releases its completed delay cancellation listeners
   assert.equal(engine.get(task.id).status, '已完成');
   assert.equal(getEventListeners(signal, 'abort').length, 0);
 });
+
+
+test('a new video project cannot inherit a previous project Skill document', async t => {
+  const { store, engine } = await setup(t, { planVideo: async () => ({ title: '新项目', shots: [{ prompt: '展示', narration: '台词', duration: 5 }] }) });
+  const before = store.read();
+  store.write({ ...before.state, video: { projectId: 'old', planDocument: '旧项目专属方案', planSkill: { id: 'talking-director' } } }, before.revision);
+  engine.submit({ requestId: 'fresh-skill-project', kind: 'video.plan', params: { scriptOnly: true, mode: 'amazon', video: { productInfo: '新项目产品' } } });
+  await engine.waitForIdle();
+  assert.equal(store.read().state.video.planDocument || '', '');
+  assert.equal(store.read().state.video.planSkill || null, null);
+});

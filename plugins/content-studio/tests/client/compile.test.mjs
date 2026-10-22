@@ -89,3 +89,17 @@ test('video creation presents the editable script before a separate storyboard c
   assert.doesNotMatch(markup, /data-action="video-build-storyboard"[^>]*disabled/);
   assert.doesNotMatch(markup, /生成完成的成片会自动保存/);
 });
+
+
+test('the full Skill document is expandable text and cannot execute supplied markup', () => {
+  const { javascript } = compilePrototype(prototype);
+  const ctx = vm.createContext({ structuredClone, console, crypto });
+  vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
+  const env = environment(); ctx.runPrototype(env);
+  env.window.Studio.state.video = { mode: 'amazon', tab: 'script', script: '已选台词', planSkill: { name: 'Seedance UGC' }, planDocument: '<script>untrusted()</script> 完整方案' };
+  const markup = env.window.Views.video();
+  assert.match(markup, /<details class="v-skill-document">/);
+  assert.match(markup, /创作方案与备选 · Seedance UGC/);
+  assert.ok(markup.includes('&lt;script&gt;untrusted()&lt;/script&gt;'));
+  assert.ok(!markup.includes('<script>untrusted()'));
+});

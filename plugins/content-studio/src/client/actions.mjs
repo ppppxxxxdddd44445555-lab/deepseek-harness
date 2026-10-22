@@ -123,8 +123,8 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
   async function submitVideo(planning = false, scriptOnly = false) {
     const video = captureVideo();
     if (!video.productInfo?.trim() && !video.request?.trim() && !video.script?.trim()) throw new Error('请填写产品信息或视频创作要求。');
-    needModel(planning ? video.mode === 'remix' && !scriptOnly ? 'vision' : 'text' : 'video');
-    if (planning && video.mode === 'remix' && !scriptOnly && !controller.capabilities.referenceVideoAnalysis) throw new Error('尚未配置参考视频分析模型；请配置视觉分析服务并上传本地参考视频。');
+    needModel(planning ? 'text' : 'video');
+    if (planning && video.mode === 'remix' && !controller.capabilities.referenceVideoAnalysis) throw new Error('尚未配置参考视频分析模型；请配置视觉分析服务并上传本地参考视频。');
     if (!planning && video.mode === 'talking') {
       const actors = controller.capabilities.actors || [];
       if (!controller.capabilities.digitalHuman || !actors.some(actor => actor.index === Number(video.avatar || 0))) {
@@ -133,7 +133,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     }
     const refs = assetIds(state().projectImages || []);
     if (video.refAsset && !refs.includes(video.refAsset)) refs.push(video.refAsset);
-    if (video.mode === 'remix' && !scriptOnly && !video.refAsset && !video.refUrl?.trim()) throw new Error('请选择或上传参考视频。');
+    if (video.mode === 'remix' && !video.refAsset && !video.refUrl?.trim()) throw new Error('请选择或上传参考视频。');
     return submit(planning ? 'video.plan' : 'video.render', { video: structuredClone(video), mode: video.mode || 'amazon', scenes: structuredClone(state().script || []), scriptOnly }, refs, video.productId);
   }
 

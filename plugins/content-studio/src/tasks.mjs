@@ -206,7 +206,7 @@ export class TaskEngine {
         state.videoProjects.unshift({ id: params.video.projectId, name: request.title || `${product?.name || '内容创作'} · ${mode === 'talking' ? '口播视频' : mode === 'remix' ? '参考改编' : '商品视频'}`,
           status: '草稿', mode, source: mode === 'talking' ? '人物口播' : mode === 'remix' ? '参考视频' : '商品素材',
           duration: `${Number(params.video.duration || params.duration) || 25} 秒`, video: clone(params.video), script: clone(params.scenes || []) });
-        state.video = { ...state.video, ...clone(params.video), mode };
+        state.video = { ...state.video, planDocument: '', planSkill: null, ...clone(params.video), mode };
         projectChanged = true;
       }
       const project = state.videoProjects.find(item => item.id === params.video.projectId);
@@ -479,8 +479,13 @@ export class TaskEngine {
       return abortable(this.providers.submitImage(request), signal);
     }
     if (task.kind === 'video.plan') {
-      const request = { ...this.#model('text', params), prompt, product, duration: Number(video.duration) || Number(params.duration) || 25, signal };
-      if ((params.mode || video.mode) === 'remix' && !params.scriptOnly) {
+      const request = { ...this.#model('text', params), prompt, product, duration: Number(video.duration) || Number(params.duration) || 25, signal,
+        mode: params.mode || video.mode || 'amazon', phase: params.scriptOnly ? 'script' : 'storyboard', confirmedScript: params.scriptOnly ? '' : video.script || '',
+        settings: { modelId: video.modelId, duration: video.duration, ratio: video.ratio, resolution: video.resolution,
+          platform: video.platform, language: video.language, voice: video.voice, shootingStyle: video.shootingStyle, audience: video.audience,
+          context: clone(task.snapshot.context || {}), modelCapabilities: clone(this.providers.listModels?.().find(model => model.kind === 'video' && model.id === video.modelId)?.capabilities || {}) },
+        materialReferences: task.snapshot.referenceFiles.filter(ref => ref.mime.startsWith('image/')).map((ref, index) => ({ assetId: ref.assetId, label: `图片${index + 1}`, status: 'stored-locally-not-yet-submitted' })) };
+      if ((params.mode || video.mode) === 'remix') {
         Object.assign(request, this.#model('vision', params));
         const ref = task.snapshot.referenceFiles.find(ref => ref.mime.startsWith('video/') && (!video.refAsset || ref.assetId === video.refAsset));
         if (ref) {
@@ -597,19 +602,21 @@ export class TaskEngine {
     });
     const snapshot = this.store.read();
     const scriptOnly = task.snapshot.params.scriptOnly;
+    const planDetails = { ...(result.document ? { planDocument: result.document } : {}), ...(result.skill ? { planSkill: result.skill } : {}) };
+    const editableScript = result.script || script.map(shot => shot.text || shot.desc).filter(Boolean).join('\n');
     if ((snapshot.state.video?.projectId || null) === task.snapshot.videoProjectId) {
       if (scriptOnly) snapshot.state.video = { ...snapshot.state.video,
         stage: task.snapshot.params.mode === 'talking' ? snapshot.state.video?.stage || task.snapshot.params.video?.stage || 'draft' : 'scripted',
-        tab: 'script', script: script.map(shot => shot.text || shot.desc).filter(Boolean).join('\n') };
-      else { snapshot.state.script = script; snapshot.state.video = { ...snapshot.state.video, stage: 'planned', tab: 'storyboard' }; }
+        tab: 'script', script: editableScript, ...planDetails };
+      else { snapshot.state.script = script; snapshot.state.video = { ...snapshot.state.video, stage: 'planned', tab: 'storyboard', ...planDetails }; }
     }
     const project = snapshot.state.videoProjects.find(item => item.id === task.snapshot.videoProjectId);
     if (project) {
-      if (scriptOnly) project.video = { ...project.video, stage: 'scripted', tab: 'script', script: script.map(shot => shot.text || shot.desc).filter(Boolean).join('\n') };
-      else Object.assign(project, { script, status: '草稿' });
+      if (scriptOnly) project.video = { ...project.video, stage: 'scripted', tab: 'script', script: editableScript, ...planDetails };
+      else { Object.assign(project, { script, status: '草稿' }); project.video = { ...project.video, ...planDetails }; }
     }
     this.store.write(snapshot.state, snapshot.revision);
-    task.plan = { title: result.title, script, ...(result.auditSessionId ? { auditSessionId: result.auditSessionId } : {}) };
+    task.plan = { title: result.title, script, ...planDetails, ...(result.auditSessionId ? { auditSessionId: result.auditSessionId } : {}) };
   }
   #projectTask(task) {
     const snapshot = this.store.read();
