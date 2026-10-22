@@ -165,19 +165,19 @@ test('retry after an image download failure downloads the known result without a
   assert.equal(store.read().state.assets.length, 1);
 });
 
-test('storyboard rendering produces separate valid-duration shots and one narrated final asset', async t => {
-  let ready = false, submitted = 0;
+test('storyboard rendering produces separate valid-duration shots and one silent final asset without configured speech', async t => {
+  let ready = false, submitted = 0, speechCalls = 0;
   const mp4 = Buffer.from('000000146674797069736f6d0000020069736f6d', 'hex');
   const { store, engine } = await setup(t, {
-    listModels: () => [{ provider: 'seedance', id: 'test-video', kind: 'video', configured: true, capabilities: { minDuration: 4, maxDuration: 15, nativeAudio: true } }, { provider: 'minimax', id: 'test-voice', kind: 'speech', configured: true }],
-    submitVideo: async req => { assert.equal(ready, true); assert.ok([4, 5].includes(req.duration)); return { provider: 'seedance', taskId: 'shot-' + ++submitted }; },
+    listModels: () => [{ provider: 'seedance', id: 'test-video', kind: 'video', configured: true, capabilities: { minDuration: 4, maxDuration: 15, nativeAudio: true } }],
+    submitVideo: async req => { assert.equal(ready, true); assert.equal(req.generateAudio, false); assert.ok([4, 5].includes(req.duration)); return { provider: 'seedance', taskId: 'shot-' + ++submitted }; },
     pollVideo: async () => ({ provider: 'seedance', status: 'succeeded', outputs: [{ bytes: mp4, kind: 'video', mimeType: 'video/mp4' }] }),
-    synthesizeSpeech: async req => { assert.ok(['第一句', '第二句'].includes(req.text)); return { outputs: [{ bytes: Buffer.from('ID3test-audio-' + req.text), mimeType: 'audio/mpeg', durationMs: 1000 }] }; }
+    synthesizeSpeech: async req => { speechCalls++; assert.ok(['第一句', '第二句'].includes(req.text)); return { outputs: [{ bytes: Buffer.from('ID3test-audio-' + req.text), mimeType: 'audio/mpeg', durationMs: 1000 }] }; }
   }, { renderer: {
     check: async () => { ready = true; },
     compose: async request => {
       assert.deepEqual(request.clips.map(clip => clip.duration), [3, 5]);
-      assert.equal(request.audioSegments.length, 2);
+      assert.equal(request.audioSegments, undefined); assert.equal(request.audioPath, undefined);
       return { bytes: mp4, kind: 'video', mimeType: 'video/mp4' };
     }
   } });
@@ -189,7 +189,8 @@ test('storyboard rendering produces separate valid-duration shots and one narrat
   assert.equal(engine.get(task.id).items.length, 2);
   assert.equal(store.read().state.assets.length, 1);
   assert.equal(store.read().state.assets[0].type, '视频');
-  assert.ok(engine.get(task.id).composition.audioSegments.every(segment => segment.audioFileId));
+  assert.equal(speechCalls, 0);
+  assert.deepEqual(engine.get(task.id).snapshot.params.scenes.map(scene => scene.text), ['第一句', '第二句']);
 });
 
 test('an unavailable local compositor prevents all paid storyboard generation requests', async t => {
@@ -302,14 +303,16 @@ test('writing a product script saves editable text before storyboard generation'
   assert.equal(store.read().state.generated.video, undefined);
 });
 
-test('ordinary narration is prepared and checked before any paid video shot is submitted', async t => {
+test('previously saved narration is prepared and checked before any paid video shot is submitted', async t => {
   let videoCalls = 0;
-  const { engine } = await setup(t, {
+  const { store, engine } = await setup(t, {
     listModels: () => [{ kind: 'video', provider: 'seedance', id: 'video', configured: true }, { kind: 'speech', provider: 'minimax', id: 'voice', configured: true }],
     synthesizeSpeech: async () => ({ outputs: [{ bytes: Buffer.from('ID3audio'), mimeType: 'audio/mpeg', durationMs: 9000 }] }),
     submitVideo: async () => { videoCalls++; throw new Error('must not reach cloud'); }
   }, { renderer: { check: async () => {}, compose: async () => {} } });
   const task = engine.submit({ requestId: 'long-narration', kind: 'video.render', params: { scenes: [{ duration: 4, text: '这段音频比视频长', desc: '杯子' }] } });
+  task.composition = { narration: '这段音频比视频长', dialogue: false };
+  store.db.prepare('UPDATE tasks SET payload=? WHERE id=?').run(JSON.stringify(task), task.id);
   await engine.waitForIdle();
   assert.equal(engine.get(task.id).status, '失败');
   assert.equal(engine.get(task.id).composition.error?.code, 'narration-too-long');
@@ -325,6 +328,8 @@ test('restarting during a speech submission never silently charges for the same 
   const renderer = { check: async () => {}, compose: async () => {} };
   const { store, engine, TaskEngine } = await setup(t, providers, { renderer });
   const task = engine.submit({ requestId: 'speech-recovery', kind: 'video.render', params: { scenes: [{ duration: 4, text: '口播', desc: '杯子' }] } });
+  task.composition = { narration: '口播', dialogue: false };
+  store.db.prepare('UPDATE tasks SET payload=? WHERE id=?').run(JSON.stringify(task), task.id);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(speechCalls, 1);
   await engine.close();
@@ -448,7 +453,7 @@ test('an overlong MiniMax video prompt cannot charge narration before failing va
   assert.equal(engine.list().length, 0);
 });
 
-test('each edited scene narration is cached and placed at its own storyboard time', async t => {
+test('previously saved scene narration is cached and placed at its own storyboard time', async t => {
   const voices = [];
   const mp4 = Buffer.from('000000146674797069736f6d0000020069736f6d', 'hex');
   const { store, engine } = await setup(t, {
@@ -462,6 +467,8 @@ test('each edited scene narration is cached and placed at its own storyboard tim
     return { bytes: mp4 };
   } } });
   const task = engine.submit({ requestId: 'aligned-narration', kind: 'video.render', params: { scenes: [{ desc: '先展示杯身', text: '第一句', duration: 3 }, { desc: '再展示杯盖', text: '第二句', duration: 5 }] } });
+  task.composition = { narration: '第一句\n第二句', dialogue: false, audioSegments: [{ text: '第一句', start: 0, duration: 3 }, { text: '第二句', start: 3, duration: 5 }] };
+  store.db.prepare('UPDATE tasks SET payload=? WHERE id=?').run(JSON.stringify(task), task.id);
   await engine.waitForIdle();
   assert.equal(engine.get(task.id).status, '已完成');
   assert.deepEqual(voices, ['第一句', '第二句']);
@@ -490,4 +497,25 @@ test('a new video project cannot inherit a previous project Skill document', asy
   await engine.waitForIdle();
   assert.equal(store.read().state.video.planDocument || '', '');
   assert.equal(store.read().state.video.planSkill || null, null);
+});
+
+for (const mode of ['amazon', 'remix']) test(`${mode} retry clears a previous missing-speech preflight without calling configured speech`, async t => {
+  let speechCalls = 0;
+  const mp4 = Buffer.from('000000146674797069736f6d0000020069736f6d', 'hex');
+  const { store, engine } = await setup(t, {
+    listModels: () => [{ kind: 'video', provider: 'seedance', id: 'video', configured: true }, { kind: 'speech', provider: 'minimax', id: 'voice', configured: true }],
+    synthesizeSpeech: async () => { speechCalls++; throw new Error('automatic narration is disabled'); },
+    submitVideo: async () => ({ provider: 'seedance', taskId: 'silent-shot' }),
+    pollVideo: async () => ({ status: 'succeeded', outputs: [{ bytes: mp4, kind: 'video', mimeType: 'video/mp4' }] })
+  }, { renderer: { check: async () => {}, compose: async req => { assert.equal(req.audioSegments, undefined); assert.equal(req.audioPath, undefined); return { bytes: mp4 }; } } });
+  const task = engine.submit({ requestId: `retry-silent-${mode}`, kind: 'video.render', params: { mode, scenes: [{ duration: 4, text: '保留台词', desc: '商品' }] } });
+  task.status = '失败'; task.phase = 'preflight';
+  task.composition = { narration: '保留台词', dialogue: false, audioSegments: [{ text: '保留台词', start: 0, duration: 4 }], error: { code: 'speech-not-configured', message: 'missing voice' } };
+  for (const item of task.items) { item.state = 'failed'; item.error = task.composition.error; }
+  store.db.prepare('UPDATE tasks SET payload=? WHERE id=?').run(JSON.stringify(task), task.id);
+  engine.retry(task.id);
+  await engine.waitForIdle();
+  assert.equal(engine.get(task.id).status, '已完成');
+  assert.equal(engine.get(task.id).snapshot.params.scenes[0].text, '保留台词');
+  assert.equal(speechCalls, 0);
 });
