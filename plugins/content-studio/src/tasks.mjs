@@ -221,16 +221,7 @@ export class TaskEngine {
       items: outputSpecs.map((spec, index) => ({ id: `${id}-${index}`, index, label: String(spec.label || `输出${index + 1}`),
         spec: clone(spec), state: 'queued', attempts: 0, outputs: [] })), failed: 0 };
     if (compoundVideo) {
-      task.composition = { narration: talking ? '' : params.scenes.map(scene => String(scene.text || scene.narration || '').trim()).filter(Boolean).join('\n'), dialogue: talking };
-      if (!talking && task.composition.narration) {
-        let start = 0;
-        task.composition.audioSegments = params.scenes.flatMap((scene, sceneIndex) => {
-          const duration = outputSpecs.filter(spec => spec.sceneIndex === sceneIndex).reduce((total, spec) => total + spec.trimDuration, 0);
-          const offset = start; start += duration;
-          const text = String(scene.text || scene.narration || '').trim();
-          return text ? [{ text, start: offset, duration }] : [];
-        });
-      }
+      task.composition = { narration: '', dialogue: talking };
     }
     if (request.kind.startsWith('video.') && request.kind !== 'video.plan') {
       const maximum = this.#model('video', params).provider === 'minimax' ? 2000 : 10000;
@@ -248,6 +239,11 @@ export class TaskEngine {
     for (const item of task.items) if (item.state === 'failed') {
       if (item.error?.code === 'upstream-failed') delete item.providerJobId;
       item.state = 'queued'; item.error = null;
+    }
+    if (task.composition?.error?.code === 'speech-not-configured' && !task.composition.dialogue
+      && !task.composition.audioFileId && !task.composition.speechPending && !task.composition.audioSegments?.some(segment => segment.audioFileId || segment.speechPending)
+      && task.items.every(item => !item.providerJobId && !item.outputs.length)) {
+      task.composition = { narration: '', dialogue: false };
     }
     if (task.composition) task.composition.error = null;
     task.status = '等待中'; task.phase = 'queued'; this.#save(task); this.#wake(); return clone(task);
@@ -517,7 +513,7 @@ export class TaskEngine {
         request.audios = [{ url: `data:audio/${audio.metadata.mime === 'audio/wav' ? 'wav' : 'mp3'};base64,${audio.bytes.toString('base64')}`, duration: item.narrationDurationMs / 1000, role: 'reference_audio' }];
         request.generateAudio = true;
       }
-      if (task.composition?.narration && selected.capabilities.nativeAudio) request.generateAudio = false;
+      if (task.composition && !task.composition.dialogue && selected.capabilities.nativeAudio) request.generateAudio = false;
       const limit = selected.capabilities.maxImages || (selected.capabilities.referenceImages || task.snapshot.actor ? 9 : 2);
       if (request.images.length > limit) throw new StudioError('too-many-video-references', `当前视频模型最多使用 ${limit} 张参考图片，请调整素材。`);
       if (task.snapshot.referenceFiles.some(ref => !ref.mime.startsWith('image/') && !((params.mode || params.video?.mode) === 'remix' && ref.mime.startsWith('video/')))) throw new StudioError('unsupported-video-reference', '当前工作流暂不支持此参考文件类型。');
