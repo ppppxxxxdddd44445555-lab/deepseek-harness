@@ -150,7 +150,7 @@ test('planner shutdown drains the final audit checkpoint before releasing host d
 
 test('each video mode receives its supplied Skill and keeps task data separate', async () => {
   for (const [mode, source] of [['amazon', 'seedance-ugc'], ['remix', 'viral-video-replicate'], ['talking', 'talking-director']]) {
-    const f = fixture();
+    const f = fixture({ answer: JSON.stringify({ title: '商品', script: 'Take a closer look.', document: '方案', shots: [{ prompt: '商品展示', narration: 'Take a closer look.', duration: 5 }] }) });
     const result = await f.registry.planVideo({ prompt: 'USER_DATA_SENTINEL', duration: 5, mode, phase: 'script', settings: { language: 'English', ratio: '16:9' } });
     assert.equal(result.skill.id, source);
     assert.match(f.calls[0].request.system, /Skill/);
@@ -212,4 +212,26 @@ test('visual provider access failures retain their actionable report and stop th
   await assert.rejects(f.registry.planVideo({ mode: 'remix', prompt: '参考改编', duration: 5, frames: [{ time: 0, url: 'data:image/png;base64,aA==' }] }), error => error === failure);
   assert.equal(f.visualCalls, 1);
   assert.equal(f.calls[0].request, undefined);
+});
+
+
+test('talking plans reject missing dialogue without retrying or saving a silent plan', async () => {
+  for (const phase of ['script', 'storyboard']) {
+    const f = fixture();
+    await assert.rejects(f.registry.planVideo({ prompt: '口播介绍商品', duration: 5, mode: 'talking', phase }), { code: 'missing-plan-narration' });
+    assert.equal(f.calls.length, 1);
+    assert.equal(f.closedWriters, 1);
+  }
+});
+
+test('talking plans retain spoken words with a silent video model and allow silent cutaways', async () => {
+  const answer = { title: '口播', script: 'Take a closer look.', document: '口播方案', shots: [
+    { prompt: '人物开口', narration: 'Take a closer look.', duration: 3 },
+    { prompt: '商品特写', narration: '', duration: 2 },
+  ] };
+  const f = fixture({ answer: JSON.stringify(answer) });
+  const plan = await f.registry.planVideo({ prompt: '口播介绍商品', duration: 5, mode: 'talking', phase: 'script', settings: { modelCapabilities: { nativeAudio: false } } });
+  assert.equal(plan.shots[0].narration, answer.shots[0].narration);
+  assert.equal(plan.shots[1].narration, '');
+  assert.match(f.calls[0].request.system, /不能因视频模型不支持声音/);
 });

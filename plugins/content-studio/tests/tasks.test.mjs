@@ -283,8 +283,8 @@ test('a newly submitted video plan creates a durable draft project without a sep
 });
 
 test('writing a talking script fills the script input without marking a video as generated', async t => {
-  const { store, engine } = await setup(t, { planVideo: async () => ({ title: '口播', shots: [{ prompt: '人物', narration: '第一句', duration: 4 }, { prompt: '特写', narration: '第二句', duration: 4 }] }) });
-  const task = engine.submit({ requestId: 'write-script', kind: 'video.plan', params: { scriptOnly: true, mode: 'talking', video: { stage: 'draft', productInfo: '杯子' } } });
+  const { store, engine } = await setup(t, { planVideo: async req => { assert.ok(!req.prompt.includes('OLD_SILENT_SCRIPT')); return ({ title: '口播', shots: [{ prompt: '人物', narration: '第一句', duration: 4 }, { prompt: '特写', narration: '第二句', duration: 4 }] }); } });
+  const task = engine.submit({ requestId: 'write-script', kind: 'video.plan', params: { scriptOnly: true, mode: 'talking', video: { stage: 'draft', productInfo: '杯子', script: 'OLD_SILENT_SCRIPT: NO VOICEOVER' } } });
   await engine.waitForIdle();
   assert.equal(engine.get(task.id).status, '已完成');
   assert.equal(store.read().state.video.script, '第一句\n第二句');

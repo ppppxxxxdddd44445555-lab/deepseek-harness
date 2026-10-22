@@ -481,7 +481,7 @@ export class TaskEngine {
     if (config.applyBrand === false) delete context.brand;
     return [...new Set([params.prompt, params.productInfo || config.productInfo || video.productInfo,
       product ? `产品档案：${JSON.stringify({ name: product.name, sku: product.sku, spec: product.spec, desc: product.desc, scenes: product.scenes })}` : '',
-      video.request || video.requirements || video.requirement, video.script, item.spec.prompt || item.label,
+      video.request || video.requirements || video.requirement, task.kind === 'video.plan' && params.scriptOnly ? '' : video.script, item.spec.prompt || item.label,
       brand ? `品牌资料：${JSON.stringify(brand)}` : '',
       `地区与平台：${JSON.stringify(context)}`,
       config.layout ? `布局风格：${config.layout}` : '',
