@@ -1,0 +1,37 @@
+{
+  "mode": "ziniao",
+  "source": "ziniao_visible_page",
+  "store": {
+    "id": "us",
+    "name": "US shop",
+    "platform": "亚马逊-美国"
+  },
+  "coverage": "visible_page_only",
+  "page": {
+    "store": {
+      "id": "us",
+      "name": "US shop",
+      "platform": "亚马逊-美国"
+    },
+    "fetchedAt": "now",
+    "page": {
+      "title": "Campaign manager",
+      "text": "visible rows",
+      "tables": [
+        [
+          [
+            "Campaign",
+            "Spend"
+          ],
+          [
+            "A",
+            "$1"
+          ]
+        ]
+      ],
+      "truncated": false
+    }
+  },
+  "metrics": null,
+  "complete": false
+}

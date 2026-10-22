@@ -16551,6 +16551,44 @@ function createStoreBridge(config2, fetcher = fetch) {
   };
 }
 
+// src/host/store-ads-page.mjs
+function readAdvertisingPage(maxChars) {
+  const url2 = new URL(location.href);
+  const allowed3 = url2.protocol === "https:" && url2.hostname === "advertising.amazon.com";
+  const login = /\/ap\/(?:signin|cvf)|captcha/i.test(url2.pathname) || !!document.querySelector('#ap_email,#captchacharacters,input[type="password"]');
+  const visible = (el) => el.getClientRects().length > 0;
+  const text2 = (el) => (el?.innerText || el?.textContent || "").trim();
+  let remaining = maxChars;
+  const take = (value) => {
+    const out = String(value || "").slice(0, remaining);
+    remaining -= out.length;
+    return out;
+  };
+  const result = { status: login ? "login" : allowed3 ? "ready" : "unsupported", url: location.href, title: document.title, text: "", tables: [], truncated: false };
+  if (result.status !== "ready") return JSON.stringify(result);
+  for (const table of document.querySelectorAll('table,[role="grid"],[role="table"]')) {
+    if (!visible(table) || table.parentElement?.closest('table,[role="grid"],[role="table"]')) continue;
+    const rows = [];
+    for (const row of table.querySelectorAll('tr,[role="row"]')) {
+      if (!visible(row)) continue;
+      const cells = [...row.querySelectorAll('th,td,[role="columnheader"],[role="rowheader"],[role="cell"],[role="gridcell"]')].filter(visible).map((el) => take(text2(el)));
+      if (cells.some(Boolean)) rows.push(cells);
+      if (!remaining) {
+        result.truncated = true;
+        break;
+      }
+    }
+    if (rows.length) result.tables.push(rows);
+    if (!remaining) break;
+  }
+  result.text = take(text2(document.body));
+  result.truncated = result.truncated || remaining === 0;
+  return JSON.stringify(result);
+}
+function storeAdsPageScript(maxChars) {
+  return `(${readAdvertisingPage.toString()})(${JSON.stringify(maxChars)})`;
+}
+
 // src/host/store-page.mjs
 function inspectAmazonPage(maxPageChars) {
   const url2 = new URL(location.href);
@@ -16788,7 +16826,7 @@ function createStoreCli(config2, run = createCliProcessRunner(config2)) {
 var fail2 = (code) => {
   throw Object.assign(new Error(code), { code });
 };
-var actions = /* @__PURE__ */ new Set(["status", "connect", "connect-cli", "authorize", "authorization", "cancel-authorization", "disconnect", "list", "open", "inspect", "prepare", "confirm", "cancel"]);
+var actions = /* @__PURE__ */ new Set(["status", "connect", "connect-cli", "authorize", "authorization", "cancel-authorization", "disconnect", "list", "open", "inspect", "ads-read", "prepare", "confirm", "cancel"]);
 var kinds = /* @__PURE__ */ new Set(["title", "price", "budget", "bid", "status"]);
 function createStoreManager({ credentials, credentialKey: credentialKey2, config: config2, journal, transport: bridge = createStoreBridge(config2), cli = createStoreCli(config2) }) {
   let queue = Promise.resolve(), closed = false;
@@ -16916,6 +16954,21 @@ function createStoreManager({ credentials, credentialKey: credentialKey2, config
       const result = await transport("open_store", { storeId: store.id, expectedName: store.name, privacyMode: false }, secret, signal);
       if (result?.storeId !== store.id) fail2("INVALID_RESPONSE");
       return { store, status: result?.kernelDownloading ? "starting" : "opened" };
+    }
+    if (action === "ads-read") {
+      const page2 = await transport("execute_script", { storeId: store.id, script: storeAdsPageScript(config2.maxPageChars), returnByValue: true, timeoutMs: config2.timeoutMs }, secret, signal);
+      if (!page2 || typeof page2.url !== "string" || typeof page2.title !== "string" || typeof page2.text !== "string" || !Array.isArray(page2.tables) || typeof page2.truncated !== "boolean") fail2("INVALID_RESPONSE");
+      if (page2.status === "login") fail2("LOGIN_REQUIRED");
+      let url2;
+      try {
+        url2 = new URL(page2.url);
+      } catch (error52) {
+        fail2("INVALID_RESPONSE");
+      }
+      if (page2.status !== "ready" || url2.protocol !== "https:" || url2.hostname !== "advertising.amazon.com") fail2("ADS_PAGE_REQUIRED");
+      if (page2.tables.some((table) => !Array.isArray(table) || table.some((row) => !Array.isArray(row) || row.some((cell) => typeof cell !== "string"))) || page2.text.length + page2.tables.flat(2).reduce((n, cell) => n + cell.length, 0) > config2.maxPageChars) fail2("INVALID_RESPONSE");
+      await authorized(store.id, secret, signal);
+      return { store, page: { url: page2.url, title: page2.title, text: page2.text, tables: page2.tables, truncated: page2.truncated }, fetchedAt: (/* @__PURE__ */ new Date()).toISOString() };
     }
     const page = await inspect(store.id, secret, signal);
     if (action === "inspect") return { store, page };
@@ -17050,6 +17103,12 @@ async function apply2(ctx, config2 = {}) {
     };
   }, "ERP: storage, sync lifecycle");
   registerRpc(ctx, service, storeManager);
+  ctx.provide("ziniaoStores", {
+    status: (signal) => storeManager.dispatch({ action: "status" }, signal).then(({ configured }) => ({ configured })),
+    list: (signal) => storeManager.dispatch({ action: "list" }, signal),
+    open: (storeId, signal) => storeManager.dispatch({ action: "open", storeId }, signal),
+    readAdvertising: (storeId, signal) => storeManager.dispatch({ action: "ads-read", storeId }, signal)
+  });
   ctx.provide("erpProducts", {
     ...createProductLibrary(service),
     transfer: (input, signal) => service.dispatch("predevelopment", input, signal)

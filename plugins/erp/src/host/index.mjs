@@ -65,6 +65,12 @@ export async function apply(ctx,config={}){
   return async()=>{clearInterval(timer);controller.abort();await Promise.all([service.dispose(),storeManager.dispose()]);await Promise.all([domain.close(),imageDomain.close(),managementDomain.close()]);};
  },'ERP: storage, sync lifecycle');
  registerRpc(ctx,service,storeManager);
+ ctx.provide('ziniaoStores',{
+  status:signal=>storeManager.dispatch({action:'status'},signal).then(({configured})=>({configured})),
+  list:signal=>storeManager.dispatch({action:'list'},signal),
+  open:(storeId,signal)=>storeManager.dispatch({action:'open',storeId},signal),
+  readAdvertising:(storeId,signal)=>storeManager.dispatch({action:'ads-read',storeId},signal),
+ });
  ctx.provide('erpProducts',{
   ...createProductLibrary(service),
   transfer:(input,signal)=>service.dispatch('predevelopment',input,signal),

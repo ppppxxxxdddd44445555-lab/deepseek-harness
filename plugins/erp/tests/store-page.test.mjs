@@ -1,6 +1,7 @@
 /** Browser-owned fixtures verify field identity and submit behavior without reaching Amazon. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {storeAdsPageScript} from '../src/host/store-ads-page.mjs';
 import {storePageScript} from '../src/host/store-page.mjs';
 import {requireDependency} from '../scripts/dependencies.mjs';
 
@@ -41,4 +42,18 @@ test('advertising forms allow budgets, bids and reversible status options only',
   assert.deepEqual(result.fields.map(f=>f.kind),['budget','bid','status']);
   assert.deepEqual(result.fields[2].options.map(o=>o.value),['ENABLED','PAUSED']);
  } finally {await browser.close();}
+});
+
+
+test('advertising reads include visible tables and never submit page controls',{skip:process.env.DSH_ERP_BROWSER!=='1'},async()=>{
+ const {chromium}=requireDependency('playwright');const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+  const page=await browser.newPage();
+  await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:'<title>Campaigns</title><table><tr><th>Campaign</th><th>Spend</th></tr><tr><td>Live A</td><td>$12</td></tr><tr hidden><td>Hidden</td></tr></table><button onclick="window.saved=true">Save</button>'}));
+  await page.goto('https://advertising.amazon.com/cm/campaigns');
+  const value=JSON.parse(await page.evaluate(storeAdsPageScript(1000)));assert.equal(value.status,'ready');assert.deepEqual(value.tables[0],[['Campaign','Spend'],['Live A','$12']]);assert.equal(await page.evaluate('window.saved'),undefined);
+  const limited=JSON.parse(await page.evaluate(storeAdsPageScript(10)));assert.equal(limited.truncated,true);
+  await page.goto('https://sellercentral.amazon.com/home');assert.equal(JSON.parse(await page.evaluate(storeAdsPageScript(1000))).status,'unsupported');
+  await page.goto('https://advertising.amazon.com/ap/signin');assert.equal(JSON.parse(await page.evaluate(storeAdsPageScript(1000))).status,'login');
+ }finally{await browser.close();}
 });

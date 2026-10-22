@@ -3,6 +3,7 @@ import {defineDomain,domainTable} from '@deepseek-ai/dsh-storage-domain';
 import {defineTool} from '@deepseek-ai/dsh-tools';
 import {z} from 'zod';
 import { TemporaryAssistantService } from './lib/temporary-assistant.mjs';
+import {ZiniaoAdsService} from './lib/ziniao-service.mjs';
 import {AdsService} from './lib/service.mjs';
 import {AmazonApi} from './lib/amazon-api.mjs';
 import {LiveAdsService} from './lib/live-service.mjs';
@@ -11,7 +12,7 @@ import {resolveConfig} from './lib/config.mjs';
 import {createDemoData} from './core/demo.mjs';
 import {createRpcHandler,registerTools} from './lib/bridge.mjs';
 export const name='dsh-amazon-ads-workbench';
-export const inject=['connection','storageDomain','tools','llm','agentDefaultModel'];
+export const inject={connection:{required:true},storageDomain:{required:true},tools:{required:true},llm:{required:true},agentDefaultModel:{required:true},ziniaoStores:{required:false}};
 export const Config=Schema.object({
  sharedMock:Schema.boolean().default(false).description('读取共享模拟数据，仅用于本地联调；不打开原广告数据域。'),
  assistantTimeoutMs:Schema.number().min(1000).max(3600000).step(1).default(300000).description('临时问答请求及空闲超时，毫秒。'),
@@ -54,8 +55,8 @@ export async function apply(ctx, input) {
 
 /** Mount one data owner; shared mock mode opens no formal or private demo storage. */
 async function mount(ctx,config,sharedOwner){
-  const live=config.mode==='live';
-  const domain = sharedOwner?null:await ctx.storageDomain.open(defineDomain({
+  const live=config.mode==='live', ziniao=config.mode==='empty'&&ctx.ziniaoStores;
+  const domain = sharedOwner||ziniao?null:await ctx.storageDomain.open(defineDomain({
     name: live ? 'amazon_ads_workbench_live_v1' : 'amazon_ads_workbench_demo', version: 1,
     tables: { state: domainTable(z.object({ version: z.literal(1), data: z.json() }).strict()) },
   }));
@@ -69,7 +70,8 @@ async function mount(ctx,config,sharedOwner){
     await domain?.close();
   }, 'amazon-ads-workbench: storage');
   const persist = data => sharedOwner?sharedOwner.replaceAdvertising(data):table.put('main', { version: 1, data: JSON.parse(JSON.stringify(data)) });
-  if (live) {
+  if(ziniao){service=new ZiniaoAdsService({stores:ctx.ziniaoStores,operator:config.operator});}
+  else if (live) {
     service = new LiveAdsService({ api: new AmazonApi(config), config, record: previous?.data, operator: config.operator, persist });
     await service.ready;
   } else {

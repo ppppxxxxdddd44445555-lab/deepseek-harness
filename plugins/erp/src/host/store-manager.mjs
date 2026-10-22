@@ -1,11 +1,12 @@
 /** UI-only store management. Preview tokens authorize exactly one explicitly confirmed edit. */
 import {randomUUID} from 'node:crypto';
 import {createStoreBridge} from './store-bridge.mjs';
+import {storeAdsPageScript} from './store-ads-page.mjs';
 import {storePageScript} from './store-page.mjs';
 import {createStoreCli} from './store-cli.mjs';
 
 const fail=code=>{throw Object.assign(new Error(code),{code});};
-const actions=new Set(['status','connect','connect-cli','authorize','authorization','cancel-authorization','disconnect','list','open','inspect','prepare','confirm','cancel']);
+const actions=new Set(['status','connect','connect-cli','authorize','authorization','cancel-authorization','disconnect','list','open','inspect','ads-read','prepare','confirm','cancel']);
 const kinds=new Set(['title','price','budget','bid','status']);
 
 /** Create the credential-owning UI service; no Agent tool exposes its methods.
@@ -89,6 +90,16 @@ export function createStoreManager({credentials,credentialKey,config,journal,tra
       const result=await transport('open_store',{storeId:store.id,expectedName:store.name,privacyMode:false},secret,signal);
       if(result?.storeId!==store.id)fail('INVALID_RESPONSE');
       return {store,status:result?.kernelDownloading?'starting':'opened'};
+    }
+    if(action==='ads-read'){
+      const page=await transport('execute_script',{storeId:store.id,script:storeAdsPageScript(config.maxPageChars),returnByValue:true,timeoutMs:config.timeoutMs},secret,signal);
+      if(!page||typeof page.url!=='string'||typeof page.title!=='string'||typeof page.text!=='string'||!Array.isArray(page.tables)||typeof page.truncated!=='boolean')fail('INVALID_RESPONSE');
+      if(page.status==='login')fail('LOGIN_REQUIRED');
+      let url;try{url=new URL(page.url);}catch(error){fail('INVALID_RESPONSE');}
+      if(page.status!=='ready'||url.protocol!=='https:'||url.hostname!=='advertising.amazon.com')fail('ADS_PAGE_REQUIRED');
+      if(page.tables.some(table=>!Array.isArray(table)||table.some(row=>!Array.isArray(row)||row.some(cell=>typeof cell!=='string')))||page.text.length+page.tables.flat(2).reduce((n,cell)=>n+cell.length,0)>config.maxPageChars)fail('INVALID_RESPONSE');
+      await authorized(store.id,secret,signal);
+      return {store,page:{url:page.url,title:page.title,text:page.text,tables:page.tables,truncated:page.truncated},fetchedAt:new Date().toISOString()};
     }
     const page=await inspect(store.id,secret,signal);
     if(action==='inspect')return {store,page};

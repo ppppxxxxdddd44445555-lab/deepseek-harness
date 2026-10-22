@@ -104,3 +104,20 @@ test('saved demo edits survive additive management fields without moving their s
   assert.equal(env.events[0], 'open:amazon_ads_workbench_demo');
   assert.equal(env.storage.get('main').version, 1);
 });
+
+
+test('default workbench consumes existing store authorization without opening or changing a data domain',async t=>{
+ const env=environment();t.after(()=>env.dispose());
+ env.ctx.ziniaoStores={status:async()=>({configured:true}),list:async()=>({stores:[{id:'store',name:'Authorized store',platform:'Amazon US'}]})};
+ await plugin.apply(env.ctx,plugin.Config({}));
+ const snapshot=(await env.call('snapshot')).value;
+ assert.equal(snapshot.mode,'ziniao');assert.equal(snapshot.data.stores[0].id,'store');assert.equal(snapshot.connected,true);
+ assert.equal(env.events.some(e=>e.startsWith('open:')),false);
+ assert.equal((await env.call('prepare',{storeId:'store'})).error.message,'ZINIAO_READ_ONLY');
+});
+
+
+test('connection failures include the carrier code, message and details required by the desktop client',async t=>{
+ const env=environment();t.after(()=>env.dispose());await plugin.apply(env.ctx,plugin.Config({}));
+ const result=await env.call('manage',{});assert.deepEqual(result.error,{code:'NOT_CONNECTED',message:'NOT_CONNECTED',details:{}});
+});
