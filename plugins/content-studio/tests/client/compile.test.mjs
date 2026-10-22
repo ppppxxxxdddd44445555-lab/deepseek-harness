@@ -6,6 +6,29 @@ import { compilePrototype } from '../../scripts/build-client.mjs';
 
 const prototype = await fs.readFile(new URL('../../src/client/prototype-source.html', import.meta.url), 'utf8');
 
+test('saving an empty brand tagline clears it while a missing field preserves it', () => {
+  const { javascript } = compilePrototype(prototype);
+  const ctx = vm.createContext({ structuredClone, console, crypto });
+  vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
+  for (const value of ['', undefined]) {
+    const env = environment(); ctx.runPrototype(env);
+    const studio = env.window.Studio;
+    studio.state.brand = { name: 'Brand A', tagline: 'Original', country: '美国' };
+    studio.state.brandProfiles = [structuredClone(studio.state.brand)];
+    const form = { querySelector(selector) {
+      if (selector === '[name="brandName"]') return { value: 'Brand A' };
+      if (selector === '[name="brandCountry"]') return { value: '美国' };
+      if (selector === '[name="brandTagline"]' && value !== undefined) return { value };
+      return null;
+    } };
+    env.document.getElementById = () => form;
+    studio.save = () => true; studio.render = () => {}; studio.toast = () => {};
+    studio.syncContextControls = () => {};
+    assert.equal(env.window.ViewActions['save-brand'](), true);
+    assert.equal(studio.state.brand.tagline, value === undefined ? 'Original' : '');
+  }
+});
+
 function environment() {
   const scope = { timers: 0, dirty: false, submitted: null, addEventListener() {} };
   const document = { addEventListener() {}, getElementById() { return { addEventListener() {} }; }, querySelector() { return null; }, querySelectorAll() { return []; } };

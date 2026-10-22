@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 export const name = 'oldaai-content-studio';
 export const inject = ['connection', 'tools', 'credentials', 'llm', 'agentDefaultModel', 'sessions', 'sessionPersistence'];
 
-const OPERATIONS = new Set(['bootstrap', 'save', 'submit', 'refresh', 'taskAction', 'exportFiles', 'exportBackup', 'importData']);
+const OPERATIONS = new Set(['bootstrap', 'save', 'submit', 'refresh', 'taskAction', 'exportFiles', 'exportBackup', 'importData', 'productCatalog', 'linkProduct']);
 const FILE_ROUTE = '/api/oldaai/file';
 const UPLOAD_ROUTE = '/api/oldaai/upload';
 const IMPORT_ROUTE = '/api/oldaai/import';
@@ -236,7 +236,7 @@ export async function mountStudioHost(ctx, service, config = {}) {
         parameters: {
           type: 'object', additionalProperties: false,
           properties: {
-            operation: { type: 'string', enum: [...OPERATIONS], description: '工作室业务操作。' },
+            operation: { type: 'string', enum: [...OPERATIONS].filter(operation=>!['productCatalog','linkProduct'].includes(operation)), description: '工作室业务操作。' },
             payload: { type: 'object', additionalProperties: true, description: '对应操作的业务参数；读取时传空对象。' },
           },
           required: ['operation', 'payload'],
@@ -246,7 +246,10 @@ export async function mountStudioHost(ctx, service, config = {}) {
           render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
         },
         isConcurrencySafe: args => args?.operation === 'bootstrap',
-        execute: (args, exec) => invoke(args?.operation, args?.payload, exec.signal),
+        execute: (args, exec) => {
+          if(['productCatalog','linkProduct'].includes(args?.operation))throw new HostInputError('oldaai/unsupported-operation','正式商品库选择仅在工作室界面开放。');
+          return invoke(args?.operation, args?.payload, exec.signal);
+        },
       }));
       disposers.push(ctx.on('tools/pre-execute', async (exec, next) => {
         const decision = await next();
@@ -346,6 +349,10 @@ export async function apply(ctx, config = {}) {
       productSource:()=>bound.sharedMockData.studioProducts()});
     return mountStudioHost(bound,service,config);
   });return;}
-  const service = await createStudioService({...options,credentials:ctx.credentials});
+  const service = await createStudioService({...options,credentials:ctx.credentials,catalogSource:async signal=>{
+    const library=ctx.get('erpProducts');
+    if(!library?.list)throw new HostInputError('oldaai/product-catalog-unavailable','正式商品库不可用，请启用 ERP 插件后重新打开。');
+    return library.list(signal);
+  }});
   return mountStudioHost(ctx, service, config);
 }

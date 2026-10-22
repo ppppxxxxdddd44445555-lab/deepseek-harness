@@ -181,7 +181,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
 
   function versionsModal(asset) {
     const versions = [...(asset?.versions || []), ...(asset ? [{ ...asset, current: true }] : [])];
-    studio().openModal('素材版本', versions.length ? `<div class="grid two">${versions.map((version, index) => `<div>${scope.H.img(version.image || version.url, '', '版本 ' + (index + 1))}<p>v${index + 1}${version.current ? ' · 当前版本' : ''}</p><small>${escapeHtml(version.at || version.createdAt || '')}</small>${!version.current && version.fileId ? scope.H.btn('采用此版本', 'restore-asset-version', false, `data-id="${escapeHtml(asset.id)}" data-index="${index}"`) : ''}</div>`).join('')}</div>` : '<p>当前素材尚无版本记录。</p>');
+    studio().openModal('素材版本', versions.length ? `<div class="grid two studio-version-history">${versions.map((version, index) => `<div>${scope.H.img(version.image || version.url, '', '版本 ' + (index + 1))}<p>v${index + 1}${version.current ? ' · 当前版本' : ''}</p><small>${escapeHtml(version.at || version.createdAt || '')}</small>${!version.current && version.fileId ? scope.H.btn('采用此版本', 'restore-asset-version', false, `data-id="${escapeHtml(asset.id)}" data-index="${index}"`) : ''}</div>`).join('')}</div>` : '<p>当前素材尚无版本记录。</p>');
   }
 
   function adoptVersion() {
@@ -266,6 +266,12 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
   }
 
   function attachViews() {
+    scope.ViewActions['product-assets-catalog'] = button => action('product-assets-catalog', button);
+    scope.ViewActions['product-assets-link'] = button => action('product-assets-link', button);
+    scope.ViewInputHandlers['catalog-search'] = input => {
+      const query = input.value.trim().toLowerCase();
+      for (const row of root.querySelectorAll('[data-catalog-text]')) row.hidden = !row.dataset.catalogText.includes(query);
+    };
     scope.ViewActions['video-tasks-toggle'] = () => action('video-tasks-toggle');
     scope.ViewActions['video-filter'] = button => action('video-filter', button);
     scope.ViewActions['video-script-rewrite'] = () => action('video-script-rewrite');
@@ -275,13 +281,18 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     scope.ViewActions['restore-asset-version'] = button => action('restore-asset-version', button);
     scope.ViewActions['new-video'] = () => action('new-video');
     const originalPicker = scope.Views['asset-picker'];
+    const productButtons = product => pickerProducts().map((p, index) => {
+      const preview = p.cover || p.materials[0]?.[0];
+      return `<button data-action="library-product" data-index="${index}" class="${product.id === p.id ? 'active' : ''}">${preview ? scope.H.img(preview) : scope.H.icon('assets')}<span>${escapeHtml(p.name)}<small>${escapeHtml(p.sku || '')}</small></span></button>`;
+    }).join('');
     scope.Views['asset-picker'] = () => {
       const product = pickerProduct();
-      if (!product.materials.length) return `<section class="panel"><div class="section-head"><h3>选择素材</h3>${scope.H.btn('本地上传', 'upload')}</div><div class="lib-picker"><aside class="lib-product-list">${pickerProducts().map((p, index) => `<button data-action="library-product" data-index="${index}" class="${product.id === p.id ? 'active' : ''}">${p.cover ? scope.H.img(p.cover) : scope.H.icon('assets')}<span>${escapeHtml(p.name)}<small>${escapeHtml(p.sku || '')}</small></span></button>`).join('')}</aside><div class="empty">此产品暂无图片素材，请上传后继续。</div></div></section>`;
+      if (!product.materials.length) return `<section class="panel"><div class="section-head"><h3>选择素材</h3>${scope.H.btn('本地上传', 'upload')}</div><div class="lib-picker"><aside class="lib-product-list">${productButtons(product)}</aside><div class="empty">此产品暂无图片素材，请上传后继续。</div></div></section>`;
       state().pickerFocus = Math.min(Number(state().pickerFocus) || 0, product.materials.length - 1);
       state().pickerVersion = 1;
       if (!Array.isArray(state().pickerSelections)) state().pickerSelections = [];
       let markup = originalPicker();
+      markup = markup.replace(/<div class="lib-product-list">[\s\S]*?<\/div>/, `<div class="lib-product-list">${productButtons(product)}</div>`);
       markup = markup.replace(/<dt>分辨率<\/dt><dd>2048 × 2048<\/dd>/g, '<dt>分辨率</dt><dd>原始文件</dd>').replace(/<dt>授权记录<\/dt><dd>示例已确认<\/dd>/g, '').replace(/<dt>使用记录<\/dt><dd>3 次<\/dd>/g, '');
       const material = product.materials[state().pickerFocus], asset = state().assets.find(item => item.id === material?.[2]);
       const versions = [...(asset?.versions || []), ...(asset ? [{ ...asset, current: true }] : [])];
@@ -306,6 +317,18 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
   }
 
   async function action(name, button) {
+    if (name === 'product-assets-catalog') {
+      const { products } = await controller.request('productCatalog');
+      const body = `<div class="studio-catalog"><p class="muted small">基础资料由 ERP 维护。选择商品以关联或更新工作室资料快照；本地分组与已有素材保留。</p><label class="field">搜索商品<input type="search" data-input="catalog-search" placeholder="搜索名称或 SKU" aria-label="搜索 ERP 商品"></label><div class="studio-catalog-list">${products.length ? products.map(p=>`<button type="button" class="btn" data-action="product-assets-link" data-id="${escapeHtml(p.id)}" data-catalog-text="${escapeHtml((p.name+' '+(p.sku||'')).toLowerCase())}"><strong>${escapeHtml(p.name)}</strong><span class="muted">${escapeHtml(p.sku||'无 SKU')} · ${escapeHtml(p.status||'')}</span></button>`).join('') : '<p class="muted">ERP 暂无可关联商品，请先在 ERP 创建商品。</p>'}</div></div>`;
+      controller.effect(()=>studio().openModal('ERP 商品库',body));
+      return;
+    }
+    if (name === 'product-assets-link') {
+      await controller.request('linkProduct', { id: button.dataset.id });
+      state().assetFolderFilter = 'all'; state().selectedAssets = [];
+      controller.effect(()=>{studio().closeModal();studio().navigate('assets');studio().toast('商品已关联，基础资料已从 ERP 读取');});
+      return;
+    }
     if (name === 'video-tasks-toggle' || name === 'video-filter') {
       if (name === 'video-filter') { state().videoFilter = button.dataset.value; controller.markDirty(); }
       const all = state().videoProjects || [], filter = state().videoFilter || '全部';
