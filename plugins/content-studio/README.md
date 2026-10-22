@@ -24,6 +24,8 @@ Run `node --test tests/*.test.mjs tests/providers/*.test.mjs tests/client/*.test
 
 ## Reference
 
+Seedance 1.0 Pro Fast uses `doubao-seedance-1-0-pro-fast-251015` with 2–12 second videos, 480p/720p/1080p and one optional first-frame image. It supports text-to-video and first-frame image-to-video; multi-image, video/audio references and native audio are not enabled. The same template supports custom Endpoint IDs. The [official catalog](https://docs.volcengine.com/docs/ark/model-list?lang=zh) marks this version for retirement; catalog presence does not verify account access.
+
 Known Ark 404 codes distinguish unopened models, unavailable or unauthorized model/endpoint IDs, accounts requiring Endpoint IDs, and missing API paths. Task errors retain the corresponding code and a localized action; raw provider messages are not displayed or stored. Unrecognized, malformed or oversized error bodies retain the HTTP-status fallback. These diagnostics do not retry generation or infer model access from catalog visibility. Code meanings follow the [Ark error reference](https://docs.volcengine.com/docs/ark/error-codes?lang=zh).
 
 Asset cards, product selection and version controls follow the active theme. Search and filters wrap when space is limited; image and version previews contain the complete image within bounded panels. Product folders belong to one product group and are separate from the product groups themselves. A single uploaded original can appear as the current version without any edits. Saving an empty brand tagline clears the previous text.
