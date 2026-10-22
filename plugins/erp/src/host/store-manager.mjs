@@ -2,19 +2,23 @@
 import {randomUUID} from 'node:crypto';
 import {createStoreBridge} from './store-bridge.mjs';
 import {storePageScript} from './store-page.mjs';
+import {createStoreCli} from './store-cli.mjs';
 
 const fail=code=>{throw Object.assign(new Error(code),{code});};
-const actions=new Set(['status','connect','disconnect','list','open','inspect','prepare','confirm','cancel']);
+const actions=new Set(['status','connect','connect-cli','authorize','authorization','cancel-authorization','disconnect','list','open','inspect','prepare','confirm','cancel']);
 const kinds=new Set(['title','price','budget','bid','status']);
 
 /** Create the credential-owning UI service; no Agent tool exposes its methods.
- * @param options Credential provider/key, validated deployment config, receipt journal and optional test transport.
+ * @param options Credential provider/key, deployment config, receipt journal and optional Bridge/CLI adapters. CLI grants store identity only.
  * @returns Serialized dispatch and disposal that waits for accepted operations.
  */
-export function createStoreManager({credentials,credentialKey,config,journal,transport=createStoreBridge(config)}) {
+export function createStoreManager({credentials,credentialKey,config,journal,transport:bridge=createStoreBridge(config),cli=createStoreCli(config)}) {
   let queue=Promise.resolve(),closed=false;const proposals=new Map();
   const lifecycle=new AbortController();
-  async function key(){const record=await credentials.readRecord(credentialKey);if(record?.kind!=='api-key'||!record.key)fail('KEY_REQUIRED');return record.key;}
+  const cliRecord=record=>record?.kind==='grant'&&record.payload?.mode==='cli'&&['profile','companyId','userId'].every(k=>typeof record.payload[k]==='string'&&record.payload[k]&&record.payload[k].length<=256);
+  const connection=record=>record?.kind==='api-key'?{configured:true,mode:'api'}:cliRecord(record)?{configured:true,mode:'cli',profile:record.payload.profile}:{configured:false};
+  async function key(){const record=await credentials.readRecord(credentialKey);if(cliRecord(record)){const {profile,companyId,userId}=record.payload;return {profile,companyId,userId};}if(record?.kind!=='api-key'||!record.key)fail('KEY_REQUIRED');return record.key;}
+  const transport=(tool,args,secret,signal)=>typeof secret==='string'?bridge(tool,args,secret,signal):cli.invoke(tool,args,secret,signal);
   async function list(secret,signal){
     const result=await transport('list_stores',{all:true,limit:config.maxStores},secret,signal);
     const items=result?.items;
@@ -41,13 +45,22 @@ export function createStoreManager({credentials,credentialKey,config,journal,tra
     if(!request||!actions.has(request.action))fail('INVALID_REQUEST');
     signal.throwIfAborted();
     const {action}=request;
-    if(action==='status')return {configured:(await credentials.readRecord(credentialKey))?.kind==='api-key',receipts:journal?await journal.read():[]};
+    if(action==='status')return {...connection(await credentials.readRecord(credentialKey)),receipts:journal?await journal.read():[]};
+    if(action==='authorize'){proposals.clear();return cli.start(signal);}
+    if(action==='authorization')return cli.poll(request.id);
+    if(action==='cancel-authorization')return cli.cancel(request.id);
+    if(action==='connect-cli'){
+      const identity=request.authorizationId?await cli.authorized(request.authorizationId):await cli.account(signal);
+      const stores=await list(identity,signal);signal.throwIfAborted();
+      await credentials.modifyRecord(credentialKey,async()=>({kind:'grant',payload:{mode:'cli',...identity}}));proposals.clear();
+      return {configured:true,mode:'cli',profile:identity.profile,stores};
+    }
     if(action==='disconnect'){await credentials.deleteRecord(credentialKey);proposals.clear();return {configured:false,stores:[]};}
     if(action==='cancel'){proposals.delete(request.proposalId);return {cancelled:true};}
     if(action==='connect'){
       if(typeof request.apiKey!=='string'||!request.apiKey.trim()||request.apiKey.length>4096||/[\r\n]/.test(request.apiKey))fail('INVALID_KEY');
       const secret=request.apiKey.trim();const stores=await list(secret,signal);signal.throwIfAborted();
-      await credentials.modifyRecord(credentialKey,async()=>({kind:'api-key',key:secret}));proposals.clear();return {configured:true,stores};
+      await credentials.modifyRecord(credentialKey,async()=>({kind:'api-key',key:secret}));proposals.clear();return {configured:true,mode:'api',stores};
     }
     const secret=await key();
     if(action==='list')return {configured:true,stores:await list(secret,signal)};
@@ -93,6 +106,6 @@ export function createStoreManager({credentials,credentialKey,config,journal,tra
   }
   return {
     dispatch(request,signal){if(closed)return Promise.reject(Object.assign(new Error('CLOSED'),{code:'CLOSED'}));const combined=signal?AbortSignal.any([signal,lifecycle.signal]):lifecycle.signal;const task=queue.then(()=>run(request,combined));queue=task.catch(()=>{});return task;},
-    async dispose(){closed=true;lifecycle.abort();await queue;proposals.clear();},
+    async dispose(){closed=true;lifecycle.abort();await cli.dispose();await queue;proposals.clear();},
   };
 }

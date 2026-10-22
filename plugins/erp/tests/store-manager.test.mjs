@@ -91,3 +91,25 @@ test('disconnect removes this integration key without closing stores or changing
   assert.ok(f.calls.every(x=>['list_stores','execute_script'].includes(x.tool)));
   await f.manager.dispose();await assert.rejects(f.manager.dispatch({action:'status'}),{code:'CLOSED'});
 });
+
+test('CLI authorization saves only identity, reuses confirmation gates and survives manager recreation',async()=>{
+ let record,changed=false,writes=0;
+ const identity={profile:'boss',companyId:'company',userId:'user'};
+ const credentials={readRecord:async()=>record,modifyRecord:async(_,fn)=>record=await fn(record),deleteRecord:async()=>{record=undefined;}};
+ const cli={account:async()=>identity,invoke:async(tool,args,pinned)=>{
+  assert.deepEqual(pinned,identity);if(changed)throw Object.assign(Error('changed'),{code:'CLI_ACCOUNT_CHANGED'});
+  if(tool==='list_stores')return {items:[{storeId:'shop',storeName:'Store',platformName:'Amazon'}],total:1};
+  if(args.script.includes('OLDA_APPLY_CONFIRMED')){writes++;return {status:'submitted'};}
+  return {targetId:'tab',url:'https://sellercentral.amazon.com/edit',title:'Title',text:'SKU',fields:[{id:'price',kind:'price',value:'10',label:'Price',context:'SKU',signature:'price'}]};
+ },dispose:async()=>{}};
+ const options={credentials,credentialKey:'key',cli,config:{baseUrl:'http://127.0.0.1:9481',maxStores:10,maxPageChars:20000,timeoutMs:1000,proposalTtlMs:60000}};
+ let manager=createStoreManager(options);
+ const result=await manager.dispatch({action:'connect-cli'});assert.equal(result.mode,'cli');assert.equal(result.profile,'boss');
+ assert.deepEqual(record,{kind:'grant',payload:{mode:'cli',...identity}});
+ await manager.dispose();manager=createStoreManager(options);
+ assert.equal((await manager.dispatch({action:'status'})).mode,'cli');
+ const draft=await manager.dispatch({action:'prepare',storeId:'shop',fieldId:'price',value:'12'});
+ await assert.rejects(manager.dispatch({action:'confirm',proposalId:draft.id}),{code:'CONFIRM_REQUIRED'});assert.equal(writes,0);
+ changed=true;await assert.rejects(manager.dispatch({action:'confirm',proposalId:draft.id,confirmed:true}),{code:'CLI_ACCOUNT_CHANGED'});assert.equal(writes,0);
+ await manager.dispatch({action:'disconnect'});assert.equal(record,undefined);await manager.dispose();
+});

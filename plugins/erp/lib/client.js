@@ -10455,16 +10455,34 @@ function localeFace(service) {
 // src/store-locales.mjs
 var storeLocales = {
   zh: {
+    official: "紫鸟官方授权（推荐）",
+    cliNote: "如果这台电脑已授权过紫鸟 CLI，可直接连接。首次使用请完成网页授权，并保持紫鸟客户端登录。",
+    connectCli: "连接已授权账号",
+    authorize: "首次授权 / 更换账号",
+    cliAccount: "授权配置",
+    apiMode: "API Key 连接",
+    advanced: "高级连接：手动输入 API Key",
+    authWaiting: "等待你在紫鸟官方页面确认授权",
+    authPreparing: "正在获取授权链接…",
+    authOpen: "打开紫鸟官方授权页",
+    authNote: "网页授权完成后自动加载店铺。请核对授权的企业和账号；授权会新增并切换紫鸟 CLI 配置。",
+    authCancel: "取消授权",
+    authCancelled: "已停止等待授权。若已在网页确认，紫鸟可能已保存配置，可点击连接已授权账号检查。",
+    CLI_MISSING: "紫鸟连接组件缺失，请修复 OLDA 安装或在高级连接中使用 API Key。",
+    CLI_AUTH_REQUIRED: "尚未找到有效授权，请点击首次授权并在网页确认。",
+    CLI_ACCOUNT_CHANGED: "紫鸟 CLI 的账号或配置已切换，操作已停止。请核对账号并重新连接。",
+    CLI_FAILED: "紫鸟 CLI 未完成操作，请启动并登录紫鸟；首次使用请完成网页授权。",
+    CLI_TIMEOUT: "紫鸟操作或授权等待已超时，请检查客户端与网络后重新连接。",
     nav: "店铺管理",
     title: "连接亚马逊店铺",
-    intro: "输入紫鸟 API Key，连接本机已登录的紫鸟客户端。商品和广告修改必须先预览，再由你确认提交。",
+    intro: "通过紫鸟官方授权连接本机客户端，选择店铺查询信息。商品和广告修改先预览，再由你确认提交。",
     key: "紫鸟 API Key",
     keyPlaceholder: "输入 API Key",
     keyNote: "Key 保存在 OLDA 本机凭据库，不显示原值，不发送给模型。",
     connect: "连接并保存",
     refresh: "刷新店铺",
     disconnect: "移除连接",
-    disconnectAsk: "仅移除 OLDA 保存的 Key；紫鸟账号和店铺不受影响。",
+    disconnectAsk: "仅移除 OLDA 保存的连接；紫鸟授权、CLI 配置和店铺窗口保留。",
     disconnectConfirm: "确认移除连接",
     connected: "已保存连接",
     unconfigured: "尚未连接",
@@ -10506,7 +10524,7 @@ var storeLocales = {
     bid: "广告竞价",
     fieldKind: "修改类型",
     accountNotice: "紫鸟连接成功不代表亚马逊账号没有访问限制，也不代表零关联风险。",
-    KEY_REQUIRED: "请先输入 API Key 连接紫鸟。",
+    KEY_REQUIRED: "请先连接已授权账号，或完成首次授权。",
     INVALID_KEY: "请输入有效的 API Key。",
     AUTH_REQUIRED: "Key 无效或与当前紫鸟账号不一致，请核对授权、终端绑定和登录账号。",
     BRIDGE_UNAVAILABLE: "无法连接本机紫鸟客户端，请启动并登录紫鸟后重试。",
@@ -10529,16 +10547,34 @@ var storeLocales = {
     STORE_FAILED: "店铺操作失败，请检查连接后重试。"
   },
   en: {
+    official: "Official Ziniao authorization (recommended)",
+    cliNote: "Connect directly if Ziniao CLI is already authorized on this computer. Otherwise authorize in the browser and keep the Ziniao client signed in.",
+    connectCli: "Connect authorized account",
+    authorize: "First authorization / Switch account",
+    cliAccount: "Authorized profile",
+    apiMode: "API Key connection",
+    advanced: "Advanced: Enter API Key manually",
+    authWaiting: "Waiting for your approval on the official Ziniao page",
+    authPreparing: "Getting authorization link…",
+    authOpen: "Open official Ziniao authorization",
+    authNote: "Stores load automatically after approval. Check the company and account. Authorization adds and activates a Ziniao CLI profile.",
+    authCancel: "Cancel authorization",
+    authCancelled: "Stopped waiting. If you already approved in the browser, Ziniao may have saved a profile. Connect the authorized account to check.",
+    CLI_MISSING: "The Ziniao connection component is missing. Repair OLDA or use an API Key under Advanced.",
+    CLI_AUTH_REQUIRED: "No valid authorization found. Start first-time authorization and approve in the browser.",
+    CLI_ACCOUNT_CHANGED: "The Ziniao CLI account or profile changed. Operation stopped. Check the account and reconnect.",
+    CLI_FAILED: "Ziniao CLI did not complete the operation. Start Ziniao and sign in; complete browser authorization on first use.",
+    CLI_TIMEOUT: "Ziniao operation or authorization timed out. Check the client and network before reconnecting.",
     nav: "Store management",
     title: "Connect Amazon stores",
-    intro: "Enter a Ziniao API Key to connect to the signed-in local client. Product and advertising edits require your preview and confirmation.",
+    intro: "Connect the local client with official Ziniao authorization and select a store to query. Product and advertising edits require your preview and confirmation.",
     key: "Ziniao API Key",
     keyPlaceholder: "Enter API Key",
     keyNote: "OLDA stores the Key in its local credential store, never returns its value or sends it to the model.",
     connect: "Connect and save",
     refresh: "Refresh stores",
     disconnect: "Remove connection",
-    disconnectAsk: "Only the Key saved by OLDA is removed. Ziniao accounts and stores remain intact.",
+    disconnectAsk: "Remove only the connection saved by OLDA. Ziniao authorization, CLI profiles and store windows remain intact.",
     disconnectConfirm: "Confirm removal",
     connected: "Connection saved",
     unconfigured: "Not connected",
@@ -10580,7 +10616,7 @@ var storeLocales = {
     bid: "Advertising bid",
     fieldKind: "Edit type",
     accountNotice: "A Ziniao connection does not verify unrestricted Amazon access or guarantee no account association.",
-    KEY_REQUIRED: "Enter an API Key to connect Ziniao first.",
+    KEY_REQUIRED: "Connect an authorized account or complete first-time authorization.",
     INVALID_KEY: "Enter a valid API Key.",
     AUTH_REQUIRED: "The Key is invalid or does not match the signed-in account. Check authorization, terminal binding and account.",
     BRIDGE_UNAVAILABLE: "Cannot reach the local Ziniao client. Start it and sign in before retrying.",
@@ -10608,14 +10644,14 @@ var storeLocales = {
 var import_react2 = __toESM(require("react"), 1);
 
 // src/client/store-settings.css
-var store_settings_default = ".olda-stores { color:var(--dsw-alias-label-primary); font:13px/1.6 var(--dsw-font-family); max-width:800px; min-width:0; padding:16px; overflow-wrap:anywhere; }\n.olda-stores * { box-sizing:border-box; }\n.olda-stores h2,.olda-stores h3 { font-weight:500; margin:0 0 12px; }\n.olda-stores h2 { font-size:18px; }\n.olda-stores h3 { font-size:15px; }\n.olda-stores section { padding:16px 0; border-bottom:1px solid var(--dsw-alias-border-l1); }\n.olda-stores p { margin:8px 0; }\n.olda-stores label { display:block; margin:8px 0; }\n.olda-stores input:not([type=checkbox]),.olda-stores select { width:100%; min-width:0; min-height:38px; padding:8px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-sm); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; }\n.olda-stores button { min-height:36px; max-width:100%; padding:7px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-sm); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; cursor:pointer; }\n.olda-stores button:disabled { opacity:.5; cursor:not-allowed; }\n.olda-stores :is(input,select,button):focus-visible { outline:2px solid var(--dsw-alias-brand-primary); outline-offset:2px; }\n.olda-stores-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }\n.olda-stores-muted,.olda-stores-url { color:var(--dsw-alias-label-secondary); }\n.olda-stores-error { border-left:3px solid var(--dsw-alias-brand-primary); padding:8px 12px; }\n.olda-stores-confirm { padding:16px!important; border:1px solid var(--dsw-alias-brand-primary)!important; border-radius:var(--dsw-radius-sm); }\n.olda-stores pre { max-height:280px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; padding:12px; background:var(--dsw-alias-bg-layer-1); border-radius:var(--dsw-radius-sm); }\n.olda-stores dl { display:grid; grid-template-columns:100px minmax(0,1fr); gap:8px; }\n.olda-stores dd { margin:0; white-space:pre-wrap; }\n.olda-stores .olda-stores-checkbox { display:flex; align-items:flex-start; gap:8px; }\n.olda-stores input[type=checkbox] { flex:none; margin-top:4px; }\n.olda-stores article { border-top:1px solid var(--dsw-alias-border-l1); padding:8px 0; }\n@media(max-width:480px) { .olda-stores { padding:12px; } .olda-stores dl { grid-template-columns:1fr; gap:4px; } }\n";
+var store_settings_default = ".olda-stores { color:var(--dsw-alias-label-primary); font:13px/1.6 var(--dsw-font-family); max-width:800px; min-width:0; padding:16px; overflow-wrap:anywhere; }\r\n.olda-stores * { box-sizing:border-box; }\r\n.olda-stores h2,.olda-stores h3 { font-weight:500; margin:0 0 12px; }\r\n.olda-stores h2 { font-size:18px; }\r\n.olda-stores h3 { font-size:15px; }\r\n.olda-stores section { padding:16px 0; border-bottom:1px solid var(--dsw-alias-border-l1); }\r\n.olda-stores p { margin:8px 0; }\r\n.olda-stores label { display:block; margin:8px 0; }\r\n.olda-stores input:not([type=checkbox]),.olda-stores select { width:100%; min-width:0; min-height:38px; padding:8px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-sm); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; }\r\n.olda-stores button { min-height:36px; max-width:100%; padding:7px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-sm); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; cursor:pointer; }\r\n.olda-stores button:disabled { opacity:.5; cursor:not-allowed; }\r\n.olda-stores :is(input,select,button):focus-visible { outline:2px solid var(--dsw-alias-brand-primary); outline-offset:2px; }\r\n.olda-stores-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }\r\n.olda-stores-muted,.olda-stores-url { color:var(--dsw-alias-label-secondary); }\r\n.olda-stores-error { border-left:3px solid var(--dsw-alias-brand-primary); padding:8px 12px; }\r\n.olda-stores-confirm { padding:16px!important; border:1px solid var(--dsw-alias-brand-primary)!important; border-radius:var(--dsw-radius-sm); }\r\n.olda-stores pre { max-height:280px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; padding:12px; background:var(--dsw-alias-bg-layer-1); border-radius:var(--dsw-radius-sm); }\r\n.olda-stores dl { display:grid; grid-template-columns:100px minmax(0,1fr); gap:8px; }\r\n.olda-stores dd { margin:0; white-space:pre-wrap; }\r\n.olda-stores .olda-stores-checkbox { display:flex; align-items:flex-start; gap:8px; }\r\n.olda-stores input[type=checkbox] { flex:none; margin-top:4px; }\r\n.olda-stores article { border-top:1px solid var(--dsw-alias-border-l1); padding:8px 0; }\r\n@media(max-width:480px) { .olda-stores { padding:12px; } .olda-stores dl { grid-template-columns:1fr; gap:4px; } }\r\n\r\n.olda-stores details { margin-top:16px; }\r\n.olda-stores summary { cursor:pointer; color:var(--dsw-alias-label-secondary); }\r\n.olda-stores a { color:var(--dsw-alias-brand-primary); }\r\n";
 
 // src/client/StoreSettings.jsx
 function StoreSettings({ call, t }) {
-  const [key, setKey] = (0, import_react2.useState)(""), [configured, setConfigured] = (0, import_react2.useState)(false), [stores, setStores] = (0, import_react2.useState)([]), [storeId, setStoreId] = (0, import_react2.useState)("");
+  const [key, setKey] = (0, import_react2.useState)(""), [configured, setConfigured] = (0, import_react2.useState)(false), [mode, setMode] = (0, import_react2.useState)(""), [profile, setProfile] = (0, import_react2.useState)(""), [auth, setAuth] = (0, import_react2.useState)(null), [stores, setStores] = (0, import_react2.useState)([]), [storeId, setStoreId] = (0, import_react2.useState)("");
   const [page, setPage] = (0, import_react2.useState)(null), [fieldId, setFieldId] = (0, import_react2.useState)(""), [value2, setValue] = (0, import_react2.useState)(""), [proposal, setProposal] = (0, import_react2.useState)(null), [agreed, setAgreed] = (0, import_react2.useState)(false);
   const [busy, setBusy] = (0, import_react2.useState)(false), [error, setError] = (0, import_react2.useState)(""), [notice, setNotice] = (0, import_react2.useState)(""), [receipts, setReceipts] = (0, import_react2.useState)([]), [remove, setRemove] = (0, import_react2.useState)(false);
-  const alive = (0, import_react2.useRef)(false), controller = (0, import_react2.useRef)(null), running = (0, import_react2.useRef)(false), confirmButton = (0, import_react2.useRef)(null);
+  const authorization = (0, import_react2.useRef)(null), alive = (0, import_react2.useRef)(false), controller = (0, import_react2.useRef)(null), running = (0, import_react2.useRef)(false), confirmButton = (0, import_react2.useRef)(null);
   const clearPreview = () => {
     setProposal(null);
     setAgreed(false);
@@ -10642,6 +10678,17 @@ function StoreSettings({ call, t }) {
       if (alive.current) setBusy(false);
     }
   }
+  const pending = auth?.state === "pending", locked = busy || pending;
+  function connected(result) {
+    setConfigured(result.configured);
+    setMode(result.mode || "");
+    setProfile(result.profile || "");
+    setStores(result.stores || []);
+    setStoreId("");
+    setPage(null);
+    clearPreview();
+    setNotice("saved");
+  }
   (0, import_react2.useEffect)(() => {
     const abort = new AbortController();
     controller.current = abort;
@@ -10651,6 +10698,8 @@ function StoreSettings({ call, t }) {
     call({ action: "status" }, abort.signal).then(async (result) => {
       if (abort.signal.aborted) return;
       setConfigured(result.configured);
+      setMode(result.mode || "");
+      setProfile(result.profile || "");
       setReceipts(result.receipts || []);
       if (result.configured) {
         const listing = await call({ action: "list" }, abort.signal);
@@ -10667,8 +10716,60 @@ function StoreSettings({ call, t }) {
     return () => {
       alive.current = false;
       abort.abort();
+      if (authorization.current) {
+        void call({ action: "cancel-authorization", id: authorization.current }, AbortSignal.timeout(5e3)).catch(() => {
+        });
+        authorization.current = null;
+      }
     };
   }, [call]);
+  (0, import_react2.useEffect)(() => {
+    if (!pending) return;
+    const abort = new AbortController();
+    let timer;
+    async function poll() {
+      let connecting = false;
+      try {
+        const result = await call({ action: "authorization", id: auth.id }, abort.signal);
+        if (abort.signal.aborted) return;
+        if (result.state === "pending") {
+          setAuth((previous) => ({ ...previous, ...result }));
+          timer = setTimeout(poll, auth.pollMs);
+          return;
+        }
+        authorization.current = null;
+        if (result.state === "authorized") {
+          connecting = true;
+          running.current = true;
+          setBusy(true);
+          const connection = await call({ action: "connect-cli", authorizationId: auth.id }, abort.signal);
+          if (!abort.signal.aborted) {
+            connected(connection);
+            setAuth(null);
+          }
+        } else {
+          setAuth(result);
+          if (result.code) setError(result.code);
+        }
+      } catch (error2) {
+        if (!abort.signal.aborted) {
+          authorization.current = null;
+          setAuth(null);
+          setError(error2.code || "STORE_FAILED");
+        }
+      } finally {
+        if (connecting && !abort.signal.aborted) {
+          running.current = false;
+          setBusy(false);
+        }
+      }
+    }
+    timer = setTimeout(poll, auth.pollMs);
+    return () => {
+      abort.abort();
+      clearTimeout(timer);
+    };
+  }, [call, auth?.id, pending]);
   (0, import_react2.useEffect)(() => {
     if (proposal) confirmButton.current?.focus();
   }, [proposal]);
@@ -10704,20 +10805,34 @@ function StoreSettings({ call, t }) {
     }
   }
   const amazon = stores.filter((s) => /亚马逊|amazon/i.test(s.platform));
-  return /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores", "aria-busy": busy }, /* @__PURE__ */ import_react2.default.createElement("style", null, store_settings_default), /* @__PURE__ */ import_react2.default.createElement("h2", null, t("title")), /* @__PURE__ */ import_react2.default.createElement("p", null, t("intro")), /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("form", { onSubmit: async (e) => {
+  return /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores", "aria-busy": locked }, /* @__PURE__ */ import_react2.default.createElement("style", null, store_settings_default), /* @__PURE__ */ import_react2.default.createElement("h2", null, t("title")), /* @__PURE__ */ import_react2.default.createElement("p", null, t("intro")), /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("official")), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("cliNote")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked, onClick: async () => {
+    const result = await request({ action: "connect-cli" });
+    if (result) connected(result);
+  } }, t("connectCli")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked, onClick: async () => {
+    setPage(null);
+    clearPreview();
+    const result = await request({ action: "authorize" });
+    if (result) {
+      authorization.current = result.state === "pending" ? result.id : null;
+      setAuth(result);
+      if (result.code) setError(result.code);
+    }
+  } }, t("authorize")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked || !configured, onClick: refresh }, t("refresh")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked || !configured, onClick: () => setRemove(true) }, t("disconnect"))), /* @__PURE__ */ import_react2.default.createElement("p", { role: "status" }, busy ? t("busy") : t(configured ? "connected" : "unconfigured"), configured && mode === "cli" ? ` · ${t("cliAccount")}: ${profile}` : configured ? ` · ${t("apiMode")}` : ""), pending && /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-confirm", "aria-live": "polite" }, /* @__PURE__ */ import_react2.default.createElement("p", null, t("authWaiting")), auth.url ? /* @__PURE__ */ import_react2.default.createElement("a", { href: auth.url, target: "_blank", rel: "noopener noreferrer" }, t("authOpen")) : /* @__PURE__ */ import_react2.default.createElement("p", null, t("authPreparing")), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("authNote")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: busy, onClick: async () => {
+    const result = await request({ action: "cancel-authorization", id: auth.id });
+    if (result) {
+      authorization.current = null;
+      setAuth(null);
+      setNotice("authCancelled");
+    }
+  } }, t("authCancel"))), /* @__PURE__ */ import_react2.default.createElement("details", null, /* @__PURE__ */ import_react2.default.createElement("summary", null, t("advanced")), /* @__PURE__ */ import_react2.default.createElement("form", { onSubmit: async (e) => {
     e.preventDefault();
     const secret = key;
     setKey("");
     setPage(null);
     clearPreview();
     const result = await request({ action: "connect", apiKey: secret });
-    if (result) {
-      setConfigured(true);
-      setStores(result.stores);
-      setStoreId("");
-      setNotice("saved");
-    }
-  } }, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-key" }, t("key")), /* @__PURE__ */ import_react2.default.createElement("input", { id: "olda-store-key", type: "password", autoComplete: "off", spellCheck: false, value: key, onChange: (e) => setKey(e.target.value), placeholder: t("keyPlaceholder"), disabled: busy }), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("keyNote")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { type: "submit", disabled: busy || !key.trim() }, t("connect")), /* @__PURE__ */ import_react2.default.createElement("button", { type: "button", disabled: busy || !configured, onClick: refresh }, t("refresh")), /* @__PURE__ */ import_react2.default.createElement("button", { type: "button", disabled: busy || !configured, onClick: () => setRemove(true) }, t("disconnect")))), /* @__PURE__ */ import_react2.default.createElement("p", { role: "status" }, busy ? t("busy") : t(configured ? "connected" : "unconfigured")), remove && /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-confirm" }, /* @__PURE__ */ import_react2.default.createElement("p", null, t("disconnectAsk")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: busy, onClick: async () => {
+    if (result) connected(result);
+  } }, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-key" }, t("key")), /* @__PURE__ */ import_react2.default.createElement("input", { id: "olda-store-key", type: "password", autoComplete: "off", spellCheck: false, value: key, onChange: (e) => setKey(e.target.value), placeholder: t("keyPlaceholder"), disabled: locked }), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("keyNote")), /* @__PURE__ */ import_react2.default.createElement("button", { type: "submit", disabled: locked || !key.trim() }, t("connect")))), remove && /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-confirm" }, /* @__PURE__ */ import_react2.default.createElement("p", null, t("disconnectAsk")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked, onClick: async () => {
     const result = await request({ action: "disconnect" });
     if (result) {
       setConfigured(false);
@@ -10728,32 +10843,32 @@ function StoreSettings({ call, t }) {
       setRemove(false);
       setNotice("disconnected");
     }
-  } }, t("disconnectConfirm")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: busy, onClick: () => setRemove(false) }, t("cancel")))), configured && /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-select" }, t("select")), /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-select", value: storeId, disabled: busy, onChange: (e) => {
+  } }, t("disconnectConfirm")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked, onClick: () => setRemove(false) }, t("cancel")))), configured && /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-select" }, t("select")), /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-select", value: storeId, disabled: locked, onChange: (e) => {
     setStoreId(e.target.value);
     setPage(null);
     clearPreview();
-  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), amazon.map((s) => /* @__PURE__ */ import_react2.default.createElement("option", { key: s.id, value: s.id }, s.name, " · ", s.id))), !amazon.length && /* @__PURE__ */ import_react2.default.createElement("p", null, t("empty")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { disabled: !storeId || busy, onClick: async () => {
+  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), amazon.map((s) => /* @__PURE__ */ import_react2.default.createElement("option", { key: s.id, value: s.id }, s.name, " · ", s.id))), !amazon.length && /* @__PURE__ */ import_react2.default.createElement("p", null, t("empty")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { disabled: !storeId || locked, onClick: async () => {
     clearPreview();
     setPage(null);
     const result = await request({ action: "open", storeId });
     if (result) setNotice(result.status);
-  } }, t("open")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: !storeId || busy, onClick: readPage }, t("inspect"))), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("pageNote"))), error && /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-error", role: "alert" }, t(Object.hasOwn(storeLocales.en, error) ? error : "STORE_FAILED")), notice && /* @__PURE__ */ import_react2.default.createElement("p", { role: "status" }, t(notice)), page && /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("query")), /* @__PURE__ */ import_react2.default.createElement("p", null, page.title), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-url" }, page.url), /* @__PURE__ */ import_react2.default.createElement("pre", null, page.text), /* @__PURE__ */ import_react2.default.createElement("h3", null, t("fields")), !page.fields.length ? /* @__PURE__ */ import_react2.default.createElement("p", null, t("noFields")) : /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-field" }, t("field")), /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-field", value: fieldId, disabled: busy, onChange: (e) => {
+  } }, t("open")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: !storeId || locked, onClick: readPage }, t("inspect"))), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("pageNote"))), error && /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-error", role: "alert" }, t(Object.hasOwn(storeLocales.en, error) ? error : "STORE_FAILED")), notice && /* @__PURE__ */ import_react2.default.createElement("p", { role: "status" }, t(notice)), page && /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("query")), /* @__PURE__ */ import_react2.default.createElement("p", null, page.title), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-url" }, page.url), /* @__PURE__ */ import_react2.default.createElement("pre", null, page.text), /* @__PURE__ */ import_react2.default.createElement("h3", null, t("fields")), !page.fields.length ? /* @__PURE__ */ import_react2.default.createElement("p", null, t("noFields")) : /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-field" }, t("field")), /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-field", value: fieldId, disabled: locked, onChange: (e) => {
     setFieldId(e.target.value);
     setValue("");
     clearPreview();
-  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), page.fields.map((f) => /* @__PURE__ */ import_react2.default.createElement("option", { key: f.id, value: f.id }, kind(f.kind), " · ", f.label, " · ", f.context))), field && /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement("p", null, t("before"), ": ", field.value), /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-value" }, t("value")), field.kind === "status" ? /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-value", value: value2, disabled: busy, onChange: (e) => {
+  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), page.fields.map((f) => /* @__PURE__ */ import_react2.default.createElement("option", { key: f.id, value: f.id }, kind(f.kind), " · ", f.label, " · ", f.context))), field && /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement("p", null, t("before"), ": ", field.value), /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-value" }, t("value")), field.kind === "status" ? /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-value", value: value2, disabled: locked, onChange: (e) => {
     setValue(e.target.value);
     clearPreview();
-  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), field.options.map((o) => /* @__PURE__ */ import_react2.default.createElement("option", { key: o.value, value: o.value }, o.label))) : /* @__PURE__ */ import_react2.default.createElement("input", { id: "olda-store-value", value: value2, maxLength: 200, disabled: busy, onChange: (e) => {
+  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), field.options.map((o) => /* @__PURE__ */ import_react2.default.createElement("option", { key: o.value, value: o.value }, o.label))) : /* @__PURE__ */ import_react2.default.createElement("input", { id: "olda-store-value", value: value2, maxLength: 200, disabled: locked, onChange: (e) => {
     setValue(e.target.value);
     clearPreview();
-  } }), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: busy || !value2.trim(), onClick: async () => {
+  } }), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked || !value2.trim(), onClick: async () => {
     const result = await request({ action: "prepare", storeId, fieldId, value: value2 });
     if (result) {
       setProposal(result);
       setAgreed(false);
     }
-  } }, t("preview"))))), proposal && /* @__PURE__ */ import_react2.default.createElement("section", { className: "olda-stores-confirm", role: "region", "aria-label": t("confirmation") }, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("confirmation")), /* @__PURE__ */ import_react2.default.createElement("dl", null, /* @__PURE__ */ import_react2.default.createElement("dt", null, t("select")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.store.name, " · ", proposal.store.id), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("object")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.context), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("fieldKind")), /* @__PURE__ */ import_react2.default.createElement("dd", null, kind(proposal.kind), " · ", proposal.label), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("before")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.before), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("after")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.after)), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-url" }, proposal.url), /* @__PURE__ */ import_react2.default.createElement("p", null, t("confirmExpiry"), ": ", new Date(proposal.expiresAt).toLocaleTimeString()), /* @__PURE__ */ import_react2.default.createElement("label", { className: "olda-stores-checkbox" }, /* @__PURE__ */ import_react2.default.createElement("input", { type: "checkbox", checked: agreed, onChange: (e) => setAgreed(e.target.checked) }), t("confirmLabel")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { ref: confirmButton, disabled: busy || !agreed, onClick: confirm }, t("confirm")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: busy, onClick: async () => {
+  } }, t("preview"))))), proposal && /* @__PURE__ */ import_react2.default.createElement("section", { className: "olda-stores-confirm", role: "region", "aria-label": t("confirmation") }, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("confirmation")), /* @__PURE__ */ import_react2.default.createElement("dl", null, /* @__PURE__ */ import_react2.default.createElement("dt", null, t("select")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.store.name, " · ", proposal.store.id), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("object")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.context), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("fieldKind")), /* @__PURE__ */ import_react2.default.createElement("dd", null, kind(proposal.kind), " · ", proposal.label), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("before")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.before), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("after")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.after)), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-url" }, proposal.url), /* @__PURE__ */ import_react2.default.createElement("p", null, t("confirmExpiry"), ": ", new Date(proposal.expiresAt).toLocaleTimeString()), /* @__PURE__ */ import_react2.default.createElement("label", { className: "olda-stores-checkbox" }, /* @__PURE__ */ import_react2.default.createElement("input", { type: "checkbox", checked: agreed, onChange: (e) => setAgreed(e.target.checked) }), t("confirmLabel")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { ref: confirmButton, disabled: locked || !agreed, onClick: confirm }, t("confirm")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked, onClick: async () => {
     const id = proposal.id;
     clearPreview();
     await request({ action: "cancel", proposalId: id });

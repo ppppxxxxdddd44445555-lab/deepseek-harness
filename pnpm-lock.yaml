@@ -15683,6 +15683,9 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: link:../../vendor/schemastery
         version: link:../../vendor/schemastery
+      '@ziniao-open/cli':
+        specifier: 1.2.0
+        version: 1.2.0
       jsbarcode:
         specifier: 3.12.3
         version: 3.12.3
@@ -20079,6 +20082,11 @@ packages:
   '@yarnpkg/parsers@3.1.0':
     resolution: {integrity: sha512-WoxUM/Be4hfsX06FxsvpGgfYqwgivMV7/Ol7aFuSfSmY6rRaiju4QxOEe9RUS0iYcSHWl5i9AhB1cMoE0p+XiA==}
     engines: {node: '>=18.12.0'}
+
+  '@ziniao-open/cli@1.2.0':
+    resolution: {integrity: sha512-TumXtU09LgWS7d8s2TPD+xOgCkePS3HfEl2sHNfPHWGGYIaz2ksvUi3SsFKMDBZC5FzvD+ZLZQuDF2xbwfV0yg==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   abbrev@4.0.0:
     resolution: {integrity: sha512-a1wflyaL0tHtJSmLSOVybYhy22vRih4eduhhrkcjgrWGnRfrZtovJ2FRjxuTtkkj47O/baf0R86QU5OuYpz8fA==}
@@ -27645,6 +27653,8 @@ snapshots:
     dependencies:
       js-yaml: 4.3.2
       tslib: 2.8.1
+
+  '@ziniao-open/cli@1.2.0': {}
 
   abbrev@4.0.0: {}
 

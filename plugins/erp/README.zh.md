@@ -24,13 +24,17 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-应用设置 →「店铺管理」提供紫鸟 API Key 输入、连接检查、亚马逊店铺列表、打开对应紫鸟窗口和当前页面查询，无需 Node 或 CLI 路径。本机需安装支持 ZClaw 的紫鸟并登录与 Key 一致的账号，Key 需有对应店铺权限和终端授权。连接通过本机 Bridge 验证后，Key 保存到 Harness 凭据服务的 `local-dsh-erp/ziniao` 记录，不写入 ERP 设置、浏览器持久存储、会话或模型上下文；移除连接只删除本项凭据，不关闭紫鸟或更改 CLI 配置。
+应用设置 →「店铺管理」默认使用紫鸟官方 CLI 授权。本机需安装支持 ZClaw 的紫鸟，并登录有店铺权限的账号。「连接已授权账号」复用本机当前 CLI 授权；「首次授权 / 更换账号」提供官方网页链接，人工确认后新增并切换 CLI 配置，OLDA 验证账号和店铺列表后保存连接。运行依赖 `@ziniao-open/cli` 固定为 1.2.0，官方安装脚本下载并校验对应平台的原生程序，设置界面无需填写 Node 或 CLI 路径。
+
+CLI 模式只将配置名、企业和用户标识作为 grant 保存到 Harness 凭据记录 `local-dsh-erp/ziniao`，加密 Key 由官方 CLI 管理。每次 CLI 操作前后核对当前账号，配置或账号变化时停止。关闭设置取消其待完成授权，插件卸载中止并等待子进程退出；授权默认五分钟超时。停止等待不撤销网页批准，也不删除 CLI 已保存的配置。
+
+高级连接保留手动 API Key 及已有连接，验证本机 Bridge 后将 Key 保存到同一凭据记录。两种方式均不向 ERP 设置、浏览器持久存储、会话或模型发送 Key。移除连接只删除此项 OLDA 凭据，保留紫鸟授权、CLI 配置、店铺窗口和回执。换电脑需在当地登录紫鸟并单独授权，不复制凭据文件。回退源码保留数据；若记录使用 CLI 模式，旧店铺管理界面需通过其 API Key 入口重新连接。
 
 在紫鸟中打开 Amazon 美国站商品或广告的编辑表单后，可读取页面并预览商品标题、价格、广告预算、竞价或启停修改。仅处理标签、对象和唯一保存按钮可明确识别的普通文本、数字和下拉控件，不支持的布局停止。人工核对店铺、对象、字段和前后值并勾选后才允许提交；预览绑定店铺、标签页、URL、字段和原值，默认两分钟失效，确认前再次校验且仅执行一次。页面保存按钮被点击只报告「已提交，未验证保存」，不能作为亚马逊保存成功证据；结果未知时不自动重试，应到紫鸟后台核对。
 
 修改回执保存在独立的 `local_store_management` 版本 1 存储域，默认保留最近 100 条，不修改既有 ERP 表版本。发送前写入未知结果回执，写入回执失败则停止提交；卸载等待在途操作完成后关闭存储。移除连接或回退源码均保留回执；回退源码不能撤销已提交到亚马逊的修改。此入口不向 Agent 注册写入或确认工具，也不保证账号无访问限制或关联风险。
 
-Host 配置可调整 `storeBridgeUrl`（默认 `http://127.0.0.1:9481`，仅允许 loopback IP HTTP）、`storeTimeoutMs`（120000）、`storeProposalTtlMs`（120000）、`storeMaxStores`（1000）、`storeMaxPageChars`（20000）、`storeMaxResponseBytes`（2000000）和 `storeMaxReceipts`（100）。真实页面布局、店铺权限及亚马逊保存结果需逐项联调；本地表单夹具不代表真实广告或商品修改验收。
+Host 配置可调整 `storeBridgeUrl`（默认 `http://127.0.0.1:9481`，仅允许 loopback IP HTTP）、`storeTimeoutMs`（120000）、`storeProposalTtlMs`（120000）、`storeMaxStores`（1000）、`storeMaxPageChars`（20000）、`storeMaxResponseBytes`（2000000）、`storeMaxReceipts`（100）、`storeCliPath`（空值使用依赖的原生程序）、`storeAuthTimeoutMs`（300000）和 `storeAuthPollMs`（1000）。真实页面布局、店铺权限及亚马逊保存结果需逐项联调；本地表单夹具不代表真实广告或商品修改验收。
 
 仓库根目录执行 `pnpm run test:store-management` 验证店铺授权、密钥隔离、人工确认、冲突和结果未知的处理。设置 `DSH_ERP_BROWSER=1` 时同一命令还运行隔离 Chrome 表单与设置页测试，需要本机已安装 Chrome；测试不访问真实亚马逊账户。
 

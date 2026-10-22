@@ -21,3 +21,7 @@
 .olda-stores input[type=checkbox] { flex:none; margin-top:4px; }
 .olda-stores article { border-top:1px solid var(--dsw-alias-border-l1); padding:8px 0; }
 @media(max-width:480px) { .olda-stores { padding:12px; } .olda-stores dl { grid-template-columns:1fr; gap:4px; } }
+
+.olda-stores details { margin-top:16px; }
+.olda-stores summary { cursor:pointer; color:var(--dsw-alias-label-secondary); }
+.olda-stores a { color:var(--dsw-alias-brand-primary); }

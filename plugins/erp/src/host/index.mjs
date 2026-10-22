@@ -27,6 +27,9 @@ export const Config=Schema.object({
  storeMaxPageChars:Schema.number().min(1000).max(100000).default(20000).description('页面查询最大字符数'),
  storeMaxResponseBytes:Schema.number().min(1024).max(16000000).default(2000000).description('紫鸟响应最大字节数'),
  storeMaxReceipts:Schema.number().min(1).max(1000).default(100).description('店铺修改回执保留条数'),
+ storeCliPath:Schema.string().default('').description('紫鸟官方原生 CLI 绝对路径；空值使用插件依赖'),
+ storeAuthTimeoutMs:Schema.number().min(10000).max(3600000).default(300000).description('紫鸟网页授权等待上限毫秒'),
+ storeAuthPollMs:Schema.number().min(500).max(10000).default(1000).description('紫鸟授权状态刷新间隔毫秒'),
 });
 const businessSchema=z.custom(value=>{try{validateBusiness(value);return z.json().safeParse(value).success;}catch{return false;}},'ERP 业务数据结构无效');
 const cacheSchema=z.object({schemaVersion:z.literal(1),revision:z.number().int().nonnegative(),stores:z.record(z.string(),z.object({id:z.string(),name:z.string(),marketplace:z.literal('US'),products:z.array(z.json()),orders:z.array(z.json()),fba:z.array(z.json()),resources:z.record(z.string(),z.json())}))});
@@ -34,8 +37,8 @@ const settingsSchema=z.object({schemaVersion:z.literal(1),revision:z.number().in
 export const storageSpec=defineDomain({name:'local_erp',version:1,tables:{business:domainTable(businessSchema),cache:domainTable(cacheSchema),settings:domainTable(settingsSchema)}});
 export async function apply(ctx,config={}){
  config=Config(config);
- for(const key of ['storeTimeoutMs','storeProposalTtlMs','storeMaxStores','storeMaxPageChars','storeMaxResponseBytes','storeMaxReceipts'])if(!Number.isInteger(config[key]))throw Error(`${key} must be an integer`);
- const storeConfig={baseUrl:config.storeBridgeUrl,timeoutMs:config.storeTimeoutMs,proposalTtlMs:config.storeProposalTtlMs,maxStores:config.storeMaxStores,maxPageChars:config.storeMaxPageChars,maxResponseBytes:config.storeMaxResponseBytes};
+ for(const key of ['storeTimeoutMs','storeProposalTtlMs','storeMaxStores','storeMaxPageChars','storeMaxResponseBytes','storeMaxReceipts','storeAuthTimeoutMs','storeAuthPollMs'])if(!Number.isInteger(config[key]))throw Error(`${key} must be an integer`);
+ const storeConfig={baseUrl:config.storeBridgeUrl,timeoutMs:config.storeTimeoutMs,proposalTtlMs:config.storeProposalTtlMs,maxStores:config.storeMaxStores,maxPageChars:config.storeMaxPageChars,maxResponseBytes:config.storeMaxResponseBytes,cliPath:config.storeCliPath,authTimeoutMs:config.storeAuthTimeoutMs,authPollMs:config.storeAuthPollMs};
  const storeTransport=createStoreBridge(storeConfig);
  if(config.developmentData){
   if(process.env.DSH_DATA_DEVELOPMENT!=='1'||process.env.NODE_ENV==='production')throw Error('Development ERP data requires the isolated development environment');

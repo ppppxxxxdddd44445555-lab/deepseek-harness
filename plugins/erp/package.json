@@ -93,6 +93,7 @@
     "test:ui:revision": "node scripts/revision-ui-v100-verify.mjs"
   },
   "dependencies": {
+    "@ziniao-open/cli": "1.2.0",
     "jsbarcode": "3.12.3"
   },
   "devDependencies": {
