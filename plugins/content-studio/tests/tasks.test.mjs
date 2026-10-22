@@ -519,3 +519,20 @@ for (const mode of ['amazon', 'remix']) test(`${mode} retry clears a previous mi
   assert.equal(engine.get(task.id).snapshot.params.scenes[0].text, '保留台词');
   assert.equal(speechCalls, 0);
 });
+
+
+test('reference analysis freezes its configured model and connection revision before queue execution', async t => {
+  const models = [{ kind: 'vision', provider: 'doubao', id: 'vision-a', configured: true, connectionRevision: 3 }, { kind: 'vision', provider: 'minimax', id: 'vision-b', configured: true }];
+  const { store, engine } = await setup(t, { listModels: () => models, planVideo: async req => {
+    assert.equal(req.model, 'vision-a'); assert.equal(req.provider, 'doubao'); assert.equal(req.mediaConnectionRevision, 3);
+    return { title: '分析', shots: [{ prompt: '商品', narration: '', duration: 4 }] };
+  } }, { renderer: { extractFrames: async () => [{ bytes: png, mimeType: 'image/png', time: 0 }] } });
+  const file = store.putFile({ name: 'reference.mp4', mime: 'video/mp4', bytes: Buffer.from('000000146674797069736f6d0000020069736f6d', 'hex') });
+  const before = store.read();
+  store.write({ ...before.state, assets: [{ id: 'reference', type: '视频', fileId: file.id }] }, before.revision);
+  const task = engine.submit({ requestId: 'pinned-vision', kind: 'video.plan', referenceAssetIds: ['reference'], params: { mode: 'remix', video: { duration: 4, refAsset: 'reference' } } });
+  models.reverse();
+  await engine.waitForIdle();
+  assert.equal(engine.get(task.id).status, '已完成');
+  assert.equal(engine.get(task.id).snapshot.params.visionModelId, 'vision-a');
+});

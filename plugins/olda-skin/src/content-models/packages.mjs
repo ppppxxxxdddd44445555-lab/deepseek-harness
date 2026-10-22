@@ -3,7 +3,7 @@ import { modelPresets } from './catalog.mjs';
 import { aliyunModels, createAliyunMedia, downloadAliyunOutput, mediaJson } from './aliyun.mjs';
 
 const SETTINGS_KEY='model-packages-v1';
-const catalog=[...modelPresets.filter(m=>m.kind==='image'||m.kind==='video').map(m=>({...m,vendor:'ark'})),...aliyunModels.map(m=>({...m,vendor:'aliyun'}))];
+const catalog=[...modelPresets.filter(m=>m.kind==='image'||m.kind==='video'||m.kind==='vision').map(m=>({...m,vendor:'ark'})),...aliyunModels.map(m=>({...m,vendor:'aliyun'}))];
 for(const model of catalog.filter(m=>m.vendor==='ark'&&m.kind==='video'&&m.id.startsWith('doubao-seedance-2-'))){
   const is25=model.id.includes('seedance-2-5');
   Object.assign(model.capabilities,{textToVideo:true,imageToVideo:true,firstFrameAdaptiveOnly:is25,maxImages:is25?30:9,referenceVideos:true,referenceAudio:true,maxVideos:is25?10:3,maxAudios:is25?10:3,maxVideoSeconds:is25?30:15,maxAudioSeconds:is25?30:15,audioOnlyReference:is25,nativeAudio:true,approvedActorAssets:false,fixedDigitalHuman:false});
@@ -20,8 +20,8 @@ function connectionOrigin(c) {
 }
 function modelDescriptor(c,m,configured) {
   const template=catalog.find(t=>t.vendor===c.vendor&&t.id===(m.profileId||m.id));
-  if(!template)fail('unsupported-model','所选模型尚无已接通的图片或视频适配，请选择支持的模型模板');
-  return {...clone(template),id:refId(c,m.id),name:m.name||template.name,upstreamId:m.id,profileId:template.id,connectionId:c.id,connectionName:c.name,configured,accountVerified:false};
+  if(!template)fail('unsupported-model','所选模型尚无已接通的媒体或视觉分析适配，请选择支持的模型模板');
+  return {...clone(template),id:refId(c,m.id),name:m.name||template.name,upstreamId:m.id,profileId:template.id,connectionId:c.id,connectionName:c.name,connectionRevision:c.revision,configured,accountVerified:false};
 }
 
 /**
@@ -74,7 +74,7 @@ export async function createModelPackages({store,credentials,registry:legacy,cre
     if(!resolved)fail('credential-missing','所选套餐尚未配置可用密钥，请在设置中编辑连接');
     if(connection.vendor==='aliyun')return {model,api:createAliyunMedia({origin:connectionOrigin(connection),key:resolved.value,model,service:connection.service,fetchImpl})};
     const fetchArk=(url,init)=>fetchImpl(connection.service==='agent-plan'?String(url).replace('https://ark.cn-beijing.volces.com/api/v3/','https://ark.cn-beijing.volces.com/api/plan/v3/'):url,init);
-    const field=model.kind==='image'?'imageModel':'videoModel';
+    const field=model.kind==='image'?'imageModel':model.kind==='vision'?'visionModel':'videoModel';
     const profile=/seedream-5-0-(pro|flash)/.test(model.profileId)?'5-pro':/seedream-5-0-lite/.test(model.profileId)?'5-lite':/seedream-4-5/.test(model.profileId)?'4.5':'4.0';
     const api=createBase({ark:{enabled:true,keyEnv:'PACKAGE_KEY',[field]:model.upstreamId,...(model.kind==='image'?{imageProfile:profile}:{videoCapabilities:model.capabilities})}},{env:{PACKAGE_KEY:resolved.value},fetchImpl:fetchArk});
     return {model,api};
@@ -85,6 +85,7 @@ export async function createModelPackages({store,credentials,registry:legacy,cre
   };
   const combined={...legacy,
     listModels:()=>[...legacy.listModels(),...listModels()],
+    async planVideo(req){const target=await adapter(req);if(target&&target.model.kind!=='vision')fail('unsupported-model','请选择视觉分析模型');return target?target.api.planVideo({...req,provider:target.model.provider,model:target.model.upstreamId}):legacy.planVideo(req);},
     async submitImage(req){const target=await adapter(req);return remember(target?await target.api.submitImage({...req,model:target.model.upstreamId}):await legacy.submitImage(req));},
     async submitVideo(req){const target=await adapter(req);return target?target.api.submitVideo({...req,model:target.model.upstreamId}):legacy.submitVideo(req);},
     async pollVideo(req){const target=await adapter(req);return remember(target?await target.api.pollVideo({...req,model:target.model.upstreamId}):await legacy.pollVideo(req));},

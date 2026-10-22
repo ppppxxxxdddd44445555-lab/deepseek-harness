@@ -54,3 +54,5 @@ OLDA AI 品牌及暖色深浅主题属于应用默认实现。本包为现有配
 在 Host 环境中设置用于方舟图片／视频生成的 `ARK_API_KEY`，以及用于 MediaKit 音频生成的 `MEDIAKIT_API_KEY`，然后重启应用。凭据仅留在 Host。音频当前提供 MP3／48kHz，时长由创作内容决定；此音频入口不接受上传参考素材。音频任务保留供应商任务 ID，校验产物后保存到素材库，提交结果不明时禁止直接重试。存在凭据不代表付费账号能力已经验证。
 
 部署覆盖项为 `providers.ark.modelPresets`（包含官方 `id`、`name`、`provider` 和 `kind` 的描述数组）与 `providers.mediakit`（`enabled`、`keyEnv`、`requestTimeoutMs`），超时默认 120000ms。原配置中的自定义方舟 Endpoint ID 仍保留在列表中。
+
+火山方舟套餐连接包含 Doubao Seed 2.0 Mini 视觉分析模板（`doubao-seed-2-0-mini-260428`）。本地参考视频使用八张带时间戳的抽帧，此抽帧流程不转写音轨。适配通过普通 Chat API 关闭深度思考并返回 JSON，再把分析交给所选文字模型结合导演 Skill 创作。新建参考改编任务保存选定视觉模型与连接版本；模型停用或连接修改时明确失败，不切换其他账号。这些可选任务字段无需存储迁移。凭据由 Host 凭据服务管理。模型开通与 token 费用取决于账号，目录展示不代表已获调用权限。

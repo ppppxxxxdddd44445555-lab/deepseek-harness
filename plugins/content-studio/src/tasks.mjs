@@ -138,6 +138,12 @@ export class TaskEngine {
     const before = this.store.read();
     const state = before.state;
     const params = clone(request.params || {});
+    if (request.kind === 'video.plan' && (params.mode || params.video?.mode) === 'remix') {
+      const vision = this.#model('vision', params);
+      if (!vision.model) throw new StudioError('vision-not-configured', '请先配置参考视频分析模型。');
+      params.visionModelId = vision.model;
+      if (vision.mediaConnectionRevision !== undefined) params.visionConnectionRevision = vision.mediaConnectionRevision;
+    }
     const product = request.productId ? state.assetProducts.find(item => item.id === request.productId) : null;
     if (request.productId && !product) throw new StudioError('product-not-found', '所选产品已不存在，请重新选择。');
     const refs = [...new Set([...(request.referenceAssetIds || []), ...(request.kind === 'image.edit' && (params.sourceAssetId || params.assetId) ? [params.sourceAssetId || params.assetId] : [])])];
@@ -274,6 +280,13 @@ export class TaskEngine {
   }
   #model(kind, params) {
     const models = this.providers.listModels?.() || [];
+    if (kind === 'vision') {
+      const model = params.visionModelId ? models.find(item => item.kind === kind && item.configured && item.id === params.visionModelId)
+        : models.find(item => item.kind === kind && item.configured);
+      if (params.visionModelId && !model) throw new StudioError('vision-model-unavailable', '原任务的视觉模型已停用或删除，请重新配置后创建新任务。');
+      return { provider: model?.provider || 'minimax', model: model?.id, capabilities: model?.capabilities || {},
+        ...(params.visionConnectionRevision === undefined && model?.connectionRevision === undefined ? {} : { mediaConnectionRevision: params.visionConnectionRevision ?? model.connectionRevision }) };
+    }
     let model = !params.provider && !params.model ? models.find(item => item.kind === kind && item.configured && (kind === 'image' ? item.capabilities?.productReference : kind === 'video' ? item.provider === 'seedance' : false)) : undefined;
     model ||= models.find(item => item.kind === kind && item.configured && (!params.model || item.id === params.model) && (!params.provider || item.provider === params.provider));
     if (!model) model = models.find(item => item.kind === kind && item.configured && (kind !== 'image' || item.capabilities?.productReference));
