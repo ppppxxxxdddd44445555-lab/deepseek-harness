@@ -4,7 +4,7 @@ import { aliyunModels, createAliyunMedia, downloadAliyunOutput, mediaJson } from
 
 const SETTINGS_KEY='model-packages-v1';
 const catalog=[...modelPresets.filter(m=>m.kind==='image'||m.kind==='video').map(m=>({...m,vendor:'ark'})),...aliyunModels.map(m=>({...m,vendor:'aliyun'}))];
-for(const model of catalog.filter(m=>m.vendor==='ark'&&m.kind==='video')){
+for(const model of catalog.filter(m=>m.vendor==='ark'&&m.kind==='video'&&m.id.startsWith('doubao-seedance-2-'))){
   const is25=model.id.includes('seedance-2-5');
   Object.assign(model.capabilities,{textToVideo:true,imageToVideo:true,firstFrameAdaptiveOnly:is25,maxImages:is25?30:9,referenceVideos:true,referenceAudio:true,maxVideos:is25?10:3,maxAudios:is25?10:3,maxVideoSeconds:is25?30:15,maxAudioSeconds:is25?30:15,audioOnlyReference:is25,nativeAudio:true,approvedActorAssets:false,fixedDigitalHuman:false});
 }
