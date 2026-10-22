@@ -24,6 +24,16 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
+应用设置 →「店铺管理」提供紫鸟 API Key 输入、连接检查、亚马逊店铺列表、打开对应紫鸟窗口和当前页面查询，无需 Node 或 CLI 路径。本机需安装支持 ZClaw 的紫鸟并登录与 Key 一致的账号，Key 需有对应店铺权限和终端授权。连接通过本机 Bridge 验证后，Key 保存到 Harness 凭据服务的 `local-dsh-erp/ziniao` 记录，不写入 ERP 设置、浏览器持久存储、会话或模型上下文；移除连接只删除本项凭据，不关闭紫鸟或更改 CLI 配置。
+
+在紫鸟中打开 Amazon 美国站商品或广告的编辑表单后，可读取页面并预览商品标题、价格、广告预算、竞价或启停修改。仅处理标签、对象和唯一保存按钮可明确识别的普通文本、数字和下拉控件，不支持的布局停止。人工核对店铺、对象、字段和前后值并勾选后才允许提交；预览绑定店铺、标签页、URL、字段和原值，默认两分钟失效，确认前再次校验且仅执行一次。页面保存按钮被点击只报告「已提交，未验证保存」，不能作为亚马逊保存成功证据；结果未知时不自动重试，应到紫鸟后台核对。
+
+修改回执保存在独立的 `local_store_management` 版本 1 存储域，默认保留最近 100 条，不修改既有 ERP 表版本。发送前写入未知结果回执，写入回执失败则停止提交；卸载等待在途操作完成后关闭存储。移除连接或回退源码均保留回执；回退源码不能撤销已提交到亚马逊的修改。此入口不向 Agent 注册写入或确认工具，也不保证账号无访问限制或关联风险。
+
+Host 配置可调整 `storeBridgeUrl`（默认 `http://127.0.0.1:9481`，仅允许 loopback IP HTTP）、`storeTimeoutMs`（120000）、`storeProposalTtlMs`（120000）、`storeMaxStores`（1000）、`storeMaxPageChars`（20000）、`storeMaxResponseBytes`（2000000）和 `storeMaxReceipts`（100）。真实页面布局、店铺权限及亚马逊保存结果需逐项联调；本地表单夹具不代表真实广告或商品修改验收。
+
+仓库根目录执行 `pnpm run test:store-management` 验证店铺授权、密钥隔离、人工确认、冲突和结果未知的处理。设置 `DSH_ERP_BROWSER=1` 时同一命令还运行隔离 Chrome 表单与设置页测试，需要本机已安装 Chrome；测试不访问真实亚马逊账户。
+
 在本目录使用声明的依赖执行 `node scripts/build.mjs`；`DSH_PLUGIN_DEPENDENCIES` 可提供已有依赖根目录，用平台路径分隔符分开。`node --test tests/*.test.mjs` 执行原有业务/渲染测试，实际界面验证使用[隔离共用数据配置](../data-access/development/README.zh.md)。
 
 `developmentData` 默认关闭，启用时要求 `DSH_DATA_DEVELOPMENT=1`、非生产环境和独立提供的 `localProductData` 服务。适配器不打开 ERP 存储域、采集器或同步定时器，现有页面显示测试数据提示。开发内存在进程重启后重置，单独关闭页面不重置共用拥有者。

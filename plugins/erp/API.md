@@ -1,6 +1,8 @@
 # ERP 1.0.0 当前接口（按用户要求重新命名）
 
-当前命名空间 local-erp-v100，协议版本4，保留 local-erp 通用接口。方法仅 status/read/sync/mutate/calculate/media。已移除 demo 接口、生成器、模拟存储及模式路由。
+当前命名空间 local-erp-v100，协议版本4，保留 local-erp 通用接口。ERP 业务方法为 status/read/sync/mutate/calculate/media。已移除 demo 接口、生成器、模拟存储及模式路由。
+
+店铺管理另提供仅供已认证所有者界面调用的 `store` 方法，不注册 Agent 工具。`action` 支持 `status`、`connect`（`apiKey`）、`disconnect`、`list`、`open` / `inspect`（`storeId`）、`prepare`（`storeId,fieldId,value`）、`cancel`（`proposalId`）与 `confirm`（`proposalId,confirmed:true`）。Key 不进入返回值；预览只读，确认令牌由 Host 生成并绑定当前页与原值，不能由调用方另传字段覆盖。`confirm` 只返回提交回执，不证明亚马逊保存成功；`WRITE_UNKNOWN` 后必须人工核对，不重试旧令牌。完整配置、存储与限制见 [README](README.zh.md#use-this-package)。
 
 客户端直接访问正常业务存储。为防止旧客户端把模拟写入误发给正常数据，payload.dataMode 如果提供且不为 production，会在任何读写前返回 unsupported-mode；不提供则按既有接口执行。read.runtime 返回 version/protocol，不提供模式切换。
 

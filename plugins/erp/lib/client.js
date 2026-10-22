@@ -3887,7 +3887,7 @@ var RPC_NAMESPACE = "local-erp-v100";
 var PROTOCOL_VERSION = 4;
 
 // src/client-entry.jsx
-var import_react2 = __toESM(require("react"), 1);
+var import_react3 = __toESM(require("react"), 1);
 
 // src/client/react-localized.jsx
 var react_localized_exports = {};
@@ -6117,7 +6117,7 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
 }
 
 // src/rpc-client.mjs
-var methods = /* @__PURE__ */ new Set(["status", "read", "sync", "mutate", "calculate", "media"]);
+var methods = /* @__PURE__ */ new Set(["status", "read", "sync", "mutate", "calculate", "media", "store"]);
 function createApi(connection, namespace = "local-erp") {
   return { async call(method, payload = {}, signal) {
     if (!methods.has(method)) throw Error("不支持此接口");
@@ -10452,18 +10452,330 @@ function localeFace(service) {
   return { subscribe: (listener) => service.subscribe(listener), getSnapshot: () => service.getSnapshot() };
 }
 
+// src/store-locales.mjs
+var storeLocales = {
+  zh: {
+    nav: "店铺管理",
+    title: "连接亚马逊店铺",
+    intro: "输入紫鸟 API Key，连接本机已登录的紫鸟客户端。商品和广告修改必须先预览，再由你确认提交。",
+    key: "紫鸟 API Key",
+    keyPlaceholder: "输入 API Key",
+    keyNote: "Key 保存在 OLDA 本机凭据库，不显示原值，不发送给模型。",
+    connect: "连接并保存",
+    refresh: "刷新店铺",
+    disconnect: "移除连接",
+    disconnectAsk: "仅移除 OLDA 保存的 Key；紫鸟账号和店铺不受影响。",
+    disconnectConfirm: "确认移除连接",
+    connected: "已保存连接",
+    unconfigured: "尚未连接",
+    busy: "处理中…",
+    select: "选择亚马逊店铺",
+    choose: "请选择店铺",
+    open: "打开紫鸟后台",
+    inspect: "读取当前页面",
+    pageNote: "在紫鸟中打开所选店铺的商品编辑页或广告编辑页，再读取当前页面。支持可明确识别的标题、价格、预算、竞价、启停表单；其他页面请在后台操作。",
+    empty: "当前授权下没有可用的亚马逊店铺。",
+    query: "页面信息",
+    fields: "可修改字段",
+    noFields: "当前页面没有可安全修改的字段。请先在紫鸟打开具体商品或广告的编辑表单。",
+    field: "选择字段",
+    value: "新值",
+    preview: "预览修改",
+    confirmation: "确认这项修改",
+    before: "当前值",
+    after: "修改后",
+    object: "操作对象",
+    confirmLabel: "我已核对店铺、对象、字段和新值，同意提交修改",
+    confirm: "确认提交到亚马逊",
+    cancel: "取消修改",
+    expired: "确认有效期已结束，请重新读取并预览。",
+    submitted: "已点击页面保存按钮，尚未验证亚马逊是否保存成功。请在紫鸟后台核对结果，不要直接重复提交。",
+    starting: "紫鸟正在准备店铺浏览器，请就绪后再读取页面。",
+    opened: "已打开或复用所选紫鸟店铺窗口。",
+    receipts: "最近修改回执",
+    unknown: "结果未知，请到亚马逊后台核对；不要重复提交。",
+    notSubmitted: "未提交，请重新核对页面；输入框可能已变化。",
+    noReceipts: "尚无修改提交记录。",
+    saved: "连接已验证并保存。",
+    disconnected: "OLDA 连接已移除。",
+    confirmExpiry: "确认有效期至",
+    status: "启停",
+    titleField: "商品标题",
+    price: "商品价格",
+    budget: "广告预算",
+    bid: "广告竞价",
+    fieldKind: "修改类型",
+    accountNotice: "紫鸟连接成功不代表亚马逊账号没有访问限制，也不代表零关联风险。",
+    KEY_REQUIRED: "请先输入 API Key 连接紫鸟。",
+    INVALID_KEY: "请输入有效的 API Key。",
+    AUTH_REQUIRED: "Key 无效或与当前紫鸟账号不一致，请核对授权、终端绑定和登录账号。",
+    BRIDGE_UNAVAILABLE: "无法连接本机紫鸟客户端，请启动并登录紫鸟后重试。",
+    BRIDGE_FAILED: "紫鸟未完成操作，请检查客户端状态和授权。",
+    INVALID_RESPONSE: "紫鸟返回的数据不完整或版本不兼容，未发布新结果。",
+    INVALID_BRIDGE: "紫鸟连接地址必须使用本机 loopback HTTP 地址。",
+    UNKNOWN_STORE: "当前账号已无权访问所选店铺，请刷新列表。",
+    AMAZON_ONLY: "本版仅支持亚马逊店铺。",
+    AMAZON_PAGE_REQUIRED: "请在所选紫鸟店铺中打开亚马逊美国站或广告后台页面。",
+    LOGIN_REQUIRED: "请在紫鸟店铺窗口完成亚马逊登录或验证码。",
+    FIELD_UNAVAILABLE: "未找到可明确识别的修改字段，请重新读取编辑页。",
+    INVALID_VALUE: "请填写与当前值不同的有效新值。金额必须大于 0，最多两位小数；标题最多 200 字符。",
+    CONFIRM_REQUIRED: "请核对修改内容并勾选人工确认。",
+    PROPOSAL_EXPIRED: "修改预览已失效，请重新读取并预览。",
+    PAGE_CHANGED: "页面、字段或原值已变化，未提交保存。请在紫鸟核对后重新读取。",
+    WRITE_UNKNOWN: "修改可能已经提交，结果未知。请到亚马逊后台核对，不要重试原修改。",
+    CANCELLED: "操作已取消，请重新检查当前状态。",
+    CLOSED: "服务已关闭，请重新打开设置。",
+    INVALID_REQUEST: "请求不受支持，请重新打开店铺管理。",
+    STORE_FAILED: "店铺操作失败，请检查连接后重试。"
+  },
+  en: {
+    nav: "Store management",
+    title: "Connect Amazon stores",
+    intro: "Enter a Ziniao API Key to connect to the signed-in local client. Product and advertising edits require your preview and confirmation.",
+    key: "Ziniao API Key",
+    keyPlaceholder: "Enter API Key",
+    keyNote: "OLDA stores the Key in its local credential store, never returns its value or sends it to the model.",
+    connect: "Connect and save",
+    refresh: "Refresh stores",
+    disconnect: "Remove connection",
+    disconnectAsk: "Only the Key saved by OLDA is removed. Ziniao accounts and stores remain intact.",
+    disconnectConfirm: "Confirm removal",
+    connected: "Connection saved",
+    unconfigured: "Not connected",
+    busy: "Working…",
+    select: "Select an Amazon store",
+    choose: "Select a store",
+    open: "Open Ziniao store",
+    inspect: "Read current page",
+    pageNote: "Open the selected store’s product or advertising edit page in Ziniao, then read it here. Only clearly identifiable title, price, budget, bid and status forms are supported; use the backend for other pages.",
+    empty: "No Amazon stores are available under this authorization.",
+    query: "Page information",
+    fields: "Editable fields",
+    noFields: "No safely editable fields were found. Open a specific product or advertising edit form in Ziniao first.",
+    field: "Select a field",
+    value: "New value",
+    preview: "Preview edit",
+    confirmation: "Confirm this edit",
+    before: "Current value",
+    after: "New value",
+    object: "Target",
+    confirmLabel: "I checked the store, target, field and new value and authorize this submission.",
+    confirm: "Confirm submission to Amazon",
+    cancel: "Cancel edit",
+    expired: "The confirmation expired. Read the page and preview again.",
+    submitted: "The page save button was clicked. Amazon persistence has not been verified. Check the result in Ziniao before submitting again.",
+    starting: "Ziniao is preparing the store browser. Read the page after it is ready.",
+    opened: "The selected Ziniao store window was opened or reused.",
+    receipts: "Recent edit receipts",
+    unknown: "Outcome unknown. Check Amazon before submitting again.",
+    notSubmitted: "Not submitted. Check the page again; the input may have changed.",
+    noReceipts: "No edit submissions yet.",
+    saved: "Connection verified and saved.",
+    disconnected: "OLDA connection removed.",
+    confirmExpiry: "Confirmation expires at",
+    status: "Advertising status",
+    titleField: "Product title",
+    price: "Product price",
+    budget: "Advertising budget",
+    bid: "Advertising bid",
+    fieldKind: "Edit type",
+    accountNotice: "A Ziniao connection does not verify unrestricted Amazon access or guarantee no account association.",
+    KEY_REQUIRED: "Enter an API Key to connect Ziniao first.",
+    INVALID_KEY: "Enter a valid API Key.",
+    AUTH_REQUIRED: "The Key is invalid or does not match the signed-in account. Check authorization, terminal binding and account.",
+    BRIDGE_UNAVAILABLE: "Cannot reach the local Ziniao client. Start it and sign in before retrying.",
+    BRIDGE_FAILED: "Ziniao did not complete the operation. Check client status and authorization.",
+    INVALID_RESPONSE: "Ziniao returned incomplete or incompatible data. No new result was published.",
+    INVALID_BRIDGE: "The Ziniao URL must be a local loopback HTTP address.",
+    UNKNOWN_STORE: "This account no longer has access to that store. Refresh the list.",
+    AMAZON_ONLY: "This version supports Amazon stores only.",
+    AMAZON_PAGE_REQUIRED: "Open Amazon US Seller Central or Advertising in the selected Ziniao store.",
+    LOGIN_REQUIRED: "Complete Amazon sign-in or verification in the Ziniao store window.",
+    FIELD_UNAVAILABLE: "No unambiguous editable field was found. Read the edit page again.",
+    INVALID_VALUE: "Enter a valid new value different from the current value. Amounts must be positive with at most two decimal places; titles are limited to 200 characters.",
+    CONFIRM_REQUIRED: "Review the edit and check the confirmation box.",
+    PROPOSAL_EXPIRED: "The preview expired. Read the page and preview again.",
+    PAGE_CHANGED: "The page, field or original value changed. Save was not submitted. Check Ziniao and read again.",
+    WRITE_UNKNOWN: "The edit may have been submitted. Check Amazon and do not retry the same edit.",
+    CANCELLED: "Operation cancelled. Check the current state again.",
+    CLOSED: "The service closed. Reopen settings.",
+    INVALID_REQUEST: "Unsupported request. Reopen store management.",
+    STORE_FAILED: "Store operation failed. Check the connection before retrying."
+  }
+};
+
+// src/client/StoreSettings.jsx
+var import_react2 = __toESM(require("react"), 1);
+
+// src/client/store-settings.css
+var store_settings_default = ".olda-stores { color:var(--dsw-alias-label-primary); font:13px/1.6 var(--dsw-font-family); max-width:800px; min-width:0; padding:16px; overflow-wrap:anywhere; }\n.olda-stores * { box-sizing:border-box; }\n.olda-stores h2,.olda-stores h3 { font-weight:500; margin:0 0 12px; }\n.olda-stores h2 { font-size:18px; }\n.olda-stores h3 { font-size:15px; }\n.olda-stores section { padding:16px 0; border-bottom:1px solid var(--dsw-alias-border-l1); }\n.olda-stores p { margin:8px 0; }\n.olda-stores label { display:block; margin:8px 0; }\n.olda-stores input:not([type=checkbox]),.olda-stores select { width:100%; min-width:0; min-height:38px; padding:8px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-sm); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; }\n.olda-stores button { min-height:36px; max-width:100%; padding:7px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-sm); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; cursor:pointer; }\n.olda-stores button:disabled { opacity:.5; cursor:not-allowed; }\n.olda-stores :is(input,select,button):focus-visible { outline:2px solid var(--dsw-alias-brand-primary); outline-offset:2px; }\n.olda-stores-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }\n.olda-stores-muted,.olda-stores-url { color:var(--dsw-alias-label-secondary); }\n.olda-stores-error { border-left:3px solid var(--dsw-alias-brand-primary); padding:8px 12px; }\n.olda-stores-confirm { padding:16px!important; border:1px solid var(--dsw-alias-brand-primary)!important; border-radius:var(--dsw-radius-sm); }\n.olda-stores pre { max-height:280px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; padding:12px; background:var(--dsw-alias-bg-layer-1); border-radius:var(--dsw-radius-sm); }\n.olda-stores dl { display:grid; grid-template-columns:100px minmax(0,1fr); gap:8px; }\n.olda-stores dd { margin:0; white-space:pre-wrap; }\n.olda-stores .olda-stores-checkbox { display:flex; align-items:flex-start; gap:8px; }\n.olda-stores input[type=checkbox] { flex:none; margin-top:4px; }\n.olda-stores article { border-top:1px solid var(--dsw-alias-border-l1); padding:8px 0; }\n@media(max-width:480px) { .olda-stores { padding:12px; } .olda-stores dl { grid-template-columns:1fr; gap:4px; } }\n";
+
+// src/client/StoreSettings.jsx
+function StoreSettings({ call, t }) {
+  const [key, setKey] = (0, import_react2.useState)(""), [configured, setConfigured] = (0, import_react2.useState)(false), [stores, setStores] = (0, import_react2.useState)([]), [storeId, setStoreId] = (0, import_react2.useState)("");
+  const [page, setPage] = (0, import_react2.useState)(null), [fieldId, setFieldId] = (0, import_react2.useState)(""), [value2, setValue] = (0, import_react2.useState)(""), [proposal, setProposal] = (0, import_react2.useState)(null), [agreed, setAgreed] = (0, import_react2.useState)(false);
+  const [busy, setBusy] = (0, import_react2.useState)(false), [error, setError] = (0, import_react2.useState)(""), [notice, setNotice] = (0, import_react2.useState)(""), [receipts, setReceipts] = (0, import_react2.useState)([]), [remove, setRemove] = (0, import_react2.useState)(false);
+  const alive = (0, import_react2.useRef)(false), controller = (0, import_react2.useRef)(null), running = (0, import_react2.useRef)(false), confirmButton = (0, import_react2.useRef)(null);
+  const clearPreview = () => {
+    setProposal(null);
+    setAgreed(false);
+  };
+  const kind = (k) => t(k === "title" ? "titleField" : k);
+  async function request(payload) {
+    if (running.current) return null;
+    running.current = true;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await call(payload, controller.current.signal);
+      if (!alive.current) return null;
+      return result;
+    } catch (error2) {
+      if (alive.current) {
+        setError(error2.code || "STORE_FAILED");
+        if (error2.code === "WRITE_UNKNOWN") clearPreview();
+      }
+      return null;
+    } finally {
+      running.current = false;
+      if (alive.current) setBusy(false);
+    }
+  }
+  (0, import_react2.useEffect)(() => {
+    const abort = new AbortController();
+    controller.current = abort;
+    alive.current = true;
+    running.current = true;
+    setBusy(true);
+    call({ action: "status" }, abort.signal).then(async (result) => {
+      if (abort.signal.aborted) return;
+      setConfigured(result.configured);
+      setReceipts(result.receipts || []);
+      if (result.configured) {
+        const listing = await call({ action: "list" }, abort.signal);
+        if (!abort.signal.aborted) setStores(listing.stores);
+      }
+    }).catch((error2) => {
+      if (!abort.signal.aborted) setError(error2.code || "STORE_FAILED");
+    }).finally(() => {
+      if (!abort.signal.aborted) {
+        running.current = false;
+        setBusy(false);
+      }
+    });
+    return () => {
+      alive.current = false;
+      abort.abort();
+    };
+  }, [call]);
+  (0, import_react2.useEffect)(() => {
+    if (proposal) confirmButton.current?.focus();
+  }, [proposal]);
+  const field = page?.fields.find((f) => f.id === fieldId);
+  async function refresh() {
+    const result = await request({ action: "list" });
+    if (result) {
+      setStores(result.stores);
+      setConfigured(true);
+      setStoreId(result.stores.some((s) => s.id === storeId) ? storeId : "");
+      setPage(null);
+      clearPreview();
+    }
+  }
+  async function readPage() {
+    clearPreview();
+    setPage(null);
+    const result = await request({ action: "inspect", storeId });
+    if (result) {
+      setPage(result.page);
+      setFieldId("");
+      setValue("");
+    }
+  }
+  async function confirm() {
+    const current = proposal;
+    clearPreview();
+    const result = await request({ action: "confirm", proposalId: current.id, confirmed: agreed });
+    if (result) {
+      setNotice("submitted");
+      setPage(null);
+      setReceipts((rows) => [...rows, result]);
+    }
+  }
+  const amazon = stores.filter((s) => /亚马逊|amazon/i.test(s.platform));
+  return /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores", "aria-busy": busy }, /* @__PURE__ */ import_react2.default.createElement("style", null, store_settings_default), /* @__PURE__ */ import_react2.default.createElement("h2", null, t("title")), /* @__PURE__ */ import_react2.default.createElement("p", null, t("intro")), /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("form", { onSubmit: async (e) => {
+    e.preventDefault();
+    const secret = key;
+    setKey("");
+    setPage(null);
+    clearPreview();
+    const result = await request({ action: "connect", apiKey: secret });
+    if (result) {
+      setConfigured(true);
+      setStores(result.stores);
+      setStoreId("");
+      setNotice("saved");
+    }
+  } }, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-key" }, t("key")), /* @__PURE__ */ import_react2.default.createElement("input", { id: "olda-store-key", type: "password", autoComplete: "off", spellCheck: false, value: key, onChange: (e) => setKey(e.target.value), placeholder: t("keyPlaceholder"), disabled: busy }), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("keyNote")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { type: "submit", disabled: busy || !key.trim() }, t("connect")), /* @__PURE__ */ import_react2.default.createElement("button", { type: "button", disabled: busy || !configured, onClick: refresh }, t("refresh")), /* @__PURE__ */ import_react2.default.createElement("button", { type: "button", disabled: busy || !configured, onClick: () => setRemove(true) }, t("disconnect")))), /* @__PURE__ */ import_react2.default.createElement("p", { role: "status" }, busy ? t("busy") : t(configured ? "connected" : "unconfigured")), remove && /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-confirm" }, /* @__PURE__ */ import_react2.default.createElement("p", null, t("disconnectAsk")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: busy, onClick: async () => {
+    const result = await request({ action: "disconnect" });
+    if (result) {
+      setConfigured(false);
+      setStores([]);
+      setStoreId("");
+      setPage(null);
+      clearPreview();
+      setRemove(false);
+      setNotice("disconnected");
+    }
+  } }, t("disconnectConfirm")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: busy, onClick: () => setRemove(false) }, t("cancel")))), configured && /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-select" }, t("select")), /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-select", value: storeId, disabled: busy, onChange: (e) => {
+    setStoreId(e.target.value);
+    setPage(null);
+    clearPreview();
+  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), amazon.map((s) => /* @__PURE__ */ import_react2.default.createElement("option", { key: s.id, value: s.id }, s.name, " · ", s.id))), !amazon.length && /* @__PURE__ */ import_react2.default.createElement("p", null, t("empty")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { disabled: !storeId || busy, onClick: async () => {
+    clearPreview();
+    setPage(null);
+    const result = await request({ action: "open", storeId });
+    if (result) setNotice(result.status);
+  } }, t("open")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: !storeId || busy, onClick: readPage }, t("inspect"))), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("pageNote"))), error && /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-error", role: "alert" }, t(Object.hasOwn(storeLocales.en, error) ? error : "STORE_FAILED")), notice && /* @__PURE__ */ import_react2.default.createElement("p", { role: "status" }, t(notice)), page && /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("query")), /* @__PURE__ */ import_react2.default.createElement("p", null, page.title), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-url" }, page.url), /* @__PURE__ */ import_react2.default.createElement("pre", null, page.text), /* @__PURE__ */ import_react2.default.createElement("h3", null, t("fields")), !page.fields.length ? /* @__PURE__ */ import_react2.default.createElement("p", null, t("noFields")) : /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-field" }, t("field")), /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-field", value: fieldId, disabled: busy, onChange: (e) => {
+    setFieldId(e.target.value);
+    setValue("");
+    clearPreview();
+  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), page.fields.map((f) => /* @__PURE__ */ import_react2.default.createElement("option", { key: f.id, value: f.id }, kind(f.kind), " · ", f.label, " · ", f.context))), field && /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement("p", null, t("before"), ": ", field.value), /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-value" }, t("value")), field.kind === "status" ? /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-value", value: value2, disabled: busy, onChange: (e) => {
+    setValue(e.target.value);
+    clearPreview();
+  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), field.options.map((o) => /* @__PURE__ */ import_react2.default.createElement("option", { key: o.value, value: o.value }, o.label))) : /* @__PURE__ */ import_react2.default.createElement("input", { id: "olda-store-value", value: value2, maxLength: 200, disabled: busy, onChange: (e) => {
+    setValue(e.target.value);
+    clearPreview();
+  } }), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: busy || !value2.trim(), onClick: async () => {
+    const result = await request({ action: "prepare", storeId, fieldId, value: value2 });
+    if (result) {
+      setProposal(result);
+      setAgreed(false);
+    }
+  } }, t("preview"))))), proposal && /* @__PURE__ */ import_react2.default.createElement("section", { className: "olda-stores-confirm", role: "region", "aria-label": t("confirmation") }, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("confirmation")), /* @__PURE__ */ import_react2.default.createElement("dl", null, /* @__PURE__ */ import_react2.default.createElement("dt", null, t("select")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.store.name, " · ", proposal.store.id), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("object")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.context), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("fieldKind")), /* @__PURE__ */ import_react2.default.createElement("dd", null, kind(proposal.kind), " · ", proposal.label), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("before")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.before), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("after")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.after)), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-url" }, proposal.url), /* @__PURE__ */ import_react2.default.createElement("p", null, t("confirmExpiry"), ": ", new Date(proposal.expiresAt).toLocaleTimeString()), /* @__PURE__ */ import_react2.default.createElement("label", { className: "olda-stores-checkbox" }, /* @__PURE__ */ import_react2.default.createElement("input", { type: "checkbox", checked: agreed, onChange: (e) => setAgreed(e.target.checked) }), t("confirmLabel")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { ref: confirmButton, disabled: busy || !agreed, onClick: confirm }, t("confirm")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: busy, onClick: async () => {
+    const id = proposal.id;
+    clearPreview();
+    await request({ action: "cancel", proposalId: id });
+  } }, t("cancel")))), /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("receipts")), !receipts.length ? /* @__PURE__ */ import_react2.default.createElement("p", null, t("noReceipts")) : receipts.slice().reverse().map((r) => /* @__PURE__ */ import_react2.default.createElement("article", { key: r.id }, /* @__PURE__ */ import_react2.default.createElement("p", null, r.store.name, " · ", kind(r.kind), " · ", r.at), /* @__PURE__ */ import_react2.default.createElement("p", null, r.context), /* @__PURE__ */ import_react2.default.createElement("p", null, r.before, " → ", r.after), /* @__PURE__ */ import_react2.default.createElement("p", null, t(r.status === "unknown" ? "unknown" : r.status === "not-submitted" ? "notSubmitted" : "submitted"))))), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("accountNotice")));
+}
+
 // src/client-entry.jsx
 var inject = ["slots", "locale", "connection", "layout"];
 function apply(ctx) {
   const namespace = "local.erp", panel = "local-dsh-erp";
   ctx.effect(() => ctx.locale.register(namespace, localeDictionaries), "ERP: locale");
   const bound = ctx.locale.bind(namespace), t = createTranslator(bound), face = localeFace(ctx.locale), api = createApi(ctx.connection, RPC_NAMESPACE);
+  const storeNamespace = "local.erp.store";
+  ctx.effect(() => ctx.locale.register(storeNamespace, storeLocales), "ERP: store management locale");
+  const callStore = (payload, signal) => api.call("store", payload, signal);
+  ctx.slots.inject("settings.section", () => ctx.slots.register({ name: "settings.section", id: "olda-store-management", order: 35, locale: storeNamespace, label: () => ctx.locale.bind(storeNamespace)("nav"), inject: () => ({ call: callStore }) }, StoreSettings));
   function Main() {
-    import_react2.default.useSyncExternalStore(face.subscribe, face.getSnapshot, face.getSnapshot);
-    return /* @__PURE__ */ import_react2.default.createElement(ERPPage, { api, t });
+    import_react3.default.useSyncExternalStore(face.subscribe, face.getSnapshot, face.getSnapshot);
+    return /* @__PURE__ */ import_react3.default.createElement(ERPPage, { api, t });
   }
   function Icon({ size = 20 }) {
-    return /* @__PURE__ */ import_react2.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", "aria-hidden": "true" }, /* @__PURE__ */ import_react2.default.createElement("path", { d: "m3 9 9-6 9 6v12H3ZM7 21V11h10v10M7 16h10" }));
+    return /* @__PURE__ */ import_react3.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", "aria-hidden": "true" }, /* @__PURE__ */ import_react3.default.createElement("path", { d: "m3 9 9-6 9 6v12H3ZM7 21V11h10v10M7 16h10" }));
   }
   ctx.slots.inject("main", () => ctx.slots.register({ name: "main", id: panel, key: panel, locale: namespace }, Main));
   ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({ name: "sidebar.panellist", id: panel, order: 40, locale: namespace, label: () => bound("title") }, Icon));

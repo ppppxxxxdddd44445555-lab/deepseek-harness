@@ -67,6 +67,7 @@
     }
   },
   "peerDependencies": {
+    "@deepseek-ai/dsh-credentials": "workspace:*",
     "@deepseek-ai/dsh": "workspace:*",
     "@deepseek-ai/schemastery": "workspace:~",
     "@deepseek-ai/dsh-storage-domain": "workspace:*",
@@ -95,6 +96,7 @@
     "jsbarcode": "3.12.3"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-credentials": "workspace:*",
     "esbuild": "0.28.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

@@ -15674,6 +15674,9 @@ importers:
       '@deepseek-ai/dsh':
         specifier: link:../../apps/cli
         version: link:../../apps/cli
+      '@deepseek-ai/dsh-credentials':
+        specifier: link:../../packages/credentials/credentials
+        version: link:../../packages/credentials/credentials
       '@deepseek-ai/dsh-storage-domain':
         specifier: link:../../packages/storage/storage-domain
         version: link:../../packages/storage/storage-domain

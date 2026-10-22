@@ -375,24 +375,24 @@ var stockBucketKey = (r) => JSON.stringify([r.sku, r.warehouseId, r.locationId |
 var movementWasConfirmed = (d) => ["已完成", "已盘点"].includes(d.status) || !!d.confirmedAt || (d.events || []).some((e) => e.action === "void" && ["已完成", "已盘点"].includes(e.from));
 var movementConfig = { outbound: { title: "出库单", initial: "待提交", ready: "待出库", done: "已完成", cancel: "已撤销" }, inbound: { title: "入库单", initial: "待提交", ready: "待入库", done: "已完成", cancel: "已撤销" }, stocktake: { title: "盘点单", initial: "待盘点", ready: "盘点中", done: "已盘点", cancel: "已作废" }, receipts: { title: "收货单", initial: "待收货", ready: "待审批", done: "已完成", cancel: "已驳回" } };
 var movementStockRows = (s, d) => s.stocks.filter((r) => r.warehouseId === d.warehouseId && r.sku === d.sku && (!d.locationId || r.locationId === d.locationId) && (!d.storeId || (r.storeId || "") === d.storeId) && (!d.batch || (r.batch || "") === d.batch));
-function checkInboundLocation(s, d, quantity, fail2) {
+function checkInboundLocation(s, d, quantity, fail3) {
   const w = s.warehouses.find((w2) => w2.id === d.warehouseId), l = s.locations.find((l2) => l2.id === d.locationId);
-  if (w?.status === "停用") fail2("仓库已停用");
+  if (w?.status === "停用") fail3("仓库已停用");
   if (l) {
-    if (["停用", "锁定"].includes(l.status)) fail2("仓位已停用或锁定");
+    if (["停用", "锁定"].includes(l.status)) fail3("仓位已停用或锁定");
     const stored = s.stocks.filter((r) => r.locationId === l.id && r.warehouseId === l.warehouseId && r.quantity > 0);
-    if (l.capacity != null && stored.reduce((n, r) => n + r.quantity, 0) + quantity > l.capacity) fail2("入库量超过仓位容量");
-    if (l.mixedSku === false && stored.some((r) => r.sku !== d.sku)) fail2("仓位不允许多SKU混放");
-    if (l.mixedBatch === false && stored.some((r) => (r.batch || "") !== (d.batch || ""))) fail2("仓位不允许不同批次混放");
+    if (l.capacity != null && stored.reduce((n, r) => n + r.quantity, 0) + quantity > l.capacity) fail3("入库量超过仓位容量");
+    if (l.mixedSku === false && stored.some((r) => r.sku !== d.sku)) fail3("仓位不允许多SKU混放");
+    if (l.mixedBatch === false && stored.some((r) => (r.batch || "") !== (d.batch || ""))) fail3("仓位不允许不同批次混放");
   }
 }
 var warehouseOperationTypes = /* @__PURE__ */ new Set(["movementAction", "saveStockSnapshot", "stockImport", "stockQuality"]);
-function applyWarehouseOperation(s, op, { now, fail: fail2, validate, confirm: confirm2 }) {
+function applyWarehouseOperation(s, op, { now, fail: fail3, validate, confirm: confirm2 }) {
   if (op.type === "stockQuality") {
     const old = s.stocks.find((r) => r.id === op.id);
-    if (!old) fail2("库存记录不存在");
-    if (op.expectedUpdated != null && op.expectedUpdated !== old.updated) fail2("库存已变化，请刷新后重试", "revision-conflict");
-    if (!String(op.reason || "").trim()) fail2("请填写质检调整原因");
+    if (!old) fail3("库存记录不存在");
+    if (op.expectedUpdated != null && op.expectedUpdated !== old.updated) fail3("库存已变化，请刷新后重试", "revision-conflict");
+    if (!String(op.reason || "").trim()) fail3("请填写质检调整原因");
     const updated = validate("stocks", { ...old, defective: op.defective, pendingQuality: op.pendingQuality });
     s.stocks[s.stocks.findIndex((r) => r.id === old.id)] = updated;
     s.ledger.push({ id: crypto.randomUUID(), stockId: old.id, warehouseId: old.warehouseId, locationId: old.locationId || "", storeId: old.storeId || "", batch: old.batch || "", sku: old.sku, kind: "quality", before: old.quantity, delta: 0, after: old.quantity, qualityBefore: { defective: old.defective || 0, pendingQuality: old.pendingQuality || 0 }, qualityAfter: { defective: updated.defective || 0, pendingQuality: updated.pendingQuality || 0 }, reason: op.reason, operator: op.operator || "本地用户", time: now, created: now });
@@ -400,13 +400,13 @@ function applyWarehouseOperation(s, op, { now, fail: fail2, validate, confirm: c
   }
   const snapshot = (record2) => {
     const w = s.warehouses.find((w2) => w2.id === record2?.warehouseId);
-    if (!w || !(w.scope === "overseas" || ["overseas", "海外仓"].includes(w.type))) fail2("库存快照仅允许海外实体仓");
-    if (w.status === "停用") fail2("海外仓已停用");
+    if (!w || !(w.scope === "overseas" || ["overseas", "海外仓"].includes(w.type))) fail3("库存快照仅允许海外实体仓");
+    if (w.status === "停用") fail3("海外仓已停用");
     const old = s.stocks.find((r) => r.id === record2.id), quantity = Number(record2.quantity);
-    if (record2.quantity == null || record2.quantity === "" || !Number.isFinite(quantity) || quantity < 0) fail2("快照数量无效");
+    if (record2.quantity == null || record2.quantity === "" || !Number.isFinite(quantity) || quantity < 0) fail3("快照数量无效");
     const checked = validate("stocks", { ...record2, quantity }, { stockSnapshot: true }), before = old?.quantity || 0;
     checked.quantity = quantity;
-    if (availableStock(checked) < 0) fail2("锁定量与不可用量超过库存");
+    if (availableStock(checked) < 0) fail3("锁定量与不可用量超过库存");
     const index = s.stocks.findIndex((r) => r.id === checked.id);
     if (index < 0) s.stocks.push(checked);
     else s.stocks[index] = checked;
@@ -417,18 +417,18 @@ function applyWarehouseOperation(s, op, { now, fail: fail2, validate, confirm: c
     return;
   }
   if (op.type === "stockImport") {
-    if (!Array.isArray(op.records) || !op.records.length || op.records.length > 1e3) fail2("库存导入需要1至1000条记录");
+    if (!Array.isArray(op.records) || !op.records.length || op.records.length > 1e3) fail3("库存导入需要1至1000条记录");
     const seen = /* @__PURE__ */ new Set();
     for (const record2 of op.records) {
       const key = stockBucketKey(record2);
-      if (seen.has(key)) fail2("库存导入存在重复仓库/店铺/批次");
+      if (seen.has(key)) fail3("库存导入存在重复仓库/店铺/批次");
       seen.add(key);
       const old = s.stocks.find((r2) => stockBucketKey(r2) === key), w = s.warehouses.find((w2) => w2.id === record2.warehouseId);
-      if (!w) fail2("仓库不存在");
+      if (!w) fail3("仓库不存在");
       const r = { ...record2, id: old?.id || record2.id || crypto.randomUUID() };
       if (w.scope === "overseas" || ["海外仓", "overseas"].includes(w.type)) snapshot(r);
       else {
-        if (s.ledger.some((l) => l.warehouseId === r.warehouseId && l.sku === r.sku)) fail2("已有流水的本地库存请通过入库或盘点调整");
+        if (s.ledger.some((l) => l.warehouseId === r.warehouseId && l.sku === r.sku)) fail3("已有流水的本地库存请通过入库或盘点调整");
         const checked = validate("stocks", r), index = s.stocks.findIndex((v) => v.id === checked.id);
         if (index < 0) s.stocks.push(checked);
         else s.stocks[index] = checked;
@@ -436,19 +436,19 @@ function applyWarehouseOperation(s, op, { now, fail: fail2, validate, confirm: c
     }
     return;
   }
-  if (!Array.isArray(op.ids) || !op.ids.length || op.ids.length > 1e3 || !["submit", "start", "confirm", "cancel", "reject", "urgent", "void"].includes(op.action)) fail2("请选择作业单及有效操作");
+  if (!Array.isArray(op.ids) || !op.ids.length || op.ids.length > 1e3 || !["submit", "start", "confirm", "cancel", "reject", "urgent", "void"].includes(op.action)) fail3("请选择作业单及有效操作");
   const docs = [...new Set(op.ids)].map((id) => {
     const d = s.movements.find((d2) => d2.id === id);
-    if (!d) fail2("作业单不存在");
-    if (op.expectedUpdated && op.expectedUpdated[id] !== d.updated) fail2("单据已被其他页面修改，请刷新后重试", "revision-conflict");
+    if (!d) fail3("作业单不存在");
+    if (op.expectedUpdated && op.expectedUpdated[id] !== d.updated) fail3("单据已被其他页面修改，请刷新后重试", "revision-conflict");
     return d;
   });
   for (const d of docs) {
     const cfg = movementConfig[d.kind], from = d.status;
-    if (!cfg) fail2("单据类型无效");
+    if (!cfg) fail3("单据类型无效");
     const terminal = ["已完成", "已盘点"].includes(d.status);
     if (op.action === "void") {
-      if (!terminal) fail2("只有已完成或已盘点单据可以作废");
+      if (!terminal) fail3("只有已完成或已盘点单据可以作废");
       d.status = "已作废";
       d.voidedAt = now;
       d.updated = now;
@@ -456,16 +456,16 @@ function applyWarehouseOperation(s, op, { now, fail: fail2, validate, confirm: c
       continue;
     }
     if (op.action === "confirm" && terminal) continue;
-    if (terminal || ["已作废", "已撤销", "已驳回"].includes(d.status)) fail2("当前单据状态不能操作");
+    if (terminal || ["已作废", "已撤销", "已驳回"].includes(d.status)) fail3("当前单据状态不能操作");
     if (op.action === "submit" || op.action === "start") {
-      if (![cfg.initial, "待提交"].includes(d.status) || (d.kind === "stocktake" ? op.action !== "start" : op.action !== "submit")) fail2("当前单据状态不能提交");
+      if (![cfg.initial, "待提交"].includes(d.status) || (d.kind === "stocktake" ? op.action !== "start" : op.action !== "submit")) fail3("当前单据状态不能提交");
       d.status = cfg.ready;
       if (d.kind === "stocktake") d.book = movementStockRows(s, d).reduce((n, r) => n + r.quantity, 0);
     } else if (op.action === "confirm") {
-      if (d.workflowVersion === 1 && d.status !== cfg.ready) fail2("请先提交，当前状态不能确认");
+      if (d.workflowVersion === 1 && d.status !== cfg.ready) fail3("请先提交，当前状态不能确认");
       confirm2(s, d.id, now);
     } else if (op.action === "cancel" || op.action === "reject") {
-      if (d.kind === "receipts" && op.action !== "reject" || d.kind !== "receipts" && op.action === "reject") fail2("作废操作与单据类型不符");
+      if (d.kind === "receipts" && op.action !== "reject" || d.kind !== "receipts" && op.action === "reject") fail3("作废操作与单据类型不符");
       d.status = cfg.cancel;
     } else d.urgent = op.urgent !== false;
     d.updated = now;
@@ -479,30 +479,30 @@ function validCalendarDate(value) {
   const d = /* @__PURE__ */ new Date(value + "T12:00:00Z");
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
-function applyCalendarEvent(s, op, { now, fail: fail2 }) {
+function applyCalendarEvent(s, op, { now, fail: fail3 }) {
   const events = s.calendarEvents || [];
   s.calendarEvents = events;
   const id = op.record?.id || op.id, old = events.find((e) => e.id === id);
-  if (typeof id !== "string" || !id.trim() || id.length > 256) fail2("日历事项标识无效");
+  if (typeof id !== "string" || !id.trim() || id.length > 256) fail3("日历事项标识无效");
   const stamp = op.record?.updated ?? op.expectedUpdated;
-  if (old && stamp != null && stamp !== old.updated) fail2("日历事项已变化，请刷新后重试", "revision-conflict");
+  if (old && stamp != null && stamp !== old.updated) fail3("日历事项已变化，请刷新后重试", "revision-conflict");
   if (op.action === "save") {
     const r = op.record;
-    if (typeof r.title !== "string" || !r.title.trim() || r.title.length > 120) fail2("事项名称不能为空且不能超过120字");
-    if (!validCalendarDate(r.date) || r.remindDate && !validCalendarDate(r.remindDate)) fail2("请填写有效的事项日期和提醒日期");
-    if (r.content != null && (typeof r.content !== "string" || r.content.length > 4e3)) fail2("事项内容不能超过4000字");
+    if (typeof r.title !== "string" || !r.title.trim() || r.title.length > 120) fail3("事项名称不能为空且不能超过120字");
+    if (!validCalendarDate(r.date) || r.remindDate && !validCalendarDate(r.remindDate)) fail3("请填写有效的事项日期和提醒日期");
+    if (r.content != null && (typeof r.content !== "string" || r.content.length > 4e3)) fail3("事项内容不能超过4000字");
     const saved = { id, title: r.title.trim(), content: r.content || "", date: r.date, remindDate: r.remindDate || "", completed: !!r.completed, created: old?.created || now, updated: now };
     if (old) events[events.indexOf(old)] = saved;
     else events.push(saved);
   } else if (op.action === "delete") {
-    if (!old) fail2("日历事项不存在");
+    if (!old) fail3("日历事项不存在");
     s.calendarEvents = events.filter((e) => e.id !== id);
   } else if (op.action === "complete") {
-    if (!old) fail2("日历事项不存在");
-    if (typeof op.completed !== "boolean") fail2("完成标记无效");
+    if (!old) fail3("日历事项不存在");
+    if (typeof op.completed !== "boolean") fail3("完成标记无效");
     old.completed = op.completed;
     old.updated = now;
-  } else fail2("日历操作无效");
+  } else fail3("日历操作无效");
 }
 
 // src/host/business.mjs
@@ -899,8 +899,8 @@ function applyOperation(current, request2, { now = (/* @__PURE__ */ new Date()).
       }
       if (op.action === "link1688") record2.sourcing1688Url = required(op.url, "1688采购链接");
       if (op.action === "edit") {
-        const allowed = ["status", "owner", "category", "attribute", "material", "unit", "brandId", "supplierId", "developmentStatus", "cost", "quote", "leadTime", "cartonQuantity"];
-        if (!op.patch || !Object.keys(op.patch).length || Object.keys(op.patch).some((k) => !allowed.includes(k))) fail("批量编辑字段无效");
+        const allowed2 = ["status", "owner", "category", "attribute", "material", "unit", "brandId", "supplierId", "developmentStatus", "cost", "quote", "leadTime", "cartonQuantity"];
+        if (!op.patch || !Object.keys(op.patch).length || Object.keys(op.patch).some((k) => !allowed2.includes(k))) fail("批量编辑字段无效");
         record2 = { ...p, ...op.patch };
       }
       const saved = validateRecord(s, "products", record2, now);
@@ -15950,8 +15950,9 @@ function createService({ tables, collectorFactory, calculator, parseImport: pars
 
 // src/host/rpc.mjs
 var methods = ["status", "read", "sync", "mutate", "calculate", "media"];
-function registerRpc(ctx, service) {
-  const disposers = ["local-erp", RPC_NAMESPACE].flatMap((namespace) => methods.map((method) => ctx.effect(() => ctx.connection.fetch.register({ path: `/api/${namespace}/${method}`, methods: ["POST"], requestBody: "buffered", async fetch(request2) {
+function registerRpc(ctx, service, storeManager) {
+  const activeMethods = storeManager ? [...methods, "store"] : methods;
+  const disposers = ["local-erp", RPC_NAMESPACE].flatMap((namespace) => activeMethods.map((method) => ctx.effect(() => ctx.connection.fetch.register({ path: `/api/${namespace}/${method}`, methods: ["POST"], requestBody: "buffered", async fetch(request2) {
     let envelope;
     try {
       const text2 = await request2.text();
@@ -15963,9 +15964,9 @@ function registerRpc(ctx, service) {
     }
     let result;
     try {
-      result = { ok: true, value: await service.dispatch(method, envelope.payload, request2.signal) };
+      result = { ok: true, value: method === "store" ? await storeManager.dispatch(envelope.payload, request2.signal) : await service.dispatch(method, envelope.payload, request2.signal) };
     } catch (e) {
-      result = { ok: false, error: { code: e.code || "internal", message: e.message || "操作失败", details: e.details && typeof e.details === "object" ? e.details : {} } };
+      result = { ok: false, error: { code: method === "store" ? e.code || "STORE_FAILED" : e.code || "internal", message: method === "store" ? "Store operation failed" : e.message || "操作失败", details: method === "store" ? {} : e.details && typeof e.details === "object" ? e.details : {} } };
     }
     return Response.json({ type: "server-response", rpcId: envelope.rpcId, result });
   } }), `ERP: ${namespace}/${method}`)));
@@ -16123,7 +16124,7 @@ function decode3(value, accept) {
   }
   if (accept(value)) return value;
   if (value && typeof value === "object") {
-    for (const key of ["result", "data", "value", "content", "text", "output"]) {
+    for (const key of ["result", "data", "value", "content", "text", "output", "items"]) {
       if (value[key] === void 0) continue;
       const candidates = Array.isArray(value[key]) ? [value[key], ...value[key]] : [value[key]];
       for (const candidate of candidates) {
@@ -16448,13 +16449,295 @@ function createErpProductProvider(service, workspaces) {
 }
 
 // src/host/index.mjs
-var inject2 = ["storageDomain", "connection", "tools"];
+import { credentialKey } from "@deepseek-ai/dsh-credentials";
+
+// src/host/store-manager.mjs
+import { randomUUID } from "node:crypto";
+
+// src/host/store-bridge.mjs
+var allowed = /* @__PURE__ */ new Set(["list_stores", "open_store", "get_page_content", "execute_script"]);
+var failure = (code) => Object.assign(new Error(code), { code });
+function createStoreBridge(config2, fetcher = fetch) {
+  const url2 = new URL(config2.baseUrl);
+  if (url2.protocol !== "http:" || !["127.0.0.1", "[::1]"].includes(url2.hostname) || url2.username || url2.password || url2.pathname !== "/" || url2.search || url2.hash) throw failure("INVALID_BRIDGE");
+  return async (tool, args, key, signal) => {
+    if (!allowed.has(tool)) throw failure("INVALID_REQUEST");
+    let response;
+    try {
+      response = await fetcher(new URL("/zclaw/tools/invoke", url2), { method: "POST", redirect: "error", headers: { "content-type": "application/json", "X-ZClaw-Api-Key": key }, body: JSON.stringify({ tool, args }), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(config2.timeoutMs)]) : AbortSignal.timeout(config2.timeoutMs) });
+    } catch (error52) {
+      if (signal?.aborted) throw failure("CANCELLED");
+      throw failure("BRIDGE_UNAVAILABLE");
+    }
+    if (response.status === 401 || response.status === 403) throw failure("AUTH_REQUIRED");
+    if (!response.ok) throw failure("BRIDGE_FAILED");
+    let value;
+    try {
+      let text2 = "";
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let bytes = 0;
+      try {
+        while (true) {
+          const next = await reader.read();
+          if (next.done) break;
+          bytes += next.value.byteLength;
+          if (bytes > config2.maxResponseBytes) throw failure("INVALID_RESPONSE");
+          text2 += decoder.decode(next.value, { stream: true });
+        }
+        text2 += decoder.decode();
+      } finally {
+        await reader.cancel();
+        reader.releaseLock();
+      }
+      value = JSON.parse(text2);
+    } catch (error52) {
+      throw failure("INVALID_RESPONSE");
+    }
+    if (value?.ret !== 0) throw failure(["ACCOUNT_API_KEY_MISMATCH", "INVALID_API_KEY", "UNAUTHORIZED"].includes(value?.code) ? "AUTH_REQUIRED" : "BRIDGE_FAILED");
+    let data = value.data, targetId;
+    for (let depth = 0; depth < 6; depth++) {
+      if (data?.ok === false || data?.isError === true) throw failure("BRIDGE_FAILED");
+      if (data?.exceptionDetails) throw failure("BRIDGE_FAILED");
+      if (typeof data?.targetId === "string") targetId = data.targetId;
+      if (data?.ok === true && data.data !== void 0) {
+        data = data.data;
+        continue;
+      }
+      if (typeof data === "string") {
+        try {
+          data = JSON.parse(data);
+          continue;
+        } catch (error52) {
+          throw failure("INVALID_RESPONSE");
+        }
+      }
+      if (data?.result !== void 0) {
+        data = data.result;
+        continue;
+      }
+      break;
+    }
+    return tool === "execute_script" && data && typeof data === "object" && targetId ? { ...data, targetId } : data;
+  };
+}
+
+// src/host/store-page.mjs
+function inspectAmazonPage(maxPageChars) {
+  const url2 = new URL(location.href);
+  const seller = url2.protocol === "https:" && url2.hostname === "sellercentral.amazon.com";
+  const ads = url2.protocol === "https:" && url2.hostname === "advertising.amazon.com";
+  if (!seller && !ads) return { page: { status: "unsupported", url: location.href, title: document.title, text: "", fields: [] }, choices: [] };
+  if (/\/ap\/(?:signin|cvf)|captcha/i.test(url2.pathname) || document.querySelector("#captchacharacters")) return { page: { status: "login", url: location.href, title: document.title, text: "", fields: [] }, choices: [] };
+  const visible = (el) => el.getClientRects().length > 0;
+  const label = (el) => [el.getAttribute("aria-label"), ...el.labels || []].filter(Boolean).map((x) => typeof x === "string" ? x : x.textContent).join(" ").trim() || el.getAttribute("placeholder") || "";
+  const controls = [...document.querySelectorAll('input[type="text"],input[type="number"],input:not([type]),textarea,select')].filter((el) => visible(el) && !el.disabled && !el.readOnly);
+  const choices = [];
+  for (const [index, el] of controls.entries()) {
+    const name = label(el);
+    let kind;
+    if (seller && /^(?:item name|product title|title|商品名称|商品标题|标题)\s*[:：*]?$/i.test(name)) kind = "title";
+    if (seller && /^(?:your price|price|standard price|售价|您的价格|价格)\s*[:：*]?(?:\s*\(?\$\)?)?$/i.test(name)) kind = "price";
+    if (ads && /^(?:daily budget|budget|每日预算|日预算|预算)\s*[:：*]?(?:\s*\(?\$\)?)?$/i.test(name)) kind = "budget";
+    if (ads && /^(?:default bid|bid|默认竞价|竞价)\s*[:：*]?(?:\s*\(?\$\)?)?$/i.test(name)) kind = "bid";
+    if (ads && el.tagName === "SELECT" && /^(?:status|state|状态)\s*[:：*]?$/i.test(name)) kind = "status";
+    if (!kind) continue;
+    const root = el.closest('form,[role="dialog"],[role="row"],tr') || document;
+    const buttons = [...root.querySelectorAll('button,input[type="submit"],[role="button"]')].filter((b) => visible(b) && /^(?:save|save changes|save and finish|apply|保存|保存更改|保存并完成|应用)$/i.test((b.innerText || b.value || b.getAttribute("aria-label") || "").trim()));
+    if (buttons.length !== 1) continue;
+    const context = (root === document ? document.querySelector("h1")?.textContent : root.innerText || root.textContent)?.trim().slice(0, 500) || document.title;
+    const options = kind === "status" ? [...el.options].filter((o) => /^(?:enabled|paused|active|启用|暂停|已启用|已暂停)$/i.test(o.textContent.trim())).map((o) => ({ value: o.value, label: o.textContent.trim() })) : void 0;
+    if (kind === "status" && (!options?.length || !options.some((o) => o.value === el.value))) continue;
+    const save = buttons[0];
+    const field = { id: `${kind}:${index}`, kind, label: name, value: el.value, context, signature: JSON.stringify([el.tagName, el.type, el.name, el.id, name, context, save.innerText || save.value]), ...options ? { options } : {} };
+    choices.push({ field, el, save, root });
+  }
+  return { page: { status: "ready", url: location.href, title: document.title, text: (document.body?.innerText || "").slice(0, maxPageChars), fields: choices.map((x) => x.field) }, choices };
+}
+function applyAmazonChange(change, inspect, maxPageChars) {
+  const { page, choices } = inspect(maxPageChars);
+  const selected = choices.find((x) => x.field.id === change.field.id);
+  if (page.status !== "ready" || location.href !== change.url || document.title !== change.title || !selected || JSON.stringify(selected.field) !== JSON.stringify(change.field)) return { status: "changed" };
+  const { el, save, root } = selected;
+  if (save.disabled || save.getAttribute("aria-disabled") === "true") return { status: "changed" };
+  const other = [...root.querySelectorAll('input[type="text"],input[type="number"],input[type="checkbox"],input[type="radio"],input[type="date"],input[type="email"],input[type="url"],input[type="tel"],input[type="search"],input:not([type]),textarea,select')].filter((x) => x !== el);
+  if (other.some((x) => x.tagName === "SELECT" ? [...x.options].some((o) => o.selected !== o.defaultSelected) : ["checkbox", "radio"].includes(x.type) ? x.checked !== x.defaultChecked : x.value !== x.defaultValue)) return { status: "dirty" };
+  const setter = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype, "value")?.set;
+  if (!setter) return { status: "changed" };
+  setter.call(el, change.value);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+  el.blur();
+  if (el.value !== change.value) return { status: "changed" };
+  if (el.form && !el.form.checkValidity()) return { status: "invalid" };
+  save.click();
+  return { status: "submitted" };
+}
+function storePageScript(change, maxPageChars = 2e4) {
+  if (change) return `/* OLDA_APPLY_CONFIRMED */ JSON.stringify((${applyAmazonChange.toString()})(${JSON.stringify(change)},${inspectAmazonPage.toString()},${JSON.stringify(maxPageChars)}))`;
+  return `JSON.stringify((${inspectAmazonPage.toString()})(${JSON.stringify(maxPageChars)}).page)`;
+}
+
+// src/host/store-manager.mjs
+var fail2 = (code) => {
+  throw Object.assign(new Error(code), { code });
+};
+var actions = /* @__PURE__ */ new Set(["status", "connect", "disconnect", "list", "open", "inspect", "prepare", "confirm", "cancel"]);
+var kinds = /* @__PURE__ */ new Set(["title", "price", "budget", "bid", "status"]);
+function createStoreManager({ credentials, credentialKey: credentialKey2, config: config2, journal, transport = createStoreBridge(config2) }) {
+  let queue = Promise.resolve(), closed = false;
+  const proposals = /* @__PURE__ */ new Map();
+  const lifecycle = new AbortController();
+  async function key() {
+    const record2 = await credentials.readRecord(credentialKey2);
+    if (record2?.kind !== "api-key" || !record2.key) fail2("KEY_REQUIRED");
+    return record2.key;
+  }
+  async function list(secret, signal) {
+    const result = await transport("list_stores", { all: true, limit: config2.maxStores }, secret, signal);
+    const items = result?.items;
+    if (!Array.isArray(items) || items.length > config2.maxStores || !Number.isInteger(result.total) || result.total !== items.length) fail2("INVALID_RESPONSE");
+    const ids = /* @__PURE__ */ new Set();
+    return items.map((row) => {
+      if (typeof row?.storeId !== "string" || !row.storeId || row.storeId.length > 256 || ids.has(row.storeId) || typeof row.storeName !== "string" || typeof row.platformName !== "string") fail2("INVALID_RESPONSE");
+      ids.add(row.storeId);
+      return { id: row.storeId, name: row.storeName.slice(0, 256), platform: row.platformName.slice(0, 256) };
+    });
+  }
+  async function authorized(storeId, secret, signal) {
+    const store = (await list(secret, signal)).find((s) => s.id === storeId);
+    if (!store) fail2("UNKNOWN_STORE");
+    if (!/亚马逊|amazon/i.test(store.platform)) fail2("AMAZON_ONLY");
+    return store;
+  }
+  async function inspect(storeId, secret, signal, targetId) {
+    const page = await transport("execute_script", { storeId, script: storePageScript(void 0, config2.maxPageChars), returnByValue: true, timeoutMs: config2.timeoutMs, ...targetId ? { targetId } : {} }, secret, signal);
+    if (typeof page?.url !== "string" || typeof page.title !== "string" || typeof page.text !== "string" || typeof page.targetId !== "string" || !page.targetId || !Array.isArray(page.fields)) fail2("INVALID_RESPONSE");
+    if (targetId && page.targetId !== targetId) fail2("PAGE_CHANGED");
+    if (page.status === "login") fail2("LOGIN_REQUIRED");
+    if (page.status === "unsupported") fail2("AMAZON_PAGE_REQUIRED");
+    let url2;
+    try {
+      url2 = new URL(page.url);
+    } catch (error52) {
+      fail2("INVALID_RESPONSE");
+    }
+    if (url2.protocol !== "https:" || !["sellercentral.amazon.com", "advertising.amazon.com"].includes(url2.hostname)) fail2("AMAZON_PAGE_REQUIRED");
+    if (page.fields.length > 500 || page.fields.some((f) => !kinds.has(f.kind) || typeof f.id !== "string" || typeof f.value !== "string" || typeof f.signature !== "string" || typeof f.label !== "string" || typeof f.context !== "string")) fail2("INVALID_RESPONSE");
+    return { ...page, text: page.text.slice(0, config2.maxPageChars) };
+  }
+  async function run(request2, signal) {
+    if (!request2 || !actions.has(request2.action)) fail2("INVALID_REQUEST");
+    signal.throwIfAborted();
+    const { action } = request2;
+    if (action === "status") return { configured: (await credentials.readRecord(credentialKey2))?.kind === "api-key", receipts: journal ? await journal.read() : [] };
+    if (action === "disconnect") {
+      await credentials.deleteRecord(credentialKey2);
+      proposals.clear();
+      return { configured: false, stores: [] };
+    }
+    if (action === "cancel") {
+      proposals.delete(request2.proposalId);
+      return { cancelled: true };
+    }
+    if (action === "connect") {
+      if (typeof request2.apiKey !== "string" || !request2.apiKey.trim() || request2.apiKey.length > 4096 || /[\r\n]/.test(request2.apiKey)) fail2("INVALID_KEY");
+      const secret2 = request2.apiKey.trim();
+      const stores = await list(secret2, signal);
+      signal.throwIfAborted();
+      await credentials.modifyRecord(credentialKey2, async () => ({ kind: "api-key", key: secret2 }));
+      proposals.clear();
+      return { configured: true, stores };
+    }
+    const secret = await key();
+    if (action === "list") return { configured: true, stores: await list(secret, signal) };
+    if (action === "confirm") {
+      if (request2.confirmed !== true) fail2("CONFIRM_REQUIRED");
+      const proposal2 = proposals.get(request2.proposalId);
+      proposals.delete(request2.proposalId);
+      if (!proposal2 || proposal2.expiresAt <= Date.now()) fail2("PROPOSAL_EXPIRED");
+      await authorized(proposal2.store.id, secret, signal);
+      const page2 = await inspect(proposal2.store.id, secret, signal, proposal2.targetId);
+      const field2 = page2.fields.find((f) => f.id === proposal2.field.id);
+      if (page2.url !== proposal2.url || page2.title !== proposal2.title || JSON.stringify(field2) !== JSON.stringify(proposal2.field)) fail2("PAGE_CHANGED");
+      const receipt = { id: proposal2.id, store: proposal2.store, kind: field2.kind, label: field2.label, context: field2.context, before: field2.value, after: proposal2.after, at: (/* @__PURE__ */ new Date()).toISOString(), status: "unknown" };
+      if (journal) await journal.write(receipt);
+      let result;
+      try {
+        result = await transport("execute_script", { storeId: proposal2.store.id, targetId: proposal2.targetId, script: storePageScript({ url: proposal2.url, title: proposal2.title, field: field2, value: proposal2.after }, config2.maxPageChars), returnByValue: true, timeoutMs: config2.timeoutMs }, secret, signal);
+      } catch (error52) {
+        fail2("WRITE_UNKNOWN");
+      }
+      if (["changed", "dirty", "invalid"].includes(result?.status)) {
+        if (journal) await journal.write({ ...receipt, status: "not-submitted" });
+        fail2("PAGE_CHANGED");
+      }
+      if (result?.status !== "submitted") fail2("WRITE_UNKNOWN");
+      const submitted = { ...receipt, status: "submitted" };
+      if (journal) {
+        try {
+          await journal.write(submitted);
+        } catch (error52) {
+          fail2("WRITE_UNKNOWN");
+        }
+      }
+      return submitted;
+    }
+    if (typeof request2.storeId !== "string" || !request2.storeId) fail2("INVALID_REQUEST");
+    const store = await authorized(request2.storeId, secret, signal);
+    if (action === "open") {
+      const result = await transport("open_store", { storeId: store.id, expectedName: store.name, privacyMode: false }, secret, signal);
+      if (result?.storeId !== store.id) fail2("INVALID_RESPONSE");
+      return { store, status: result?.kernelDownloading ? "starting" : "opened" };
+    }
+    const page = await inspect(store.id, secret, signal);
+    if (action === "inspect") return { store, page };
+    if (action !== "prepare") fail2("INVALID_REQUEST");
+    const field = page.fields.find((f) => f.id === request2.fieldId);
+    if (!field) fail2("FIELD_UNAVAILABLE");
+    if (typeof request2.value !== "string") fail2("INVALID_VALUE");
+    const after = request2.value.trim();
+    if (!after || after.length > 200 || after === field.value) fail2("INVALID_VALUE");
+    if (["budget", "bid", "price"].includes(field.kind) && (!/^\d+(?:\.\d{1,2})?$/.test(after) || Number(after) <= 0)) fail2("INVALID_VALUE");
+    if (field.kind === "status" && !field.options?.some((o) => o.value === after)) fail2("INVALID_VALUE");
+    proposals.clear();
+    const proposal = { id: randomUUID(), store, field, url: page.url, title: page.title, targetId: page.targetId, after, expiresAt: Date.now() + config2.proposalTtlMs };
+    proposals.set(proposal.id, proposal);
+    return { id: proposal.id, store, kind: field.kind, label: field.label, context: field.context, before: field.value, after, url: page.url, title: page.title, expiresAt: proposal.expiresAt };
+  }
+  return {
+    dispatch(request2, signal) {
+      if (closed) return Promise.reject(Object.assign(new Error("CLOSED"), { code: "CLOSED" }));
+      const combined = signal ? AbortSignal.any([signal, lifecycle.signal]) : lifecycle.signal;
+      const task = queue.then(() => run(request2, combined));
+      queue = task.catch(() => {
+      });
+      return task;
+    },
+    async dispose() {
+      closed = true;
+      lifecycle.abort();
+      await queue;
+      proposals.clear();
+    }
+  };
+}
+
+// src/host/index.mjs
+var inject2 = ["storageDomain", "connection", "tools", "credentials"];
 var Config = Schema.object({
   developmentData: Schema.boolean().default(false).description("Enable the explicitly isolated in-memory development source; requires DSH_DATA_DEVELOPMENT=1."),
   nodePath: Schema.string().default(defaultSettings.nodePath).description("官方 CLI 使用的 Node 程序路径"),
   cliPath: Schema.string().default("").description("ziniao-cli 的 scripts/run.js 绝对路径"),
   profile: Schema.string().default("").description("必须与当前 CLI 配置一致的账号 profile"),
-  syncIntervalMinutes: Schema.number().min(0).max(1440).default(0).description("自动同步间隔分钟；0关闭")
+  syncIntervalMinutes: Schema.number().min(0).max(1440).default(0).description("自动同步间隔分钟；0关闭"),
+  storeBridgeUrl: Schema.string().default("http://127.0.0.1:9481").description("本机紫鸟 Bridge HTTP 地址；仅支持 loopback IP"),
+  storeTimeoutMs: Schema.number().min(1e3).max(3e5).default(12e4).description("紫鸟店铺请求超时毫秒"),
+  storeProposalTtlMs: Schema.number().min(1e3).max(6e5).default(12e4).description("人工确认草案有效期毫秒"),
+  storeMaxStores: Schema.number().min(1).max(1e3).default(1e3).description("店铺列表最大条数"),
+  storeMaxPageChars: Schema.number().min(1e3).max(1e5).default(2e4).description("页面查询最大字符数"),
+  storeMaxResponseBytes: Schema.number().min(1024).max(16e6).default(2e6).description("紫鸟响应最大字节数"),
+  storeMaxReceipts: Schema.number().min(1).max(1e3).default(100).description("店铺修改回执保留条数")
 });
 var businessSchema = external_exports.custom((value) => {
   try {
@@ -16468,6 +16751,10 @@ var cacheSchema = external_exports.object({ schemaVersion: external_exports.lite
 var settingsSchema = external_exports.object({ schemaVersion: external_exports.literal(1), revision: external_exports.number().int().nonnegative(), nodePath: external_exports.string(), cliPath: external_exports.string(), profile: external_exports.string(), storeIds: external_exports.array(external_exports.string()), syncIntervalMinutes: external_exports.number().min(0).max(1440), timeZones: external_exports.array(external_exports.string()).optional() });
 var storageSpec = defineDomain({ name: "local_erp", version: 1, tables: { business: domainTable(businessSchema), cache: domainTable(cacheSchema), settings: domainTable(settingsSchema) } });
 async function apply2(ctx, config2 = {}) {
+  config2 = Config(config2);
+  for (const key of ["storeTimeoutMs", "storeProposalTtlMs", "storeMaxStores", "storeMaxPageChars", "storeMaxResponseBytes", "storeMaxReceipts"]) if (!Number.isInteger(config2[key])) throw Error(`${key} must be an integer`);
+  const storeConfig = { baseUrl: config2.storeBridgeUrl, timeoutMs: config2.storeTimeoutMs, proposalTtlMs: config2.storeProposalTtlMs, maxStores: config2.storeMaxStores, maxPageChars: config2.storeMaxPageChars, maxResponseBytes: config2.storeMaxResponseBytes };
+  const storeTransport = createStoreBridge(storeConfig);
   if (config2.developmentData) {
     if (process.env.DSH_DATA_DEVELOPMENT !== "1" || process.env.NODE_ENV === "production") throw Error("Development ERP data requires the isolated development environment");
     await ctx.plugin(development_exports);
@@ -16489,6 +16776,21 @@ async function apply2(ctx, config2 = {}) {
   }));
   tables.images = { get: (key) => imageDomain.table("images").get(key), put: (key, value) => imageDomain.table("images").put(key, value) };
   const service = createService({ tables, defaults: config2, collectorFactory: createZiniaoCollector, parseImport, calculator: calculateEstimate });
+  const receiptSchema = external_exports.object({ id: external_exports.string(), store: external_exports.object({ id: external_exports.string(), name: external_exports.string(), platform: external_exports.string() }), kind: external_exports.string(), label: external_exports.string(), context: external_exports.string(), before: external_exports.string(), after: external_exports.string(), at: external_exports.string(), status: external_exports.enum(["unknown", "submitted", "not-submitted"]) });
+  let managementDomain, storeManager;
+  try {
+    managementDomain = await ctx.storageDomain.open(defineDomain({ name: "local_store_management", version: 1, tables: { receipts: domainTable(external_exports.array(receiptSchema)) } }));
+    const receipts = managementDomain.table("receipts");
+    storeManager = createStoreManager({ credentials: ctx.credentials, credentialKey: credentialKey("local-dsh-erp", "ziniao"), config: storeConfig, transport: storeTransport, journal: { read: async () => receipts.get("main") || [], write: async (receipt) => {
+      const rows = receipts.get("main") || [];
+      await receipts.put("main", receiptSchema.array().parse([...rows.filter((r) => r.id !== receipt.id), receipt].slice(-config2.storeMaxReceipts)));
+    } } });
+  } catch (error52) {
+    await service.dispose();
+    if (managementDomain) await managementDomain.close();
+    await Promise.all([domain2.close(), imageDomain.close()]);
+    throw error52;
+  }
   const controller = new AbortController();
   let running = false, lastAuto = Date.now();
   ctx.effect(() => {
@@ -16512,11 +16814,11 @@ async function apply2(ctx, config2 = {}) {
     return async () => {
       clearInterval(timer);
       controller.abort();
-      await service.dispose();
-      await Promise.all([domain2.close(), imageDomain.close()]);
+      await Promise.all([service.dispose(), storeManager.dispose()]);
+      await Promise.all([domain2.close(), imageDomain.close(), managementDomain.close()]);
     };
   }, "ERP: storage, sync lifecycle");
-  registerRpc(ctx, service);
+  registerRpc(ctx, service, storeManager);
   ctx.provide("erpProducts", {
     transfer: (input, signal) => service.dispatch("predevelopment", input, signal),
     async get(id, signal) {
