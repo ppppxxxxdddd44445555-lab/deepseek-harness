@@ -133,18 +133,23 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
 
   async function submitVideo(planning = false, scriptOnly = false) {
     const video = captureVideo();
+    if (video.mode === 'talking') video.actorMode ||= 'auto';
     if (!video.productInfo?.trim() && !video.request?.trim() && !video.script?.trim()) throw new Error('请填写产品信息或视频创作要求。');
     needModel(planning ? 'text' : 'video');
     if (planning && video.planModelId && !models().some(model => model.kind === 'text' && model.configured && model.id === video.planModelId)) throw new Error('所选文字模型不可用，请重新选择或检查模型设置。');
     if (planning && video.mode === 'remix' && !controller.capabilities.referenceVideoAnalysis) throw new Error('尚未配置参考视频分析模型；请配置视觉分析服务并上传本地参考视频。');
-    if (!planning && video.mode === 'talking') {
+    if (!planning && video.mode === 'talking' && (video.actorMode || 'auto') === 'auto') {
+      const selected = models().find(model => model.id === video.modelId && model.kind === 'video' && model.configured);
+      if (!selected || selected.provider !== 'seedance' || !selected.capabilities?.nativeAudio) throw new Error('AI 自动选角口播需要支持原生声音的 Seedance 2.0 系列或 2.5，请切换视频模型。');
+    }
+    if (!planning && video.mode === 'talking' && video.actorMode === 'authorized') {
       const actors = controller.capabilities.actors || [];
       if (!controller.capabilities.digitalHuman || !actors.some(actor => actor.index === Number(video.avatar || 0))) {
         throw new Error(video.avatarAssetId ? '人物素材已保存；请先在方舟登记授权人物资产，并在工作室映射相应演员后生成。' : '尚未配置口播所需视频模型或授权演员，请先完成配置。');
       }
     }
     const refs = assetIds(state().projectImages || []);
-    if (video.refAsset && !refs.includes(video.refAsset)) refs.push(video.refAsset);
+    if (video.mode === 'remix' && video.refAsset && !refs.includes(video.refAsset)) refs.push(video.refAsset);
     if (video.mode === 'remix' && !video.refAsset && !video.refUrl?.trim()) throw new Error('请选择或上传参考视频。');
     return submit(planning ? 'video.plan' : 'video.render', { video: structuredClone(video), mode: video.mode || 'amazon', scenes: structuredClone(state().script || []), scriptOnly }, refs, video.productId);
   }
@@ -243,6 +248,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
         if ((state().imageStudio?.referenceImages || []).length >= 4) throw new Error('商品参考图最多 4 张。');
       }
       if (id === 'composer-file-upload' && (state().composer?.referenceIds || []).length >= 12) throw new Error('最多引用 12 个参考素材。');
+      if (kind === 'video-product' && !file.type.startsWith('image/')) throw new Error('商品参考素材请选择图片文件。');
       if (kind === 'video-reference' && !file.type.startsWith('video/')) throw new Error('参考视频请选择视频文件。');
       if (kind === 'logo' && !file.type.startsWith('image/')) throw new Error('品牌 Logo 请选择图片文件。');
       const productId = id === 'product-assets-file' ? uploadTarget || state().assetProductId : selectedProduct();
@@ -252,6 +258,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
       const asset = result.asset;
       if (id === 'image-studio-upload') { state().imageStudio ||= {}; state().imageStudio.referenceImages ||= []; state().imageStudio.referenceImages.push(source(asset)); }
       else if (id === 'composer-file-upload') { state().composer ||= {}; state().composer.referenceIds ||= []; state().composer.referenceIds.push(asset.id); }
+      else if (kind === 'video-product') { state().projectImages ||= []; state().projectImages.push(source(asset)); }
       else if (kind === 'logo') {
         state().brand.logo = source(asset);
         const profile = state().brandProfiles?.find(brand => brand.name === state().brand.name); if (profile) profile.logo = source(asset);
@@ -350,7 +357,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     }
     if (name === 'new-video') {
       const video = captureVideo();
-      const settings = Object.fromEntries(['mode', 'modelId', 'planModelId', 'ratio', 'resolution', 'duration', 'platform', 'language', 'voice', 'shootingStyle']
+      const settings = Object.fromEntries(['mode', 'actorMode', 'modelId', 'planModelId', 'ratio', 'resolution', 'duration', 'platform', 'language', 'voice', 'shootingStyle']
         .filter(key => video[key] !== undefined).map(key => [key, video[key]]));
       if (video.projectId || video.productInfo?.trim() || video.request?.trim() || video.script?.trim() || video.refUrl?.trim()
         || video.refAsset || video.avatarAssetId || video.resultAssetId || state().projectImages?.length || state().script?.length) {
@@ -420,12 +427,13 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     if (name === 'video-project-open') {
       const project = (state().videoProjects || []).find(item => item.id === button.dataset.id); if (!project) throw new Error('视频项目已不存在。');
       state().video = { ...(project.video || {}), projectId: project.id, productId: project.productId || project.video?.productId || null, mode: project.mode || 'amazon', stage: project.status === '已完成' ? 'generated' : project.script?.length ? 'planned' : 'draft', tab: 'script', resultAssetId: project.resultAssetId };
+      if (state().video.mode === 'talking') state().video.actorMode ||= 'authorized';
       state().projectImages = structuredClone(project.projectImages || []);
       state().projectAssets = structuredClone(project.projectAssets || []);
       state().videoVersions = structuredClone(project.videoVersions || []);
       state().script = structuredClone(project.script || []); controller.markDirty(); studio().closeModal(); studio().render(); studio().toast('已载入项目：' + project.name); return;
     }
-    if (name === 'video-avatar') { state().video ||= {}; state().video.avatar = Number(button.dataset.index); delete state().video.avatarAssetId; controller.markDirty(); studio().render(); return; }
+    if (name === 'video-avatar') { state().video ||= {}; state().video.avatar = Number(button.dataset.index); state().video.actorMode = 'authorized'; delete state().video.avatarAssetId; controller.markDirty(); studio().render(); return; }
     if (name === 'video-save-draft') {
       saveVideoDraft(captureVideo());
       studio().render(); studio().toast('草稿已保存。'); return;

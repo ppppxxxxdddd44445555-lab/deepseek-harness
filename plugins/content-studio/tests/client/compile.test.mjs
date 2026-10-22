@@ -164,3 +164,22 @@ test('an uploaded remix reference shows its real video and can be detached witho
   assert.equal(studio.state.assets.length, 1);
   assert.doesNotMatch(env.window.Views.video(), /video-file/);
 });
+
+
+test('talking videos default to automatic fictional casting and keep authorized portraits as an explicit choice', () => {
+  const { javascript } = compilePrototype(prototype);
+  const ctx = vm.createContext({ structuredClone, console, crypto });
+  vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
+  const env = environment(); ctx.runPrototype(env);
+  env.window.Studio.state.video = { mode: 'talking', script: '保留脚本', avatarAssetId: 'old-portrait' };
+  const html = env.window.Views.video();
+  assert.match(html, /AI 自动选角/);
+  assert.match(html, /AI 虚构人物/);
+  assert.doesNotMatch(html, /class="avatar-card/);
+  assert.match(html, /data-kind="video-product"/);
+  env.bridge.deferRender = () => true;
+  env.window.ViewActions['video-actor-mode']({ dataset: { value: 'authorized' } });
+  assert.match(env.window.Views.video(), /class="avatar-card/);
+  assert.equal(env.window.Studio.state.video.avatarAssetId, undefined);
+  assert.equal(env.window.Studio.state.video.script, '保留脚本');
+});

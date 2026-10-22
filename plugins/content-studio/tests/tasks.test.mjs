@@ -239,7 +239,7 @@ test('talking-head generation uses an explicitly configured actor and per-shot s
     },
     pollVideo: async () => ({ provider: 'seedance', status: 'succeeded', outputs: [{ bytes: mp4, kind: 'video', mimeType: 'video/mp4' }] })
   }, { renderer: { check: async () => {}, compose: async req => { assert.equal(req.audioPath, undefined); return { bytes: mp4 }; } } });
-  const task = engine.submit({ requestId: 'actor', kind: 'video.render', params: { mode: 'talking', video: { avatar: 0 }, scenes: [{ desc: '正对镜头讲解', text: '这是本次口播', duration: 4 }] } });
+  const task = engine.submit({ requestId: 'actor', kind: 'video.render', params: { mode: 'talking', video: { avatar: 0, actorMode: 'authorized' }, scenes: [{ desc: '正对镜头讲解', text: '这是本次口播', duration: 4 }] } });
   await engine.waitForIdle();
   assert.equal(engine.get(task.id).status, '已完成');
   assert.equal(store.read().state.assets.length, 1);
@@ -248,7 +248,7 @@ test('talking-head generation uses an explicitly configured actor and per-shot s
 
 test('an unmapped demonstration actor cannot initiate a paid talking-head generation', async t => {
   const { engine } = await setup(t, { listModels: () => [], listActors: () => [] });
-  assert.throws(() => engine.submit({ requestId: 'demo-actor', kind: 'video.render', params: { mode: 'talking', video: { avatar: 0 }, scenes: [{ text: '讲解', duration: 5 }] } }), error => error.code === 'actor-not-configured');
+  assert.throws(() => engine.submit({ requestId: 'demo-actor', kind: 'video.render', params: { mode: 'talking', video: { avatar: 0, actorMode: 'authorized' }, scenes: [{ text: '讲解', duration: 5 }] } }), error => error.code === 'actor-not-configured');
   assert.equal(engine.list().length, 0);
 });
 
@@ -384,7 +384,7 @@ test('a cached actor voice is reused when retrying failed local audio inspection
     submitVideo: async () => ({ provider: 'seedance', taskId: 'actor-video' }),
     pollVideo: async () => ({ provider: 'seedance', status: 'succeeded', outputs: [{ bytes: mp4, kind: 'video', mimeType: 'video/mp4' }] })
   }, { renderer: { check: async () => {}, probeDuration: async () => { if (++probes === 1) throw new Error('temporary local inspection failure'); return { hasAudio: true, durationMs: 2000 }; }, compose: async () => ({ bytes: mp4 }) } });
-  const task = engine.submit({ requestId: 'cached-actor-audio', kind: 'video.render', params: { mode: 'talking', scenes: [{ duration: 4, text: '你好', desc: '人物' }] } });
+  const task = engine.submit({ requestId: 'cached-actor-audio', kind: 'video.render', params: { mode: 'talking', video: { actorMode: 'authorized' }, scenes: [{ duration: 4, text: '你好', desc: '人物' }] } });
   await engine.waitForIdle();
   assert.equal(engine.get(task.id).status, '失败');
   engine.retry(task.id); await engine.waitForIdle();
@@ -559,4 +559,37 @@ test('undersized Seedance product references fail before speech or video request
   await engine.waitForIdle();
   assert.equal(engine.get(legal.id).status, '已完成');
   assert.equal(paid, 1);
+});
+
+
+test('automatic fictional talking videos use one native-audio job without an actor or speech service', async t => {
+  const requests = [], mp4 = Buffer.from('000000146674797069736f6d0000020069736f6d', 'hex');
+  const { engine } = await setup(t, {
+    listModels: () => [{ kind: 'video', provider: 'seedance', id: 'native-video', configured: true, capabilities: { nativeAudio: true, minDuration: 4, maxDuration: 15 } }],
+    synthesizeSpeech: async () => { throw new Error('automatic casting must not use TTS'); },
+    submitVideo: async req => { requests.push(req); return { provider: 'seedance', taskId: 'native-talking' }; },
+    pollVideo: async () => ({ status: 'succeeded', outputs: [{ bytes: mp4, kind: 'video', mimeType: 'video/mp4' }] })
+  }, { renderer: { check: async () => {}, compose: async () => ({ bytes: mp4 }) } });
+  const task = engine.submit({ requestId: 'fictional-talking', kind: 'video.render', params: { mode: 'talking', video: { actorMode: 'auto' }, scenes: [{ duration: 4, text: 'Hello there.', desc: '开场介绍' }, { duration: 4, text: 'Take a closer look.', desc: '展示商品' }] } });
+  await engine.waitForIdle();
+  assert.equal(engine.get(task.id).status, '已完成');
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].duration, 8);
+  assert.equal(requests[0].generateAudio, true);
+  assert.equal(requests[0].actorAssetUrl, undefined);
+  assert.equal(requests[0].audios, undefined);
+  assert.match(requests[0].prompt, /虚构/);
+  assert.match(requests[0].prompt, /Hello there/);
+  assert.match(requests[0].prompt, /Take a closer look/);
+  assert.equal(engine.get(task.id).snapshot.actor, undefined);
+});
+
+test('automatic casting rejects silent models and overlong scripts before queueing paid work', async t => {
+  let nativeAudio = false;
+  const { engine } = await setup(t, { listModels: () => [{ kind: 'video', provider: 'seedance', id: 'video', configured: true, capabilities: { nativeAudio, minDuration: 4, maxDuration: 15 } }] });
+  const params = { mode: 'talking', video: { actorMode: 'auto' }, scenes: [{ duration: 10, text: '介绍', desc: '人物' }, { duration: 10, text: '展示', desc: '商品' }] };
+  assert.throws(() => engine.submit({ requestId: 'silent-model', kind: 'video.render', params }), error => error.code === 'native-dialogue-unavailable');
+  nativeAudio = true;
+  assert.throws(() => engine.submit({ requestId: 'long-native-talking', kind: 'video.render', params }), error => error.code === 'native-dialogue-too-long');
+  assert.equal(engine.list().length, 0);
 });

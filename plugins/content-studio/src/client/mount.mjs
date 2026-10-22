@@ -68,6 +68,11 @@ const integrationCss = `
 .oldaai-root .v-settings .upload-thumbs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .oldaai-root .v-settings .upload-thumbs>div{aspect-ratio:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--back);overflow:hidden}
 .oldaai-root .v-settings .upload-thumbs img{width:100%;height:100%!important;object-fit:contain!important;border-radius:0}
+.oldaai-root .v-actor-source{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.oldaai-root .v-actor-source button{min-width:0;white-space:normal}
+.oldaai-root .v-auto-actor{padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--back)}
+.oldaai-root .v-auto-actor strong{display:flex;align-items:center;gap:8px}
+.oldaai-root .v-auto-actor p{margin:8px 0 0;line-height:1.6}
 .oldaai-root .v-reference-preview{min-width:0}
 .oldaai-root .v-reference-preview video{display:block;width:100%;max-height:200px;object-fit:contain;background:var(--back);border-radius:8px}
 .oldaai-root .v-reference-preview p{overflow-wrap:anywhere;margin:8px 0;color:var(--ink)}

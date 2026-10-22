@@ -368,3 +368,26 @@ test('reference uploads attach the returned video and reject images before uploa
   assert.equal(env.controller.state.projectImages, undefined);
   env.controller.dispose();
 });
+
+
+test('automatic talking submits without registered actors and excludes a stale remix reference', async () => {
+  const env = setup([{ id: 'native', kind: 'video', provider: 'seedance', configured: true, capabilities: { nativeAudio: true } }]);
+  env.controller.state.video = { mode: 'talking', modelId: 'native', productInfo: '产品', script: 'Hello', refAsset: 'old-remix-video' };
+  await env.actions.action('video-generate');
+  assert.equal(env.sent.payload.params.video.actorMode, 'auto');
+  assert.deepEqual(env.sent.payload.referenceAssetIds, []);
+  env.controller.dispose();
+});
+
+test('legacy talking history retains authorized casting while a product upload becomes a product reference', async () => {
+  const env = setup([]);
+  env.controller.state.videoProjects = [{ id: 'legacy', name: 'Old', mode: 'talking', video: { avatar: 0 } }];
+  await env.actions.action('video-project-open', { dataset: { id: 'legacy' } });
+  assert.equal(env.controller.state.video.actorMode, 'authorized');
+  const asset = { id: 'product-new', type: '图片', fileId: 'new-image' };
+  const actions = createActions({ controller: env.controller, scope: env.actions.scope, root: {}, realDocument: {}, download() {}, uploadFile: async () => ({ asset, revision: 2, state: { ...structuredClone(env.controller.state), assets: [...env.controller.state.assets, asset] } }) });
+  await actions.upload({ id: 'file-upload', dataset: { kind: 'video-product' }, files: [{ name: 'product.png', type: 'image/png' }] });
+  assert.deepEqual(env.controller.state.projectImages, ['/api/oldaai/file?id=new-image']);
+  assert.equal(env.controller.state.video.avatarAssetId, undefined);
+  env.controller.dispose();
+});
