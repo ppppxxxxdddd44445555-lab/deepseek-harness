@@ -3,6 +3,12 @@ const VIDEO_RATIOS = ['16:9', '4:3', '1:1', '3:4', '9:16', '21:9', 'adaptive'];
 const KINDS = { image: 'imageModel', text: 'textModel', video: 'videoModel', speech: 'speechModel', vision: 'visionModel' };
 const DEFAULT_ENV = { minimax: 'MINIMAX_API_KEY', seedance: 'ARK_API_KEY', seedream: 'ARK_API_KEY' };
 const MINIMAX_ORIGINS = ['https://api.minimax.cn', 'https://api.minimax.io', 'https://api.minimaxi.com'];
+const ARK_NOT_FOUND_MESSAGES = {
+  ModelNotOpen: '当前账号尚未开通所选模型，请在火山方舟控制台开通对应模型服务',
+  'InvalidEndpointOrModel.NotFound': '模型或推理接入点不存在或当前密钥无权访问，请核对模型 ID、项目和密钥授权',
+  'InvalidEndpointOrModel.ModelIDAccessDisabled': '当前账号不能直接使用 Model ID，请配置该账号有权访问的 Endpoint ID（ep-…）',
+  PathNotFound: '供应商接口路径不存在，请核对普通 API 与 Agent Plan 的服务类型和地址',
+};
 
 function seedanceCapabilities(model, value = {}) {
   const isNew = /seedance-2-(?:0|5)/.test(model);
@@ -156,9 +162,15 @@ export function createProviderRegistry(config = {}, { fetchImpl = globalThis.fet
       fail('PROVIDER_NETWORK_ERROR', '无法连接供应商，请稍后查询原任务。', { provider, retryable: true });
     }
     if (!result.ok) {
-      await result.body?.cancel().catch(() => {});
+      let explanation;
+      if (provider !== 'minimax' && result.status === 404) {
+        let code;
+        try { code = JSON.parse((await readLimited(result, 16 * 1024)).toString('utf8'))?.error?.code; }
+        catch (error) { /* Non-JSON, oversized or interrupted error bodies retain the HTTP status. */ }
+        if (typeof code === 'string' && Object.hasOwn(ARK_NOT_FOUND_MESSAGES, code)) explanation = `${ARK_NOT_FOUND_MESSAGES[code]}（${code}）。`;
+      } else await result.body?.cancel().catch(() => {});
       if (submission && result.status >= 500) throw ambiguous(provider);
-      fail('PROVIDER_HTTP_ERROR', `供应商接口返回 HTTP ${result.status}。`, { provider, httpStatus: result.status, retryable: !submission && (result.status === 429 || result.status >= 500) });
+      fail('PROVIDER_HTTP_ERROR', explanation || `供应商接口返回 HTTP ${result.status}。`, { provider, httpStatus: result.status, retryable: !submission && (result.status === 429 || result.status >= 500) });
     }
     let data;
     try { data = JSON.parse((await readLimited(result, 64 * 1024 * 1024)).toString('utf8')); }

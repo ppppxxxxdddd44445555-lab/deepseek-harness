@@ -19,6 +19,41 @@ const videoURL = 'https://ark-content-generation-cn-beijing.tos-cn-beijing.volce
 const imageBytes = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
 const videoBytes = Buffer.from('000000186674797069736f6d0000020069736f6d69736f32', 'hex');
 
+test('Ark 404 errors distinguish model access, activation and endpoint failures without exposing response messages', async () => {
+  for (const [code, explanation] of [
+    ['ModelNotOpen', /尚未开通/],
+    ['InvalidEndpointOrModel.NotFound', /不存在或当前密钥无权访问/],
+    ['InvalidEndpointOrModel.ModelIDAccessDisabled', /Endpoint ID/],
+    ['PathNotFound', /接口路径/],
+  ]) {
+    let calls = 0;
+    const api = registry({ seedream: { enabled: true, imageModel: 'doubao-seedream-4-5-251128' } }, { fetchImpl: async () => {
+      calls++;
+      return Response.json({ error: { code, message: 'private upstream message test-ark-secret' } }, { status: 404 });
+    } });
+    await assert.rejects(api.submitImage({ provider: 'seedream', prompt: 'Cup', size: '2K' }), error => {
+      assert.equal(error.code, 'PROVIDER_HTTP_ERROR');
+      assert.equal(error.httpStatus, 404);
+      assert.match(error.message, explanation);
+      assert.ok(error.message.includes(code));
+      assert.doesNotMatch(JSON.stringify(error), /test-ark-secret|private upstream/);
+      return true;
+    });
+    assert.equal(calls, 1);
+  }
+});
+
+test('unrecognized and oversized provider error bodies keep the bounded HTTP fallback', async () => {
+  for (const body of ['<html>secret</html>', JSON.stringify({ error: { code: 'test-ark-secret', message: 'secret' } }), 'x'.repeat(20000)]) {
+    const api = registry(configured(), { fetchImpl: async () => new Response(body, { status: 404 }) });
+    await assert.rejects(api.submitVideo({ provider: 'seedance', prompt: 'Cup' }), error => {
+      assert.equal(error.message, '供应商接口返回 HTTP 404。');
+      assert.doesNotMatch(JSON.stringify(error), /secret/);
+      return true;
+    });
+  }
+});
+
 async function server(t, handler) {
   const seen = [];
   const instance = http.createServer(async (req, res) => {
