@@ -3,6 +3,7 @@ import {defineDomain,domainTable} from '@deepseek-ai/dsh-storage-domain';
 import {defineTool} from '@deepseek-ai/dsh-tools';
 import {z} from 'zod';
 import { TemporaryAssistantService } from './lib/temporary-assistant.mjs';
+import {withTestData} from './lib/test-data-service.mjs';
 import {ZiniaoAdsService} from './lib/ziniao-service.mjs';
 import {AdsService} from './lib/service.mjs';
 import {AmazonApi} from './lib/amazon-api.mjs';
@@ -70,7 +71,7 @@ async function mount(ctx,config,sharedOwner){
     await domain?.close();
   }, 'amazon-ads-workbench: storage');
   const persist = data => sharedOwner?sharedOwner.replaceAdvertising(data):table.put('main', { version: 1, data: JSON.parse(JSON.stringify(data)) });
-  if(ziniao){service=new ZiniaoAdsService({stores:ctx.ziniaoStores,operator:config.operator});}
+  if(ziniao){service=withTestData(new ZiniaoAdsService({stores:ctx.ziniaoStores,operator:config.operator}),{operator:config.operator});}
   else if (live) {
     service = new LiveAdsService({ api: new AmazonApi(config), config, record: previous?.data, operator: config.operator, persist });
     await service.ready;
@@ -79,9 +80,10 @@ async function mount(ctx,config,sharedOwner){
       dataset: sharedOwner?sharedOwner.advertisingCatalog():config.mode === 'demo' ? upgradeDemo(previous?.data) : undefined, persist,
       ...(sharedOwner?{catalogSource:()=>sharedOwner.advertisingCatalog()}: {}) });
   }
-  assistant = new TemporaryAssistantService({ llm: ctx.llm, selection: () => ctx.agentDefaultModel.currentSelection(),
+  const createAssistant = () => new TemporaryAssistantService({ llm: ctx.llm, selection: () => ctx.agentDefaultModel.currentSelection(),
     context: args => service.dispatch('context', args, 'ui'), timeoutMs: config.assistantTimeoutMs,
     maxChats: config.assistantMaxChats, maxResponseChars: config.assistantMaxResponseChars });
+  assistant = createAssistant();
   const track = work => {
     active.add(work);
     work.then(() => active.delete(work), () => active.delete(work));
@@ -90,6 +92,13 @@ async function mount(ctx,config,sharedOwner){
   const dispatch = (action, args, caller) => {
     if (closing) return Promise.reject(new Error('DISPOSED'));
     return track((async () => {
+      if(action==='testData'&&ziniao){
+        if(caller!=='ui')throw Error('UI_ONLY');
+        if(typeof args.enabled!=='boolean')throw Error('INVALID_REQUEST');
+        await assistant.dispose();
+        try{return await service.dispatch(action,args,caller);}
+        finally{if(!closing)assistant=createAssistant();}
+      }
       if (action.startsWith('assistant') && caller !== 'ui') throw new Error('UI_ONLY');
       if (action === 'assistantModels') return assistant.models();
       if (action === 'assistantModelInfo') return assistant.modelInfo(args);

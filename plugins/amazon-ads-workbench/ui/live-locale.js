@@ -1,5 +1,13 @@
 /** Localized copy for account connection, execution plans and management controls. */
 export const livePhrases = {
+  "测试数据": "Test data",
+  "载入测试数据": "Load test data",
+  "返回紫鸟连接": "Return to Ziniao connection",
+  "正在使用虚构测试数据，修改仅影响本次测试，退出后不保留": "Fictional test data is active. Changes apply only to this test and are discarded on exit.",
+  "两家虚构店铺，包含广告活动、关键词、搜索词和报表；模拟修改不会提交到真实店铺，退出后不保留": "Two fictional stores with campaigns, keywords, search terms and reports. Simulated edits never reach real stores and are discarded on exit.",
+  "测试数据已载入，可以关闭此窗口测试各板块": "Test data loaded. Close this window to test the workbench sections.",
+  "数据来源已切换，请刷新后继续": "The data source changed. Refresh to continue.",
+
   "广告结构尚未同步": "Advertising structure has not been synchronized",
   "店铺已授权，当前板块数据尚未同步": "Store authorized. This section has not been synchronized.",
   "查看连接与读取页面": "Connection and page reading",
