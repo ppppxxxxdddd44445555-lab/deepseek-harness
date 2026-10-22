@@ -348,3 +348,23 @@ test('a completed latest task clears an older failure banner while retaining its
   assert.equal(env.controller.state.tasks.length, 2);
   env.controller.dispose();
 });
+
+
+test('reference uploads attach the returned video and reject images before upload', async () => {
+  const env = setup([]);
+  env.controller.state.video = { mode: 'remix', refSource: '上传视频' };
+  env.actions.scope.Studio.route = 'video';
+  let uploads = 0;
+  const asset = { id: 'uploaded-video', type: '视频', name: 'reference.mp4', fileId: 'video' };
+  const actions = createActions({ controller: env.controller, scope: env.actions.scope, root: {}, realDocument: {}, download() {}, uploadFile: async () => {
+    uploads++;
+    return { asset, revision: 2, state: { ...structuredClone(env.controller.state), assets: [...env.controller.state.assets, asset] } };
+  } });
+  await assert.rejects(actions.upload({ id: 'file-upload', dataset: { kind: 'video-reference' }, files: [{ name: 'wrong.png', type: 'image/png' }] }), /请选择视频/);
+  assert.equal(uploads, 0);
+  await actions.upload({ id: 'file-upload', dataset: { kind: 'video-reference' }, files: [{ name: 'reference.mp4', type: 'video/mp4' }] });
+  assert.equal(uploads, 1);
+  assert.equal(env.controller.state.video.refAsset, asset.id);
+  assert.equal(env.controller.state.projectImages, undefined);
+  env.controller.dispose();
+});
