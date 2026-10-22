@@ -243,6 +243,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
         if ((state().imageStudio?.referenceImages || []).length >= 4) throw new Error('商品参考图最多 4 张。');
       }
       if (id === 'composer-file-upload' && (state().composer?.referenceIds || []).length >= 12) throw new Error('最多引用 12 个参考素材。');
+      if (kind === 'video-reference' && !file.type.startsWith('video/')) throw new Error('参考视频请选择视频文件。');
       if (kind === 'logo' && !file.type.startsWith('image/')) throw new Error('品牌 Logo 请选择图片文件。');
       const productId = id === 'product-assets-file' ? uploadTarget || state().assetProductId : selectedProduct();
       const folderId = id === 'product-assets-file' && state().assetFolderFilter && !['all', 'none'].includes(state().assetFolderFilter) ? state().assetFolderFilter : undefined;

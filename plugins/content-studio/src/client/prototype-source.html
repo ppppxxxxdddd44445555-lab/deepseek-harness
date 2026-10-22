@@ -537,15 +537,19 @@ window.ViewMounts = window.ViewMounts || {};
   function videoProductText(p){const lines=[];if(p.name)lines.push('产品名称：'+p.name);if(p.sku)lines.push('SKU：'+p.sku);if(p.spec)lines.push('规格：'+p.spec);if(p.desc)lines.push('卖点说明：'+p.desc);if(p.scenes)lines.push('适用场景：'+p.scenes);return lines.join('\n');}
   let videoPendingFill=null,videoPendingProduct=null;
   function applyVideoProductFill(text,product){const v=videoState();v.productInfo=text;v.productName=product&&product.name||'';v.productId=product&&product.id||null;videoPendingFill=null;videoPendingProduct=null;save();closeModal();render();toast('已带入所选产品的资料');}
+  window.ViewActions['video-ref-remove']=()=>{delete videoState().refAsset;save();render();};
   function videoModeMaterials(v){
     if(v.mode==='remix'){
       const src=v.refSource;
+      const reference=state.assets.find(a=>a.id===v.refAsset&&a.type==='视频');
+      const referenceUrl=reference&&(reference.url||reference.source||(reference.fileId?'/api/oldaai/file?id='+encodeURIComponent(reference.fileId):''));
+      const preview=referenceUrl?`<div class="v-reference-preview"><video controls preload="metadata" src="${escape(referenceUrl)}" aria-label="参考视频预览"></video><p>${escape(reference.name)}</p><div class="upload-tools">${H.btn('替换视频','upload',false,'data-kind="video-reference"')}${H.btn('移除引用','video-ref-remove')}</div></div>`:'';
       const inputs=src==='视频链接'
         ?`<label class="field"><span>参考视频链接</span><input type="url" value="${escape(v.refUrl||'')}" data-input="video-ref-url" placeholder="粘贴 TikTok / Instagram / 其他平台视频链接"></label><p class="small muted">支持公开链接；无法读取时会提示改为上传本地文件。</p>`
         :src==='上传视频'
-        ?`<button type="button" class="upload-zone" data-action="upload">${icon('upload')}上传参考视频<small class="muted">MP4 / MOV，单个不超过 200MB</small></button>`
+        ?`<button type="button" class="upload-zone" data-action="upload" data-kind="video-reference">${icon('upload')}上传参考视频<small class="muted">MP4 / MOV，单个不超过 200MB</small></button>`
         :`<div class="grid four asset-mini">${state.assets.filter(a=>a.type==='视频'||a.type==='图片').slice(0,8).map(a=>`<button type="button" class="thumb-button ${v.refAsset===a.id?'active':''}" data-action="video-ref-asset" data-value="${a.id}" aria-label="选择素材 ${escape(a.name)}">${H.img(a.image)}<small>${escape(a.name)}</small></button>`).join('')}</div>`;
-      return `<section class="v-section"><h3>参考视频</h3><div class="segment vf-source">${['视频链接','上传视频','素材库'].map(x=>`<button type="button" data-action="video-ref-source" data-value="${x}" class="${src===x?'active':''}" aria-pressed="${src===x}">${x}</button>`).join('')}</div>${inputs}</section><section class="v-section"><h3>我的商品素材</h3>${uploadThumbs()}</section>`;
+      return `<section class="v-section"><h3>参考视频</h3><div class="segment vf-source">${['视频链接','上传视频','素材库'].map(x=>`<button type="button" data-action="video-ref-source" data-value="${x}" class="${src===x?'active':''}" aria-pressed="${src===x}">${x}</button>`).join('')}</div>${src==='上传视频'&&preview?preview:inputs}</section><section class="v-section"><h3>我的商品素材</h3>${uploadThumbs()}</section>`;
     }
     if(v.mode==='talking'){
       return `<section class="v-section"><h3>出镜形象</h3><div class="avatar-grid">${['Maya','Leo','Emma','Sora','Noah','Lily'].map((n,i)=>`<button type="button" class="avatar-card ${(v.avatar||0)===i?'active':''}" data-action="video-avatar" data-index="${i}">${H.img('avatar'+(i+1),'',n+' 虚拟演员')}<span>${n}</span></button>`).join('')}</div><button type="button" class="upload-zone" data-action="upload">${icon('user')}上传有授权的形象<small class="muted">JPG / PNG / MP4</small></button></section><section class="v-section"><div class="v-section-head"><h3>口播脚本</h3>${H.btn(icon('magic')+' AI 帮我写','video-script-ai')}</div><textarea data-input="video-script-text" rows="4" placeholder="输入人物要说的话，或让 AI 代写">${escape(v.script||'')}</textarea></section>`;
@@ -616,7 +620,7 @@ window.ViewMounts = window.ViewMounts || {};
     'remove-chip':b=>b.closest('.chip').remove(),
     'add-chip':b=>{openModal('添加内容标签',input('标签名称','','chipName','type="text" maxlength="30"'),H.btn('添加','confirm-chip',true));Studio.chipContainer=b.parentElement;},
     'confirm-chip':()=>{const val=document.querySelector('[name="chipName"]').value.trim();if(!val){toast('请输入标签名称');return;}const last=Studio.chipContainer?.querySelector('[data-action="add-chip"]');if(last)last.insertAdjacentHTML('beforebegin',`<span class="chip">${escape(val)}<button data-action="remove-chip" aria-label="移除标签">×</button></span>`);closeModal();},
-    'upload':b=>{const el=document.getElementById('file-upload');el.dataset.kind=b.dataset.kind||'asset';el.accept='image/*,video/*,.pdf,.txt,.json';el.click();},
+    'upload':b=>{const el=document.getElementById('file-upload');el.dataset.kind=b.dataset.kind||'asset';el.accept=el.dataset.kind==='video-reference'?'video/mp4,video/quicktime,.mp4,.mov':'image/*,video/*,.pdf,.txt,.json';el.click();},
     'choose-assets':()=>{state.returnRoute=Studio.route;navigate('asset-picker');},
     'remove-upload':b=>{state.projectImages=state.projectImages||['bottle-white','bottle-angle','bottle-back'];state.projectImages.splice(Number(b.dataset.index),1);save();render();},
     'generate':generate,

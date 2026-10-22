@@ -144,3 +144,23 @@ test('the full Skill document is expandable text and cannot execute supplied mar
   assert.ok(markup.includes('&lt;script&gt;untrusted()&lt;/script&gt;'));
   assert.ok(!markup.includes('<script>untrusted()'));
 });
+
+
+test('an uploaded remix reference shows its real video and can be detached without deleting the asset', () => {
+  const { javascript } = compilePrototype(prototype);
+  const ctx = vm.createContext({ structuredClone, console, crypto });
+  vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
+  const env = environment(); ctx.runPrototype(env);
+  const studio = env.window.Studio;
+  studio.state.video = { mode: 'remix', refSource: '上传视频', refAsset: 'uploaded' };
+  studio.state.assets = [{ id: 'uploaded', name: '参考<片>.mp4', type: '视频', fileId: 'video-file' }];
+  const html = env.window.Views.video();
+  assert.match(html, /<video[^>]*controls[^>]*src="\/api\/oldaai\/file\?id=video-file"/);
+  assert.match(html, /参考&lt;片&gt;\.mp4/);
+  assert.match(html, /data-kind="video-reference"/);
+  env.bridge.deferRender = () => true;
+  env.window.ViewActions['video-ref-remove']();
+  assert.equal(studio.state.video.refAsset, undefined);
+  assert.equal(studio.state.assets.length, 1);
+  assert.doesNotMatch(env.window.Views.video(), /video-file/);
+});

@@ -41,3 +41,5 @@ The bundled files contain directing instructions only. Attached credentials, bin
 The [full reference](reference.md) retains the supplied Chinese implementation and usage notes. Its local verification records describe the recorded environment and do not establish acceptance on another computer.
 
 New product and reference-remix videos render without automatic narration, even when storyboard dialogue and a speech provider are present. Dialogue stays editable in the saved script and storyboard; native audio is disabled on supporting models. Explicit retry of a previous missing-speech preflight switches an untouched ordinary video task to this silent workflow. Previously saved audio jobs and the dedicated talking-head workflow retain their audio handling.
+
+Uploaded reference videos appear in the remix form with their filename, playback controls, replacement and detach actions. Detaching clears the project reference and keeps the original asset in the library. The reference-video picker accepts video files; product images use the separate product-material upload.
