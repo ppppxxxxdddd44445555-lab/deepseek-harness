@@ -908,7 +908,7 @@ window.ViewMounts = window.ViewMounts || {};
       const previous = currentBrand(), country = val('brandCountry');
       const markets = country === (previous.country || '美国') ? brandMarkets(previous) : [country];
       const platforms = [['brandTikTok', 'TikTok Shop'], ['brandAmazon', '亚马逊']].filter(([input]) => form.querySelector(`[name="${input}"]`)?.checked).map(([, platform]) => platform);
-      s().brand = { ...previous, name, tagline: val('brandTagline') || previous.tagline, primary: val('brandPrimary') || previous.primary, secondary: val('brandSecondary') || previous.secondary, font: font.value, fontMode: font.mode, fontCustom: font.customText, tone: tone.value, toneMode: tone.mode, toneCustom: tone.customText, preferredTerms, avoidedTerms, country, markets, platforms, language: val('brandLanguage') || '英文' };
+      s().brand = { ...previous, name, tagline: val('brandTagline') ?? previous.tagline, primary: val('brandPrimary') || previous.primary, secondary: val('brandSecondary') || previous.secondary, font: font.value, fontMode: font.mode, fontCustom: font.customText, tone: tone.value, toneMode: tone.mode, toneCustom: tone.customText, preferredTerms, avoidedTerms, country, markets, platforms, language: val('brandLanguage') || '英文' };
       if (previousName !== name) s().brandProfiles = s().brandProfiles.filter(profile => profile.name !== previousName);
       window.Studio.syncContextControls();
       if (!window.Studio.save()) return false;
@@ -1277,7 +1277,7 @@ window.ViewMounts = window.ViewMounts || {};
     const state=ensure(),query=String(state.assetProductSearch||'').toLowerCase();
     const all=[...products(),unassigned];
     const shown=all.filter(p=>!query||[p.name,p.sku,...productAssets(p.id).map(a=>a.name)].join(' ').toLowerCase().includes(query));
-    return `<section class="product-assets-view"><div class="product-assets-top"><div><h2>按产品查看素材</h2><p>选择一个产品，查看它的素材与作品。</p></div><div class="product-assets-actions">${btn(state.options?.sharedMock?bridge.sharedCopy.catalog:'产品库 · 待接入','',false,state.options?.sharedMock?'disabled title="'+esc(bridge.sharedCopy.notice)+'"':'disabled title="产品库接入后，可同步产品与素材"')}${state.options?.sharedMock?'':btn(ico('plus')+' 新建产品分组','product-assets-new-group')}${btn(ico('upload')+' 本地上传','product-assets-upload',true)}</div></div>
+    return `<section class="product-assets-view"><div class="product-assets-top"><div><h2>按产品查看素材</h2><p>选择一个产品，查看它的素材与作品。</p></div><div class="product-assets-actions">${state.options?.sharedMock?btn(bridge.sharedCopy.catalog,'',false,'disabled title="'+esc(bridge.sharedCopy.notice)+'"'):btn('ERP 商品库','product-assets-catalog')}${state.options?.sharedMock?'':btn(ico('plus')+' 新建产品分组','product-assets-new-group')}${btn(ico('upload')+' 本地上传','product-assets-upload',true)}</div></div>
       <div class="product-assets-search"><label>${ico('search')}<input type="search" data-input="product-assets-search" aria-label="搜索产品或素材" placeholder="搜索产品名称、SKU 或素材名称" value="${esc(state.assetProductSearch||'')}"></label><span>${products().length} 个产品分组</span></div>
       <div class="product-groups" data-product-grid>${shown.map(p=>productCard(p)).join('')||'<div class="product-assets-empty">没有找到匹配产品或素材，请试试其他名称或 SKU。</div>'}</div>
       <p class="product-assets-note">${state.options?.sharedMock?esc(bridge.sharedCopy.notice):'上传与创作素材可在产品内统一整理；未关联产品的素材保留在“未归类”中。'}</p></section>`;
@@ -1299,9 +1299,9 @@ window.ViewMounts = window.ViewMounts || {};
   function productView(p) {
     const state=ensure(),all=productAssets(p.id),data=visibleAssets(),selected=selectedVisible();
     const detail=data.find(a=>a.id===state.assetDetailId)||data.find(a=>selected.some(item=>item.id===a.id))||data[0];
-    return `<section class="product-assets-view"><div class="product-assets-breadcrumb">${btn(ico('left')+' 全部产品','product-assets-back')}<span>/</span><strong>${esc(p.name)}</strong></div><div class="product-assets-top"><div class="product-assets-product-heading">${productCover(p)}<div><h2>${esc(p.name)}</h2><p>${esc(p.sku||'未关联产品')} · ${all.length} 个素材</p></div></div><div class="product-assets-actions">${p.id==='unassigned'?'':btn('编辑产品信息','product-assets-edit',false)}${btn(ico('upload')+' 上传到此产品','product-assets-upload',true)}</div></div>
+    return `<section class="product-assets-view"><div class="product-assets-breadcrumb">${btn(ico('left')+' 全部产品','product-assets-back')}<span>/</span><strong>${esc(p.name)}</strong></div><div class="product-assets-top"><div class="product-assets-product-heading">${productCover(p)}<div><h2>${esc(p.name)}</h2><p>${esc(p.sku||'未关联产品')} · ${all.length} 个素材</p></div></div><div class="product-assets-actions">${p.id==='unassigned'?'':p.erpProductId?btn('更新 ERP 资料','product-assets-catalog'):btn('编辑产品信息','product-assets-edit',false)}${btn(ico('upload')+' 上传到此产品','product-assets-upload',true)}</div></div>
       <div class="product-assets-filters"><label class="product-assets-search-field">${ico('search')}<input type="search" data-input="product-assets-search" aria-label="搜索当前产品素材" placeholder="搜索此产品的素材名称" value="${esc(state.assetProductQuery||'')}"></label><select data-input="product-assets-type" aria-label="素材类型">${mediaTypes.map(type=>`<option${(state.assetProductType||'全部类型')===type?' selected':''}>${type}</option>`).join('')}</select><select data-input="product-assets-status" aria-label="素材状态">${['全部状态','已完成','待审核'].map(status=>`<option${(state.assetProductStatus||'全部状态')===status?' selected':''}>${status}</option>`).join('')}</select></div>
-      <div class="pa-folders">${[['all','全部'],['none','未分类'],...folders(p.id).map(f=>[f.id,f.name])].map(([val,label])=>{const count=baseAssets(p).filter(a=>inFolder(a,val)).length;const on=folderFilter()===val;const del=val==='all'||val==='none'?'':`<button type="button" class="pa-folder-del" data-action="product-assets-folder-delete" data-value="${esc(val)}" aria-label="删除文件夹 ${esc(label)}">${ico('close')}</button>`;return `<span class="pa-folder-wrap">${del?del:''}<button type="button" class="pa-folder ${on?'active':''}" data-action="product-assets-folder-filter" data-value="${esc(val)}" aria-pressed="${on}">${val==='all'?ico('assets'):ico('folder')}<span>${esc(label)}</span><small>${count}</small></button></span>`;}).join('')}<button type="button" class="pa-folder pa-folder-new" data-action="product-assets-new-folder">${ico('plus')}新建文件夹</button></div>
+      <div class="pa-folders">${[['all','全部'],['none','未分类'],...folders(p.id).map(f=>[f.id,f.name])].map(([val,label])=>{const count=baseAssets(p).filter(a=>inFolder(a,val)).length;const on=folderFilter()===val;const del=val==='all'||val==='none'?'':`<button type="button" class="pa-folder-del" data-action="product-assets-folder-delete" data-value="${esc(val)}" aria-label="删除文件夹 ${esc(label)}">${ico('close')}</button>`;return `<span class="pa-folder-wrap">${del?del:''}<button type="button" class="pa-folder ${on?'active':''}" data-action="product-assets-folder-filter" data-value="${esc(val)}" aria-pressed="${on}">${val==='all'?ico('assets'):ico('folder')}<span>${esc(label)}</span><small>${count}</small></button></span>`;}).join('')}<button type="button" class="pa-folder pa-folder-new" data-action="product-assets-new-folder">${ico('plus')}新建产品内文件夹</button></div>
       <div class="product-assets-list-head"><label><input type="checkbox" data-action="product-assets-select-all" aria-label="全选当前筛选素材" ${data.length&&selected.length===data.length?'checked':''}>已选择 ${selected.length} 项</label><span>当前显示 ${data.length} 个素材</span><div>${btn(ico('grid'),'product-assets-layout',false,`data-view="grid" aria-label="网格视图" aria-pressed="${!state.assetList}"`)}${btn(ico('list'),'product-assets-layout',false,`data-view="list" aria-label="列表视图" aria-pressed="${!!state.assetList}"`)}</div></div>
       <div class="product-assets-gallery"><div class="product-asset-grid ${state.assetList?'is-list':''}" data-assets-grid>${data.map(assetCard).join('')||`<div class="product-assets-empty">${all.length?'没有找到匹配素材，请调整搜索词或筛选。':'这个产品还没有素材，可以上传图片、视频、音频或脚本。'}</div>`}</div>${detailInfo(detail,p)}</div>
       <div class="product-assets-batch"><div>${btn('全选当前筛选','product-assets-select-all')}${btn(ico('folder')+' 移入文件夹','product-assets-folder-move',false,selected.length?'':'disabled')}${btn('重新归类','product-assets-move',false,selected.length?'':'disabled')}${btn(ico('download')+(selected.length?' 导出所选':' 导出当前素材'),'product-assets-export',false,data.length?'':'disabled')}</div>${btn(ico('trash')+' 删除','product-assets-delete',false,selected.length?'':'disabled')}</div>
@@ -1866,7 +1866,7 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
 
   function versionsModal(asset) {
     const versions = [...(asset?.versions || []), ...(asset ? [{ ...asset, current: true }] : [])];
-    studio().openModal('素材版本', versions.length ? `<div class="grid two">${versions.map((version, index) => `<div>${scope.H.img(version.image || version.url, '', '版本 ' + (index + 1))}<p>v${index + 1}${version.current ? ' · 当前版本' : ''}</p><small>${escapeHtml(version.at || version.createdAt || '')}</small>${!version.current && version.fileId ? scope.H.btn('采用此版本', 'restore-asset-version', false, `data-id="${escapeHtml(asset.id)}" data-index="${index}"`) : ''}</div>`).join('')}</div>` : '<p>当前素材尚无版本记录。</p>');
+    studio().openModal('素材版本', versions.length ? `<div class="grid two studio-version-history">${versions.map((version, index) => `<div>${scope.H.img(version.image || version.url, '', '版本 ' + (index + 1))}<p>v${index + 1}${version.current ? ' · 当前版本' : ''}</p><small>${escapeHtml(version.at || version.createdAt || '')}</small>${!version.current && version.fileId ? scope.H.btn('采用此版本', 'restore-asset-version', false, `data-id="${escapeHtml(asset.id)}" data-index="${index}"`) : ''}</div>`).join('')}</div>` : '<p>当前素材尚无版本记录。</p>');
   }
 
   function adoptVersion() {
@@ -1951,6 +1951,12 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
   }
 
   function attachViews() {
+    scope.ViewActions['product-assets-catalog'] = button => action('product-assets-catalog', button);
+    scope.ViewActions['product-assets-link'] = button => action('product-assets-link', button);
+    scope.ViewInputHandlers['catalog-search'] = input => {
+      const query = input.value.trim().toLowerCase();
+      for (const row of root.querySelectorAll('[data-catalog-text]')) row.hidden = !row.dataset.catalogText.includes(query);
+    };
     scope.ViewActions['video-tasks-toggle'] = () => action('video-tasks-toggle');
     scope.ViewActions['video-filter'] = button => action('video-filter', button);
     scope.ViewActions['video-script-rewrite'] = () => action('video-script-rewrite');
@@ -1970,13 +1976,18 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     scope.ViewActions['restore-asset-version'] = button => action('restore-asset-version', button);
     scope.ViewActions['new-video'] = () => action('new-video');
     const originalPicker = scope.Views['asset-picker'];
+    const productButtons = product => pickerProducts().map((p, index) => {
+      const preview = p.cover || p.materials[0]?.[0];
+      return `<button data-action="library-product" data-index="${index}" class="${product.id === p.id ? 'active' : ''}">${preview ? scope.H.img(preview) : scope.H.icon('assets')}<span>${escapeHtml(p.name)}<small>${escapeHtml(p.sku || '')}</small></span></button>`;
+    }).join('');
     scope.Views['asset-picker'] = () => {
       const product = pickerProduct();
-      if (!product.materials.length) return `<section class="panel"><div class="section-head"><h3>选择素材</h3>${scope.H.btn('本地上传', 'upload')}</div><div class="lib-picker"><aside class="lib-product-list">${pickerProducts().map((p, index) => `<button data-action="library-product" data-index="${index}" class="${product.id === p.id ? 'active' : ''}">${p.cover ? scope.H.img(p.cover) : scope.H.icon('assets')}<span>${escapeHtml(p.name)}<small>${escapeHtml(p.sku || '')}</small></span></button>`).join('')}</aside><div class="empty">此产品暂无图片素材，请上传后继续。</div></div></section>`;
+      if (!product.materials.length) return `<section class="panel"><div class="section-head"><h3>选择素材</h3>${scope.H.btn('本地上传', 'upload')}</div><div class="lib-picker"><aside class="lib-product-list">${productButtons(product)}</aside><div class="empty">此产品暂无图片素材，请上传后继续。</div></div></section>`;
       state().pickerFocus = Math.min(Number(state().pickerFocus) || 0, product.materials.length - 1);
       state().pickerVersion = 1;
       if (!Array.isArray(state().pickerSelections)) state().pickerSelections = [];
       let markup = originalPicker();
+      markup = markup.replace(/<div class="lib-product-list">[\s\S]*?<\/div>/, `<div class="lib-product-list">${productButtons(product)}</div>`);
       markup = markup.replace(/<dt>分辨率<\/dt><dd>2048 × 2048<\/dd>/g, '<dt>分辨率</dt><dd>原始文件</dd>').replace(/<dt>授权记录<\/dt><dd>示例已确认<\/dd>/g, '').replace(/<dt>使用记录<\/dt><dd>3 次<\/dd>/g, '');
       const material = product.materials[state().pickerFocus], asset = state().assets.find(item => item.id === material?.[2]);
       const versions = [...(asset?.versions || []), ...(asset ? [{ ...asset, current: true }] : [])];
@@ -2001,6 +2012,18 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
   }
 
   async function action(name, button) {
+    if (name === 'product-assets-catalog') {
+      const { products } = await controller.request('productCatalog');
+      const body = `<div class="studio-catalog"><p class="muted small">基础资料由 ERP 维护。选择商品以关联或更新工作室资料快照；本地分组与已有素材保留。</p><label class="field">搜索商品<input type="search" data-input="catalog-search" placeholder="搜索名称或 SKU" aria-label="搜索 ERP 商品"></label><div class="studio-catalog-list">${products.length ? products.map(p=>`<button type="button" class="btn" data-action="product-assets-link" data-id="${escapeHtml(p.id)}" data-catalog-text="${escapeHtml((p.name+' '+(p.sku||'')).toLowerCase())}"><strong>${escapeHtml(p.name)}</strong><span class="muted">${escapeHtml(p.sku||'无 SKU')} · ${escapeHtml(p.status||'')}</span></button>`).join('') : '<p class="muted">ERP 暂无可关联商品，请先在 ERP 创建商品。</p>'}</div></div>`;
+      controller.effect(()=>studio().openModal('ERP 商品库',body));
+      return;
+    }
+    if (name === 'product-assets-link') {
+      await controller.request('linkProduct', { id: button.dataset.id });
+      state().assetFolderFilter = 'all'; state().selectedAssets = [];
+      controller.effect(()=>{studio().closeModal();studio().navigate('assets');studio().toast('商品已关联，基础资料已从 ERP 读取');});
+      return;
+    }
     if (name === 'video-tasks-toggle' || name === 'video-filter') {
       if (name === 'video-filter') { state().videoFilter = button.dataset.value; controller.markDirty(); }
       const all = state().videoProjects || [], filter = state().videoFilter || '全部';
@@ -2251,6 +2274,41 @@ const integrationCss = `
 .prototype-bar{position:sticky;bottom:0;margin-top:20px;left:auto;right:auto}.modal-backdrop{position:absolute;min-height:100%;align-items:flex-start;padding-top:40px}#toast{position:sticky;left:50%;bottom:22px;width:max-content;max-width:90%;margin:auto;z-index:110}
 .oldaai-root[data-busy="true"] .main,.oldaai-root[data-busy="true"] .modal{pointer-events:none}
 .lib-detail-image:empty{display:none}video{max-width:100%}
+.oldaai-root .product-asset-card,.oldaai-root .lib-asset,.oldaai-root .lib-product-list button,.oldaai-root .lib-version button,.oldaai-root .lib-version-card{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.oldaai-root .lib-product-list button.active,.oldaai-root .lib-version button.active,.oldaai-root .lib-version-card.active,.oldaai-root .lib-inline-tabs button.active{background:var(--back);color:var(--orange);border-color:var(--orange)}
+.oldaai-root .product-asset-copy h3,.oldaai-root .lib-asset h3{color:var(--ink);font-size:13px;font-weight:500}
+.oldaai-root .product-assets-list-head>label,.oldaai-root .product-asset-copy>div,.oldaai-root .lib-asset-meta,.oldaai-root .lib-product-list small,.oldaai-root .lib-detail-meta dt,.oldaai-root .lib-version-card small{color:var(--muted)}
+.oldaai-root .product-assets-search>label,.oldaai-root .product-assets-search-field,.oldaai-root .product-assets-filters select,.oldaai-root .lib-picker input{background:var(--back);color:var(--ink);border-color:var(--line)}
+.oldaai-root .product-assets-filters{display:flex;flex-wrap:wrap;gap:10px}
+.oldaai-root .product-assets-search-field{flex:1 1 240px;min-width:min(240px,100%)}
+.oldaai-root .product-assets-search-field>.icon{flex:none}
+.oldaai-root .product-assets-filters select{flex:1 1 140px;width:auto;min-width:0}
+.oldaai-root .product-assets-filters>.studio-select-trigger{flex:1 1 140px;width:auto;min-width:0}
+.oldaai-root .product-asset-grid{grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr))}
+.oldaai-root .product-asset-thumb{aspect-ratio:1;height:auto;background:var(--back)}
+.oldaai-root .product-asset-thumb>img{object-fit:contain}
+.oldaai-root .lib-picker{display:grid;grid-template-columns:minmax(180px,.65fr) minmax(240px,1fr) minmax(200px,.75fr);gap:20px;align-items:start}
+.oldaai-root .lib-picker>*{min-width:0}
+.oldaai-root .lib-picker>aside:first-child{grid-column:auto}
+.oldaai-root .lib-product-list button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.oldaai-root .lib-product-list button>img{width:48px;height:48px;flex:none;object-fit:contain}
+.oldaai-root .lib-product-list button>span{min-width:0;overflow-wrap:anywhere}
+.oldaai-root .lib-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:12px}
+.oldaai-root .lib-pick-grid .lib-asset{width:100%;min-width:0}
+.oldaai-root .lib-pick-grid .lib-asset-media{height:auto;aspect-ratio:1}
+.oldaai-root .lib-pick-grid .lib-image,.oldaai-root .lib-detail-image .lib-image,.oldaai-root .lib-main-preview .lib-image{object-fit:contain}
+.oldaai-root .lib-detail-image,.oldaai-root .lib-main-preview{height:300px;max-height:45dvh;aspect-ratio:auto}
+.oldaai-root .lib-version{display:flex;flex-wrap:wrap;gap:10px}
+.oldaai-root .lib-version button{flex:0 1 120px;min-width:90px;max-width:140px;padding:8px}
+.oldaai-root .lib-version img{display:block;width:100%;height:96px;object-fit:contain}
+.oldaai-root .lib-version-card{min-width:0;flex-wrap:wrap}
+.oldaai-root .lib-version-card img{width:72px;height:72px;flex:none;object-fit:contain}
+.oldaai-root .studio-version-history img{width:100%;height:180px;object-fit:contain}
+.oldaai-root .studio-catalog-list{max-height:50dvh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.oldaai-root .studio-catalog-list>.btn{justify-content:flex-start;align-items:flex-start;flex-direction:column;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.oldaai-root .studio-catalog-list>.btn[hidden]{display:none}
+@container oldaai (max-width:1100px){.oldaai-root .lib-picker{grid-template-columns:minmax(160px,.6fr) minmax(0,1fr)}.oldaai-root .lib-picker>aside:last-child{grid-column:1/-1}.oldaai-root .product-assets-gallery{grid-template-columns:minmax(0,1fr)}}
+@container oldaai (max-width:650px){.oldaai-root .lib-picker{grid-template-columns:minmax(0,1fr)}.oldaai-root .lib-picker>aside:last-child{grid-column:auto}.oldaai-root .product-assets-search>label{flex-basis:100%;max-width:none}.oldaai-root .product-assets-search{flex-wrap:wrap}}
 .oldaai-root .video-work{grid-template-columns:minmax(280px,.55fr) minmax(0,1.45fr);gap:20px}
 .oldaai-root .v-output{min-width:0;padding:24px}
 .oldaai-root .v-editor-toolbar{display:flex;justify-content:flex-end;margin-bottom:16px}

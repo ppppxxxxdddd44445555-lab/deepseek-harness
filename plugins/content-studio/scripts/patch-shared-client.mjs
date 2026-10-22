@@ -12,7 +12,7 @@ if(!source.includes('oldaai.sharedProducts')){
  const replace=(before,after)=>{if(source.split(before).length!==2)throw Error('Studio Client anchor differs: '+before.slice(0,70));source=source.replace(before,after);};
  replace('async function mountStudio(host, { call, fetcher =','async function mountStudio(host, { call, sharedCopy = {}, fetcher =');
  replace('const bridge = {\n    contentModels:', 'const bridge = {\n    sharedCopy,\n    contentModels:');
- replace("${btn('产品库 · 待接入','',false,'disabled title=\"产品库接入后，可同步产品与素材\"')}","${btn(state.options?.sharedMock?bridge.sharedCopy.catalog:'产品库 · 待接入','',false,state.options?.sharedMock?'disabled title=\"'+esc(bridge.sharedCopy.notice)+'\"':'disabled title=\"产品库接入后，可同步产品与素材\"')}");
+ replace("${btn('ERP 商品库','product-assets-catalog')}","${state.options?.sharedMock?btn(bridge.sharedCopy.catalog,'',false,'disabled title=\"'+esc(bridge.sharedCopy.notice)+'\"'):btn('ERP 商品库','product-assets-catalog')}");
  replace("${btn(ico('plus')+' 新建产品分组','product-assets-new-group')}","${state.options?.sharedMock?'':btn(ico('plus')+' 新建产品分组','product-assets-new-group')}");
  replace('<p class="product-assets-note">上传与创作素材可在产品内统一整理；未关联产品的素材保留在“未归类”中。</p>', '<p class="product-assets-note">${state.options?.sharedMock?esc(bridge.sharedCopy.notice):\'上传与创作素材可在产品内统一整理；未关联产品的素材保留在“未归类”中。\'}</p>');
  replace("ctx.effect(() => ctx.locale.register('oldaai.studio',", "ctx.effect(()=>ctx.locale.register('oldaai.sharedProducts',{zh:{catalog:'共享模拟商品库',notice:'模拟数据 · 商品基础资料由 ERP 维护，素材文件单独保存'},en:{catalog:'Shared mock product catalog',notice:'MOCK DATA · Maintain product basics in ERP; asset files are stored separately'}}),'oldaai.sharedProducts.locale');\n      ctx.effect(() => ctx.locale.register('oldaai.studio',");

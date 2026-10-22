@@ -13,6 +13,39 @@ function setup(models, { failSave = false } = {}) {
   return { controller, actions, get sent() { return sent; } };
 }
 
+test('the ERP picker escapes owner labels and a failed association leaves the current form open', async () => {
+  const env = setup([]);
+  let modal, closed = false;
+  env.actions.scope.Studio.openModal = (title, html) => { modal = { title, html }; };
+  env.actions.scope.Studio.closeModal = () => { closed = true; };
+  env.controller.request = async operation => {
+    if (operation === 'productCatalog') return { products: [{ id: 'p1', name: '<img src=x>', sku: 'SKU-1' }] };
+    throw new Error('ERP unavailable');
+  };
+  await env.actions.action('product-assets-catalog');
+  assert.equal(modal.title, 'ERP 商品库');
+  assert.match(modal.html, /&lt;img src=x&gt;/);
+  assert.doesNotMatch(modal.html, /<img src=x>/);
+  const before = structuredClone(env.controller.state);
+  await assert.rejects(env.actions.action('product-assets-link', { dataset: { id: 'p1' } }), /ERP unavailable/);
+  assert.equal(closed, false);
+  assert.deepEqual(env.controller.state, before);
+});
+
+test('the material picker shows real media or an icon instead of an unrelated example cover', () => {
+  const env = setup([]), scope = env.actions.scope;
+  env.controller.state.assetProducts = [{ id: 'p1', name: 'Actual product' }, { id: 'p2', name: 'No cover' }];
+  env.controller.state.assets[0].productId = 'p1';
+  scope.Views = { 'asset-picker': () => '<div class="lib-product-list"><button><img src="unrelated-example"></button></div>' };
+  scope.ViewActions = {}; scope.ViewInputHandlers = {};
+  scope.H = { img: url => `<img src="${url}">`, icon: () => '<svg></svg>' };
+  env.actions.attachViews();
+  const html = scope.Views['asset-picker']();
+  assert.doesNotMatch(html, /unrelated-example/);
+  assert.match(html, /\/api\/oldaai\/file\?id=f1/);
+  assert.match(html, /<svg><\/svg><span>No cover/);
+});
+
 test('product image batches reject MiniMax portrait-only references rather than promising product preservation', async () => {
   const env = setup([{ id: 'image-01', provider: 'minimax', kind: 'image', configured: true, capabilities: { productReference: false } }]);
   await assert.rejects(() => env.actions.submitImages(config(), {}), /商品参考/);

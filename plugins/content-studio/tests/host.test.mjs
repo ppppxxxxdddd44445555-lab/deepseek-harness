@@ -218,6 +218,9 @@ test('agent tool and UI use the same business entry point and preserve safe fail
     await rpcFor(harness)('bootstrap', { invalid: true }, exec.signal));
   const forbidden = await tool.execute({ operation: 'configureApiKey', payload: { key: 'bad' } }, exec);
   assert.equal(forbidden.error.code, 'oldaai/operation-invalid');
+  assert.ok(!tool.parameters.properties.operation.enum.includes('productCatalog'));
+  assert.throws(() => tool.execute({ operation: 'productCatalog', payload: {} }, exec), { code: 'oldaai/unsupported-operation' });
+  assert.throws(() => tool.execute({ operation: 'linkProduct', payload: { id: 'p1' } }, exec), { code: 'oldaai/unsupported-operation' });
   assert.equal(tool.isConcurrencySafe({ operation: 'bootstrap' }), true);
   assert.equal(tool.isConcurrencySafe({ operation: 'save' }), false);
   await harness.dispose();

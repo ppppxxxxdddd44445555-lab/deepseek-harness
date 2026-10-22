@@ -9,6 +9,41 @@ const integrationCss = `
 .prototype-bar{position:sticky;bottom:0;margin-top:20px;left:auto;right:auto}.modal-backdrop{position:absolute;min-height:100%;align-items:flex-start;padding-top:40px}#toast{position:sticky;left:50%;bottom:22px;width:max-content;max-width:90%;margin:auto;z-index:110}
 .oldaai-root[data-busy="true"] .main,.oldaai-root[data-busy="true"] .modal{pointer-events:none}
 .lib-detail-image:empty{display:none}video{max-width:100%}
+.oldaai-root .product-asset-card,.oldaai-root .lib-asset,.oldaai-root .lib-product-list button,.oldaai-root .lib-version button,.oldaai-root .lib-version-card{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.oldaai-root .lib-product-list button.active,.oldaai-root .lib-version button.active,.oldaai-root .lib-version-card.active,.oldaai-root .lib-inline-tabs button.active{background:var(--back);color:var(--orange);border-color:var(--orange)}
+.oldaai-root .product-asset-copy h3,.oldaai-root .lib-asset h3{color:var(--ink);font-size:13px;font-weight:500}
+.oldaai-root .product-assets-list-head>label,.oldaai-root .product-asset-copy>div,.oldaai-root .lib-asset-meta,.oldaai-root .lib-product-list small,.oldaai-root .lib-detail-meta dt,.oldaai-root .lib-version-card small{color:var(--muted)}
+.oldaai-root .product-assets-search>label,.oldaai-root .product-assets-search-field,.oldaai-root .product-assets-filters select,.oldaai-root .lib-picker input{background:var(--back);color:var(--ink);border-color:var(--line)}
+.oldaai-root .product-assets-filters{display:flex;flex-wrap:wrap;gap:10px}
+.oldaai-root .product-assets-search-field{flex:1 1 240px;min-width:min(240px,100%)}
+.oldaai-root .product-assets-search-field>.icon{flex:none}
+.oldaai-root .product-assets-filters select{flex:1 1 140px;width:auto;min-width:0}
+.oldaai-root .product-assets-filters>.studio-select-trigger{flex:1 1 140px;width:auto;min-width:0}
+.oldaai-root .product-asset-grid{grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr))}
+.oldaai-root .product-asset-thumb{aspect-ratio:1;height:auto;background:var(--back)}
+.oldaai-root .product-asset-thumb>img{object-fit:contain}
+.oldaai-root .lib-picker{display:grid;grid-template-columns:minmax(180px,.65fr) minmax(240px,1fr) minmax(200px,.75fr);gap:20px;align-items:start}
+.oldaai-root .lib-picker>*{min-width:0}
+.oldaai-root .lib-picker>aside:first-child{grid-column:auto}
+.oldaai-root .lib-product-list button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.oldaai-root .lib-product-list button>img{width:48px;height:48px;flex:none;object-fit:contain}
+.oldaai-root .lib-product-list button>span{min-width:0;overflow-wrap:anywhere}
+.oldaai-root .lib-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:12px}
+.oldaai-root .lib-pick-grid .lib-asset{width:100%;min-width:0}
+.oldaai-root .lib-pick-grid .lib-asset-media{height:auto;aspect-ratio:1}
+.oldaai-root .lib-pick-grid .lib-image,.oldaai-root .lib-detail-image .lib-image,.oldaai-root .lib-main-preview .lib-image{object-fit:contain}
+.oldaai-root .lib-detail-image,.oldaai-root .lib-main-preview{height:300px;max-height:45dvh;aspect-ratio:auto}
+.oldaai-root .lib-version{display:flex;flex-wrap:wrap;gap:10px}
+.oldaai-root .lib-version button{flex:0 1 120px;min-width:90px;max-width:140px;padding:8px}
+.oldaai-root .lib-version img{display:block;width:100%;height:96px;object-fit:contain}
+.oldaai-root .lib-version-card{min-width:0;flex-wrap:wrap}
+.oldaai-root .lib-version-card img{width:72px;height:72px;flex:none;object-fit:contain}
+.oldaai-root .studio-version-history img{width:100%;height:180px;object-fit:contain}
+.oldaai-root .studio-catalog-list{max-height:50dvh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.oldaai-root .studio-catalog-list>.btn{justify-content:flex-start;align-items:flex-start;flex-direction:column;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.oldaai-root .studio-catalog-list>.btn[hidden]{display:none}
+@container oldaai (max-width:1100px){.oldaai-root .lib-picker{grid-template-columns:minmax(160px,.6fr) minmax(0,1fr)}.oldaai-root .lib-picker>aside:last-child{grid-column:1/-1}.oldaai-root .product-assets-gallery{grid-template-columns:minmax(0,1fr)}}
+@container oldaai (max-width:650px){.oldaai-root .lib-picker{grid-template-columns:minmax(0,1fr)}.oldaai-root .lib-picker>aside:last-child{grid-column:auto}.oldaai-root .product-assets-search>label{flex-basis:100%;max-width:none}.oldaai-root .product-assets-search{flex-wrap:wrap}}
 .oldaai-root .video-work{grid-template-columns:minmax(280px,.55fr) minmax(0,1.45fr);gap:20px}
 .oldaai-root .v-output{min-width:0;padding:24px}
 .oldaai-root .v-editor-toolbar{display:flex;justify-content:flex-end;margin-bottom:16px}
