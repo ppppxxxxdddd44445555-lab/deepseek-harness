@@ -16448,6 +16448,35 @@ function createErpProductProvider(service, workspaces) {
   };
 }
 
+// src/host/product-library.mjs
+function createProductLibrary(service) {
+  const project = (p) => ({
+    id: p.id,
+    name: p.name,
+    sku: p.sku,
+    status: p.status,
+    category: p.category,
+    brand: p.brand,
+    material: p.material,
+    description: p.description,
+    images: structuredClone(p.images || []),
+    archived: !!p.archivedAt
+  });
+  return {
+    /** List active product identities and confirmed basic fields without modifying ERP. */
+    async list(signal) {
+      const state = await service.dispatch("read", {}, signal);
+      return state.business.products.filter((p) => !p.archivedAt && p.status !== "停用").map(project);
+    },
+    /** Read one product, including its archive flag, for existing association checks. */
+    async get(id, signal) {
+      const state = await service.dispatch("read", {}, signal);
+      const product = state.business.products.find((p) => p.id === id);
+      return product ? project(product) : null;
+    }
+  };
+}
+
 // src/host/index.mjs
 import { credentialKey } from "@deepseek-ai/dsh-credentials";
 
@@ -17022,12 +17051,8 @@ async function apply2(ctx, config2 = {}) {
   }, "ERP: storage, sync lifecycle");
   registerRpc(ctx, service, storeManager);
   ctx.provide("erpProducts", {
-    transfer: (input, signal) => service.dispatch("predevelopment", input, signal),
-    async get(id, signal) {
-      const state = await service.dispatch("read", {}, signal);
-      const p = state.business.products.find((p2) => p2.id === id);
-      return p ? { id: p.id, name: p.name, sku: p.sku, status: p.status, category: p.category, images: p.images || [], archived: !!p.archivedAt } : null;
-    }
+    ...createProductLibrary(service),
+    transfer: (input, signal) => service.dispatch("predevelopment", input, signal)
   });
   ctx.inject(["localDataAccess", "workspaceRegistry"], (scope) => {
     scope.effect(() => scope.localDataAccess.register(createErpProductProvider(service, scope.workspaceRegistry)), "ERP: shared development products");

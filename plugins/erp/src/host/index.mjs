@@ -10,6 +10,7 @@ import {parseImport} from './import.mjs';
 import {calculateEstimate} from '../shared/calculate.mjs';
 import {registerBrandTool} from './brand-tool.mjs';
 import {createErpProductProvider} from './product-query.mjs';
+import {createProductLibrary} from './product-library.mjs';
 import {credentialKey} from '@deepseek-ai/dsh-credentials';
 import {createStoreManager} from './store-manager.mjs';
 import {createStoreBridge} from './store-bridge.mjs';
@@ -65,8 +66,8 @@ export async function apply(ctx,config={}){
  },'ERP: storage, sync lifecycle');
  registerRpc(ctx,service,storeManager);
  ctx.provide('erpProducts',{
+  ...createProductLibrary(service),
   transfer:(input,signal)=>service.dispatch('predevelopment',input,signal),
-  async get(id,signal){const state=await service.dispatch('read',{},signal);const p=state.business.products.find(p=>p.id===id);return p?{id:p.id,name:p.name,sku:p.sku,status:p.status,category:p.category,images:p.images||[],archived:!!p.archivedAt}:null;},
  });
  ctx.inject(['localDataAccess','workspaceRegistry'],scope=>{
   scope.effect(()=>scope.localDataAccess.register(createErpProductProvider(service,scope.workspaceRegistry)),'ERP: shared development products');
