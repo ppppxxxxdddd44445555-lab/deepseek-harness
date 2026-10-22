@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { compilePrototype } from '../../scripts/build-client.mjs';
 
 const prototype = await fs.readFile(new URL('../../src/client/prototype-source.html', import.meta.url), 'utf8');
+const talkingEditor = JSON.parse(await fs.readFile(new URL('../expected/talking-editor.json', import.meta.url), 'utf8'));
 
 test('saving an empty brand tagline clears it while a missing field preserves it', () => {
   const { javascript } = compilePrototype(prototype);
@@ -177,6 +178,9 @@ test('talking videos default to automatic fictional casting and keep authorized 
   assert.match(html, /AI 虚构人物/);
   assert.doesNotMatch(html, /class="avatar-card/);
   assert.match(html, /data-kind="video-product"/);
+  assert.deepEqual({ scriptEditors: (html.match(/data-input="video-script-text"/g) || []).length,
+    redundantGenerators: (html.match(/data-action="video-script-ai"/g) || []).length,
+    savedScriptRetained: html.includes('保留脚本'), saveDraftAvailable: html.includes('data-action="video-save-draft"') }, talkingEditor);
   env.bridge.deferRender = () => true;
   env.window.ViewActions['video-actor-mode']({ dataset: { value: 'authorized' } });
   assert.match(env.window.Views.video(), /class="avatar-card/);

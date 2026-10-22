@@ -387,7 +387,7 @@ window.ViewMounts = window.ViewMounts || {};
       const automatic=(v.actorMode||'auto')==='auto';
       const picker=`<div class="segment v-actor-source" role="group" aria-label="出镜方式">${[['auto','AI 自动选角'],['authorized','指定授权人物']].map(([value,label])=>`<button type="button" data-action="video-actor-mode" data-value="${value}" class="${(automatic?'auto':'authorized')===value?'active':''}" aria-pressed="${(automatic?'auto':'authorized')===value}">${label}</button>`).join('')}</div>`;
       const portrait=automatic?`<div class="v-auto-actor"><strong>${icon('magic')} AI 虚构人物</strong><p class="small muted">根据脚本生成一名成年虚构人物及声音，整段生成并要求同一人物贯穿。</p><p class="small muted">请选择支持原生声音的 Seedance 2.0 系列或 2.5。当前方式整段生成，无需上传人物照片。</p></div>`:`<div class="avatar-grid">${['Maya','Leo','Emma','Sora','Noah','Lily'].map((n,i)=>`<button type="button" class="avatar-card ${(v.avatar||0)===i?'active':''}" data-action="video-avatar" data-index="${i}">${H.img('avatar'+(i+1),'',n+' 虚拟演员')}<span>${n}</span></button>`).join('')}</div><button type="button" class="upload-zone" data-action="upload" data-kind="video-avatar">${icon('user')}上传有授权的形象<small class="muted">JPG / PNG / MP4</small></button>`;
-      return `<section class="v-section"><h3>出镜形象</h3>${picker}${portrait}</section><section class="v-section"><h3>商品素材</h3>${uploadThumbs()}</section><section class="v-section"><div class="v-section-head"><h3>口播脚本</h3>${H.btn(icon('magic')+' AI 帮我写','video-script-ai')}</div><textarea data-input="video-script-text" rows="4" placeholder="输入人物要说的话，或让 AI 代写">${escape(v.script||'')}</textarea></section>`;
+      return `<section class="v-section"><h3>出镜形象</h3>${picker}${portrait}</section><section class="v-section"><h3>商品素材</h3>${uploadThumbs()}</section>`;
     }
     return `<section class="v-section"><h3>商品素材</h3><p class="small muted" style="margin:2px 0 8px">上传图片或视频，保留商品真实外观。</p>${uploadThumbs()}</section>`;
   }
@@ -2307,6 +2307,8 @@ const integrationCss = `
 .oldaai-root .lib-picker{display:grid;grid-template-columns:minmax(180px,.65fr) minmax(240px,1fr) minmax(200px,.75fr);gap:20px;align-items:start}
 .oldaai-root .lib-picker>*{min-width:0}
 .oldaai-root .lib-picker>aside:first-child{grid-column:auto}
+.oldaai-root .lib-picker .lib-detail-meta{grid-template-columns:65px minmax(0,1fr)}
+.oldaai-root .lib-picker .lib-detail-meta dd{min-width:0;overflow-wrap:anywhere}
 .oldaai-root .lib-product-list button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
 .oldaai-root .lib-product-list button>img{width:48px;height:48px;flex:none;object-fit:contain}
 .oldaai-root .lib-product-list button>span{min-width:0;overflow-wrap:anywhere}
@@ -2324,8 +2326,18 @@ const integrationCss = `
 .oldaai-root .studio-catalog-list{max-height:50dvh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
 .oldaai-root .studio-catalog-list>.btn{justify-content:flex-start;align-items:flex-start;flex-direction:column;white-space:normal;text-align:left;overflow-wrap:anywhere}
 .oldaai-root .studio-catalog-list>.btn[hidden]{display:none}
-@container oldaai (max-width:1100px){.oldaai-root .lib-picker{grid-template-columns:minmax(160px,.6fr) minmax(0,1fr)}.oldaai-root .lib-picker>aside:last-child{grid-column:1/-1}.oldaai-root .product-assets-gallery{grid-template-columns:minmax(0,1fr)}}
-@container oldaai (max-width:650px){.oldaai-root .lib-picker{grid-template-columns:minmax(0,1fr)}.oldaai-root .lib-picker>aside:last-child{grid-column:auto}.oldaai-root .product-assets-search>label{flex-basis:100%;max-width:none}.oldaai-root .product-assets-search{flex-wrap:wrap}}
+@container oldaai (max-width:1100px){
+  .oldaai-root .lib-picker{grid-template-columns:minmax(160px,.7fr) minmax(240px,1.3fr)}
+  .oldaai-root .lib-picker>aside:first-child{grid-column:1/-1}
+  .oldaai-root .lib-picker>aside:first-child .lib-product-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}
+  .oldaai-root .lib-picker>aside:first-child .lib-product-list button{margin-bottom:0}
+  .oldaai-root .lib-picker>aside:last-child{grid-column:2;display:grid;grid-template-columns:minmax(100px,.7fr) minmax(0,1fr);gap:12px}
+  .oldaai-root .lib-picker>aside:last-child .lib-detail-image{height:180px}
+  .oldaai-root .lib-picker>aside:last-child .lib-detail-meta{margin:0}
+  .oldaai-root .lib-picker>aside:last-child>p,.oldaai-root .lib-picker>aside:last-child>.lib-version{grid-column:1/-1}
+  .oldaai-root .product-assets-gallery{grid-template-columns:minmax(0,1fr)}
+}
+@container oldaai (max-width:650px){.oldaai-root .lib-picker{grid-template-columns:minmax(0,1fr)}.oldaai-root .lib-picker>aside:last-child{grid-column:1}.oldaai-root .product-assets-search>label{flex-basis:100%;max-width:none}.oldaai-root .product-assets-search{flex-wrap:wrap}}
 .oldaai-root .video-work{grid-template-columns:minmax(280px,.55fr) minmax(0,1.45fr);gap:20px}
 .oldaai-root .v-output{min-width:0;padding:24px}
 .oldaai-root .v-editor-toolbar{display:flex;justify-content:flex-end;margin-bottom:16px}
