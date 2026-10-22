@@ -1,0 +1,27 @@
+.olda-stores { color:var(--dsw-alias-label-primary); font:13px/1.6 var(--dsw-font-family); max-width:800px; min-width:0; padding:16px; overflow-wrap:anywhere; }
+.olda-stores * { box-sizing:border-box; }
+.olda-stores h2,.olda-stores h3 { font-weight:500; margin:0 0 12px; }
+.olda-stores h2 { font-size:18px; }
+.olda-stores h3 { font-size:15px; }
+.olda-stores section { padding:16px 0; border-bottom:1px solid var(--dsw-alias-border-l1); }
+.olda-stores p { margin:8px 0; }
+.olda-stores label { display:block; margin:8px 0; }
+.olda-stores input:not([type=checkbox]),.olda-stores select { width:100%; min-width:0; min-height:38px; padding:8px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-sm); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; }
+.olda-stores button { min-height:36px; max-width:100%; padding:7px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-sm); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; cursor:pointer; }
+.olda-stores button:disabled { opacity:.5; cursor:not-allowed; }
+.olda-stores :is(input,select,button):focus-visible { outline:2px solid var(--dsw-alias-brand-primary); outline-offset:2px; }
+.olda-stores-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.olda-stores-muted,.olda-stores-url { color:var(--dsw-alias-label-secondary); }
+.olda-stores-error { border-left:3px solid var(--dsw-alias-brand-primary); padding:8px 12px; }
+.olda-stores-confirm { padding:16px!important; border:1px solid var(--dsw-alias-brand-primary)!important; border-radius:var(--dsw-radius-sm); }
+.olda-stores pre { max-height:280px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; padding:12px; background:var(--dsw-alias-bg-layer-1); border-radius:var(--dsw-radius-sm); }
+.olda-stores dl { display:grid; grid-template-columns:100px minmax(0,1fr); gap:8px; }
+.olda-stores dd { margin:0; white-space:pre-wrap; }
+.olda-stores .olda-stores-checkbox { display:flex; align-items:flex-start; gap:8px; }
+.olda-stores input[type=checkbox] { flex:none; margin-top:4px; }
+.olda-stores article { border-top:1px solid var(--dsw-alias-border-l1); padding:8px 0; }
+@media(max-width:480px) { .olda-stores { padding:12px; } .olda-stores dl { grid-template-columns:1fr; gap:4px; } }
+
+.olda-stores details { margin-top:16px; }
+.olda-stores summary { cursor:pointer; color:var(--dsw-alias-label-secondary); }
+.olda-stores a { color:var(--dsw-alias-brand-primary); }

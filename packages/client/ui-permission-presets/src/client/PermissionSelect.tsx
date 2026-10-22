@@ -33,6 +33,8 @@ const permissionGlyphs = new Map<string, ReactNode>([
   [AUTO_REVIEW, <PermissionIconAutoReviewRegular />],
 ])
 
+const permissionOrder = new Map([['workspace-write', 0], [AUTO_REVIEW, 1], [FULL_ACCESS, 2]])
+
 /** Glyph for a permission option value; host-configured names outside the design set get none. */
 function permissionGlyph(value: string): ReactNode | undefined {
   return permissionGlyphs.get(value)
@@ -103,12 +105,15 @@ export function PermissionSelect({
     : permissionLabel(current.value, current.name, t)
   const busy = pick !== null || confirmation !== null
 
-  const items: MenuEntry[] = catalog.options.filter(option => isVisiblePermissionPreset(option.value)).map((option) => {
+  const options = catalog.options.filter(option => isVisiblePermissionPreset(option.value))
+    .toSorted((a, b) => (permissionOrder.get(a.value) ?? 3) - (permissionOrder.get(b.value) ?? 3))
+  const items: MenuEntry[] = options.map((option) => {
     const icon = permissionGlyph(option.value)
     const label = permissionLabel(option.value, option.name, t)
     const badge = optionBadge(option.value, t)
     return {
       id: option.value,
+      danger: option.value === FULL_ACCESS,
       label: badge === undefined
         ? label
         : (
@@ -175,7 +180,7 @@ export function PermissionSelect({
         anchor={
           <button
             type="button"
-            className={css.trigger}
+            className={clsx(css.trigger, currentValue === FULL_ACCESS && css.fullAccess)}
             aria-label={t('mode', { name: currentLabel })}
             title={current === undefined ? undefined : optionDescription(current, t)}
             disabled={locked || busy}

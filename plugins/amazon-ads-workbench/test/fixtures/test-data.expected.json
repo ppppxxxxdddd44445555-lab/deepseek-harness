@@ -1,0 +1,17 @@
+{
+  "mode": "demo",
+  "testData": true,
+  "stores": [
+    "us",
+    "uk"
+  ],
+  "campaigns": 8,
+  "types": [
+    "SB",
+    "SD",
+    "SP"
+  ],
+  "keywords": 7,
+  "searchTerms": 7,
+  "logs": 6
+}

@@ -122,12 +122,13 @@ function legacyAsset(asset, store) {
   return result;
 }
 
-export async function createStudioService({ dataDir, providerConfig = {}, providers, taskOptions = {}, ffmpegPath, credentials, productSource } = {}) {
+export async function createStudioService({ dataDir, providerConfig = {}, providers, taskOptions = {}, ffmpegPath, credentials, productSource, catalogSource, planner } = {}) {
   const store = new StudioStore(dataDir,{productSource});
   let engine,modelPackages;
-  try{modelPackages=await createModelPackages({store,credentials,registry:providers||createProviderRegistry(providerConfig),createBase:createBaseRegistry,isActive:id=>engine?.list().some(task=>!['已完成','失败','已取消','部分失败'].includes(task.status)&&String(task.snapshot.params.model||'').startsWith('pkg:'+id+':'))});}
+  try{modelPackages=await createModelPackages({store,credentials,registry:providers||createProviderRegistry(providerConfig),createBase:createBaseRegistry,isActive:id=>engine?.list().some(task=>!['已完成','失败','已取消','部分失败'].includes(task.status)&&[task.snapshot.params.model,task.snapshot.params.visionModelId].some(model=>String(model||'').startsWith('pkg:'+id+':')))});}
   catch(error){store.close();throw error;}
-  const registry=modelPackages.registry;
+  const { withDeepSeekPlanner } = await import('./deepseek-planner.mjs');
+  const registry=planner ? withDeepSeekPlanner(modelPackages.registry, planner) : modelPackages.registry;
   let renderer;
   if (ffmpegPath || process.env.OLDAAI_FFMPEG_PATH) {
     const { createVideoRenderer } = await import('./media.mjs');
@@ -157,6 +158,14 @@ export async function createStudioService({ dataDir, providerConfig = {}, provid
   }
   function save({ base, next } = {}) {
     if (!base || !next) throw new StudioError('invalid-state', '保存资料缺少原始状态或修改后的内容。');
+    const basics = p => JSON.stringify(Object.fromEntries(['erpProductId', 'name', 'sku', 'brand', 'spec', 'desc', 'category'].map(key => [key, p[key]])));
+    const existing = store.read().state.assetProducts;
+    for (const product of next.assetProducts || []) {
+      const previous = existing.find(row => row.id === product.id);
+      if ((product.erpProductId || previous?.erpProductId) && (!previous || basics(product) !== basics(previous))) {
+        throw new StudioError('erp-product-readonly', '关联商品的基础资料请在 ERP 修改，再从商品库更新关联。');
+      }
+    }
     if(productSource){
       const basics=rows=>JSON.stringify((rows||[]).map(({cover,scenes,...product})=>product));
       if(basics(base.assetProducts)!==basics(next.assetProducts))throw new StudioError('shared-product-readonly','共享模拟商品请到 ERP 维护；素材封面和场景仍可在这里保存。');
@@ -325,7 +334,26 @@ export async function createStudioService({ dataDir, providerConfig = {}, provid
     if (closed) throw new StudioError('closed', '工作室服务已经关闭。');
     signal?.throwIfAborted();
     switch (operation) {
-      case 'bootstrap': case 'refresh': await modelPackages.call('list',{});return bootstrap();
+      case 'productCatalog': {
+        if (!catalogSource || productSource) throw new StudioError('product-catalog-unavailable', '正式商品库不可用，请启用 ERP 插件后重新打开。');
+        return { products: await catalogSource(signal) };
+      }
+      case 'linkProduct': {
+        if (!catalogSource || productSource) throw new StudioError('product-catalog-unavailable', '正式商品库不可用，请启用 ERP 插件后重新打开。');
+        const rows = await catalogSource(signal);
+        const product = rows.find(row => row.id === payload?.id);
+        if (!product || product.archived) throw new StudioError('product-not-found', '该商品已移除或停用，请刷新商品库。');
+        const current = store.read(), state = current.state;
+        const existing = state.assetProducts.find(row => row.erpProductId === product.id);
+        const linked = { ...existing, id: existing?.id || randomUUID(), erpProductId: product.id, name: product.name,
+          sku: product.sku || '', brand: product.brand || '', spec: product.material || '', category: product.category || '',
+          desc: product.description || '', cover: existing?.cover || product.images?.[0] || '', linkedAt: new Date().toISOString() };
+        if (existing) Object.assign(existing, linked); else state.assetProducts.push(linked);
+        state.assetProductId = linked.id;
+        store.write(state, current.revision);
+        return bootstrap();
+      }
+      case 'bootstrap': case 'refresh': await modelPackages.call('list',{});await registry.refreshPlanningModels?.();return bootstrap();
       case 'save': return save(payload);
       case 'submit': { const task = engine.submit(modelPackages.prepareSubmission(payload)); return { task, ...bootstrap() }; }
       case 'taskAction': {
@@ -339,5 +367,11 @@ export async function createStudioService({ dataDir, providerConfig = {}, provid
       default: throw new StudioError('unsupported-operation', '不支持该工作室操作。');
     }
   }
-  return { modelPackages, call, upload, readFile, importFile, async close() { if (closed) return; closed = true; await engine.close(); store.close(); } };
+  return { modelPackages, call, upload, readFile, importFile, async close() {
+    if (closed) return;
+    closed = true;
+    await engine.close();
+    if (planner) await registry.closePlanner();
+    store.close();
+  } };
 }

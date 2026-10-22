@@ -230,6 +230,26 @@ test('task exports resolve product names from the saved task snapshot', async t 
   assert.ok(csv.content.includes('"Desk lamp"'));
 });
 
+test('description edits survive schema validation, restart and export without changing old drafts', async t => {
+  const { service, dependencies } = await fixture(t);
+  const { task } = await prepare(service);
+  await service.reconcile('s1', fold(turn(task.id)));
+  const before = await service.dispatch('task.get', { sessionId: 's1', taskId: task.id });
+  assert.equal(before.drafts[0].content.description, undefined);
+  await service.dispatch('draft.save', { sessionId: 's1', taskId: task.id, productId: 'product-1', expectedVersion: 1,
+    content: { ...item, description: 'An editable product description.' } });
+  const restarted = new hostModule.ListingService(dependencies);
+  const saved = await restarted.dispatch('task.get', { sessionId: 's1', taskId: task.id });
+  assert.equal(saved.drafts[0].content.description, 'An editable product description.');
+  assert.equal(saved.drafts[0].versions[0].content.description, undefined);
+  hostModule.makeListingStateSchema(z).parse(await dependencies.loadState());
+  for (const format of ['txt', 'csv']) {
+    const exported = await restarted.dispatch('export', { sessionId: 's1', taskId: task.id, format });
+    assert.match(exported.content, /An editable product description\./);
+  }
+  await restarted.close();
+});
+
 test('tool callers cannot access another session through model supplied session IDs', async t => {
   const { service } = await fixture(t);
   const { task } = await prepare(service);

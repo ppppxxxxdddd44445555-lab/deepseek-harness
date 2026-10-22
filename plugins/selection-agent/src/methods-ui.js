@@ -64,6 +64,7 @@ export function createMethodsUI(options) {
   const categories = options.categories;
   const translate = options.translate || (key => key);
   const t = createTextTranslator(translate);
+  const currentPlatform = () => options.getPlatform?.() === 'TikTok' ? 'TikTok' : 'Amazon';
   const requestFrame = callback => {
     const view = document.defaultView;
     if (view && view.requestAnimationFrame) view.requestAnimationFrame(callback);
@@ -193,6 +194,12 @@ export function createMethodsUI(options) {
   function numberText(value) { return value == null || !Number.isFinite(value) ? '' : String(value); }
   function openMethods(savedPreferences) {
     var session = methods.createDraftSession(savedPreferences);
+    const sidebarPlatform = currentPlatform();
+    const saved = session.getConfig();
+    const sidebarSite = methods.marketInfo(sidebarPlatform, saved.site)?.name || '美国';
+    if (saved.platform !== sidebarPlatform || saved.site !== sidebarSite) {
+      session.update(methods.changeMarket(saved, sidebarPlatform, sidebarSite));
+    }
     var details = {};
     var categoryLayer = null;
     var refreshCategories = null;
@@ -205,6 +212,11 @@ export function createMethodsUI(options) {
     function categoryName(node) { return node.name + (node.nameZh ? ' (' + node.nameZh + ')' : ''); }
     function categoryPath(node) { return (node.path || []).map(categoryName).join(' > '); }
     function categoryControl(cfg) {
+      var site = methods.marketInfo(cfg.platform, cfg.site);
+      if (cfg.platform === 'Amazon' && categories.metadata(site.code).availability !== 'snapshot') {
+        return '<div class="field"><label for="methods-manual-category">手动填写类目</label><textarea id="methods-manual-category" class="input" rows="3" maxlength="10000" data-config="manualCategoryText" placeholder="每行一个类目名称、链接或 ID，最多20个">' + esc(cfg.manualCategoryText || '') + '</textarea><div class="helper">该站点没有类目目录，请手动填写；内容由用户提供，尚未核验。</div><div class="error-text" data-error="manualCategoryText"></div></div>';
+      }
+
       return '<div class="field"><div class="ms-section-top"><label for="methods-category" style="margin:0">类目 <span style="font-weight:400">· 可多选</span></label><button type="button" class="ms-small-link" data-methods-action="clear-categories">清空</button></div><button id="methods-category" type="button" class="input ms-category-trigger" data-methods-action="choose-category" aria-haspopup="dialog"><span class="' + (cfg.categories.length ? 'category-path' : 'placeholder') + '">' + (cfg.categories.length ? '已选 ' + cfg.categories.length + ' 个类目，点击继续选择' : '选择一个或多个亚马逊类目，不选择则不限定') + '</span><span aria-hidden="true">⌄</span></button>' +
         '<div class="ms-selected-categories">' + cfg.categories.map(function (category) { return '<div class="ms-category-tag" data-selected-category="' + esc(category.id) + '"><span>' + esc(category.path.length + ' 级 · ' + categoryPath(category)) + '</span><button type="button" data-remove-selected-category="' + esc(category.id) + '" aria-label="移除类目 ' + esc(categoryPath(category)) + '">×</button></div>'; }).join('') + '</div>' +
         (cfg.platform === 'TikTok' ? '<div class="helper">使用 Amazon 美国类目目录作为选品方向参考；目标市场为 TikTok Shop ' + esc(cfg.site) + '。</div>' : '') + '<div class="error-text" data-error="categories"></div></div>';
@@ -255,7 +267,7 @@ export function createMethodsUI(options) {
       var fields = cfg.method === 'keyword' ? methods.KEYWORD_FIELDS : methods.PRODUCT_FIELDS;
       return '<div class="modal-tabs" role="tablist" aria-label="选品方法"><button type="button" class="ms-tab ' + (cfg.method === 'keyword' ? 'active' : '') + '" role="tab" aria-selected="' + (cfg.method === 'keyword') + '" data-method="keyword">关键词选品</button><button type="button" class="ms-tab ' + (cfg.method === 'product' ? 'active' : '') + '" role="tab" aria-selected="' + (cfg.method === 'product') + '" data-method="product">产品条件</button></div>' +
         '<p class="ms-top-note">' + (cfg.method === 'keyword' ? '从方向和种子词出发，找到值得继续验证的需求。' : '选择一个调研方向，调整条件后再生成提示词。') + '</p>' +
-        '<div class="form-grid"><div class="field"><label for="methods-platform">平台</label><select id="methods-platform" class="input" data-config="platform">' + methods.PLATFORMS.map(function (platform) { return '<option value="' + esc(platform) + '"' + (platform === cfg.platform ? ' selected' : '') + '>' + esc(methods.platformLabel(platform)) + '</option>'; }).join('') + '</select><div class="error-text" data-error="platform"></div></div><div class="field"><label for="methods-site">站点 / 国家</label><select id="methods-site" class="input" data-config="site">' + methods.SITES[cfg.platform].map(function (site) { return '<option value="' + esc(site.name) + '"' + (site.name === cfg.site ? ' selected' : '') + '>' + esc(site.name) + '</option>'; }).join('') + '</select><div class="error-text" data-error="site"></div></div></div>' +
+        '<div class="form-grid"><div class="field"><label>平台</label><div class="helper">' + esc(methods.platformLabel(cfg.platform)) + '</div></div><div class="field"><label for="methods-site">站点 / 国家</label><select id="methods-site" class="input" data-config="site">' + methods.SITES[cfg.platform].map(function (site) { return '<option value="' + esc(site.name) + '"' + (site.name === cfg.site ? ' selected' : '') + '>' + esc(site.name) + '</option>'; }).join('') + '</select><div class="error-text" data-error="site"></div></div></div>' +
         categoryControl(cfg) +
         (cfg.method === 'keyword' ? '<div class="field"><label for="methods-seeds">种子词 <span style="font-weight:400">· 可留空</span></label><textarea id="methods-seeds" class="input" rows="3" data-config="seeds" placeholder="方向 / 大词 / 具体词，可多个（给具体词＝验证型，可不填）">' + esc(cfg.seeds) + '</textarea><div class="helper">用逗号或换行分隔；词组内部的空格会保留。</div><div class="error-text" data-error="seeds"></div></div>' : renderProduct(cfg)) +
         '<div class="form-grid"><div class="field"><label for="methods-sort">排序</label><select id="methods-sort" class="input" data-config="sort">' + (cfg.method === 'keyword' ? methods.KEYWORD_SORTS : ['月销量降序']).map(function (sort) { return '<option value="' + esc(sort) + '"' + (sort === cfg.sort ? ' selected' : '') + '>' + esc(sort) + '</option>'; }).join('') + '</select><div class="error-text" data-error="sort"></div></div><div class="field"><label for="methods-count">结果数量</label><select id="methods-count" class="input" data-config="count">' + Array.from(new Set([10, 20, 50, cfg.count])).map(function (count) { return '<option value="' + count + '"' + (count === cfg.count ? ' selected' : '') + '>' + count + ' ' + (cfg.method === 'keyword' ? '个关键词' : '个产品') + '</option>'; }).join('') + '</select><div class="error-text" data-error="count"></div></div></div>' +
@@ -286,6 +298,7 @@ export function createMethodsUI(options) {
       var siteCaption = cfg.platform === 'TikTok' ? '目标市场：TikTok Shop ' + cfg.site + ' · 参考来源：Amazon 美国（US）类目目录' : '站点：' + siteCode + '（' + cfg.site + ' / Amazon）';
       categoryLayer.innerHTML = '<section class="amazon-category-dialog" role="dialog" aria-modal="true" aria-labelledby="amazon-category-title"><header class="amazon-category-header"><div><h2 id="amazon-category-title">选择类目</h2><p>' + esc(siteCaption) + '</p></div><button type="button" class="amazon-category-close" data-category-action="cancel" aria-label="关闭类目选择">×</button></header><div class="amazon-category-content"><input type="search" class="amazon-category-search" data-category-search aria-label="搜索类目节点名称或 ID" placeholder="搜索已加载节点名称或 ID"><div class="amazon-category-current"><div><div class="amazon-category-guide">勾选框用于多选，点击类目名称展开下级。</div><span data-category-current></span></div></div><div class="amazon-category-workspace"><div data-category-browser class="amazon-category-columns"></div><aside class="amazon-category-selection" aria-label="已选类目"><div class="amazon-category-selection-heading"><h3 data-category-count></h3><button type="button" data-category-action="clear">清空</button></div><div class="amazon-category-selected-list" data-category-selected-list></div></aside></div><p class="amazon-category-note">支持跨分支选择不同层级；未提供中文译名的类目保留原文。</p></div><footer class="amazon-category-footer"><button type="button" class="btn btn-secondary" data-category-action="cancel">取消</button><button type="button" class="btn btn-primary" data-category-action="confirm">确认选择</button></footer></section>';
       host.root.appendChild(categoryLayer);
+      if (tree.metadata(siteCode).stats?.complete === false) categoryLayer.querySelector('.amazon-category-note').textContent = '当前站点公开快照 · 部分类目数据不完整';
       dialog.inert = true; dialog.setAttribute('aria-hidden', 'true');
       function contains(parent, child) { return parent.taxonomy === child.taxonomy && parent.site === child.site && parent.path.length <= child.path.length && parent.path.every(function (part, index) { return child.path[index].id === part.id; }); }
       function status(node) {
@@ -544,20 +557,12 @@ export function createMethodsUI(options) {
       }, onClose: function () { closeCategoryPicker(false); if (dialog) { dialog.removeEventListener('click', onClick); dialog.removeEventListener('input', onInput); dialog.removeEventListener('change', onChange); dialog.removeEventListener('keydown', onKeydown); } } });
   }
 
-  function platformOptions(selected = 'Amazon') {
-    return methods.PLATFORMS.map(platform => '<option value="' + esc(platform) + '"' + (platform === selected ? ' selected' : '') + '>' + esc(methods.platformLabel(platform)) + '</option>').join('');
-  }
   function siteOptions(platform, selected = '美国') {
     return methods.SITES[platform].map(site => '<option value="' + esc(site.name) + '"' + (site.name === selected ? ' selected' : '') + '>' + esc(site.name) + '</option>').join('');
   }
   function wireMarkets(dialog, prefix) {
-    const platform = dialog.querySelector('#' + prefix + '-platform');
+    const platform = { value: currentPlatform() };
     const site = dialog.querySelector('#' + prefix + '-site');
-    platform.addEventListener('change', () => {
-      const entries = methods.SITES[platform.value];
-      site.innerHTML = siteOptions(platform.value, entries.some(item => item.name === site.value) ? site.value : entries[0].name);
-      localize(dialog);
-    });
     return { platform, site };
   }
   function currencyInstruction(platform, site) {
@@ -567,13 +572,14 @@ export function createMethodsUI(options) {
   function simpleForm(kind) {
     if (disposed) return;
     const tools = kind === 'tools';
+    const platform = currentPlatform();
     let scene = '产品';
     return mountModal({
       title: tools ? '选品工具' : '对标选品',
       subtitle: tools ? '选择调研场景，生成一份可编辑的提示词' : '从一个已知产品出发，梳理同款与差异化机会',
       width: tools ? 600 : 620,
       body: (tools ? '<div class="field"><label>场景</label><div class="ms-chip-list">' + ['产品', '关键词', '市场', '评论', '合规', '其他'].map(value => '<button type="button" class="chip ' + (scene === value ? 'active' : '') + '" aria-pressed="' + (scene === value) + '" data-scene="' + value + '">' + value + '</button>').join('') + '</div></div>' : '<div class="field"><label for="benchmark-link">参考商品链接或商品编号</label><input class="input" id="benchmark-link" placeholder="粘贴参考链接 / ASIN"></div>') +
-        '<div class="form-grid"><div class="field"><label for="' + kind + '-platform">平台</label><select class="input" id="' + kind + '-platform">' + platformOptions() + '</select></div><div class="field"><label for="' + kind + '-site">站点</label><select class="input" id="' + kind + '-site">' + siteOptions('Amazon') + '</select></div></div>' +
+        '<div class="form-grid"><div class="field"><label>平台</label><div class="helper">' + esc(methods.platformLabel(platform)) + '</div></div><div class="field"><label for="' + kind + '-site">站点</label><select class="input" id="' + kind + '-site">' + siteOptions(platform) + '</select></div></div>' +
         (tools ? '' : '<div class="field"><label for="benchmark-note">想验证的问题</label><textarea class="input" id="benchmark-note" placeholder="例如：同价位替代、差评机会、规格差异"></textarea></div>') + '<div class="error-text" data-simple-error role="alert" hidden></div>',
       footer: '<div class="ms-footer-actions"><button type="button" class="btn btn-ghost" data-simple-cancel>取消</button><button type="button" class="btn btn-primary" id="generate-' + (tools ? 'tools' : 'benchmark') + '">生成提示词</button></div>',
       onMount(dialog) {

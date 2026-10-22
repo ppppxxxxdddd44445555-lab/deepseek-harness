@@ -1342,7 +1342,7 @@ describe('cancellation and integration teardown', () => {
   })
 
   it.each(['allow', 'deny', 'failure'] as const)(
-    'migrates live sessions to Full access and cancels a late lifecycle %s before removal',
+    'returns live sessions to Request approval and cancels a late lifecycle %s before removal',
     async (outcome) => {
       const entered = Promise.withResolvers<undefined>()
       const release = Promise.withResolvers<undefined>()
@@ -1366,7 +1366,7 @@ describe('cancellation and integration teardown', () => {
 
       const disposal = auto.dispose()
       await until(() => adapter.requests[0]?.signal?.aborted === true)
-      expect(ctx.permissionPresets.current(session)).toBe('danger-full-access')
+      expect(ctx.permissionPresets.current(session)).toBe('workspace-write')
       expect(ctx.permissionPresets.names).toContain(AUTO_PRESET)
 
       const afterClose = await ctx.tools.execute({
@@ -1407,7 +1407,7 @@ describe('cancellation and integration teardown', () => {
     let competingCall: ReturnType<typeof ctx.tools.execute> | undefined
     ctx.on('session/event', (session, event) => {
       if (session !== first.session || event.type !== 'permission/preset'
-        || event.data.preset !== 'danger-full-access') return
+        || event.data.preset !== 'workspace-write') return
       observedPreset = ctx.permissionPresets.current(second.session)
       try {
         ctx.permissionPresets.set(second.session, AUTO_PRESET)
@@ -1433,8 +1433,8 @@ describe('cancellation and integration teardown', () => {
     })
     expect(adapter.requests).toHaveLength(0)
     expect(probe.runs()).toBe(0)
-    expect(ctx.permissionPresets.current(first.session)).toBe('danger-full-access')
-    expect(ctx.permissionPresets.current(second.session)).toBe('danger-full-access')
+    expect(ctx.permissionPresets.current(first.session)).toBe('workspace-write')
+    expect(ctx.permissionPresets.current(second.session)).toBe('workspace-write')
     expect(ctx.permissionPresets.names).not.toContain(AUTO_PRESET)
   })
 
@@ -1462,8 +1462,8 @@ describe('cancellation and integration teardown', () => {
     await downstreamEntered.promise
 
     const disposal = auto.dispose()
-    await until(() => ctx.permissionPresets.current(session) === 'danger-full-access')
-    expect(ctx.permissionPresets.current(session)).toBe('danger-full-access')
+    await until(() => ctx.permissionPresets.current(session) === 'workspace-write')
+    expect(ctx.permissionPresets.current(session)).toBe('workspace-write')
     releaseDownstream.resolve(undefined)
 
     await expect(pending).resolves.toMatchObject({
@@ -1504,14 +1504,35 @@ describe('cancellation and integration teardown', () => {
   it('reinstall restores Auto availability without re-enabling a migrated session', async () => {
     const { ctx, auto } = await harness([])
     const { session } = autoSession(ctx, 'reinstall-after-dispose')
+    const explicit = ctx.sessions.create(SessionId('explicit-full-access'))
+    ctx.permissionPresets.set(explicit, 'danger-full-access')
+
 
     await auto.dispose()
-    expect(ctx.permissionPresets.current(session)).toBe('danger-full-access')
+    expect(ctx.permissionPresets.current(session)).toBe('workspace-write')
+    expect(ctx.permissionPresets.current(explicit)).toBe('danger-full-access')
+    expect(ctx.approval.overrideOf(session)).toBe('ask')
+    expect(session.snapshotEvents().filter(event => ['permission/preset', 'sandbox/mode', 'approval/policy'].includes(event.type)).slice(-2).map(event => ({ type:event.type,data:event.data }))).toMatchInlineSnapshot(`
+      [
+        {
+          "data": {
+            "preset": "workspace-write",
+          },
+          "type": "permission/preset",
+        },
+        {
+          "data": {
+            "mode": "workspace-write",
+          },
+          "type": "sandbox/mode",
+        },
+      ]
+    `)
     expect(ctx.permissionPresets.names).not.toContain(AUTO_PRESET)
 
     const reinstalled = await ctx.plugin(AutoReview)
     expect(ctx.permissionPresets.names).toContain(AUTO_PRESET)
-    expect(ctx.permissionPresets.current(session)).toBe('danger-full-access')
+    expect(ctx.permissionPresets.current(session)).toBe('workspace-write')
     await reinstalled.dispose()
   })
 

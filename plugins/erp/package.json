@@ -1,20 +1,21 @@
 {
   "name": "@local/dsh-erp",
-  "version": "1.0.1-olda.6+dsh.0.3.0-beta.1",
+  "version": "1.0.1-olda.6",
   "private": true,
   "type": "module",
   "description": "产品、采购、订单、仓库、物流与美国站缓存。",
   "license": "MIT",
   "engines": {
     "node": ">=22.19.0",
-    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1"
+    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1 || 0.3.0-beta.2"
   },
   "exports": {
-    ".": "./lib/index.js",
+    ".": "./lib/entry.js",
     "./client": "./lib/client.js",
     "./package.json": "./package.json",
     "./locale/zh.json": "./locale/zh.json",
-    "./locale/en.json": "./locale/en.json"
+    "./locale/en.json": "./locale/en.json",
+    "./mock": "./lib/shared-mock.js"
   },
   "files": [
     "lib",
@@ -41,7 +42,9 @@
     "scripts/pack-ui.mjs",
     "ui",
     "scripts/dependencies.mjs",
-    "locale"
+    "locale",
+    "scripts/source-build.mjs",
+    "src/entry.mjs"
   ],
   "icon": "./icon.svg",
   "meta": {
@@ -64,9 +67,11 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": "0.3.0-beta.1",
-    "@deepseek-ai/schemastery": "3.18.5-alpha.2",
-    "@deepseek-ai/dsh-storage-domain": "0.3.0-beta.1"
+    "@deepseek-ai/dsh-credentials": "workspace:*",
+    "@deepseek-ai/dsh": "workspace:*",
+    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepseek-ai/dsh-storage-domain": "workspace:*",
+    "@deepseek-ai/dsh-tools": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh": {
@@ -88,16 +93,19 @@
     "test:ui:revision": "node scripts/revision-ui-v100-verify.mjs"
   },
   "dependencies": {
+    "@ziniao-open/cli": "1.2.0",
     "jsbarcode": "3.12.3"
   },
   "devDependencies": {
-    "esbuild": "0.25.12",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "playwright": "1.61.1",
+    "@deepseek-ai/dsh-credentials": "workspace:*",
+    "esbuild": "0.28.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "playwright": "1.55.1",
     "zod": "4.4.3",
     "@deepseek-ai/dsh": "workspace:*",
+    "@deepseek-ai/schemastery": "workspace:~",
     "@deepseek-ai/dsh-storage-domain": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepseek-ai/dsh-tools": "workspace:*"
   }
 }

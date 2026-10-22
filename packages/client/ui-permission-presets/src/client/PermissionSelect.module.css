@@ -98,3 +98,8 @@
 .chevronOpen {
   transform: rotate(180deg);
 }
+
+.fullAccess,
+.fullAccess .chevron {
+  color: var(--dsw-alias-state-error-primary);
+}

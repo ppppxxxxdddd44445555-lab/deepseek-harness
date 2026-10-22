@@ -1,3 +1,4 @@
+import {createViewMemory} from '../src/view-memory.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -16,7 +17,7 @@ function harness(session={blank:true,openState:'open'},locale='zh'){
     slots:{inject:(_name,fn)=>fn(),register:(options,component)=>{registrations.push({options,component});return()=>{};}},
     sidebarRightTabs:{register:()=>()=>{}},sidebarRight:{openTab(){}},layout:{selectPanel(){}},
     uiWorkspace:{registerConversationPanel:()=>()=>{}},connection:{rpc:{call:async()=>({ok:true,value:{}})}}};
-  createClient(React,{createCandidatesPanel:()=>()=>null,rootLocale:{},methodsLocale:{},candidatesLocale:{},css:''}).apply(ctx);
+  createClient(React,{createViewMemory,createCandidatesPanel:()=>()=>null,rootLocale:{},methodsLocale:{},candidatesLocale:{},css:''}).apply(ctx);
   const page=registrations.find(x=>x.options.name==='selection-agent.page').component;
   const props={sessionId:'ses-real',useSession:select=>select(session),useSessions:select=>select({byId:{'ses-real':{title:'真实调研',blank:session.blank}}}),
     useInput:select=>{inputReads++;return select({draft:'',draftRev:0,occurrences:[]});},inputActions:{},
@@ -56,7 +57,7 @@ test('recorded empty-session output exposes OLDA research entries in both locale
     const page=ui.mount(ui.render());
     const Views=ui.factoryCalls[0].options.slots.views;
     const welcome=Views({useSession:select=>select({blank:true,openState:'open'}),useConversation:select=>select({activeTargets:new Set()}),renderSlot:()=>null});
-    output[locale]={page:ui.text(page),welcome:ui.text(welcome),split:ui.get('role','separator').props['aria-valuenow']};
+    output[locale]={page:ui.text(page),welcome:ui.text(welcome),split:ui.get('role','separator').props['aria-valuenow'],view:ui.get('className','dsa-mobile-switch').children.find(n=>n.props['aria-pressed']).props.key};
   }
   const expected=new URL('expected/workbench.json',import.meta.url);
   if(process.env.UPDATE_EXPECTED==='1')writeFileSync(expected,JSON.stringify(output,null,2)+'\n');
@@ -103,6 +104,19 @@ test('split width is keyboard adjustable within usable limits',()=>{
   assert.equal(ui.get('role','separator').props['aria-valuenow'],60);
   ui.get('role','separator').props.onKeyDown(event('Home'));ui.render();
   assert.equal(ui.get('role','separator').props['aria-valuenow'],35);
+});
+
+test('old chats restore their page and split width while a new chat opens candidates',()=>{
+  const ui=harness({blank:false,openState:'open'});ui.render();
+  const tab=key=>ui.get('className','dsa-mobile-switch').children.find(n=>n.props.key===key);
+  tab('candidates').props.onClick();ui.get('role','separator').props.onKeyDown({key:'End',preventDefault(){}});ui.render();
+  assert.equal(tab('candidates').props['aria-pressed'],true);
+  ui.render({sessionId:'new-chat',useSession:select=>select({blank:true,openState:'open'})});
+  assert.equal(tab('candidates').props['aria-pressed'],true);assert.equal(ui.get('role','separator').props['aria-valuenow'],44);
+  tab('chat').props.onClick();
+  ui.render();assert.equal(tab('candidates').props['aria-pressed'],true);assert.equal(ui.get('role','separator').props['aria-valuenow'],60);
+  ui.render({sessionId:'new-chat',useSession:select=>select({blank:false,openState:'open'})});
+  assert.equal(tab('chat').props['aria-pressed'],true);
 });
 
 test('method shortcuts remain above the composer without a resource row below it',()=>{

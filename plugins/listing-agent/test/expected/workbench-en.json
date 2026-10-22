@@ -1,0 +1,38 @@
+{
+  "expanded": {
+    "freeInput": "Free input",
+    "instructions": "Free input: describe the request in the box below and send; scenario and marketplace settings still apply to later tasks.",
+    "taskActions": [
+      "Restore product brief",
+      "Collapse result"
+    ],
+    "resultInsideTask": true,
+    "collapsed": false,
+    "workspaceViews": {
+      "labels": [
+        "Conversation",
+        "Product facts"
+      ],
+      "active": "materials",
+      "maxWidth": 1040
+    }
+  },
+  "collapsed": {
+    "freeInput": "Free input",
+    "instructions": "Free input: describe the request in the box below and send; scenario and marketplace settings still apply to later tasks.",
+    "taskActions": [
+      "Restore product brief",
+      "View result"
+    ],
+    "resultInsideTask": true,
+    "collapsed": true,
+    "workspaceViews": {
+      "labels": [
+        "Conversation",
+        "Product facts"
+      ],
+      "active": "materials",
+      "maxWidth": 1040
+    }
+  }
+}

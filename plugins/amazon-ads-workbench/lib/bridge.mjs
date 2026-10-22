@@ -10,7 +10,7 @@ export function createRpcHandler(dispatch) {
       return new Response('Invalid envelope', { status: 400 });
     let result;
     try { result = { ok: true, value: await dispatch(message.payload.action, message.payload.args || {}, 'ui') }; }
-    catch (error) { result = { ok: false, error: { message: /^[A-Z_]+$/.test(error.message) ? error.message : 'OPERATION_FAILED' } }; }
+    catch (error) { result = { ok: false, error: { code: /^[A-Z_]+$/.test(error.message) ? error.message : 'OPERATION_FAILED', message: /^[A-Z_]+$/.test(error.message) ? error.message : 'OPERATION_FAILED', details: {} } }; }
     return Response.json({ type: 'server-response', rpcId: message.rpcId, result }, { headers: { 'cache-control': 'no-store' } });
   };
 }

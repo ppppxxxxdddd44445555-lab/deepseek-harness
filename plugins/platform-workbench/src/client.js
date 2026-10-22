@@ -134,6 +134,7 @@ export function createWorkbenchClient(React, primitives, stores, dictionaries, c
         getItem: key => window.sessionStorage.getItem(key), setItem: (key, value) => window.sessionStorage.setItem(key, value),
       });
       const platform = stores.createSnapshotStore(selection.current());
+      ctx.provide('businessPlatform', { getSnapshot: platform.getSnapshot, subscribe: platform.subscribe });
       const addMedia = window.matchMedia('(max-width: 860px)');
       const compactAdd = stores.createSnapshotStore(addMedia.matches);
       ctx.effect(() => {

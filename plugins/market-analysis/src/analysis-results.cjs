@@ -34,8 +34,8 @@ function normalizeCompletedReport(Core, input, normalizeBrief) {
   if (!isRecord(input) || input.status !== 'completed') throw new Error('An explicitly completed analysis report is required');
   const sessionId = text(input.sessionId, 'Session ID', 160, true);
   const completedAt = timestamp(input.completedAt);
-  if (!Array.isArray(input.items) || !input.items.length || input.items.length > 100) {
-    throw new Error('A completed report needs 1–100 analysis candidates');
+  if (!Array.isArray(input.items) || input.items.length > 100) {
+    throw new Error('A completed report needs an array of up to 100 analysis candidates');
   }
   const ids = new Set();
   const items = input.items.map(candidate => {
@@ -48,7 +48,11 @@ function normalizeCompletedReport(Core, input, normalizeBrief) {
     return { id, brief, reason };
   });
   const report = { status: 'completed', sessionId, completedAt,
-    title: text(input.title, 'Report title', 200), summary: text(input.summary, 'Report summary', 4000), items };
+    title: text(input.title, 'Report title', 200), summary: text(input.summary, 'Report summary', 4000, items.length===0), items };
+  if(input.brief!==undefined || items.length===0) {
+    if(!isRecord(input.brief))throw new TypeError('An empty report needs its original research scope');
+    report.brief=normalizeBrief?normalizeBrief(input.brief):{...input.brief,...Core.createBrief(input.brief)};
+  }
   if(input.audit!==undefined)report.audit=Audit.normalizeAudit(input.audit,input.audit?.requested);
   if (input.id !== undefined && input.id !== null) report.id = text(input.id, 'Report ID', 120, true);
   if (input.requestId !== undefined && input.requestId !== null) report.requestId = text(input.requestId, 'Request ID', 160, true);

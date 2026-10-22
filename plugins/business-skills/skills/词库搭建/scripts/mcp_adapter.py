@@ -76,7 +76,7 @@ def require_checks(doc: dict, kind: str) -> None:
     if missing:
         raise CapabilityError('Unverified capabilities: ' + ', '.join(missing))
 
-def provenance(doc: dict) -> dict:
+def source_metadata(doc: dict) -> dict:
     return {key: doc.get(key) for key in ('provider','tool','marketplace','asin','period','retrieved_at','raw_file')}
 
 def mapped_markers(row: dict, binding: dict, prefix: str, allowed: tuple) -> tuple[dict, list | None]:
@@ -209,7 +209,7 @@ def normalize_row(row: dict, doc: dict) -> dict:
         if not matched: out['Notes'] = '目标 ASIN 未出现在该行份额明细中；份额未知，不能替换为 Top3 合计。'
     else:
         raise ValueError('Unknown kind: ' + kind)
-    out['_source'] = provenance(doc)
+    out['_source'] = source_metadata(doc)
     out['_raw'] = row
     return out
 
@@ -224,7 +224,7 @@ def normalize(doc: dict) -> dict:
     if not isinstance(doc.get('rows'), list): raise ValueError('rows must contain extracted business objects')
     require_checks(doc,kind)
     rows = [normalize_row(row,doc) for row in doc['rows']]
-    return {'status':'normalized','kind':kind,'source':provenance(doc),'checks':doc.get('checks',{}),'rows':rows}
+    return {'status':'normalized','kind':kind,'source':source_metadata(doc),'checks':doc.get('checks',{}),'rows':rows}
 
 def select_variants(rows: list[dict], complete: bool, expected_total: int) -> dict:
     if complete is not True or len(rows) != expected_total:

@@ -104,3 +104,30 @@ test('saved demo edits survive additive management fields without moving their s
   assert.equal(env.events[0], 'open:amazon_ads_workbench_demo');
   assert.equal(env.storage.get('main').version, 1);
 });
+
+
+test('default workbench consumes existing store authorization without opening or changing a data domain',async t=>{
+ const env=environment();t.after(()=>env.dispose());
+ env.ctx.ziniaoStores={status:async()=>({configured:true}),list:async()=>({stores:[{id:'store',name:'Authorized store',platform:'Amazon US'}]})};
+ await plugin.apply(env.ctx,plugin.Config({}));
+ const snapshot=(await env.call('snapshot')).value;
+ assert.equal(snapshot.mode,'ziniao');assert.equal(snapshot.data.stores[0].id,'store');assert.equal(snapshot.connected,true);
+ assert.equal(env.events.some(e=>e.startsWith('open:')),false);
+ assert.equal((await env.call('prepare',{storeId:'store'})).error.message,'ZINIAO_READ_ONLY');
+});
+
+
+test('connection failures include the carrier code, message and details required by the desktop client',async t=>{
+ const env=environment();t.after(()=>env.dispose());await plugin.apply(env.ctx,plugin.Config({}));
+ const result=await env.call('manage',{});assert.deepEqual(result.error,{code:'NOT_CONNECTED',message:'NOT_CONNECTED',details:{}});
+});
+
+
+test('sample switching preserves authorization and expires earlier temporary AI handles',async t=>{
+ const env=environment();t.after(()=>env.dispose());env.ctx.ziniaoStores={status:async()=>({configured:true}),list:async()=>({stores:[{id:'real',name:'Authorized store',platform:'Amazon US'}]})};
+ await plugin.apply(env.ctx,plugin.Config({}));const handle=(await env.call('assistantOpen')).value;
+ assert.equal((await env.call('testData',{enabled:true})).ok,true);const demo=(await env.call('snapshot')).value;assert.equal(demo.mode,'demo');assert.equal(demo.connection.testData,true);assert.equal(demo.data.campaigns.length,8);
+ const old=await env.call('assistantAsk',{chatId:handle.chatId,question:'Read my earlier store',contextArgs:{scope:{storeId:'us'}},history:[]});assert.equal(old.ok,false);assert.equal(old.error.message,'AI_CHAT_EXPIRED');
+ const draft=(await env.call('draft',{storeId:'us',campaignId:'c1',field:'budget',value:99})).value;assert.equal((await env.call('simulate',{draftId:draft.id})).ok,true);assert.equal(env.storage.size,0);
+ assert.equal((await env.call('testData',{enabled:false})).ok,true);const primary=(await env.call('snapshot')).value;assert.equal(primary.mode,'ziniao');assert.equal(primary.data.stores[0].id,'real');assert.equal(primary.connection.testData,false);
+});

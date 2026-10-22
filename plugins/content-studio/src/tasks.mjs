@@ -138,6 +138,12 @@ export class TaskEngine {
     const before = this.store.read();
     const state = before.state;
     const params = clone(request.params || {});
+    if (request.kind === 'video.plan' && (params.mode || params.video?.mode) === 'remix') {
+      const vision = this.#model('vision', params);
+      if (!vision.model) throw new StudioError('vision-not-configured', '请先配置参考视频分析模型。');
+      params.visionModelId = vision.model;
+      if (vision.mediaConnectionRevision !== undefined) params.visionConnectionRevision = vision.mediaConnectionRevision;
+    }
     const product = request.productId ? state.assetProducts.find(item => item.id === request.productId) : null;
     if (request.productId && !product) throw new StudioError('product-not-found', '所选产品已不存在，请重新选择。');
     const refs = [...new Set([...(request.referenceAssetIds || []), ...(request.kind === 'image.edit' && (params.sourceAssetId || params.assetId) ? [params.sourceAssetId || params.assetId] : [])])];
@@ -155,12 +161,22 @@ export class TaskEngine {
       if(typeof params.prompt!=='string'||!params.prompt.trim()||params.prompt.length>3000||!selected.capabilities.formats.includes(params.format)||!selected.capabilities.sampleRates.includes(params.sampleRate))throw new StudioError('invalid-audio-parameters','音频创作需求或输出参数无效');
     }
     const talking = request.kind === 'video.avatar' || (request.kind !== 'video.plan' && (params.mode || params.video?.mode) === 'talking');
-    let actor;
+    let actor, automaticActor = false;
     if (talking) {
-      actor = (this.providers.listActors?.() || []).find(item => item.index === Number(params.video?.avatar || 0));
-      if (!actor || params.video?.avatarAssetId) throw new StudioError('actor-not-configured', '请先将所选演员映射到方舟已授权的人物资产；普通上传照片不能直接代替授权演员。');
+      params.video ||= {};
+      const actorMode = params.video.actorMode ?? 'authorized';
+      if (!['auto', 'authorized'].includes(actorMode)) throw new StudioError('invalid-actor-mode', '请选择 AI 自动选角或指定授权人物。');
+      params.video.actorMode = actorMode;
+      automaticActor = actorMode === 'auto';
       const model = this.#model('video', { ...params, provider: params.provider || 'seedance' });
-      if (!model.capabilities.fixedDigitalHuman) throw new StudioError('actor-model-not-configured', '请配置支持人物资产与音频参考的 Seedance 视频模型。');
+      if (automaticActor) {
+        if (model.provider !== 'seedance' || !model.capabilities.nativeAudio || !Number.isFinite(model.capabilities.maxDuration) || !Number.isFinite(model.capabilities.minDuration)) throw new StudioError('native-dialogue-unavailable', 'AI 自动选角口播需要支持原生声音的 Seedance 2.0 系列或 2.5，请切换视频模型。');
+        delete params.video.avatarAssetId;
+      } else {
+        actor = (this.providers.listActors?.() || []).find(item => item.index === Number(params.video.avatar || 0));
+        if (!actor || params.video.avatarAssetId) throw new StudioError('actor-not-configured', '请先将所选演员映射到方舟已授权的人物资产；普通上传照片不能直接代替授权演员。');
+        if (!model.capabilities.fixedDigitalHuman) throw new StudioError('actor-model-not-configured', '请配置支持人物资产与音频参考的 Seedance 视频模型。');
+      }
       params.provider = model.provider; params.model = model.model;
       if (!Array.isArray(params.scenes) || !params.scenes.length) throw new StudioError('video-scenes-required', '请先生成并确认口播分镜。');
       params.mode = 'talking';
@@ -193,10 +209,20 @@ export class TaskEngine {
       if (selected.capabilities.textToVideo === false && !imageCount) throw new StudioError('video-reference-required', '所选视频模型需要首帧参考图，请先添加商品图片。');
       if (selected.capabilities.imageToVideo === false && imageCount) throw new StudioError('unsupported-video-reference', '所选视频模型不支持图片参考，请切换模型。');
     }
-    const outputSpecs = compoundVideo ? this.#videoSpecs(params) : params.outputs || params.outputSpecs || [{ label: request.kind.startsWith('image') ? '图片' : '成片' }];
+    let outputSpecs = compoundVideo ? this.#videoSpecs(params) : params.outputs || params.outputSpecs || [{ label: request.kind.startsWith('image') ? '图片' : '成片' }];
+    if (automaticActor) {
+      const caps = this.#model('video', params).capabilities;
+      const duration = outputSpecs.reduce((sum, spec) => sum + spec.trimDuration, 0);
+      if (duration > caps.maxDuration) throw new StudioError('native-dialogue-too-long', `AI 自动选角整段生成，当前模型最多 ${caps.maxDuration} 秒；请缩短脚本或切换支持更长时长的模型。`);
+      if (duration < caps.minDuration) throw new StudioError('native-dialogue-too-short', `当前模型口播至少需要 ${caps.minDuration} 秒，请延长分镜。`);
+      if (!outputSpecs.some(spec => spec.narration.trim())) throw new StudioError('dialogue-missing', '请先填写并确认口播台词。');
+      let start = 0;
+      const prompt = outputSpecs.map(spec => { const end = start + spec.trimDuration; const text = `${start}–${end} 秒：${spec.prompt}\n口播台词：${spec.narration || '此段无台词'}`; start = end; return text; }).join('\n');
+      outputSpecs = [{ label: '虚构人物口播', sceneIndex: 0, prompt, narration: outputSpecs.map(spec => spec.narration).filter(Boolean).join('\n'), trimDuration: duration, providerDuration: Math.ceil(duration) }];
+    }
     if (!Array.isArray(outputSpecs) || !outputSpecs.length || outputSpecs.length > 64) throw new StudioError('invalid-output-count', '生成数量必须为 1–64。');
     let projectChanged = false;
-    if (request.kind.startsWith('video.') && !params.scriptOnly) {
+    if (request.kind.startsWith('video.')) {
       params.video ||= {};
       const projectId = params.video.projectId;
       if (projectId && !state.videoProjects.some(project => project.id === projectId)) throw new StudioError('project-not-found', '此视频项目已不存在，请创建新项目。');
@@ -206,7 +232,7 @@ export class TaskEngine {
         state.videoProjects.unshift({ id: params.video.projectId, name: request.title || `${product?.name || '内容创作'} · ${mode === 'talking' ? '口播视频' : mode === 'remix' ? '参考改编' : '商品视频'}`,
           status: '草稿', mode, source: mode === 'talking' ? '人物口播' : mode === 'remix' ? '参考视频' : '商品素材',
           duration: `${Number(params.video.duration || params.duration) || 25} 秒`, video: clone(params.video), script: clone(params.scenes || []) });
-        state.video = { ...state.video, ...clone(params.video), mode };
+        state.video = { ...state.video, planDocument: '', planSkill: null, ...clone(params.video), mode };
         projectChanged = true;
       }
       const project = state.videoProjects.find(item => item.id === params.video.projectId);
@@ -221,16 +247,7 @@ export class TaskEngine {
       items: outputSpecs.map((spec, index) => ({ id: `${id}-${index}`, index, label: String(spec.label || `输出${index + 1}`),
         spec: clone(spec), state: 'queued', attempts: 0, outputs: [] })), failed: 0 };
     if (compoundVideo) {
-      task.composition = { narration: talking ? '' : params.scenes.map(scene => String(scene.text || scene.narration || '').trim()).filter(Boolean).join('\n'), dialogue: talking };
-      if (!talking && task.composition.narration) {
-        let start = 0;
-        task.composition.audioSegments = params.scenes.flatMap((scene, sceneIndex) => {
-          const duration = outputSpecs.filter(spec => spec.sceneIndex === sceneIndex).reduce((total, spec) => total + spec.trimDuration, 0);
-          const offset = start; start += duration;
-          const text = String(scene.text || scene.narration || '').trim();
-          return text ? [{ text, start: offset, duration }] : [];
-        });
-      }
+      task.composition = { narration: '', dialogue: talking && !automaticActor };
     }
     if (request.kind.startsWith('video.') && request.kind !== 'video.plan') {
       const maximum = this.#model('video', params).provider === 'minimax' ? 2000 : 10000;
@@ -248,6 +265,11 @@ export class TaskEngine {
     for (const item of task.items) if (item.state === 'failed') {
       if (item.error?.code === 'upstream-failed') delete item.providerJobId;
       item.state = 'queued'; item.error = null;
+    }
+    if (task.composition?.error?.code === 'speech-not-configured' && !task.composition.dialogue
+      && !task.composition.audioFileId && !task.composition.speechPending && !task.composition.audioSegments?.some(segment => segment.audioFileId || segment.speechPending)
+      && task.items.every(item => !item.providerJobId && !item.outputs.length)) {
+      task.composition = { narration: '', dialogue: false };
     }
     if (task.composition) task.composition.error = null;
     task.status = '等待中'; task.phase = 'queued'; this.#save(task); this.#wake(); return clone(task);
@@ -278,6 +300,13 @@ export class TaskEngine {
   }
   #model(kind, params) {
     const models = this.providers.listModels?.() || [];
+    if (kind === 'vision') {
+      const model = params.visionModelId ? models.find(item => item.kind === kind && item.configured && item.id === params.visionModelId)
+        : models.find(item => item.kind === kind && item.configured);
+      if (params.visionModelId && !model) throw new StudioError('vision-model-unavailable', '原任务的视觉模型已停用或删除，请重新配置后创建新任务。');
+      return { provider: model?.provider || 'minimax', model: model?.id, capabilities: model?.capabilities || {},
+        ...(params.visionConnectionRevision === undefined && model?.connectionRevision === undefined ? {} : { mediaConnectionRevision: params.visionConnectionRevision ?? model.connectionRevision }) };
+    }
     let model = !params.provider && !params.model ? models.find(item => item.kind === kind && item.configured && (kind === 'image' ? item.capabilities?.productReference : kind === 'video' ? item.provider === 'seedance' : false)) : undefined;
     model ||= models.find(item => item.kind === kind && item.configured && (!params.model || item.id === params.model) && (!params.provider || item.provider === params.provider));
     if (!model) model = models.find(item => item.kind === kind && item.configured && (kind !== 'image' || item.capabilities?.productReference));
@@ -330,8 +359,22 @@ export class TaskEngine {
   async #run(id, signal) {
     let task = this.get(id);
     task.status = '生成中'; task.phase = 'processing'; this.#save(task);
-    if (task.composition) {
-      try {
+    try {
+      if (task.kind.startsWith('video.') && task.kind !== 'video.plan' && task.items.some(item => !item.providerJobId && !item.resultDescriptor && item.state !== 'succeeded')) {
+        const selected = this.#model('video', task.snapshot.params);
+        const limits = selected.capabilities.referenceImageLimits;
+        const images = task.snapshot.referenceFiles.filter(ref => ref.mime.startsWith('image/'));
+        if (limits && images.length) {
+          if (!this.renderer?.probeImage) throw new StudioError('image-probe-unavailable', '生成前需要检查商品图片尺寸，请检查本地媒体组件。');
+          for (const [index, ref] of images.entries()) {
+            const { width, height } = await abortable(this.renderer.probeImage({ path: this.store.filePath(ref.fileId), signal }), signal);
+            if (width < limits.minSide || height < limits.minSide || width > limits.maxSide || height > limits.maxSide || width / height < limits.minRatio || width / height > limits.maxRatio) {
+              throw new StudioError('invalid-video-image-size', `第 ${index + 1} 张商品图为 ${width}×${height} 像素。所选视频模型要求宽高均为 ${limits.minSide}–${limits.maxSide} 像素，宽高比为 ${limits.minRatio}–${limits.maxRatio}；请换用符合规格的原图。`);
+            }
+          }
+        }
+      }
+      if (task.composition) {
         if (!this.renderer?.check || !this.renderer?.compose) throw new StudioError('renderer-not-configured', '分镜成片需要本地 FFmpeg，请先配置 OLDAAI_FFMPEG_PATH。');
         await abortable(this.renderer.check({ signal }), signal);
         if ((task.composition.narration || task.composition.dialogue) && !this.#model('speech', {}).model) throw new StudioError('speech-not-configured', '分镜包含口播，请先配置 MiniMax 配音模型与声音。');
@@ -351,12 +394,12 @@ export class TaskEngine {
           await this.#makeSpeech(task, task.composition.narration, '配音', signal, task.composition);
           if (task.composition.audioDurationMs > task.items.reduce((total, item) => total + item.spec.trimDuration, 0) * 1000 + 40) throw new StudioError('narration-too-long', '配音长于分镜总时长，请缩短台词或延长镜头。');
         }
-      } catch (error) {
-        if (signal.aborted || this.closed) return;
-        task = this.get(id); task.status = '失败'; task.phase = 'preflight'; task.composition.error = userError(error);
-        for (const item of task.items) if (item.state !== 'succeeded') { item.state = 'failed'; item.error = userError(error); }
-        this.#save(task); this.#projectTask(task); return;
       }
+    } catch (error) {
+      if (signal.aborted || this.closed) return;
+      task = this.get(id); task.status = '失败'; task.phase = 'preflight'; if (task.composition) task.composition.error = userError(error);
+      for (const item of task.items) if (item.state !== 'succeeded') { item.state = 'failed'; item.error = userError(error); }
+      this.#save(task); this.#projectTask(task); return;
     }
     for (let index = 0; index < task.items.length; index++) {
       task = this.get(id);
@@ -438,7 +481,7 @@ export class TaskEngine {
     if (config.applyBrand === false) delete context.brand;
     return [...new Set([params.prompt, params.productInfo || config.productInfo || video.productInfo,
       product ? `产品档案：${JSON.stringify({ name: product.name, sku: product.sku, spec: product.spec, desc: product.desc, scenes: product.scenes })}` : '',
-      video.request || video.requirements || video.requirement, video.script, item.spec.prompt || item.label,
+      video.request || video.requirements || video.requirement, task.kind === 'video.plan' && params.scriptOnly ? '' : video.script, item.spec.prompt || item.label,
       brand ? `品牌资料：${JSON.stringify(brand)}` : '',
       `地区与平台：${JSON.stringify(context)}`,
       config.layout ? `布局风格：${config.layout}` : '',
@@ -451,7 +494,7 @@ export class TaskEngine {
     const scenes = task.composition ? [] : params.scenes || [];
     return [this.#prompt(task, item), video.requirements || video.requirement || '', task.composition ? '此镜头用于后期剪辑，画面保持商品外观一致。' : '',
       ...scenes.map(scene => `${scene.desc || scene.prompt || ''}\n对白：${scene.text || scene.narration || ''}`),
-      task.snapshot.actor ? `保持授权演员身份，按参考声音与台词讲解：${item.spec.narration}` : ''].filter(Boolean).join('\n');
+      task.snapshot.actor ? `保持授权演员身份，按参考声音与台词讲解：${item.spec.narration}` : params.mode === 'talking' && video.actorMode === 'auto' ? '生成一名成年虚构主持人，不模仿具体真人。整段视频保持同一人物外观，按照各段口播台词自然说话并同步口型，由模型生成声音；未提供人物参考素材，商品图只作为商品外观参考。' : ''].filter(Boolean).join('\n');
   }
   async #produce(task, item, signal) {
     if (item.resultDescriptor) return clone(item.resultDescriptor);
@@ -479,8 +522,13 @@ export class TaskEngine {
       return abortable(this.providers.submitImage(request), signal);
     }
     if (task.kind === 'video.plan') {
-      const request = { ...this.#model('text', params), prompt, product, duration: Number(video.duration) || Number(params.duration) || 25, signal };
-      if ((params.mode || video.mode) === 'remix' && !params.scriptOnly) {
+      const request = { ...this.#model('text', params), prompt, product, duration: Number(video.duration) || Number(params.duration) || 25, signal,
+        planModelId: video.planModelId || '', mode: params.mode || video.mode || 'amazon', phase: params.scriptOnly ? 'script' : 'storyboard', confirmedScript: params.scriptOnly ? '' : video.script || '',
+        settings: { ...((params.mode || video.mode) === 'talking' ? { actorMode: video.actorMode || 'auto' } : {}), modelId: video.modelId, duration: video.duration, ratio: video.ratio, resolution: video.resolution,
+          platform: video.platform, language: video.language, voice: video.voice, shootingStyle: video.shootingStyle, audience: video.audience,
+          context: clone(task.snapshot.context || {}), modelCapabilities: clone(this.providers.listModels?.().find(model => model.kind === 'video' && model.id === video.modelId)?.capabilities || {}) },
+        materialReferences: task.snapshot.referenceFiles.filter(ref => ref.mime.startsWith('image/')).map((ref, index) => ({ assetId: ref.assetId, label: `图片${index + 1}`, status: 'stored-locally-not-yet-submitted' })) };
+      if ((params.mode || video.mode) === 'remix') {
         Object.assign(request, this.#model('vision', params));
         const ref = task.snapshot.referenceFiles.find(ref => ref.mime.startsWith('video/') && (!video.refAsset || ref.assetId === video.refAsset));
         if (ref) {
@@ -512,7 +560,9 @@ export class TaskEngine {
         request.audios = [{ url: `data:audio/${audio.metadata.mime === 'audio/wav' ? 'wav' : 'mp3'};base64,${audio.bytes.toString('base64')}`, duration: item.narrationDurationMs / 1000, role: 'reference_audio' }];
         request.generateAudio = true;
       }
-      if (task.composition?.narration && selected.capabilities.nativeAudio) request.generateAudio = false;
+      const nativeDialogue = params.mode === 'talking' && video.actorMode === 'auto' && !task.snapshot.actor;
+      if (nativeDialogue) request.generateAudio = true;
+      else if (task.composition && !task.composition.dialogue && selected.capabilities.nativeAudio) request.generateAudio = false;
       const limit = selected.capabilities.maxImages || (selected.capabilities.referenceImages || task.snapshot.actor ? 9 : 2);
       if (request.images.length > limit) throw new StudioError('too-many-video-references', `当前视频模型最多使用 ${limit} 张参考图片，请调整素材。`);
       if (task.snapshot.referenceFiles.some(ref => !ref.mime.startsWith('image/') && !((params.mode || params.video?.mode) === 'remix' && ref.mime.startsWith('video/')))) throw new StudioError('unsupported-video-reference', '当前工作流暂不支持此参考文件类型。');
@@ -597,17 +647,21 @@ export class TaskEngine {
     });
     const snapshot = this.store.read();
     const scriptOnly = task.snapshot.params.scriptOnly;
+    const planDetails = { ...(result.document ? { planDocument: result.document } : {}), ...(result.skill ? { planSkill: result.skill } : {}) };
+    const editableScript = result.script || script.map(shot => shot.text || shot.desc).filter(Boolean).join('\n');
     if ((snapshot.state.video?.projectId || null) === task.snapshot.videoProjectId) {
-      if (scriptOnly) snapshot.state.video = { ...snapshot.state.video, stage: snapshot.state.video?.stage || task.snapshot.params.video?.stage || 'draft', script: script.map(shot => shot.text).filter(Boolean).join('\n') };
-      else { snapshot.state.script = script; snapshot.state.video = { ...snapshot.state.video, stage: 'planned', tab: 'script' }; }
+      if (scriptOnly) snapshot.state.video = { ...snapshot.state.video,
+        stage: task.snapshot.params.mode === 'talking' ? snapshot.state.video?.stage || task.snapshot.params.video?.stage || 'draft' : 'scripted',
+        tab: 'script', script: editableScript, ...planDetails };
+      else { snapshot.state.script = script; snapshot.state.video = { ...snapshot.state.video, stage: 'planned', tab: 'storyboard', ...planDetails }; }
     }
     const project = snapshot.state.videoProjects.find(item => item.id === task.snapshot.videoProjectId);
     if (project) {
-      if (scriptOnly) project.video = { ...project.video, script: script.map(shot => shot.text).filter(Boolean).join('\n') };
-      else Object.assign(project, { script, status: '草稿' });
+      if (scriptOnly) project.video = { ...project.video, stage: 'scripted', tab: 'script', script: editableScript, ...planDetails };
+      else { Object.assign(project, { script, status: '草稿' }); project.video = { ...project.video, ...planDetails }; }
     }
     this.store.write(snapshot.state, snapshot.revision);
-    task.plan = { title: result.title, script };
+    task.plan = { title: result.title, script, ...planDetails, ...(result.auditSessionId ? { auditSessionId: result.auditSessionId } : {}) };
   }
   #projectTask(task) {
     const snapshot = this.store.read();

@@ -1,0 +1,26 @@
+- insert:
+    - id: olda-mail
+      name: '@olda/dsh-mail'
+      config:
+        smartFolderTemplate:
+          - name: 亚马逊邮件
+            match:
+              senderInc:
+                - '@amazon.'
+                - amazon.com
+                - amazon.cn
+        syncIntervalSeconds: 300
+        pageSize: 20
+        initialSyncCount: 50
+        maxCachedPerFolder: 2000
+        idleEnabled: true
+        defaultProxy: ''
+        oauth:
+          callbackPort: 53682
+          google:
+            clientId: 68586931584-04ed6397gkf4pufudfu9h33dl9e5q1hd.apps.googleusercontent.com
+            clientSecret: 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
+          microsoft:
+            tenant: consumers
+            clientId: c4c80b58-8c3d-4461-8c0e-944fa48e34b9
+            clientSecret: E3t8Q~luG2HsHSxoKtPRVvFMrthP3-.ORy5QodbB

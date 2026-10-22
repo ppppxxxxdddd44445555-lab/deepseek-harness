@@ -25,6 +25,25 @@
         "reason": "Needs research"
       }
     ],
+    "brief": {
+      "type": "market",
+      "query": "cup",
+      "asins": [],
+      "region": "US",
+      "period": "30d",
+      "brand": "",
+      "seller": "",
+      "checkTypes": [],
+      "subtype": "overview",
+      "notes": "",
+      "startDate": "",
+      "endDate": "",
+      "listingSample": 100,
+      "headListings": 10,
+      "newProductAge": "180d",
+      "categories": [],
+      "filters": {}
+    },
     "audit": {
       "requested": {
         "query": "cup",

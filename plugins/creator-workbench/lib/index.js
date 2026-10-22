@@ -14002,8 +14002,8 @@ function plannedReuse(db, form) {
   for (const creatorId of form.creatorIds) {
     let unassigned = db.deals.find((d) => d.shopId === form.shopId && d.creatorId === creatorId && !d.productId && d.stage === "\u5019\u9009");
     for (const product of form.products) {
-      const record2 = db.deals.find((d) => d.shopId === form.shopId && d.creatorId === creatorId && d.productId === product.id && d.stage !== "\u5DF2\u4F5C\u5E9F");
-      if (record2) reuse[pair(creatorId, product.id)] = record2.id;
+      const record3 = db.deals.find((d) => d.shopId === form.shopId && d.creatorId === creatorId && d.productId === product.id && d.stage !== "\u5DF2\u4F5C\u5E9F");
+      if (record3) reuse[pair(creatorId, product.id)] = record3.id;
       else if (unassigned) {
         reuse[pair(creatorId, product.id)] = unassigned.id;
         unassigned = null;
@@ -14594,6 +14594,45 @@ function workspaceService({ getState, update, read, clock, modelProvider, catalo
 
 // src/native-session.mjs
 import { randomUUID as randomUUID3 } from "node:crypto";
+
+// src/recommendation-records.mjs
+var nullableMetric = external_exports.number().finite().nonnegative().nullable();
+var https = external_exports.url().max(2e3).refine((value) => new URL(value).protocol === "https:", "\u8BC1\u636E\u5FC5\u987B\u4F7F\u7528 HTTPS");
+var record2 = external_exports.strictObject({
+  id: external_exports.string().regex(/^[\w:.-]{1,160}$/),
+  handle: external_exports.string().min(1).max(100),
+  name: external_exports.string().min(1).max(200),
+  country: external_exports.string().min(1).max(100),
+  category: external_exports.string().max(200).default(""),
+  followers: external_exports.number().int().nonnegative().nullable(),
+  gmv: nullableMetric,
+  currency: external_exports.string().regex(/^[A-Z]{3}$/).nullable(),
+  engagement: external_exports.number().min(0).max(100).nullable(),
+  periodDays: external_exports.number().int().min(1).max(366).nullable(),
+  capturedAt: external_exports.iso.datetime({ offset: true }),
+  source: external_exports.string().min(1).max(200),
+  sample: external_exports.boolean(),
+  reason: external_exports.string().min(1).max(2e3),
+  evidenceIds: external_exports.array(https).min(1).max(20),
+  avatar: https.optional()
+}).refine((row) => row.gmv === null || row.currency !== null && row.periodDays !== null, "GMV \u5FC5\u987B\u6709\u5E01\u79CD\u548C\u7EDF\u8BA1\u5468\u671F");
+function recommendationRecords(records, country) {
+  const parsed = external_exports.array(record2).max(100).safeParse(records);
+  if (!parsed.success || parsed.data.some((row) => row.country !== country) || new Set(parsed.data.map((row) => row.id)).size !== parsed.data.length) {
+    throw Object.assign(Error("\u63A8\u8350\u7ED3\u679C\u683C\u5F0F\u65E0\u6548\uFF1A\u8BF7\u6838\u5BF9\u5E97\u94FA\u56FD\u5BB6\u3001\u552F\u4E00\u8FBE\u4EBA\u7F16\u53F7\u3001\u6765\u6E90\u3001HTTPS \u8BC1\u636E\u548C\u7EDF\u8BA1\u5468\u671F\uFF1B\u7F3A\u5931\u6307\u6807\u586B\u5199 null \u540E\u91CD\u8BD5\u3002"), { code: "INVALID_REQUEST" });
+  }
+  return parsed.data.map((row) => ({
+    ...row,
+    gmv: row.periodDays === 30 ? row.gmv : null,
+    periodGmv: row.gmv,
+    avatar: row.avatar || "",
+    history: "\u6682\u65E0\u5386\u53F2\u6570\u636E",
+    historyEvidenceIds: [],
+    gap: "\u5916\u90E8\u7814\u7A76\u7ED3\u679C\uFF1B\u7F3A\u5931\u6307\u6807\u6682\u65E0\u6570\u636E\uFF0C\u5C1A\u672A\u6838\u5BF9\u672C\u5E97\u5408\u4F5C\u5386\u53F2\u3002"
+  }));
+}
+
+// src/native-session.mjs
 var fail = (code, message) => {
   throw Object.assign(Error(message), { code });
 };
@@ -14653,6 +14692,35 @@ function createNativeSessions({ getState, update, clock, isMock = () => getState
     }
     if (!task) fail("SCOPE_REQUIRED", "\u8BF7\u5148\u5728\u8FBE\u4EBA\u5408\u4F5C\u9875\u9762\u6253\u5F00\u6B64\u5BF9\u8BDD");
     if (p.op === "state") return { task: structuredClone(task) };
+    if (p.op === "save-recommendations") {
+      if (!task.shopId) fail("SCOPE_REQUIRED", "\u8BF7\u5148\u9009\u62E9\u5E97\u94FA\u5E76\u65B0\u5EFA\u5BF9\u8BDD");
+      if (typeof p.requestId !== "string" || !p.requestId.trim() || p.requestId.length > 128 || !Number.isInteger(p.expectedRevision) || p.expectedRevision < 1) fail("INVALID_REQUEST", "\u5148\u8BFB\u53D6\u5F53\u524D\u4EFB\u52A1 revision\uFF0C\u4FDD\u5B58\u65F6\u63D0\u4F9B expectedRevision \u548C\u552F\u4E00 requestId");
+      const rows = recommendationRecords(p.records, task.country);
+      await update({ op: "native-results-save", taskId: task.id, requestId: p.requestId, expectedRevision: p.expectedRevision, records: rows }, (s) => {
+        context.signal?.throwIfAborted();
+        const target = s.db.aiTasks.find((t) => t.id === task.id);
+        if (target.revision !== p.expectedRevision) fail("REVISION_CONFLICT", "\u63A8\u8350\u7ED3\u679C\u5DF2\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u8BFB\u53D6\u5F53\u524D\u4EFB\u52A1\u540E\u786E\u8BA4\u4FDD\u5B58");
+        const retained = s.db.aiRetained.filter((r) => r.shopId === target.shopId).map((r) => r.creator.id);
+        Object.assign(target, {
+          results: rows,
+          selectedIds: target.selectedIds.filter((id) => rows.some((r) => r.id === id) || retained.includes(id)),
+          evidenceId: rows[0]?.id || "",
+          page: 1,
+          status: "completed",
+          tags: [target.country, "\u5916\u90E8\u7814\u7A76\u7ED3\u679C"],
+          updatedAt: clock().toISOString(),
+          revision: target.revision + 1
+        });
+      });
+      task = owner(context);
+      return {
+        scope: scope(task),
+        revision: task.revision,
+        count: task.results.length,
+        records: structuredClone(task.results),
+        note: "\u5DF2\u4FDD\u5B58\u5230\u672C\u6B21\u4F1A\u8BDD\u63A8\u8350\u533A\uFF1B\u672A\u4FEE\u6539\u5168\u5C40\u8FBE\u4EBA\u76EE\u5F55\u3001\u5546\u54C1\u6216\u9080\u8BF7\u3002"
+      };
+    }
     if (p.op === "recommend") {
       if (!task.shopId) fail("SCOPE_REQUIRED", "\u8BF7\u5148\u9009\u62E9\u5E97\u94FA\u5E76\u65B0\u5EFA\u5BF9\u8BDD");
       const c = p.conditions || {}, limit = p.limit ?? 20;
@@ -14819,20 +14887,20 @@ function httpLink(value) {
     return false;
   }
 }
-function transitionIssue(record2, fields = {}) {
-  const d = { ...record2, ...fields };
-  if (record2.stage === "\u5BC4\u6837") {
+function transitionIssue(record3, fields = {}) {
+  const d = { ...record3, ...fields };
+  if (record3.stage === "\u5BC4\u6837") {
     for (const [field, label] of [["address", "\u6536\u8D27\u5730\u5740"], ["carrier", "\u7269\u6D41\u516C\u53F8"], ["tracking", "\u7269\u6D41\u5355\u53F7"]]) if (!d[field]?.trim()) return { field, message: "\u8BF7\u586B\u5199" + label + "\u540E\u518D\u8FDB\u5165\u5F85\u53D1\u5E03" };
   }
-  if (record2.stage === "\u5F85\u53D1\u5E03" && !httpLink(d.videoUrl)) return { field: "videoUrl", message: "\u8BF7\u586B\u5199\u6709\u6548\u7684\u4F5C\u54C1\u94FE\u63A5\u540E\u518D\u8FDB\u5165\u5DF2\u53D1\u5E03" };
+  if (record3.stage === "\u5F85\u53D1\u5E03" && !httpLink(d.videoUrl)) return { field: "videoUrl", message: "\u8BF7\u586B\u5199\u6709\u6548\u7684\u4F5C\u54C1\u94FE\u63A5\u540E\u518D\u8FDB\u5165\u5DF2\u53D1\u5E03" };
   return null;
 }
-function detailIssue(record2, fields) {
-  if (["\u5F85\u53D1\u5E03", "\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(record2.stage) && ["address", "carrier", "tracking"].some((key) => key in fields)) {
-    const issue2 = transitionIssue({ ...record2, stage: "\u5BC4\u6837" }, fields);
+function detailIssue(record3, fields) {
+  if (["\u5F85\u53D1\u5E03", "\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(record3.stage) && ["address", "carrier", "tracking"].some((key) => key in fields)) {
+    const issue2 = transitionIssue({ ...record3, stage: "\u5BC4\u6837" }, fields);
     if (issue2) return issue2;
   }
-  if (["\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(record2.stage) && "videoUrl" in fields) return transitionIssue({ ...record2, stage: "\u5F85\u53D1\u5E03" }, fields);
+  if (["\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(record3.stage) && "videoUrl" in fields) return transitionIssue({ ...record3, stage: "\u5F85\u53D1\u5E03" }, fields);
   return null;
 }
 
@@ -14996,9 +15064,9 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
         fail2(product.managedShopIds && !product.managedShopIds.includes(shopId), "\u5546\u54C1\u4E0D\u5C5E\u4E8E\u6240\u9009\u5E97\u94FA");
         const existing = db.deals.find((d2) => d2.shopId === shopId && d2.creatorId === creatorId && d2.productId === productId && d2.stage !== "\u5DF2\u4F5C\u5E9F");
         if (existing) return existing;
-        const c = db.creators.find((c2) => c2.id === creatorId), record2 = newCandidate(db, creatorId, productId, shopId, at);
-        record2.draft = `Hi ${c.nickname}! We'd love to collaborate on our ${product.name}. Would you be interested?`;
-        return record2;
+        const c = db.creators.find((c2) => c2.id === creatorId), record3 = newCandidate(db, creatorId, productId, shopId, at);
+        record3.draft = `Hi ${c.nickname}! We'd love to collaborate on our ${product.name}. Would you be interested?`;
+        return record3;
       };
       const collect = (raw, country = "\u7F8E\u56FD") => {
         const handle = validateHandle(raw);
@@ -15281,14 +15349,19 @@ function previewTask(state) {
   };
 }
 
+// src/recommendation-period.mjs
+function recommendationPeriod(row) {
+  return row?.periodDays ? `${row.periodDays}\u5929` : "\u6682\u65E0\u6570\u636E";
+}
+
 // src/workspace-ui.mjs
-var asset = (name2) => "__OLDA_ASSET__/" + name2;
+var asset = (name2) => name2?.startsWith("https://") ? name2 : "__OLDA_ASSET__/" + name2;
 var icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 var icons = { box: "M3 7l9-4 9 4-9 5-9-5 M3 7v10l9 5 9-5V7 M12 12v10", target: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18", chart: "M4 19V8 M10 19V4 M16 19v-7 M22 19V6", check: "M5 12l4 4L20 5", file: "M14 3H5v18h14V8l-5-5 M14 3v6h5 M8 13h8 M8 17h6" };
 var creatorShortcutPaths = [icons.box, icons.target, icons.chart];
 var aiButton = (label, action, extra = "", kind = "") => `<button class="button ${kind}" data-ai="${action}" ${extra}>${label}</button>`;
 var activeTask = (db, ui) => ui.nativeConversation ? db.aiTasks?.find((t) => t.nativeSessionId === ui.nativeSessionId && t.id === ui.nativeTaskId) : db.mode === "demo" && ui.aiPreview ? previewTask(ui.aiPreview) : db.aiTasks?.find((t) => !t.example && t.id === ui.aiTaskId && t.shopId === (ui.shopId || "")) || [...db.aiTasks || []].reverse().find((t) => !t.example && t.shopId === (ui.shopId || "") && (!ui.country || t.country === ui.country));
-var num = (v, currency = false) => v == null ? "\u2014" : (currency ? "\xA3" : "") + (v / 1e4).toFixed(2) + "\u4E07";
+var num = (v, currency = false) => v == null ? "\u6682\u65E0\u6570\u636E" : (currency ? "\xA3" : "") + (v / 1e4).toFixed(2) + "\u4E07";
 var facts = [["\u5185\u5BB9\u4E0E\u5546\u54C1\u7684\u5951\u5408\u5EA6", "\u4F18\u5148\u5BA0\u7269\u65E5\u5E38\u3001\u5BA0\u7269\u6D4B\u8BC4\u548C\u5BB6\u5C45\u573A\u666F\u3002"], ["\u8FD1\u671F\u5E26\u8D27\u4E0E\u4E92\u52A8\u8868\u73B0", "\u7ED3\u5408\u8FD130\u5929\u6570\u636E\uFF0C\u8BF4\u660E\u7F3A\u5C11\u7684\u4F9D\u636E\u3002"], ["\u672C\u5E97\u5386\u53F2\u5408\u4F5C\u60C5\u51B5", "\u4FDD\u7559\u5386\u53F2\u63D0\u793A\uFF0C\u907F\u514D\u91CD\u590D\u53D1\u8D77\u5408\u4F5C\u3002"]];
 function renderAIPage(db, ui) {
   const preview = !!ui.aiPreview, previewAttrs = preview ? 'disabled title="\u9000\u51FA\u793A\u4F8B\u540E\u53EF\u4F7F\u7528"' : "";
@@ -15297,12 +15370,16 @@ function renderAIPage(db, ui) {
   all = [...all];
   if (t.sort && t.sort !== "recommended") {
     const key = { followers: "followers", gmv: "gmv", engagement: "engagement" }[t.sort];
-    if (key) all.sort((a, b) => (b[key] ?? -Infinity) - (a[key] ?? -Infinity));
+    if (key) all.sort((a, b) => (key === "gmv" ? b.periodGmv ?? b.gmv ?? -Infinity : b[key] ?? -Infinity) - (key === "gmv" ? a.periodGmv ?? a.gmv ?? -Infinity : a[key] ?? -Infinity));
   }
   const page = Math.min(t.page || 1, Math.max(1, Math.ceil(all.length / 6))), rows = all.slice((page - 1) * 6, page * 6), selected = new Set(t.selectedIds), focus = all.find((r) => r.id === t.evidenceId) || all[0];
   const messages = t.messages.map((m) => m.role === "user" ? `<div class="message-top"><strong>\u4F60</strong><span>${escapeHtml(m.at?.length === 5 ? m.at : new Date(m.at).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }))}</span></div><div class="user-message">${escapeHtml(m.text)}</div>` : `<div class="assistant-name"><span class="ai-mark">AI</span>\u9009\u8FBE\u4EBA\u52A9\u624B</div><div class="complete-line">${icon(icons.check)}${m.unfinished ? "\u5185\u5BB9\u672A\u5B8C\u6210" : m.clarification ? "\u7B49\u5F85\u8865\u5145\u9700\u6C42" : "\u672C\u6B21\u5206\u6790\u5DF2\u5B8C\u6210"}</div><div class="assistant-copy">${t.example ? escapeHtml(m.text).replace("12\u4F4D", "<strong>12\u4F4D</strong>") : escapeHtml(m.text).replace(/\n/g, "<br>")}</div>${t.example ? `<ol class="finding-list">${facts.map(([title, desc], i) => `<li><span class="number">0${i + 1}</span><div><strong>${title}</strong><p>${desc}</p></div></li>`).join("")}</ol><p class="assistant-note">\u4F60\u53EF\u4EE5\u7EE7\u7EED\u8865\u5145\u504F\u597D\uFF0C\u6211\u4F1A\u636E\u6B64\u8C03\u6574\u540D\u5355\u3002\u70B9\u51FB\u8D26\u53F7\u53EF\u67E5\u770B\u5B8C\u6574\u8FBE\u4EBA\u8BE6\u60C5\u3002</p><div class="followup-prompts"><button data-ai="quick-prompt" ${previewAttrs} data-prompt="\u6362\u6210\u4E2D\u5C0F\u8FBE\u4EBA">\u6362\u6210\u4E2D\u5C0F\u8FBE\u4EBA</button><button data-ai="quick-prompt" ${previewAttrs} data-prompt="\u6392\u9664\u5DF2\u5408\u4F5C">\u6392\u9664\u5DF2\u5408\u4F5C</button><button data-ai="quick-prompt" ${previewAttrs} data-prompt="\u6BD4\u8F83\u524D\u4E24\u4F4D">\u6BD4\u8F83\u524D\u4E24\u4F4D</button></div>` : ""}`).join("");
-  const list = rows.map((r, i) => `<tr class="${selected.has(r.id) ? "selected" : ""}" data-ai-focus="${escapeHtml(r.id)}"><td><input type="checkbox" class="check" aria-label="\u9009\u62E9${escapeHtml(r.handle)}" data-ai-select="${escapeHtml(r.id)}" ${selected.has(r.id) ? "checked" : ""}></td><td><div class="creator-cell"><button class="ai-avatar" ${previewAttrs} data-action="creator" data-id="${escapeHtml(r.id)}"><img src="${asset(r.avatar)}" alt="${escapeHtml(r.handle)}"></button><div class="entity-text"><strong ${preview ? "" : 'tabindex="0" role="button" data-action="creator"'} data-id="${escapeHtml(r.id)}">${escapeHtml(r.handle)}</strong><small>${escapeHtml(r.country)} \xB7 ${escapeHtml(r.category)}</small></div></div></td><td class="metric">${num(r.followers)}</td><td class="metric">${r.gmv == null ? "\u2014" : (r.currency === "GBP" ? "\xA3" : r.currency === "USD" ? "$" : escapeHtml(r.currency || "")) + (r.gmv / 1e4).toFixed(2) + "\u4E07"}</td><td class="metric">${r.engagement == null ? "\u2014" : escapeHtml(r.engagement) + "%"}</td><td><span class="creator-history ${r.history === "\u672A\u5408\u4F5C" ? "neutral" : ""}">${escapeHtml(r.history || "\u6682\u65E0\u5386\u53F2\u6570\u636E")}</span></td><td class="reason"><span class="reason-tag ${r.tag === "\u4E2D\u5C0F\u8FBE\u4EBA" ? "warm" : ""}">${escapeHtml(r.tag || "\u63A8\u8350\u4F9D\u636E")}</span><div>${escapeHtml(r.reason)}</div></td><td><button class="row-link" ${previewAttrs} data-action="creator" data-id="${escapeHtml(r.id)}">\u8BE6\u60C5</button></td></tr>`).join("");
-  const html = `<div class="ai-view" data-ai-pane="${escapeHtml(ui.aiPane || "chat")}" data-task-id="${escapeHtml(t.id)}">${renderHeader("ai-creators", db, ui)}<main><div class="ai-pane-tabs" role="group" aria-label="\u5DE5\u4F5C\u533A\u663E\u793A"><button data-ai="pane" data-pane="chat" aria-pressed="${ui.aiPane !== "results"}">\u5BF9\u8BDD</button><button data-ai="pane" data-pane="results" aria-pressed="${ui.aiPane === "results"}">\u7ED3\u679C</button></div><div class="workspace"><aside class="chat-panel panel" id="olda-ai-chat"><div class="panel-heading assistant-heading"><div><h2>\u9009\u8FBE\u4EBA\u52A9\u624B</h2><span class="assistant-status"><i></i>${t.status === "running" ? "\u6B63\u5728\u5206\u6790\u4F60\u7684\u9700\u6C42" : "\u53EF\u4EE5\u7EE7\u7EED\u8865\u5145\u4F60\u7684\u9700\u6C42"}</span></div><button class="icon-button" data-ai="more" ${previewAttrs} aria-label="\u66F4\u591A\u5BF9\u8BDD\u64CD\u4F5C">\xB7\xB7\xB7</button></div><div class="conversation" data-ai-conversation>${messages || '<div class="empty-state">\u63CF\u8FF0\u5546\u54C1\u4E0E\u5408\u4F5C\u9700\u6C42\uFF0C\u5F00\u59CB\u5BFB\u627E\u5408\u9002\u7684\u8FBE\u4EBA\u3002</div>'}${t.status === "running" ? `<div class="assistant-name"><span class="ai-mark">AI</span>\u9009\u8FBE\u4EBA\u52A9\u624B</div><div class="assistant-copy" data-ai-progress>${escapeHtml(t.partialText || t.progress || "\u6B63\u5728\u5206\u6790\u2026").replace(/\n/g, "<br>")}</div>` : t.error ? `<div class="ai-error" role="alert">${escapeHtml(t.error)} <button data-ai="retry" class="row-link">\u91CD\u8BD5</button></div>` : ""}</div><div class="composer-area"><div class="tool-label">\u5FEB\u6377\u5DE5\u5177</div><div class="quick-tools">${["\u5546\u54C1\u627E\u8FBE\u4EBA", "\u5BF9\u6807\u8FBE\u4EBA", "\u9009\u8FBE\u4EBA\u65B9\u6CD5"].map((label, i) => `<button data-ai="tool" ${previewAttrs} data-tool="${i}">${icon(icons[["box", "target", "chart"][i]])}${label}</button>`).join("")}</div><div class="composer"><textarea data-ai-prompt ${previewAttrs} aria-label="\u8F93\u5165\u9700\u6C42" maxlength="12000" placeholder="\u63CF\u8FF0\u4F60\u60F3\u627E\u7684\u8FBE\u4EBA\uFF0C\u6216\u7EE7\u7EED\u8865\u5145\u8981\u6C42\u2026">${escapeHtml(t.draft)}</textarea><div class="composer-bottom"><button class="attach-button" data-ai="reference" ${previewAttrs} aria-label="\u6DFB\u52A0\u53C2\u8003\u8D44\u6599">\uFF0B</button><button class="model-button" data-ai="model" ${previewAttrs}>${escapeHtml(t.model?.name || "DSH \u9ED8\u8BA4\u6A21\u578B")} <span>\u2304</span></button><button class="send-button" ${previewAttrs} data-ai="${t.status === "running" ? "stop" : "send"}" aria-label="${t.status === "running" ? "\u505C\u6B62" : "\u53D1\u9001\u9700\u6C42"}">${icon(t.status === "running" ? "M6 6h12v12H6Z" : "M12 19V5m-6 6 6-6 6 6")}</button></div></div><div class="composer-note">Enter \u53D1\u9001 <span>\xB7</span> Shift + Enter \u6362\u884C</div></div></aside><div class="ai-splitter" data-ai-splitter role="separator" aria-orientation="vertical" aria-label="\u8C03\u6574\u5BF9\u8BDD\u533A\u4E0E\u7ED3\u679C\u533A\u5BBD\u5EA6" aria-controls="olda-ai-chat olda-ai-results" tabindex="0" title="\u5DE6\u53F3\u62D6\u52A8\u8C03\u6574\u5BBD\u5EA6\uFF0C\u53CC\u51FB\u6062\u590D\u9ED8\u8BA4"></div><section class="results-panel panel" id="olda-ai-results"><div class="results-heading"><div><div class="title-line"><h2>\u63A8\u8350\u8FBE\u4EBA</h2><span class="count">${all.length}</span></div><p>\u4F9D\u636E\u672C\u6B21\u9700\u6C42\u63A8\u8350\uFF0C\u53EF\u7EE7\u7EED\u5BF9\u8BDD\u8C03\u6574\u540D\u5355</p></div><button class="icon-button" data-ai="refresh" ${previewAttrs} aria-label="\u5237\u65B0\u7ED3\u679C">${icon("M20 8a8 8 0 1 0 .1 8M20 3v5h-5")}</button></div><div class="result-context">${(t.tags || []).map((tag) => `<span class="context-chip">${escapeHtml(tag)}</span>`).join("")}</div><div class="results-toolbar"><div class="result-tabs"><button class="${savedTab ? "" : "active"}" data-ai="tab" data-tab="all">\u672C\u6B21\u7ED3\u679C</button><button class="${savedTab ? "active" : ""}" data-ai="tab" data-tab="saved">\u5DF2\u4FDD\u7559 <span>${saved.length}</span></button></div><div class="sort-control">\u6392\u5E8F\uFF1A<button data-ai="sort">${escapeHtml({ followers: "\u7C89\u4E1D\u6570", gmv: "\u8FD130\u5929 GMV", engagement: "\u4E92\u52A8\u7387" }[t.sort] || "\u63A8\u8350\u987A\u5E8F")} <span>\u2304</span></button></div></div><div class="selection-bar"><div><strong>\u5DF2\u9009\u62E9 ${selected.size} \u4F4D\u8FBE\u4EBA</strong><button class="text-button" data-ai="clear">\u53D6\u6D88\u9009\u62E9</button></div><div class="selection-actions">${aiButton("\u5BF9\u6BD4\u6240\u9009", "compare", previewAttrs)}${aiButton("\u52A0\u5165\u9080\u8BF7", "invite", previewAttrs, "primary")}</div></div><div class="table-wrap" data-ai-table><table><thead><tr><th><input type="checkbox" class="check" aria-label="\u9009\u62E9\u672C\u9875" data-ai-select-all ${rows.length && rows.every((r) => selected.has(r.id)) ? "checked" : ""}></th><th class="entity-creator">\u8FBE\u4EBA</th><th class="col-followers">\u7C89\u4E1D\u6570</th><th class="col-gmv">\u8FD130\u5929 GMV</th><th class="col-interaction">\u4E92\u52A8\u7387</th><th class="col-history">\u5408\u4F5C\u5386\u53F2</th><th class="col-creator-reason">\u63A8\u8350\u7406\u7531</th><th class="col-actions"></th></tr></thead><tbody>${list || '<tr><td colspan="8"><div class="empty-state">' + (savedTab ? "\u6682\u65E0\u5DF2\u4FDD\u7559\u8FBE\u4EBA" : "\u6682\u65E0\u63A8\u8350\u7ED3\u679C") + "<p>\u5728\u5DE6\u4FA7\u63CF\u8FF0\u6216\u8C03\u6574\u9700\u6C42\u3002</p></div></td></tr>"}</tbody></table></div><div class="table-footer"><div>\u663E\u793A ${all.length ? (page - 1) * 6 + 1 : 0}\u2013${Math.min(page * 6, all.length)} \u4F4D\uFF0C\u5171 ${all.length}\u4F4D\u8FBE\u4EBA</div><div class="pagination"><button data-ai="page" data-page="${page - 1}" aria-label="\u4E0A\u4E00\u9875" ${page === 1 ? "disabled" : ""}>\u2039</button><button class="active">${page}</button><button data-ai="page" data-page="${page + 1}" aria-label="\u4E0B\u4E00\u9875" ${page * 6 >= all.length ? "disabled" : ""}>\u203A</button></div></div><div class="evidence-preview"><div class="evidence-icon">${icon(icons.file)}</div><div><h3>\u63A8\u8350\u4F9D\u636E${focus ? " \xB7 " + escapeHtml(focus.handle) : ""}</h3><p>${focus ? escapeHtml(focus.evidence || focus.reason) + " <b>" + escapeHtml(focus.gap || "") + "</b>" : "\u9009\u62E9\u7ED3\u679C\u540E\u67E5\u770B\u63A8\u8350\u4F9D\u636E\u4E0E\u5F85\u6838\u5B9E\u4FE1\u606F\u3002"}</p></div>${focus ? `<button class="row-link" data-ai="evidence" data-id="${escapeHtml(focus.id)}">\u5C55\u5F00\u4F9D\u636E \u203A</button>` : ""}</div><div class="results-footnote"><span class="source-dot"></span><span>\u6765\u6E90\uFF1A${escapeHtml(focus?.source || "\u5C1A\u672A\u67E5\u8BE2")}</span><span class="footnote-divider"></span><span>\u7EDF\u8BA1\u5468\u671F\uFF1A\u8FD130\u5929</span><span class="footnote-divider"></span><span>\u66F4\u65B0\u4E8E ${t.example ? "\u4ECA\u5929 10:28" : focus?.capturedAt ? escapeHtml(focus.capturedAt.replace("T", " ").slice(0, 16)) : "\u2014"}</span></div></section></div></main></div>`;
+  const detail = (r) => db.creators.some((c) => c.id === r.id) ? 'data-action="creator"' : 'data-ai="evidence"';
+  const list = rows.map((r, i) => {
+    const gmv = r.periodGmv ?? r.gmv;
+    return `<tr class="${selected.has(r.id) ? "selected" : ""}" data-ai-focus="${escapeHtml(r.id)}"><td><input type="checkbox" class="check" aria-label="\u9009\u62E9${escapeHtml(r.handle)}" data-ai-select="${escapeHtml(r.id)}" ${selected.has(r.id) ? "checked" : ""}></td><td><div class="creator-cell"><button class="ai-avatar" ${previewAttrs} ${detail(r)} data-id="${escapeHtml(r.id)}">${r.avatar ? `<img src="${escapeHtml(asset(r.avatar))}" alt="${escapeHtml(r.handle)}">` : icon(icons.target)}</button><div class="entity-text"><strong ${preview ? "" : 'tabindex="0" role="button" ' + detail(r)} data-id="${escapeHtml(r.id)}">${escapeHtml(r.handle)}</strong><small>${escapeHtml(r.country)} \xB7 ${escapeHtml(r.category)}${r.sample ? " \xB7 \u6A21\u62DF" : ""}</small></div></div></td><td class="metric">${num(r.followers)}</td><td class="metric">${gmv == null ? "\u6682\u65E0\u6570\u636E" : (r.currency === "GBP" ? "\xA3" : r.currency === "USD" ? "$" : escapeHtml(r.currency || "")) + (gmv / 1e4).toFixed(2) + "\u4E07"}<small>${escapeHtml(recommendationPeriod(r))}</small></td><td class="metric">${r.engagement == null ? "\u6682\u65E0\u6570\u636E" : escapeHtml(r.engagement) + "%"}</td><td><span class="creator-history ${r.history === "\u672A\u5408\u4F5C" ? "neutral" : ""}">${escapeHtml(r.history || "\u6682\u65E0\u5386\u53F2\u6570\u636E")}</span></td><td class="reason"><span class="reason-tag ${r.tag === "\u4E2D\u5C0F\u8FBE\u4EBA" ? "warm" : ""}">${escapeHtml(r.tag || "\u63A8\u8350\u4F9D\u636E")}</span><div>${escapeHtml(r.reason)}</div></td><td><button class="row-link" ${previewAttrs} ${detail(r)} data-id="${escapeHtml(r.id)}">\u8BE6\u60C5</button></td></tr>`;
+  }).join("");
+  const html = `<div class="ai-view" data-ai-pane="${escapeHtml(ui.aiPane || "chat")}" data-task-id="${escapeHtml(t.id)}">${renderHeader("ai-creators", db, ui)}<main><div class="ai-pane-tabs" role="group" aria-label="\u5DE5\u4F5C\u533A\u663E\u793A"><button data-ai="pane" data-pane="chat" aria-pressed="${ui.aiPane !== "results"}">\u5BF9\u8BDD</button><button data-ai="pane" data-pane="results" aria-pressed="${ui.aiPane === "results"}">\u7ED3\u679C</button></div><div class="workspace"><aside class="chat-panel panel" id="olda-ai-chat"><div class="panel-heading assistant-heading"><div><h2>\u9009\u8FBE\u4EBA\u52A9\u624B</h2><span class="assistant-status"><i></i>${t.status === "running" ? "\u6B63\u5728\u5206\u6790\u4F60\u7684\u9700\u6C42" : "\u53EF\u4EE5\u7EE7\u7EED\u8865\u5145\u4F60\u7684\u9700\u6C42"}</span></div><button class="icon-button" data-ai="more" ${previewAttrs} aria-label="\u66F4\u591A\u5BF9\u8BDD\u64CD\u4F5C">\xB7\xB7\xB7</button></div><div class="conversation" data-ai-conversation>${messages || '<div class="empty-state">\u63CF\u8FF0\u5546\u54C1\u4E0E\u5408\u4F5C\u9700\u6C42\uFF0C\u5F00\u59CB\u5BFB\u627E\u5408\u9002\u7684\u8FBE\u4EBA\u3002</div>'}${t.status === "running" ? `<div class="assistant-name"><span class="ai-mark">AI</span>\u9009\u8FBE\u4EBA\u52A9\u624B</div><div class="assistant-copy" data-ai-progress>${escapeHtml(t.partialText || t.progress || "\u6B63\u5728\u5206\u6790\u2026").replace(/\n/g, "<br>")}</div>` : t.error ? `<div class="ai-error" role="alert">${escapeHtml(t.error)} <button data-ai="retry" class="row-link">\u91CD\u8BD5</button></div>` : ""}</div><div class="composer-area"><div class="tool-label">\u5FEB\u6377\u5DE5\u5177</div><div class="quick-tools">${["\u5546\u54C1\u627E\u8FBE\u4EBA", "\u5BF9\u6807\u8FBE\u4EBA", "\u9009\u8FBE\u4EBA\u65B9\u6CD5"].map((label, i) => `<button data-ai="tool" ${previewAttrs} data-tool="${i}">${icon(icons[["box", "target", "chart"][i]])}${label}</button>`).join("")}</div><div class="composer"><textarea data-ai-prompt ${previewAttrs} aria-label="\u8F93\u5165\u9700\u6C42" maxlength="12000" placeholder="\u63CF\u8FF0\u4F60\u60F3\u627E\u7684\u8FBE\u4EBA\uFF0C\u6216\u7EE7\u7EED\u8865\u5145\u8981\u6C42\u2026">${escapeHtml(t.draft)}</textarea><div class="composer-bottom"><button class="attach-button" data-ai="reference" ${previewAttrs} aria-label="\u6DFB\u52A0\u53C2\u8003\u8D44\u6599">\uFF0B</button><button class="model-button" data-ai="model" ${previewAttrs}>${escapeHtml(t.model?.name || "DSH \u9ED8\u8BA4\u6A21\u578B")} <span>\u2304</span></button><button class="send-button" ${previewAttrs} data-ai="${t.status === "running" ? "stop" : "send"}" aria-label="${t.status === "running" ? "\u505C\u6B62" : "\u53D1\u9001\u9700\u6C42"}">${icon(t.status === "running" ? "M6 6h12v12H6Z" : "M12 19V5m-6 6 6-6 6 6")}</button></div></div><div class="composer-note">Enter \u53D1\u9001 <span>\xB7</span> Shift + Enter \u6362\u884C</div></div></aside><div class="ai-splitter" data-ai-splitter role="separator" aria-orientation="vertical" aria-label="\u8C03\u6574\u5BF9\u8BDD\u533A\u4E0E\u7ED3\u679C\u533A\u5BBD\u5EA6" aria-controls="olda-ai-chat olda-ai-results" tabindex="0" title="\u5DE6\u53F3\u62D6\u52A8\u8C03\u6574\u5BBD\u5EA6\uFF0C\u53CC\u51FB\u6062\u590D\u9ED8\u8BA4"></div><section class="results-panel panel" id="olda-ai-results"><div class="results-heading"><div><div class="title-line"><h2>\u63A8\u8350\u8FBE\u4EBA</h2><span class="count">${all.length}</span></div><p>\u4F9D\u636E\u672C\u6B21\u9700\u6C42\u63A8\u8350\uFF0C\u53EF\u7EE7\u7EED\u5BF9\u8BDD\u8C03\u6574\u540D\u5355</p></div><button class="icon-button" data-ai="refresh" ${previewAttrs} aria-label="\u5237\u65B0\u7ED3\u679C">${icon("M20 8a8 8 0 1 0 .1 8M20 3v5h-5")}</button></div><div class="result-context">${(t.tags || []).map((tag) => `<span class="context-chip">${escapeHtml(tag)}</span>`).join("")}</div><div class="results-toolbar"><div class="result-tabs"><button class="${savedTab ? "" : "active"}" data-ai="tab" data-tab="all">\u672C\u6B21\u7ED3\u679C</button><button class="${savedTab ? "active" : ""}" data-ai="tab" data-tab="saved">\u5DF2\u4FDD\u7559 <span>${saved.length}</span></button></div><div class="sort-control">\u6392\u5E8F\uFF1A<button data-ai="sort">${escapeHtml({ followers: "\u7C89\u4E1D\u6570", gmv: "\u7EDF\u8BA1\u671F GMV", engagement: "\u4E92\u52A8\u7387" }[t.sort] || "\u63A8\u8350\u987A\u5E8F")} <span>\u2304</span></button></div></div><div class="selection-bar"><div><strong>\u5DF2\u9009\u62E9 ${selected.size} \u4F4D\u8FBE\u4EBA</strong><button class="text-button" data-ai="clear">\u53D6\u6D88\u9009\u62E9</button></div><div class="selection-actions">${aiButton("\u5BF9\u6BD4\u6240\u9009", "compare", previewAttrs)}${aiButton("\u52A0\u5165\u9080\u8BF7", "invite", previewAttrs, "primary")}</div></div><div class="table-wrap" data-ai-table><table><thead><tr><th><input type="checkbox" class="check" aria-label="\u9009\u62E9\u672C\u9875" data-ai-select-all ${rows.length && rows.every((r) => selected.has(r.id)) ? "checked" : ""}></th><th class="entity-creator">\u8FBE\u4EBA</th><th class="col-followers">\u7C89\u4E1D\u6570</th><th class="col-gmv">\u7EDF\u8BA1\u671F GMV</th><th class="col-interaction">\u4E92\u52A8\u7387</th><th class="col-history">\u5408\u4F5C\u5386\u53F2</th><th class="col-creator-reason">\u63A8\u8350\u7406\u7531</th><th class="col-actions"></th></tr></thead><tbody>${list || '<tr><td colspan="8"><div class="empty-state">' + (savedTab ? "\u6682\u65E0\u5DF2\u4FDD\u7559\u8FBE\u4EBA" : "\u6682\u65E0\u63A8\u8350\u7ED3\u679C") + "<p>\u5728\u5DE6\u4FA7\u63CF\u8FF0\u6216\u8C03\u6574\u9700\u6C42\u3002</p></div></td></tr>"}</tbody></table></div><div class="table-footer"><div>\u663E\u793A ${all.length ? (page - 1) * 6 + 1 : 0}\u2013${Math.min(page * 6, all.length)} \u4F4D\uFF0C\u5171 ${all.length}\u4F4D\u8FBE\u4EBA</div><div class="pagination"><button data-ai="page" data-page="${page - 1}" aria-label="\u4E0A\u4E00\u9875" ${page === 1 ? "disabled" : ""}>\u2039</button><button class="active">${page}</button><button data-ai="page" data-page="${page + 1}" aria-label="\u4E0B\u4E00\u9875" ${page * 6 >= all.length ? "disabled" : ""}>\u203A</button></div></div><div class="evidence-preview"><div class="evidence-icon">${icon(icons.file)}</div><div><h3>\u63A8\u8350\u4F9D\u636E${focus ? " \xB7 " + escapeHtml(focus.handle) : ""}</h3><p>${focus ? escapeHtml(focus.evidence || focus.reason) + " <b>" + escapeHtml(focus.gap || "") + "</b>" : "\u9009\u62E9\u7ED3\u679C\u540E\u67E5\u770B\u63A8\u8350\u4F9D\u636E\u4E0E\u5F85\u6838\u5B9E\u4FE1\u606F\u3002"}</p></div>${focus ? `<button class="row-link" data-ai="evidence" data-id="${escapeHtml(focus.id)}">\u5C55\u5F00\u4F9D\u636E \u203A</button>` : ""}</div><div class="results-footnote"><span class="source-dot"></span><span>\u6765\u6E90\uFF1A${escapeHtml(focus?.source || "\u5C1A\u672A\u67E5\u8BE2")}</span><span class="footnote-divider"></span><span>\u7EDF\u8BA1\u5468\u671F\uFF1A${escapeHtml(recommendationPeriod(focus))}</span><span class="footnote-divider"></span><span>\u66F4\u65B0\u4E8E ${t.example ? "\u4ECA\u5929 10:28" : focus?.capturedAt ? escapeHtml(focus.capturedAt.replace("T", " ").slice(0, 16)) : "\u2014"}</span></div></section></div></main></div>`;
   if (!ui.nativeConversation) return html;
   const start = html.indexOf('<aside class="chat-panel'), end = html.indexOf('<div class="ai-splitter"', start);
   return html.slice(0, start) + `<aside class="chat-panel panel native-chat-panel" id="olda-ai-chat"><div class="native-chat-actions"><button class="btn small" data-ai="history">\u5386\u53F2\u4EFB\u52A1</button><button class="btn small" data-ai="native-new">\uFF0B \u65B0\u5BF9\u8BDD</button></div><div data-native-chat></div></aside>` + html.slice(end);
@@ -15316,10 +15393,10 @@ function renderStoreProducts(db, ui, v = {}) {
     return `<p>${escapeHtml(s.name)} \xB7 ${sync?.status === "failed" ? "\u540C\u6B65\u5931\u8D25\uFF1A" + escapeHtml(sync.error) : sync?.status === "syncing" ? "\u540C\u6B65\u4E2D\u2026" : sync?.mode === "shared-mock" ? "\u5171\u4EAB\u6A21\u62DF\u76EE\u5F55" : sync?.lastSuccessAt ? "\u4E0A\u6B21\u540C\u6B65 " + escapeHtml(sync.lastSuccessAt.replace("T", " ").slice(0, 16)) : "\u5C1A\u672A\u540C\u6B65"}${db.mode === "demo" ? " \xB7 \u793A\u4F8B\u6570\u636E" : ""}</p>`;
   }).join("")}</div><div class="card"><div class="card-head"><h2>\u5546\u54C1\u5217\u8868 <span class="muted">(${filtered.length})</span></h2></div><div class="table-wrap"><table><thead><tr><th>\u5546\u54C1</th><th>\u4EF7\u683C</th><th>\u4F63\u91D1</th><th>\u5546\u54C1\u72B6\u6001</th><th>\u6240\u5C5E\u5E97\u94FA</th><th>\u6700\u8FD1\u540C\u6B65</th><th>\u64CD\u4F5C</th></tr></thead><tbody>${rows.map((r) => `<tr><td><div class="entity"><button class="name-link" data-action="product" data-id="${escapeHtml(r.productId)}"><img class="product-img" src="${asset(r.image)}" alt=""></button><div><button class="name-link" data-action="product" data-id="${escapeHtml(r.productId)}"><strong>${escapeHtml(r.name)}</strong></button><p class="tiny">${escapeHtml(r.platformProductId)}</p></div></div></td><td>${r.price == null ? "\u2014" : escapeHtml(r.currency) + " " + r.price.toFixed(2)}</td><td>${r.commission == null ? "\u2014" : r.commission + "%"}</td><td>${r.status === "active" ? "\u5728\u552E" : r.status === "inactive" ? "\u5DF2\u4E0B\u67B6" : "\u5F85\u6838\u5B9E"}</td><td>${escapeHtml(db.shops.find((s) => s.id === r.shopId)?.name)}</td><td>${escapeHtml(r.syncedAt?.replace("T", " ").slice(0, 16))}</td><td><button class="btn small soft" data-work="find" data-id="${escapeHtml(r.productId)}" data-shop="${escapeHtml(r.shopId)}" ${r.status !== "active" ? "disabled" : ""}>AI\u627E\u8FBE\u4EBA</button></td></tr>`).join("") || '<tr><td colspan="7"><div class="empty">\u6682\u65E0\u5E97\u94FA\u5546\u54C1\uFF0C\u8BF7\u540C\u6B65\u5546\u54C1\u76EE\u5F55\u3002</div></td></tr>'}</tbody></table></div><div class="pager">\u5171 ${filtered.length} \u6761 \xB7 \u7B2C ${page} \u9875 <button class="btn small" data-work="page" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>\u4E0A\u4E00\u9875</button><button class="btn small" data-work="page" data-page="${page + 1}" ${page * 8 >= filtered.length ? "disabled" : ""}>\u4E0B\u4E00\u9875</button></div></div>`;
 }
-function renderSparseDetail(kind, record2, ui = {}) {
-  const creator = kind === "creator", title = creator ? "\u8FBE\u4EBA\u8BE6\u60C5" : "\u5546\u54C1\u8BE6\u60C5", name2 = creator ? record2.handle : record2.name, sections = creator ? [["c-overview", "\u6570\u636E\u603B\u89C8"], ["c-core", "\u6838\u5FC3\u6570\u636E"], ["c-fans", "\u7C89\u4E1D\u5206\u6790"], ["c-hours", "\u6D3B\u8DC3\u65F6\u6BB5"], ["c-video", "\u89C6\u9891\u5206\u6790"], ["c-live", "\u76F4\u64AD\u5206\u6790"], ["c-sales", "\u5E26\u8D27\u5206\u6790"], ["c-stores", "TOP5 \u5408\u4F5C\u5E97\u94FA"], ["c-products", "\u5E26\u8D27\u5546\u54C1\u5217\u8868"]] : [["p-overview", "\u6570\u636E\u603B\u89C8"], ["p-sku", "SKU\u5206\u6790"], ["p-creators", "\u5546\u54C1\u5173\u8054\u8FBE\u4EBA"], ["p-ads", "\u6295\u6D41\u5206\u6790"], ["p-videos", "\u5546\u54C1\u5173\u8054\u89C6\u9891"], ["p-lives", "\u5546\u54C1\u5173\u8054\u76F4\u64AD"], ["p-voc", "VOC\u6D88\u8D39\u8005\u6D1E\u5BDF"], ["p-reviews", "\u5546\u54C1\u8BC4\u8BBA"]];
-  const metrics = creator ? [["\u7C89\u4E1D\u6570", record2.followers == null ? "\u2014" : num(record2.followers)], ["\u8FD130\u5929 GMV", record2.gmv == null ? "\u2014" : escapeHtml(record2.currency || "") + " " + record2.gmv.toLocaleString("zh-CN")], ["\u4E92\u52A8\u7387", record2.engagement == null ? "\u2014" : escapeHtml(record2.engagement) + "%"]] : [["\u4EF7\u683C", record2.price == null ? "\u2014" : escapeHtml(record2.currency || "") + " " + record2.price.toFixed(2)], ["\u4F63\u91D1", record2.commission == null ? "\u2014" : escapeHtml(record2.commission) + "%"], ["\u5546\u54C1\u72B6\u6001", record2.status === "active" ? "\u5728\u552E" : "\u5F85\u6838\u5B9E"]];
-  return `<div class="page-head detail-actions"><div><h1>${title}</h1><p>${escapeHtml(record2.country || "")} / ${escapeHtml(name2)}</p></div><div class="flex">${renderDetailReturns(ui)}</div></div><div class="detail-summary ${creator ? "" : "product-summary"}">${creator ? `<div class="card card-body">${record2.avatar || record2.image ? `<img class="${creator ? "avatar big" : "product-img"}" src="${asset(record2.avatar || record2.image)}" alt="${escapeHtml(name2)}">` : ""}<h2>${escapeHtml(name2)}</h2><p>${escapeHtml(record2.category || "\u6682\u65E0\u5206\u7C7B")}</p></div>` : renderProductGallery(record2, "", new Proxy({}, { get: (_, key) => asset(key) }), "pd-" + record2.id + "gallery")}<div class="card card-body ${creator ? "" : "product-details"}">${creator ? `<h2>${escapeHtml(name2)}</h2>` : renderProductHeading(record2)}<p class="notice">${record2.sample ? "\u7B2C\u4E09\u65B9\u6570\u636E\u793A\u4F8B" : "\u5E97\u94FA\u540C\u6B65\u8D44\u6599"} \xB7 \u4EC5\u5C55\u793A\u5DF2\u53D6\u5F97\u7684\u6570\u636E\uFF0C\u5176\u4ED6\u5206\u6790\u8D44\u6599\u6682\u65E0\u6570\u636E\u3002</p><div class="mini-stats">${metrics.map(([label, value]) => `<div class="mini-stat"><strong>${value}</strong><span>${label}</span></div>`).join("")}</div><p>${escapeHtml(record2.evidence || record2.reason || "")}</p></div></div><nav class="detail-nav" aria-label="\u8BE6\u60C5\u6A21\u5757">${sections.map(([id, label], i) => `<a href="#${id}" data-scroll="${id}" class="${i ? "" : "active"}">${label}</a>`).join("")}</nav>${sections.map(([id, label]) => `<section id="${id}" class="card detail-section"><div class="card-head"><h2>${label}</h2></div><div class="card-body"><p class="muted">\u6682\u65E0${label}\u8D44\u6599\uFF0C\u7B49\u5F85\u6570\u636E\u6E90\u63D0\u4F9B\u3002</p></div></section>`).join("")}`;
+function renderSparseDetail(kind, record3, ui = {}) {
+  const creator = kind === "creator", title = creator ? "\u8FBE\u4EBA\u8BE6\u60C5" : "\u5546\u54C1\u8BE6\u60C5", name2 = creator ? record3.handle : record3.name, sections = creator ? [["c-overview", "\u6570\u636E\u603B\u89C8"], ["c-core", "\u6838\u5FC3\u6570\u636E"], ["c-fans", "\u7C89\u4E1D\u5206\u6790"], ["c-hours", "\u6D3B\u8DC3\u65F6\u6BB5"], ["c-video", "\u89C6\u9891\u5206\u6790"], ["c-live", "\u76F4\u64AD\u5206\u6790"], ["c-sales", "\u5E26\u8D27\u5206\u6790"], ["c-stores", "TOP5 \u5408\u4F5C\u5E97\u94FA"], ["c-products", "\u5E26\u8D27\u5546\u54C1\u5217\u8868"]] : [["p-overview", "\u6570\u636E\u603B\u89C8"], ["p-sku", "SKU\u5206\u6790"], ["p-creators", "\u5546\u54C1\u5173\u8054\u8FBE\u4EBA"], ["p-ads", "\u6295\u6D41\u5206\u6790"], ["p-videos", "\u5546\u54C1\u5173\u8054\u89C6\u9891"], ["p-lives", "\u5546\u54C1\u5173\u8054\u76F4\u64AD"], ["p-voc", "VOC\u6D88\u8D39\u8005\u6D1E\u5BDF"], ["p-reviews", "\u5546\u54C1\u8BC4\u8BBA"]];
+  const metrics = creator ? [["\u7C89\u4E1D\u6570", record3.followers == null ? "\u2014" : num(record3.followers)], ["\u7EDF\u8BA1\u671F GMV", record3.gmv == null ? "\u2014" : escapeHtml(record3.currency || "") + " " + record3.gmv.toLocaleString("zh-CN")], ["\u4E92\u52A8\u7387", record3.engagement == null ? "\u2014" : escapeHtml(record3.engagement) + "%"]] : [["\u4EF7\u683C", record3.price == null ? "\u2014" : escapeHtml(record3.currency || "") + " " + record3.price.toFixed(2)], ["\u4F63\u91D1", record3.commission == null ? "\u2014" : escapeHtml(record3.commission) + "%"], ["\u5546\u54C1\u72B6\u6001", record3.status === "active" ? "\u5728\u552E" : "\u5F85\u6838\u5B9E"]];
+  return `<div class="page-head detail-actions"><div><h1>${title}</h1><p>${escapeHtml(record3.country || "")} / ${escapeHtml(name2)}</p></div><div class="flex">${renderDetailReturns(ui)}</div></div><div class="detail-summary ${creator ? "" : "product-summary"}">${creator ? `<div class="card card-body">${record3.avatar || record3.image ? `<img class="${creator ? "avatar big" : "product-img"}" src="${asset(record3.avatar || record3.image)}" alt="${escapeHtml(name2)}">` : ""}<h2>${escapeHtml(name2)}</h2><p>${escapeHtml(record3.category || "\u6682\u65E0\u5206\u7C7B")}</p></div>` : renderProductGallery(record3, "", new Proxy({}, { get: (_, key) => asset(key) }), "pd-" + record3.id + "gallery")}<div class="card card-body ${creator ? "" : "product-details"}">${creator ? `<h2>${escapeHtml(name2)}</h2>` : renderProductHeading(record3)}<p class="notice">${record3.sample ? "\u7B2C\u4E09\u65B9\u6570\u636E\u793A\u4F8B" : "\u5E97\u94FA\u540C\u6B65\u8D44\u6599"} \xB7 \u4EC5\u5C55\u793A\u5DF2\u53D6\u5F97\u7684\u6570\u636E\uFF0C\u5176\u4ED6\u5206\u6790\u8D44\u6599\u6682\u65E0\u6570\u636E\u3002</p><div class="mini-stats">${metrics.map(([label, value]) => `<div class="mini-stat"><strong>${value}</strong><span>${label}</span></div>`).join("")}</div><p>${escapeHtml(record3.evidence || record3.reason || "")}</p></div></div><nav class="detail-nav" aria-label="\u8BE6\u60C5\u6A21\u5757">${sections.map(([id, label], i) => `<a href="#${id}" data-scroll="${id}" class="${i ? "" : "active"}">${label}</a>`).join("")}</nav>${sections.map(([id, label]) => `<section id="${id}" class="card detail-section"><div class="card-head"><h2>${label}</h2></div><div class="card-body"><p class="muted">\u6682\u65E0${label}\u8D44\u6599\uFF0C\u7B49\u5F85\u6570\u636E\u6E90\u63D0\u4F9B\u3002</p></div></section>`).join("")}`;
 }
 function renderDetailReturns(ui = {}) {
   return `<button class="btn" data-action="back-previous" ${ui.canGoBack ? "" : "disabled"}>\u2190 \u8FD4\u56DE\u4E0A\u4E00\u9875</button><button class="btn" data-action="back">\u8FD4\u56DE\u5217\u8868</button>`;
@@ -15918,8 +15995,37 @@ function nativeModelProvider(getBindings) {
   };
 }
 
-// src/host.mjs
+// src/native-tools.mjs
 import { defineTool } from "@deepseek-ai/dsh-tools";
+function registerCreatorTools(ctx, service, context, shared) {
+  for (const [toolName, description, parameters, execute] of [
+    ["creator_recommend", "\u7BA1\u7406\u5F53\u524D\u539F\u751F\u4F1A\u8BDD\u7684\u8FBE\u4EBA\u63A8\u8350\u533A\u3002\u9ED8\u8BA4 filter \u7B5B\u9009\u672C\u5730\u5DF2\u4FDD\u5B58\u8D44\u6599\u3002\u5916\u90E8 MCP \u641C\u7D22\u5B8C\u6210\u540E\u5FC5\u987B\u5148 state \u8BFB\u53D6 task.revision\uFF0C\u518D save \u4FDD\u5B58\u5B9E\u9645\u53D6\u5F97\u7684\u5B8C\u6574\u540D\u5355\uFF1B\u53EA\u6709\u4FDD\u5B58\u6210\u529F\u624D\u80FD\u8BF4\u53F3\u4FA7\u5DF2\u66F4\u65B0\u3002save \u4E0D\u91C7\u96C6\u3001\u4E0D\u9080\u8BF7\u3001\u4E0D\u4FEE\u6539\u5168\u5C40\u76EE\u5F55\uFF1B\u7F3A\u5931\u6307\u6807\u586B null\uFF0C\u4FDD\u7559\u771F\u5B9E\u7EDF\u8BA1\u5468\u671F\u4E0E sample \u6807\u8BB0\u3002\u5FC5\u987B\u5148\u5728\u8FBE\u4EBA\u5408\u4F5C\u9875\u9762\u9009\u62E9\u5E97\u94FA\u5E76\u6253\u5F00\u4F1A\u8BDD\u3002", {
+      action: { type: "string", enum: ["state", "filter", "save"] },
+      conditions: { type: "json", description: "filter \u53EF\u9009 query/category/minFollowers/maxFollowers/excludeCooperated" },
+      limit: { type: "integer" },
+      expectedRevision: { type: "integer", description: "save \u5FC5\u586B\uFF1Astate \u8FD4\u56DE\u7684 task.revision" },
+      requestId: { type: "string", description: "save \u5FC5\u586B\uFF1A\u540C\u4E00\u4FDD\u5B58\u91CD\u8BD5\u590D\u7528\uFF0C\u4E0D\u540C\u4FDD\u5B58\u4F7F\u7528\u4E0D\u540C\u7F16\u53F7" },
+      records: { type: "json", description: "save \u5FC5\u586B\u6570\u7EC4\uFF0C0\u81F3100\u6761\uFF0C\u5B8C\u6574\u66FF\u6362\u672C\u6B21\u540D\u5355\u3002\u6BCF\u6761 id(\u5982 fastmoss:uid)/handle/name/country/category/followers/gmv/currency(ISO\u5E01\u79CD)/engagement(\u767E\u5206\u6BD4)/periodDays/capturedAt(ISO\u65F6\u95F4)/source/sample/reason/evidenceIds(HTTPS\u6765\u6E90\u94FE\u63A5\u6570\u7EC4)\uFF0Cavatar \u53EF\u9009HTTPS\u3002\u56FD\u5BB6\u4E0E task.country \u4E00\u81F4\u3002\u672A\u77E5\u6570\u503C\u4E3A null\uFF1BGMV \u5FC5\u987B\u6709\u5E01\u79CD\u548C\u5468\u671F\u3002\u7981\u6B62\u5C0628\u5929\u6570\u636E\u79F0\u4E3A30\u5929\u3002" }
+    }, (args, who) => service.native({ ...args, op: args.action === "state" ? "state" : args.action === "save" ? "save-recommendations" : "recommend" }, who)],
+    ["creator_data_read", "\u901A\u8FC7\u516C\u5171\u6570\u636E owner \u67E5\u8BE2\u4EFB\u52A1\u6240\u9700\u7684\u660E\u786E\u5B57\u6BB5\u3002request \u4F7F\u7528 data_query \u7684 discover/search/get \u683C\u5F0F\uFF1B\u4FDD\u7559 ref\u3001revision\u3001\u7F3A\u5931/\u8FC7\u671F/\u51B2\u7A81\u3001\u5355\u4F4D\u53CA\u8BC1\u636E\u3002\u65E7\u63D2\u4EF6\u5546\u54C1\u7F16\u53F7\u4E0D\u80FD\u5F53\u516C\u5171\u5185\u90E8ID\uFF1B\u670D\u52A1\u672A\u542F\u7528\u65F6\u8FD4\u56DE UNAVAILABLE\uFF0C\u7981\u6B62\u7F16\u9020\u3002", { request: { type: "json", required: true } }, (args, who) => shared(args.request, who)]
+  ]) ctx.effect(() => ctx.tools.register(defineTool({
+    name: toolName,
+    description,
+    parameters,
+    output: { schema: { type: "json" }, render: (_args, value) => [{ type: "text", text: JSON.stringify(value) }] },
+    isConcurrencySafe: () => toolName === "creator_data_read",
+    async execute(args, execution) {
+      try {
+        return await execute(args, context(execution.agent?.session.id, execution.signal));
+      } catch (e2) {
+        return { status: "error", error: { code: e2.code || "UNAVAILABLE", message: e2.message } };
+      }
+    },
+    presentCall: () => ({ card: "generic", kind: "search", title: toolName === "creator_recommend" ? "\u7B5B\u9009\u5DF2\u4FDD\u5B58\u8FBE\u4EBA" : "\u8BFB\u53D6\u516C\u5171\u5546\u54C1\u8D44\u6599" })
+  })), "OLDA native tool " + toolName);
+}
+
+// src/host.mjs
 var name = "olda-creator-workbench";
 var inject = ["storageDomain", "connection", "tools", "workspaceRegistry"];
 var Config = Schema.object({
@@ -15997,24 +16103,7 @@ async function apply(ctx, config2 = {}) {
     }
     return readSharedData(sharedData, request, who, scope || {});
   }
-  for (const [toolName, description, parameters, execute] of [
-    ["creator_recommend", "\u7B5B\u9009\u8FBE\u4EBA\u5408\u4F5C\u9875\u9762\u4E2D\u672C\u6B21\u539F\u751F\u4F1A\u8BDD\u6240\u5C5E\u5E97\u94FA\u7684\u5DF2\u4FDD\u5B58\u8FBE\u4EBA\u8D44\u6599\uFF0C\u5E76\u663E\u793A\u5230\u53F3\u4FA7\u63A8\u8350\u533A\u3002\u5FC5\u987B\u5148\u5728\u8FBE\u4EBA\u5408\u4F5C\u6253\u5F00\u4F1A\u8BDD\u5E76\u9009\u62E9\u5E97\u94FA\u3002\u6F14\u793A\u6570\u636E\u4F1A\u6807\u6CE8 sample\uFF1B\u4E0D\u91C7\u96C6\u3001\u4E0D\u53D1\u9001\u9080\u8BF7\u3001\u4E0D\u628A\u63A8\u8350\u5199\u4E3A\u5546\u54C1\u4E8B\u5B9E\u3002", { conditions: { type: "json", description: "\u53EF\u9009 query/category/minFollowers/maxFollowers/excludeCooperated" }, limit: { type: "integer" } }, (args, who) => service.native({ op: "recommend", ...args }, who)],
-    ["creator_data_read", "\u901A\u8FC7\u516C\u5171\u6570\u636E owner \u67E5\u8BE2\u4EFB\u52A1\u6240\u9700\u7684\u660E\u786E\u5B57\u6BB5\u3002request \u4F7F\u7528 data_query \u7684 discover/search/get \u683C\u5F0F\uFF1B\u4FDD\u7559 ref\u3001revision\u3001\u7F3A\u5931/\u8FC7\u671F/\u51B2\u7A81\u3001\u5355\u4F4D\u53CA\u8BC1\u636E\u3002\u65E7\u63D2\u4EF6\u5546\u54C1\u7F16\u53F7\u4E0D\u80FD\u5F53\u516C\u5171\u5185\u90E8ID\uFF1B\u670D\u52A1\u672A\u542F\u7528\u65F6\u8FD4\u56DE UNAVAILABLE\uFF0C\u7981\u6B62\u7F16\u9020\u3002", { request: { type: "json", required: true } }, (args, who) => shared(args.request, who)]
-  ]) ctx.effect(() => ctx.tools.register(defineTool({
-    name: toolName,
-    description,
-    parameters,
-    output: { schema: { type: "json" }, render: (_args, value) => [{ type: "text", text: JSON.stringify(value) }] },
-    isConcurrencySafe: () => toolName === "creator_data_read",
-    async execute(args, execution) {
-      try {
-        return await execute(args, context(execution.agent?.session.id, execution.signal));
-      } catch (e2) {
-        return { status: "error", error: { code: e2.code || "UNAVAILABLE", message: e2.message } };
-      }
-    },
-    presentCall: () => ({ card: "generic", kind: "search", title: toolName === "creator_recommend" ? "\u7B5B\u9009\u5DF2\u4FDD\u5B58\u8FBE\u4EBA" : "\u8BFB\u53D6\u516C\u5171\u5546\u54C1\u8D44\u6599" })
-  })), "OLDA native tool " + toolName);
+  registerCreatorTools(ctx, service, context, shared);
   for (const method of ["read", "query", "action", "view", "export", "backup", "trend", "simulate", "collaboration", "workspace", "native"]) ctx.effect(() => ctx.connection.fetch.register({
     path: `/api/${RPC_NAMESPACE}/${method}`,
     methods: ["POST"],

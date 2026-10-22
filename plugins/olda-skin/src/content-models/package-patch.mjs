@@ -70,7 +70,11 @@ function createClientPlugin(React) {`);
   s=replace(s,"mountStudio(ref.current, { call, signal: abort.signal })", "mountStudio(ref.current, { call, signal: abort.signal, videoCopy:{"+Object.keys(videoControlCopy.zh).map(key=>key+":ctx.locale.bind('oldaai.video')('"+key+"')").join(',')+"} })");
   s=replace(s,"el.tagName==='SELECT'||el.type==='checkbox'||el.type==='radio'", "el.tagName==='SELECT'||el.type==='checkbox'||el.type==='radio'||el.dataset.input==='package-video-duration'||el.dataset.input==='package-video-duration-slider'");
   s=replace(s,"    return video;\n  }", "    normalizeVideoParameters(video,models());\n    return video;\n  }");
+  if(s.includes("    needModel(planning ? 'text' : 'video');")) {
+    s=replace(s,"    needModel(planning ? 'text' : 'video');", "    if(planning)needModel('text');else if(!models().some(model=>model.id===video.modelId&&model.kind==='video'&&model.configured))throw new Error(videoCopy.unconfigured);");
+  } else {
   s=replace(s,"    needModel(planning ? video.mode === 'remix' && !scriptOnly ? 'vision' : 'text' : 'video');", "    if(planning)needModel(video.mode==='remix'&&!scriptOnly?'vision':'text');else if(!models().some(model=>model.id===video.modelId&&model.kind==='video'&&model.configured))throw new Error(videoCopy.unconfigured);");
+  }
   const cssLiteral=[...s.matchAll(/^const prototypeCss = ("[^\r\n]+");\r?$/gm)];
   if(cssLiteral.length!==1)throw new Error('Video control stylesheet anchor differs');
   s=s.replace(cssLiteral[0][0],'const prototypeCss = '+JSON.stringify(JSON.parse(cssLiteral[0][1])+'\n'+videoCss)+';');

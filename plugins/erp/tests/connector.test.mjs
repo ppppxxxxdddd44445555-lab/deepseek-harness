@@ -30,6 +30,10 @@ test('Missing CLI gives actionable unavailable status without commands or fake a
   assert.equal(result.code, 'UNAVAILABLE');
   assert.match(result.message, /CLI/);
 });
+test('CLI 1.2.0 store results use data.items without losing stable IDs',async()=>{
+ const collector=createZiniaoCollector({settings:{},run:async args=>args[0]==='doctor'?healthy:{ok:true,data:{items:[{storeId:'us1',storeName:'US Shop',platformName:'亚马逊-美国'}],total:1}}});
+ assert.deepEqual((await collector.stores()).map(s=>[s.id,s.name]),[['us1','US Shop']]);
+});
 test('Doctor checks individual authentication results and blocks store calls on partial readiness', async () => {
   const { collector, calls } = harness([], { diagnostics: '检查配置文件...\n  ✗ 未找到配置文件\n检查 API Key...\n  ✗ 未配置\n检查 ZClaw Bridge...\n  ✓ 连通正常\n' });
   assert.equal((await collector.doctor()).ready, false);

@@ -51,7 +51,7 @@ test('closing while preferences load prevents a late modal mounting', async () =
   let resolvePreferences;
   let modalCount = 0;
   const ui = createMethodsUI({
-    root: { ownerDocument: {} }, methods: {}, categories: {}, translate,
+    root: { ownerDocument: {} }, methods: {}, categories: { metadata: () => ({ availability: 'snapshot' }) }, translate,
     loadPreferences: () => new Promise(resolve => { resolvePreferences = resolve; }),
     openModal: () => { modalCount += 1; }, closeModal: () => {},
     stagePrompt: async () => {}, toast: () => {},
@@ -66,7 +66,7 @@ test('closing while preferences load prevents a late modal mounting', async () =
 
 test('destroy is idempotent and blocks subsequent openings', async () => {
   const { createMethodsUI } = await api();
-  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods: {}, categories: {}, translate,
+  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods: {}, categories: { metadata: () => ({ availability: 'snapshot' }) }, translate,
     openModal() { assert.fail('disposed UI mounted'); }, closeModal() {}, stagePrompt: async () => {}, toast() {} });
   ui.destroy(); ui.destroy();
   await ui.open(); await ui.openTools(); await ui.openBenchmark();
@@ -79,7 +79,7 @@ test('the methods form restores accepted preferences and offers all thirteen pro
   session.switchMethod('product'); session.switchMode('beginner');
   session.update({ count: 20 });
   let mounted;
-  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods, categories: {}, translate,
+  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods, categories: { metadata: () => ({ availability: 'snapshot' }) }, translate,
     loadPreferences: async () => session.accept(),
     openModal: spec => { mounted = spec; }, closeModal() {}, stagePrompt: async () => {}, toast() {} });
   await ui.open();
@@ -95,15 +95,34 @@ test('tools and benchmark remain separate draft entry points without preference 
   const methods = require('../vendor/methods-core.cjs');
   const specs = [];
   let writes = 0;
-  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods, categories: {}, translate,
+  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods, categories: { metadata: () => ({ availability: 'snapshot' }) }, translate,
     openModal: spec => { specs.push(spec); }, closeModal() {}, stagePrompt: async () => {},
     savePreferences: async () => { writes += 1; }, toast() {} });
   await ui.openTools(); await ui.openBenchmark();
   assert.match(specs[0].body, /data-scene="合规"/);
-  assert.match(specs[0].body, /value="TikTok"/);
+  assert.doesNotMatch(specs[0].body, /id="tools-platform"/);
   assert.match(specs[1].body, /id="benchmark-link"/);
   assert.match(specs[1].body, /id="benchmark-note"/);
   assert.equal(writes, 0);
+  ui.destroy();
+});
+
+test('all research forms follow the sidebar platform instead of saved or default platforms', async () => {
+  const { createMethodsUI } = await api();
+  const methods = require('../vendor/methods-core.cjs');
+  const specs = [];
+  let platform = 'TikTok';
+  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods, categories: { metadata: () => ({ availability: 'snapshot' }) }, translate,
+    getPlatform: () => platform, openModal: spec => { specs.push(spec); }, closeModal() {},
+    loadPreferences: async () => methods.createDraftSession(null).accept(), stagePrompt: async () => {}, toast() {} });
+  await ui.openTools(); await ui.openBenchmark(); await ui.open();
+  for (const spec of specs) {
+    assert.match(spec.body, /TikTok/);
+    assert.doesNotMatch(spec.body, /(?:id="(?:tools|benchmark|methods)-platform"|data-config="platform")/);
+  }
+  platform = 'Amazon';
+  await ui.openTools();
+  assert.match(specs.at(-1).body, /Amazon/);
   ui.destroy();
 });
 
@@ -122,7 +141,7 @@ test('a rejected insertion keeps the form; accepted insertion saves once and rep
   const click = () => listeners.get('click')({ target: { closest: () => button } });
   let resolveStage, stages = 0, saves = 0, closes = 0;
   const notifications = [];
-  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods, categories: {}, translate,
+  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods, categories: { metadata: () => ({ availability: 'snapshot' }) }, translate,
     openModal(spec) { spec.onMount(element); }, closeModal() { closes += 1; },
     stagePrompt() { stages += 1; return new Promise(resolve => { resolveStage = resolve; }); },
     savePreferences() { saves += 1; throw new Error('disk unavailable'); }, toast: value => notifications.push(value),
@@ -151,7 +170,7 @@ test('a late preference save cannot close a newly opened form', async () => {
     addEventListener(name, listener) { if (name === 'click') click = listener; }, removeEventListener() {} };
   const button = { dataset: { methodsAction: 'generate' }, hasAttribute: key => key === 'data-methods-action' };
   let finishSave, closes = 0, mounts = 0;
-  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods, categories: {}, translate,
+  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods, categories: { metadata: () => ({ availability: 'snapshot' }) }, translate,
     openModal(spec) { mounts += 1; spec.onMount(element); }, closeModal() { closes += 1; },
     stagePrompt: async () => true,
     savePreferences: () => new Promise(resolve => { finishSave = resolve; }), toast() {},
@@ -177,4 +196,23 @@ test('the locale catalog has complete English and Chinese key sets', async () =>
     assert.ok(value.trim(), key);
     assert.deepEqual([...new Set(value.match(/\{\w+\}/g) || [])].sort(), [...new Set(catalog.zh[key].match(/\{\w+\}/g) || [])].sort(), key);
   }
+});
+
+test('marketplaces without a catalog offer a manual field and retain the entered value', async () => {
+  const { createMethodsUI } = await api();
+  const methods = require('../vendor/methods-core.cjs');
+  const session = methods.createDraftSession();
+  session.update(methods.changeMarket(session.getConfig(), 'Amazon', '日本'));
+  session.update({ manualCategoryText: 'ペット用品 > 携帯用ボウル' });
+  let mounted;
+  const ui = createMethodsUI({ root: { ownerDocument: {} }, methods,
+    categories: { metadata: () => ({ availability: 'unavailable' }) }, translate,
+    loadPreferences: async () => session.accept(),
+    openModal: spec => { mounted = spec; }, closeModal() {}, stagePrompt: async () => {}, toast() {} });
+  await ui.open();
+  assert.match(mounted.body, /id="methods-manual-category"/);
+  assert.match(mounted.body, /ペット用品 &gt; 携帯用ボウル/);
+  assert.match(mounted.body, /尚未核验/);
+  assert.doesNotMatch(mounted.body, /data-methods-action="choose-category"/);
+  ui.destroy();
 });

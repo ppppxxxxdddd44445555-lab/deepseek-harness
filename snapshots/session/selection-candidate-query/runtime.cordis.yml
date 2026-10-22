@@ -1,0 +1,23 @@
+- id: sandbox-policy
+  config:
+    mode: danger-full-access
+    workspaceRoot: !!js process.cwd()
+    applicationProtection:
+      allowedTools: [selection_candidate_save, selection_candidate_list]
+      writableRoots: !!js "[process.cwd() + '/business']"
+      protectedRoots: !!js "[process.cwd() + '/program']"
+- id: approval
+  config:
+    policy: never
+- id: credentials
+  disabled: false
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: false
+    personaPrefix: OLDA.AI business assistant.
+- insert:
+    - id: connection
+      name: '@deepseek-ai/dsh-client-connection'
+    - id: snapshot-selection-candidate-query
+      name: ./fixture.mjs

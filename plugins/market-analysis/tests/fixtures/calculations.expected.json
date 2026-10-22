@@ -1,0 +1,10 @@
+[
+  {"id":"chars","calculated":52,"matches":true},
+  {"id":"bytes","calculated":53,"matches":false},
+  {"id":"words","calculated":4,"matches":true},
+  {"id":"duplicates","calculated":["bowl","pet"],"matches":false},
+  {"id":"overlap","calculated":["pet","portable"],"matches":true},
+  {"id":"percentage","calculated":50,"matches":true},
+  {"id":"unit","calculated":11.99,"matches":false},
+  {"id":"unique","calculated":2,"matches":true}
+]

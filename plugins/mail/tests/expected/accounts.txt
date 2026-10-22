@@ -1,0 +1,1 @@
+|4 个账号|Outlook|O|美国店铺|store-us@outlook.com|5|收件箱|5|发件箱|2|已删除|智能分类|订单通知|1|O|欧洲店铺|store-eu@outlook.com|4|Gmail|G|客户咨询|customers@gmail.com|3|G|合作联系|partners@gmail.com|2|

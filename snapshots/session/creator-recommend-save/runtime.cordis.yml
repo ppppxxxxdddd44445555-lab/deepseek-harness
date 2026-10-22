@@ -1,0 +1,21 @@
+- id: sandbox-policy
+  config:
+    mode: danger-full-access
+    workspaceRoot: !!js process.cwd()
+    applicationProtection:
+      allowedTools: [creator_recommend, creator_data_read]
+      writableRoots: !!js "[process.cwd() + '/business']"
+      protectedRoots: !!js "[process.cwd() + '/program']"
+- id: approval
+  config:
+    policy: never
+- id: credentials
+  disabled: false
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: false
+    personaPrefix: OLDA.AI business assistant.
+- insert:
+    - id: snapshot-creator-recommend-save
+      name: ./fixture.mjs

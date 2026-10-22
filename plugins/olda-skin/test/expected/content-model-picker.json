@@ -24,6 +24,12 @@
     "kind": "video"
   },
   {
+    "id": "doubao-seedance-1-0-pro-fast-251015",
+    "name": "Seedance 1.0 Pro Fast",
+    "provider": "seedance",
+    "kind": "video"
+  },
+  {
     "id": "doubao-seedream-5-0-pro-260628",
     "name": "Seedream 5.0 Pro",
     "provider": "seedream",

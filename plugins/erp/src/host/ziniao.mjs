@@ -25,7 +25,7 @@ function decode(value, accept) {
   if (typeof value === 'string') { try { return decode(JSON.parse(value), accept); } catch (error) { if (error.code) throw error; } }
   if (accept(value)) return value;
   if (value && typeof value === 'object') {
-    for (const key of ['result', 'data', 'value', 'content', 'text', 'output']) {
+    for (const key of ['result', 'data', 'value', 'content', 'text', 'output', 'items']) {
       if (value[key] === undefined) continue;
       const candidates = Array.isArray(value[key]) ? [value[key], ...value[key]] : [value[key]];
       for (const candidate of candidates) { try { return decode(candidate, accept); } catch {} }

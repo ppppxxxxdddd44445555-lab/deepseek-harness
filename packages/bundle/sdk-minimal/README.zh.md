@@ -27,6 +27,8 @@ kind: "package-bundle"
 
 该 profile 启用 [OLDA.AI 应用保护](../../sandbox/sandbox-policy/README.zh.md#application-protection)，包括 SDK 发起的工具调用。
 
+其允许列表也允许已注册的达人推荐、公共数据读取、技能加载和限定项目范围的工具。这项权限不会加载这些插件，也不会放行脚本和插件安装。
+
 直接启动该 profile，或从 Python SDK 选择它。提供显式 `DSH_HOME`、使用一次性 workspace，并通过 `DEEPSEEK_API_KEY` 提供模型凭据。
 
 ```sh

@@ -12,14 +12,15 @@ packages:
   - plugins/platform-workbench
   - plugins/creator-workbench
   - plugins/business-skills
-  - plugins/data-access
-  - plugins/erp
-  - plugins/shared-mock-data
   - plugins/amazon-ads-workbench
   - plugins/listing-agent
   - plugins/market-analysis
   - plugins/selection-agent
-  - plugins/mail-import-0.2.3-olda.5/package
+  - plugins/data-access
+  - plugins/content-studio
+  - plugins/erp
+  - plugins/mail
+  - plugins/shared-mock-data
   # Private package owning repository-level benchmark dependencies.
   - benchmarks
   - website
@@ -47,6 +48,8 @@ peerDependencyRules:
 # default and only allow scripts we need. esbuild (native binary) and lefthook
 # (git hooks) genuinely need theirs.
 allowBuilds:
+  # Official Ziniao CLI verifies and installs its platform binary for store authorization.
+  '@ziniao-open/cli': true
   esbuild: true
   lefthook: true
   # Cross-platform boundary for the persistent PTY backend, including ConPTY on Windows.

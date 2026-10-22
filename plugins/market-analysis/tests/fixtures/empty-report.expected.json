@@ -1,0 +1,23 @@
+{
+  "status": "completed",
+  "sessionId": "empty-session",
+  "completedAt": "2026-10-21T16:26:40.003Z",
+  "title": "",
+  "summary": "No seller could be verified.",
+  "items": [],
+  "brief": {
+    "type": "competitor",
+    "query": "travel bowl",
+    "asins": [],
+    "region": "US",
+    "period": "30d",
+    "brand": "OHMO",
+    "seller": "Amazon.com",
+    "checkTypes": [],
+    "subtype": "overview",
+    "notes": "",
+    "startDate": "",
+    "endDate": ""
+  },
+  "requestId": "empty-request"
+}

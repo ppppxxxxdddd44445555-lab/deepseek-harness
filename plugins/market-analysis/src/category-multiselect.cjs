@@ -15,7 +15,7 @@ module.exports=function createCategoryMultiSelect(React,Categories,Selection){
     const label=node=>node.name+(node.nameZh&&node.nameZh!==node.name?'（'+node.nameZh+'）':'');
     const pathLabel=path=>(path || []).map(label).join(' > ');
     const metadata=Categories.metadata(region);
-    const supported=String(region).toUpperCase()==='US';
+    const supported=metadata.availability==='snapshot';
     const roots=Categories.roots(region);
     const path=browseId?Categories.path(region,browseId):[];
     const browsed=browseId?Categories.find(region,browseId):null;
@@ -112,12 +112,12 @@ module.exports=function createCategoryMultiSelect(React,Categories,Selection){
         h('label',{className:'ma-category-search'},h('svg',{width:18,height:18,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','aria-hidden':true},h('path',{d:'m20 20-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0'})),h('input',{ref:searchInput,type:'search',value:query,disabled:!roots.length,autoComplete:'off',onChange:event=>{setQuery(event.target.value);setOffset(0);},placeholder:msg('categorySearch','搜索类目名称或 ID'),'aria-label':msg('categorySearch','搜索类目名称或 ID')})),
         h('div',{className:'ma-category-multi-guide'},h('p',null,msg('categoryMultiGuide','勾选框用于多选，点击类目名称展开下级。')),h('span',null,path.length?msg('categoryBrowsing','当前浏览')+'：'+pathLabel(path):msg('categoryCrossBranch','支持跨分支选择父类或子类。'))),
         h('div',{className:'ma-category-multi-workspace'},
-          h('div',{className:'ma-category-multi-browser'},roots.length?(page?searchResults():columns()):h('div',{className:'ma-category-unavailable',role:'status'},h('p',null,!supported?msg('categoryOnlyUS','当前类目目录仅覆盖美国站，其他站点类目尚未接入。'):metadata.limitations?.[0] || msg('categorySnapshotMissing','本地类目目录尚未加载，可暂不限定类目。')))),
+          h('div',{className:'ma-category-multi-browser'},roots.length?(page?searchResults():columns()):h('div',{className:'ma-category-unavailable',role:'status'},h('p',null,!supported?msg('categoryUnavailable','该站点类目数据尚未接入，可暂不限定类目。'):metadata.limitations?.[0] || msg('categorySnapshotMissing','本地类目目录尚未加载，可暂不限定类目。')))),
           h('aside',{className:'ma-category-multi-selected','aria-label':msg('selectedCategory','已选类目')},
             h('div',{className:'ma-category-multi-selected-heading'},h('h3',null,msg('selectedCategory','已选类目')+'（'+draft.length+'）'),h('button',{type:'button','data-testid':'category-clear-all',onClick:()=>{setDraft([]);setError('');}},msg('clear','清空'))),
             h('div',{className:'ma-category-multi-selected-list','data-testid':'category-selected-list'},draft.length?draft.map(item=>h('div',{key:item.id,className:'ma-category-multi-selected-item','data-selected-placement':item.id},h('span',null,pathLabel(item.path)),h('button',{type:'button','data-remove-placement':item.id,'aria-label':msg('categoryRemove','移除')+' '+pathLabel(item.path),onClick:()=>toggle(item.id,false)},'×'))):h('p',null,msg('categoryNoneSelected','尚未选择类目'))))),
         error&&h('p',{className:'ma-category-multi-error',role:'alert'},error),
-        h('p',{className:'ma-category-data-note'},metadata.limitations?.[0] || msg('categorySnapshotNote','本地类目快照，未提供实时商品数量。'),sourceUrl&&h('a',{href:sourceUrl,target:'_blank',rel:'noreferrer'},msg('categorySource','目录来源')),metadata.sourceUpdatedAt&&h('span',null,msg('categoryUpdatedAt','资料更新')+'：'+metadata.sourceUpdatedAt))),
+        h('p',{className:'ma-category-data-note'},metadata.stats?.complete===false&&msg('categoryPartial','当前站点公开快照 · 部分类目数据不完整')+' · ',metadata.limitations?.[0] || msg('categorySnapshotNote','本地类目快照，未提供实时商品数量。'),sourceUrl&&h('a',{href:sourceUrl,target:'_blank',rel:'noreferrer'},msg('categorySource','目录来源')),metadata.sourceUpdatedAt&&h('span',null,msg('categoryUpdatedAt','资料更新')+'：'+metadata.sourceUpdatedAt))),
       h('footer',{className:'ma-category-footer'},h('span',null,msg('categorySelectedCount','已选')+' '+draft.length),h('div',null,h('button',{type:'button',className:'ma-secondary','data-testid':'category-cancel',onClick:close},msg('cancel','取消')),h('button',{type:'button',className:'ma-primary','data-testid':'confirm-category',disabled:!supported||!valid,onClick:confirm},draft.length?msg('confirmCategory','确认选择')+'（'+draft.length+'）':msg('categoryConfirmEmpty','确认不限定类目')))));
   };
 };

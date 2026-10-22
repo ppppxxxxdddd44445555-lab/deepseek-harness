@@ -58,7 +58,7 @@ vm.runInNewContext(await readFile(new URL('../client.js', import.meta.url), 'utf
 }, { filename: 'dsh-listing-agent/client.js' });
 assert.equal(entry?.id, '@local/dsh-listing-agent');
 const client = entry.factory(name => {
-  assert.equal(name, 'react', 'client must not import other client implementations');
+  assert.ok(['react', '@deepseek-ai/dsh-client-ui-primitives'].includes(name), 'client only consumes React and shared UI primitives');
   return {}; // apply only registers component values; hooks are never invoked.
 });
 

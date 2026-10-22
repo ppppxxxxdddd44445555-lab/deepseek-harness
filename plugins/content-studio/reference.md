@@ -18,7 +18,7 @@
 | 商品图片与原图修改 | 使用已配置的 Seedream；提交真实产品参考文件、生成批次与新版本 |
 | MiniMax 图片 | 支持当前适配器核实的文生图；商品参考与商品原图编辑应选择 Seedream |
 | A+ 内容 | 从现有页面提交图片需求；生成结果仍需按实际平台要求检查文字、尺寸和商品细节 |
-| 视频方案 | 使用已配置的文本模型生成可编辑镜头说明和口播稿 |
+| 视频方案 | 使用宿主默认设置中的 DeepSeek 生成可编辑文字分镜；参考视频分析仍使用已配置的视觉模型 |
 | TK 参考分析 | MiniMax M3 视觉分析接入；上传的视频由 FFmpeg 抽取真实帧，也可提交供应商能访问的视频 HTTPS 直链 |
 | 视频制作 | Seedance 或 MiniMax 生成；多镜头、配音和合成需要配置 FFmpeg 与相应模型 |
 | 视频配音 | MiniMax TTS 作为视频制作环节；声音 ID 由已开通账号配置 |
@@ -53,7 +53,7 @@ Client 通过 exact `POST /api/oldaai/rpc` 发送 `{operation,payload}`，Host �
 | `MINIMAX_API_KEY` | MiniMax API 密钥，仅 Host 读取 |
 | `ARK_API_KEY` | 火山方舟 API 密钥，Seedream 与 Seedance 共用 |
 | `OLDAAI_MINIMAX_IMAGE_MODEL` | MiniMax 文生图模型 ID；当前适配 `image-01` / `image-01-live` |
-| `OLDAAI_MINIMAX_TEXT_MODEL` | 文本与视频方案模型 ID |
+| `OLDAAI_MINIMAX_TEXT_MODEL` | 独立 MiniMax 适配器的文本模型 ID；工作室文字视频方案使用宿主 DeepSeek 设置 |
 | `OLDAAI_MINIMAX_VISION_MODEL` | 参考视频视觉分析；当前适配 `MiniMax-M3` / `MiniMax-M3.1-Flash-Preview`，须先开通 |
 | `OLDAAI_MINIMAX_SPEECH_MODEL` | TTS 模型 ID |
 | `OLDAAI_MINIMAX_VOICE_ID` | 账号可调用的声音 ID |

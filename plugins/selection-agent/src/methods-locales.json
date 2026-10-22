@@ -230,7 +230,12 @@
     "希腊": "希腊",
     "葡萄牙": "葡萄牙",
     "匈牙利": "匈牙利",
-    "最近配置已保存。": "最近配置已保存。"
+    "最近配置已保存。": "最近配置已保存。",
+    "当前站点公开快照 · 部分类目数据不完整": "当前站点公开快照 · 部分类目数据不完整",
+    "手动填写类目": "手动填写类目",
+    "每行一个类目名称、链接或 ID，最多20个": "每行一个类目名称、链接或 ID，最多20个",
+    "该站点没有类目目录，请手动填写；内容由用户提供，尚未核验。": "该站点没有类目目录，请手动填写；内容由用户提供，尚未核验。",
+    "手动类目最多20行，每行不超过500字": "手动类目最多20行，每行不超过500字"
   },
   "en": {
     "关闭": "Close",
@@ -463,6 +468,11 @@
     "希腊": "Greece",
     "葡萄牙": "Portugal",
     "匈牙利": "Hungary",
-    "最近配置已保存。": "Recent settings saved."
+    "最近配置已保存。": "Recent settings saved.",
+    "当前站点公开快照 · 部分类目数据不完整": "Marketplace public snapshot · Some category branches are incomplete",
+    "手动填写类目": "Enter categories manually",
+    "每行一个类目名称、链接或 ID，最多20个": "One category name, link or ID per line, up to 20",
+    "该站点没有类目目录，请手动填写；内容由用户提供，尚未核验。": "No category catalog is available for this marketplace. Enter your categories manually; these entries are user supplied and unverified.",
+    "手动类目最多20行，每行不超过500字": "Use up to 20 category lines, with at most 500 characters per line"
   }
 }

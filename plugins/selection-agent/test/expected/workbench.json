@@ -1,12 +1,14 @@
 {
   "zh": {
-    "page": " 选品工作台 商品调研与候选整理 返回对话 调研对话 候选产品 选品助手 从调研线索，找到值得进一步评估的产品 当前调研会话 新会话   选品工具 对标选品 选品方法 ",
+    "page": " 选品工作台 商品调研与候选整理 调研对话 候选产品 选品助手 从调研线索，找到值得进一步评估的产品 当前调研会话 新会话   选品工具 对标选品 选品方法  选择候选所属工作区",
     "welcome": "开始一次选品调研 描述你的需求，或从选品方法生成提示词 调研发现可保存到右侧候选库",
-    "split": 44
+    "split": 44,
+    "view": "candidates"
   },
   "en": {
-    "page": " Product Research Product research and candidate management Back to conversation Research chat Candidate products Research assistant Find products worth evaluating from your research Current research session New chat   Research tools Benchmark Methods ",
+    "page": " Product Research Product research and candidate management Research chat Candidate products Research assistant Find products worth evaluating from your research Current research session New chat   Research tools Benchmark Methods  Choose the candidate workspace",
     "welcome": "Start product research Describe your goals, or generate a prompt from Methods Save findings to the candidate library on the right",
-    "split": 44
+    "split": 44,
+    "view": "candidates"
   }
 }

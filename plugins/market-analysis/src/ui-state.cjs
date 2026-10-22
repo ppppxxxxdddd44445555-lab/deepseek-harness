@@ -52,8 +52,8 @@ function selectedCategories(Categories, Selection, input, region, strict=false){
   return Selection.normalize(values,region);
 }
 
-function categorySubject(categories){
-  return (categories.length===1?categories[0].path.map(part=>part.name).join(' > '):'Amazon 美国站 · '+categories.length+' 个类目：'+categories.map(item=>item.name).join('、')).slice(0,500);
+function categorySubject(categories, Core){
+  return (categories.length===1?categories[0].path.map(part=>part.name).join(' > '):'Amazon '+Core.REGIONS.find(region=>region.id===categories[0].site).label+' · '+categories.length+' 个类目：'+categories.map(item=>item.name).join('、')).slice(0,500);
 }
 
 function normalizeMarketBrief(Core, Fields, Categories, input = {}, Selection) {
@@ -62,8 +62,10 @@ function normalizeMarketBrief(Core, Fields, Categories, input = {}, Selection) {
   const region = String(input.region || 'US').toUpperCase();
   if(Selection && type==='market'){
     const categories=selectedCategories(Categories,Selection,input,region,true);
-    const query=(input.query==null||typeof input.query==='string'&&!input.query.trim())&&categories.length?categorySubject(categories):input.query;
-    return {...Core.createBrief({...input,query}),...Fields.normalizeMarketOptions(input),categories};
+    const options=Fields.normalizeMarketOptions(input);
+    const subject=categories.length?categorySubject(categories,Core):options.manualCategoryText?.split(/\r?\n/).find(line=>line.trim())?.slice(0,500);
+    const query=(input.query==null||typeof input.query==='string'&&!input.query.trim())&&subject?subject:input.query;
+    return {...Core.createBrief({...input,query}),...options,categories};
   }
   const category = type === 'market' ? canonicalCategory(Categories, input.category, region) : null;
   const query = type === 'market' && (input.query === undefined || input.query === null ||
@@ -80,6 +82,9 @@ function recoverMarketOptions(Fields, input) {
   const options = Fields.normalizeMarketOptions({});
   for (const key of ['newProductAge', 'listingSample', 'headListings']) {
     try { options[key] = Fields.normalizeMarketOptions({ [key]: input[key] })[key]; } catch {}
+  }
+  if (input.manualCategoryText !== undefined) {
+    try { options.manualCategoryText = Fields.normalizeMarketOptions({ manualCategoryText: input.manualCategoryText }).manualCategoryText; } catch {}
   }
   if (isRecord(input.filters)) {
     const names = [...Fields.FILTER_GROUPS.flatMap(group => group.fields.map(field => field.id)), 'sellerLocation'];

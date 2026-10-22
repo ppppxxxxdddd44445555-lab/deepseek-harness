@@ -27,9 +27,16 @@ Local debug ports are `19339` for the main process and `19332` for renderers. St
 
 ## Source and archive inventory
 
-The [builtin catalog](../../builtin-web.json) owns dependency sources for development and later packaging. Eight plugins load their source workspace: Amazon Ads, Listing, market analysis, selection, mail, platform workbench, creator workbench, and business skills. Their checkout paths are listed in the Chinese reference and catalog. Runtime source paths are recorded in `.artifacts/desktop-dev/sources.json`; startup rejects stale archive resolution.
+The [builtin catalog](../../builtin-web.json) owns dependency sources for development and later packaging. Eleven plugins load their source workspace: shared data access, Amazon Ads, Listing, market analysis, selection, mail, platform workbench, creator workbench, business skills, ERP, and Content Studio. Their checkout paths are listed in the Chinese reference and catalog. Runtime source paths are recorded in `.artifacts/desktop-dev/sources.json`; startup rejects stale archive resolution.
 
-ERP retains its archive because recovered source declares `1.0.1-olda.3` and the previous Harness, while the qualified archive is `1.0.1-olda.6+dsh.0.3.0-beta.1`. Compare behavior and compatibility before switching. Content Studio retains its archive because only partial Host source exists and its build patches an existing Client bundle instead of rebuilding the full UI. Other archive-only catalog entries remain unchanged until complete source is available. Do not treat extracted distribution files as recovered authoring source.
+ERP and Content Studio build from their complete source workspaces at `plugins/erp` and `plugins/content-studio`. Mail builds from `plugins/mail`; the previous imported directory is retained for comparison. Other archive-only catalog entries remain unchanged until complete source is available.
+
+| Status | Plugins and maintained paths |
+|---|---|
+| Source | Ads `plugins/amazon-ads-workbench`; Listing `plugins/listing-agent`; market analysis `plugins/market-analysis`; selection `plugins/selection-agent` |
+| Source | Mail `plugins/mail`; platform `plugins/platform-workbench`; creators `plugins/creator-workbench`; business skills `plugins/business-skills` |
+| Source | ERP `plugins/erp`; Content Studio `plugins/content-studio`; shared queries `plugins/data-access` |
+| Archive | Case Center, free research, instructions, projects, prompt optimizer, skills, teams, automation, MCP management, and routing retain their catalog archives until complete source is available. |
 
 Handwritten `index.js` and `client.js` can be authoring source without `src/`. Market analysis retains its fixed category dataset from an archive while rebuilding UI and logic from `src/`. Retain original archives for comparison and rollback. Packaging still requires a separate instruction.
 
@@ -37,7 +44,7 @@ Handwritten `index.js` and `client.js` can be authoring source without `src/`. M
 
 ### Shared mock data
 
-The current development profile installs and selects `@local/dsh-data-access` and `@local/dsh-shared-mock-data` through the official Desktop CLI carrier. Both link to source workspaces and remain outside the production builtin catalog. `Build` and `Plugins` rebuild the shared query layer. Edit `plugins/shared-mock-data/data.json` and restart to reload fixed samples. Open **More features → Shared mock data**; the [mock reference](../../shared-mock-data/README.md) owns coverage and reset behavior.
+The current development profile installs and selects `@local/dsh-data-access` and `@local/dsh-shared-mock-data` through the official Desktop CLI carrier. Both link to source workspaces; shared data access is also in the builtin catalog, while shared mock data remains development-only. `Build` and `Plugins` rebuild the shared query layer. Edit `plugins/shared-mock-data/data.json` and restart to reload fixed samples. Open **More features → Shared mock data**; the [mock reference](../../shared-mock-data/README.md) owns coverage and reset behavior.
 
 Only the development instance and separate mock domains are used, with no real ERP or platform connection. Consumers share product identifiers; purchase, logistics, mail, and other uncovered functions can still be empty. Restart resets the shared mock owner, while workflow records, sessions, and settings have separate lifetimes. Disable the shared mock plugin through development plugin management before returning to non-mock operation; never copy this profile into the daily client. The cold pre-activation backup is `.artifacts/desktop-dev-backups/20261020-212516-232`.
 
@@ -62,7 +69,7 @@ Validate functionality in the native desktop window. Local checks do not establi
 
 ## ERP source development
 
-The complete ERP source and archived shared-mock entry were audited. The development profile links `@local/dsh-erp` to `plugins/erp` using the desktop plugin CLI. The production builtin catalog retains its archive. Build, Plugins and Start compile ERP source; refresh Client changes and restart for Host changes.
+The complete ERP source and archived shared-mock entry were audited. The development profile links `@local/dsh-erp` to `plugins/erp` using the desktop plugin CLI. The builtin catalog also loads ERP from this workspace. Build, Plugins and Start compile ERP source; refresh Client changes and restart for Host changes.
 
 No persistence format changes are introduced. Stop the development app before restoring both home and electron from a cold backup. In-memory mock business resets on restart; separately exported session JSON is reference material, not an automatic import.
 

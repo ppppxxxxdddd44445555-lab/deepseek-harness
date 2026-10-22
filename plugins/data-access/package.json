@@ -57,15 +57,15 @@
     "zod": "4.4.3"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "4.0.5-alpha.2",
-    "@deepseek-ai/schemastery": "3.18.5-alpha.2",
-    "@deepseek-ai/dsh-brand": "0.3.0-beta.1",
-    "@deepseek-ai/dsh-tools": "0.3.0-beta.1",
-    "@deepseek-ai/dsh-util-values": "0.3.0-beta.1",
-    "@deepseek-ai/dsh-workspace": "0.3.0-beta.1"
+    "@deepseek-ai/cordis": "workspace:~",
+    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepseek-ai/dsh-brand": "workspace:*",
+    "@deepseek-ai/dsh-tools": "workspace:*",
+    "@deepseek-ai/dsh-util-values": "workspace:*",
+    "@deepseek-ai/dsh-workspace": "workspace:*"
   },
   "engines": {
-    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1",
+    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1 || 0.3.0-beta.2",
     "node": "^22.19.0 || >=24.0.0"
   },
   "dsh": {

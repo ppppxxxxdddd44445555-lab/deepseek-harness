@@ -3,7 +3,7 @@
   "version": "5.4.3",
   "zrender_version": "5.4.4",
   "sha256": "1156429a16a38cb8604dcc6518c19406d4226142d908f8edd2e3531443c54d19",
-  "provenance": "Exact byte-for-byte copy of the original report template's ECharts build, retrieved 2026-09-21; no runtime download.",
+  "source": "Exact byte-for-byte copy of the original report template's ECharts build, retrieved 2026-09-21; no runtime download.",
   "license": "ECHARTS-LICENSE.txt",
   "notice": "ECHARTS-NOTICE.txt",
   "upstream_release": "https://github.com/apache/echarts/releases/tag/5.4.3"

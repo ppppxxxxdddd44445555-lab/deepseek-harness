@@ -1,5 +1,10 @@
 // Adapted from prototype/amazon-categories.js; the original public-snapshot factory is retained.
 // Snapshot data is supplied by the caller; no JSON loading or global registration occurs here.
+/**
+ * Creates offline category browsers, indexing each marketplace only when accessed.
+ * @param snapshot One public snapshot or a collection keyed by marketplace code.
+ * @returns The category browsing, selection and metadata methods.
+ */
 function createAmazonCategories(snapshot) {
   let loadState;
   'use strict';
@@ -57,6 +62,20 @@ function createAmazonCategories(snapshot) {
     'Scaffolding & Accessories': '脚手架与配件'
   };
   const siteKey = value => String(value ?? '').trim().toUpperCase();
+  if (snapshot && !snapshot.site && typeof snapshot === 'object') {
+    const sources = new Map(Object.entries(snapshot).map(([site, data]) => [siteKey(site), data]));
+    const catalogs = new Map();
+    function catalog(site) {
+      const key = siteKey(site);
+      if (!sources.has(key)) return missing;
+      if (!catalogs.has(key)) catalogs.set(key, createAmazonCategories(sources.get(key)));
+      return catalogs.get(key);
+    }
+    const missing = createAmazonCategories(null);
+    return Object.freeze(Object.fromEntries(['roots', 'children', 'find', 'path', 'search', 'searchPage', 'selection', 'metadata']
+      .map(method => [method, (site, ...args) => catalog(site)[method](site, ...args)])));
+  }
+  const snapshotSite = siteKey(snapshot?.site || 'US');
   const nodeKey = value => String(value ?? '').trim();
   const clone = value => JSON.parse(JSON.stringify(value));
   const isPlacement = value => typeof value === 'string' && /^pl_[A-Za-z0-9_-]+$/.test(value);
@@ -79,7 +98,7 @@ function createAmazonCategories(snapshot) {
   }
 
   function initialize(raw) {
-    if (!raw || typeof raw !== 'object' || siteKey(raw.site) !== 'US'
+    if (!raw || typeof raw !== 'object' || siteKey(raw.site) !== snapshotSite
       || !Array.isArray(raw.roots) || !raw.roots.length
       || !Array.isArray(raw.nodes) || !raw.nodes.length || !isText(raw.source)) {
       invalid('SNAPSHOT_SCHEMA_INVALID');
@@ -110,7 +129,7 @@ function createAmazonCategories(snapshot) {
         nameZh: Object.prototype.hasOwnProperty.call(translations, node.name) ? translations[node.name] : '',
         parentId: node.parentId, hasChildren: node.hasChildren, isRoot: rootSet.has(node.id),
         url: typeof node.url === 'string' ? node.url : '',
-        site: 'US', taxonomy: 'Amazon', idType: 'placement',
+        site: snapshotSite, taxonomy: 'Amazon', idType: 'placement',
         source: info.source, dataKind: 'public-snapshot'
       };
       index.set(node.id, normalized);
@@ -147,7 +166,7 @@ function createAmazonCategories(snapshot) {
     catch (_) { invalid('SNAPSHOT_INITIALIZATION_FAILED'); }
   }
 
-  const available = site => state.status === 'ready' && siteKey(site) === 'US';
+  const available = site => state.status === 'ready' && siteKey(site) === snapshotSite;
   const copyNode = node => node ? { ...node } : null;
   const pathEntry = node => ({
     id: node.id, categoryId: node.categoryId, name: node.name, nameZh: node.nameZh,
@@ -201,23 +220,23 @@ function createAmazonCategories(snapshot) {
     const node = find(site, id);
     if (!node) return null;
     return {
-      ...pathEntry(node), path: path(site, node.id), site: 'US', taxonomy: 'Amazon',
+      ...pathEntry(node), path: path(site, node.id), site: snapshotSite, taxonomy: 'Amazon',
       sourceUpdatedAt: info.sourceUpdatedAt, retrievedAt: info.retrievedAt
     };
   }
   function metadata(site) {
     const requestedSite = siteKey(site);
-    const supportedSite = requestedSite === 'US';
+    const supportedSite = requestedSite === snapshotSite;
     const ready = supportedSite && state.status === 'ready';
     const status = supportedSite ? state.status : 'unsupported-site';
     const limitations = [];
-    if (!supportedSite) limitations.push('当前快照仅覆盖 Amazon 美国站，其他站点类目尚未接入。');
+    if (!supportedSite) limitations.push('当前站点类目快照尚未接入，未使用其他站点数据替代。');
     else if (status === 'missing') limitations.push('类目快照尚未加载，请检查快照文件或 HTML 打包数据。');
     else if (status === 'load-failed') limitations.push('类目快照加载失败，未使用旧示例类目作为替代。');
     else if (status === 'invalid') limitations.push('类目快照结构校验失败，未将无效路径用于选品。');
     else {
       limitations.push('数据来自第三方公开目录快照，不代表 Amazon 官方接口实时完整分类。');
-      limitations.push('保留来源英文名称；现有中文仅为本地辅助翻译，未提供实时商品数量。');
+      limitations.push('保留来源原文名称；现有中文仅为本地辅助翻译，未提供实时商品数量。');
       if (info.stats.complete === false || info.stats.completeTraversal === false || unloadedBranchCount) {
         limitations.push('快照遍历或来源数量审计尚未完成，完整性以获取审计记录为准。');
       }
@@ -225,7 +244,7 @@ function createAmazonCategories(snapshot) {
     return {
       site: requestedSite, taxonomy: 'Amazon', availability: ready ? 'snapshot' : 'unavailable',
       status, error: supportedSite ? state.error || null : null,
-      sourceSite: ready ? 'US' : null, source: ready ? info.source : null,
+      sourceSite: ready ? snapshotSite : null, source: ready ? info.source : null,
       dataKind: ready ? 'public-snapshot' : null,
       sourceUpdatedAt: ready ? info.sourceUpdatedAt : null, retrievedAt: ready ? info.retrievedAt : null,
       rootsCount: ready ? rootIds.length : 0, nodesCount: ready ? orderedNodes.length : 0,

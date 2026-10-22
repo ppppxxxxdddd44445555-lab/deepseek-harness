@@ -2,6 +2,7 @@
 export const BUILTIN_WEB_BUNDLES = [
   '@deepseek-ai/dsh-base',
   '@deepseek-ai/dsh-web-app',
+  '@local/dsh-data-access',
   '@local/dsh-market-analysis',
   '@local/dsh-amazon-ads-workbench',
   '@local/dsh-erp',
@@ -34,32 +35,36 @@ export const BUILTIN_WEB_BUNDLES = [
 /** Business package versions supplied by this application installation. */
 export const BUILTIN_WEB_PACKAGES = [
   {
+    name: '@local/dsh-data-access',
+    version: '0.1.3',
+  },
+  {
     name: '@local/dsh-amazon-ads-workbench',
-    version: '0.2.0-olda.5+dsh.0.3.0-beta.1',
+    version: '0.2.0-olda.5',
   },
   {
     name: '@local/dsh-case-center',
-    version: '0.1.1-olda.3+dsh.0.3.0-beta.1',
+    version: '0.1.1-olda.3+dsh.0.3.0-beta.2',
   },
   {
     name: '@local/dsh-erp',
-    version: '1.0.1-olda.6+dsh.0.3.0-beta.1',
+    version: '1.0.1-olda.6',
   },
   {
     name: '@local/dsh-free-research',
-    version: '0.1.0+dsh.0.3.0-beta.1',
+    version: '0.1.0+dsh.0.3.0-beta.2',
   },
   {
     name: '@local/dsh-global-instructions',
-    version: '0.2.0-olda.1+dsh.0.3.0-beta.1',
+    version: '0.2.0-olda.1+dsh.0.3.0-beta.2',
   },
   {
     name: '@local/dsh-listing-agent',
-    version: '0.2.9+dsh.0.3.0-beta.1',
+    version: '0.2.9',
   },
   {
     name: '@local/dsh-market-analysis',
-    version: '0.4.12+dsh.0.3.0-beta.1',
+    version: '0.4.12',
   },
   {
     name: '@local/dsh-platform-workbench',
@@ -67,43 +72,43 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@local/dsh-project-center',
-    version: '0.1.3-olda.2+dsh.0.3.0-beta.1',
+    version: '0.1.3-olda.2+dsh.0.3.0-beta.2',
   },
   {
     name: '@local/dsh-prompt-optimizer',
-    version: '1.0.0-olda.1.native.1+dsh.0.3.0-beta.1',
+    version: '1.0.0-olda.1.native.1+dsh.0.3.0-beta.2',
   },
   {
     name: '@local/dsh-selection-agent',
-    version: '1.1.8+dsh.0.3.0-beta.1',
+    version: '1.1.8',
   },
   {
     name: '@local/dsh-skill-manager',
-    version: '1.0.0-olda.2+dsh.0.3.0-beta.1',
+    version: '1.0.0-olda.2+dsh.0.3.0-beta.2',
   },
   {
     name: '@nanmicoder/dsh-agent-teams',
-    version: '0.1.23-olda.native.1+dsh.0.3.0-beta.1',
+    version: '0.1.23-olda.native.1+dsh.0.3.0-beta.2',
   },
   {
     name: '@oldaai/dsh-content-studio',
-    version: '0.1.4-olda.28.native.1+dsh.0.3.0-beta.1',
+    version: '0.1.4-olda.28.native.1',
   },
   {
     name: '@orld/dsh-agent-team',
-    version: '1.0.0-olda.2+dsh.0.3.0-beta.1',
+    version: '1.0.0-olda.2+dsh.0.3.0-beta.2',
   },
   {
     name: '@orld/dsh-automation',
-    version: '1.0.0-olda.2+dsh.0.3.0-beta.1',
+    version: '1.0.0-olda.2+dsh.0.3.0-beta.2',
   },
   {
     name: '@orld/dsh-mcp-manager',
-    version: '1.1.1-olda.1+dsh.0.3.0-beta.1',
+    version: '1.1.1-olda.1+dsh.0.3.0-beta.2',
   },
   {
     name: 'ecommerce-agent-router',
-    version: '0.4.2+dsh.0.3.0-beta.1',
+    version: '0.4.2+dsh.0.3.0-beta.2',
   },
   {
     name: '@olda/dsh-creator-workbench',
@@ -115,7 +120,7 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@olda/dsh-mail',
-    version: '0.2.3-olda.5+dsh.0.3.0-beta.1',
+    version: '0.2.3-olda.6',
   },
 ] as const
 

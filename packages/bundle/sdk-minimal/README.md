@@ -27,6 +27,8 @@ Use `dsh --profile sdk-minimal` when an SDK client needs a small, explicit codin
 
 This profile enables [OLDA.AI application protection](../../sandbox/sandbox-policy/README.md#application-protection), including SDK-originated tool calls.
 
+Its allowlist also permits registered creator recommendation, public-data reading, skill loading and scoped project tools. This permission does not mount those plugins or allow scripts and plugin installation.
+
 Launch the profile directly or select it from the Python SDK. Supply an explicit `DSH_HOME`, use a disposable workspace, and provide the model credential through `DEEPSEEK_API_KEY`.
 
 ```sh

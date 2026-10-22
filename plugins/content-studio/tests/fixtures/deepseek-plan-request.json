@@ -1,0 +1,19 @@
+{
+  "config": {
+    "provider": "deepseek",
+    "model": "deepseek-chat",
+    "reasoningEffort": "high",
+    "maxTokens": 8192
+  },
+  "user": {
+    "requirements": "保留商品外观，不增加功效宣称",
+    "targetDurationSeconds": 5,
+    "durationRule": "所有镜头 duration 之和必须严格等于 targetDurationSeconds。",
+    "mode": "amazon",
+    "phase": "storyboard",
+    "settings": {},
+    "materialReferences": [],
+    "confirmedScript": ""
+  },
+  "systemSha256": "e00e3b96fdae467ee96434ac606262191ca115de2ac420efdd1bc74808982ba1"
+}

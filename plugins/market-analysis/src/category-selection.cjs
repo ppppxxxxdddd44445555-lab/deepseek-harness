@@ -10,7 +10,7 @@ function createCategorySelection(Categories) {
   function canonical(value, site) {
     if (!isRecord(value) || !placement(value.id) || siteKey(value.site) !== siteKey(site) || value.site == null) return null;
     const selected = Categories.selection(siteKey(site), value.id);
-    if (!selected || selected.site !== 'US' || selected.taxonomy !== 'Amazon' || selected.dataKind !== 'public-snapshot') return null;
+    if (!selected || selected.site !== siteKey(site) || selected.taxonomy !== 'Amazon' || selected.dataKind !== 'public-snapshot') return null;
     const required = ['id', 'categoryId', 'name', 'url', 'source', 'dataKind'];
     function matches(left, right) {
       return isRecord(left) && required.every(key => left[key] === right[key]) &&

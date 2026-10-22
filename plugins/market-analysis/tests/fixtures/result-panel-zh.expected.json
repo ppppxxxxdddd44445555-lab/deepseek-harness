@@ -1,0 +1,20 @@
+{
+  "title": "研究资料",
+  "tabs": [
+    "分析结果",
+    "关注对象",
+    "任务记录"
+  ],
+  "activeTab": "分析结果",
+  "mobileViews": [
+    "分析对话",
+    "研究资料"
+  ],
+  "resultsInConversation": 0,
+  "resultsInMaterials": 1,
+  "candidateCount": 2,
+  "materialsSelected": true,
+  "reportToggle": "收起报告",
+  "reportExpanded": "true",
+  "builderOutsidePane": true
+}

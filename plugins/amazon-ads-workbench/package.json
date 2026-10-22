@@ -1,12 +1,12 @@
 {
   "name": "@local/dsh-amazon-ads-workbench",
-  "version": "0.2.0-olda.5+dsh.0.3.0-beta.1",
+  "version": "0.2.0-olda.5",
   "private": true,
   "type": "module",
   "description": "亚马逊广告工作台：SP接入与广告管理、下载中心、临时AI侧聊。真实账户需授权。",
   "engines": {
     "node": ">=22",
-    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1"
+    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1 || 0.3.0-beta.2"
   },
   "icon": "./icon.svg",
   "files": [
@@ -28,12 +28,12 @@
   },
   "dependencies": {
     "zod": "^4.4.3",
-    "fflate": "^0.8.2"
+    "fflate": "0.8.2"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
     "@deepseek-ai/schemastery": "workspace:~",
     "@deepseek-ai/dsh-storage-domain": "workspace:*",
     "@deepseek-ai/dsh-tools": "workspace:*"
@@ -63,8 +63,8 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/schemastery": "3.18.5-alpha.2",
-    "@deepseek-ai/dsh-storage-domain": "0.3.0-beta.1",
-    "@deepseek-ai/dsh-tools": "0.3.0-beta.1"
+    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepseek-ai/dsh-storage-domain": "workspace:*",
+    "@deepseek-ai/dsh-tools": "workspace:*"
   }
 }

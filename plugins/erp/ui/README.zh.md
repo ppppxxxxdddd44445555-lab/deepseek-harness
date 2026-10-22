@@ -9,15 +9,13 @@ kind: "reference"
 
 ## 界面
 
-ERP 使用应用的深浅色主题。顶部业务导航通过原生选择控件提供产品、采购、本地与海外仓库和物流入口；本地出入库页面保持本地范围。已打开页面的标签分别保留草稿。总览筛选、销售、库存、采购、提醒、在途和日历读取现有记录；未知销售和库存显示横线，不虚构为零。搜索和时钟设置继续可用。
+ERP 使用应用的深浅色主题。顶部业务导航通过原生选择控件提供产品、采购、本地与海外仓库和物流入口；下拉标签采用贴近文字的细线箭头，展开时朝上；支持的浏览器保留原生选择器、键盘选择和视口定位。本地出入库页面保持本地范围。已打开页面的标签分别保留草稿。总览筛选、销售、库存、采购、提醒、在途和日历读取现有记录；未知销售和库存显示横线，不虚构为零。搜索和时钟设置继续可用。
 
 ## 构建和安装
 
-在 ERP 包根目录使用声明的依赖运行 `node scripts/build-client.mjs`，仅构建 `lib/client.js`。`DSH_PLUGIN_DEPENDENCIES` 可指定已有依赖根目录。仓库的 `plugins/build.ps1` 提供工作区依赖路径，并与其他维护界面一同构建此入口。
+在 ERP 包根目录运行 `node scripts/build.mjs`，从维护源码生成 `lib/index.js`、`lib/client.js`、`lib/entry.js` 和 `lib/shared-mock.js`。`node scripts/build-client.mjs` 仅重建浏览器。自带插件清单直接解析到工作区；Host 或插件组合变更后重启桌面开发版。
 
-`node scripts/pack-ui.mjs` 生成 `plugins/local-dsh-erp-1.0.1-olda.2.tgz`：校验保留的 `plugins/local-dsh-erp-1.0.0.tgz`，替换浏览器入口，并为 DSH `0.2.1-alpha.4` 更新包兼容声明。Host 字节、Cordis 配置、RPC 命名空间和持久化 schema 沿用保留的发行包，不安装另行维护的共用数据开发 Host。
-
-在仓库根目录将 `DSH_HOME` 指向本仓库 `.dsh-local`，然后通过 `pnpm dsh plugin --profile web add E:/deepseek-harness/plugins/local-dsh-erp-1.0.1-olda.2.tgz` 安装，确认选用后重新加载 Web profile。本地插件清单选用同一安装包并核对 SHA256。
+保留归档用于对照和回退。`scripts/pack-ui.mjs` 与 `scripts/pack-mock.mjs` 是历史归档组装工具，正常源码构建不调用它们。
 
 ## 验证与回退
 

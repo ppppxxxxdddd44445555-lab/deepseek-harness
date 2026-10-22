@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-root",
-  "version": "0.3.0-beta.1",
+  "version": "0.3.0-beta.2",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -221,8 +221,9 @@
     "verify-product-use": "tsx scripts/verify-product-use.ts",
     "sync:builtins": "node plugins/builtin-web.mjs --write",
     "verify:builtins": "node plugins/builtin-web.mjs --check",
-    "build:plugins": "node plugins/builtin-web.mjs --build",
+    "build:plugins": "node plugins/data-access/build.mjs && node plugins/builtin-web.mjs --build",
     "test:builtins": "node --test plugins/builtin-web.test.mjs plugins/builtin-web.runtime.test.mjs",
+    "test:store-management": "node --test plugins/erp/tests/store-cli.test.mjs plugins/erp/tests/store-manager.test.mjs plugins/erp/tests/store-bridge.test.mjs plugins/erp/tests/store-page.test.mjs plugins/erp/tests/store-ui.test.mjs",
     "migrate:builtins": "node plugins/migrate-builtin-web.mjs"
   },
   "devDependencies": {

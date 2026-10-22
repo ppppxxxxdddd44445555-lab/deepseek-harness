@@ -277,6 +277,8 @@ NSIS 在安装阶段清理临时解压目录，完成后才显示完成页或自
 
 ## Desktop 运行时准备
 
+Desktop 资源包含固定版本的 SenseVoiceSmall INT8 模型、词表与 Silero VAD（约 241 MB），以及经过校验的资源清单和分发许可说明。运行时准备将这些文件下载到共用构建缓存，大小或 SHA-256 校验失败会中止准备。Desktop Host 在加载插件前初始化托管语音缓存；保留有效缓存，以原子替换修复损坏文件，不改动自定义模型位置。正常 Desktop 语音输入在安装后无需下载模型，仍需授予麦克风权限。解压资源与各 home 的缓存各增加约 241 MB。Web 和旧 Desktop 资源保留按需准备。源码开发时，在重启 Desktop 前执行一次 `node --import tsx/esm apps/desktop/scripts/prepare-speech-models.ts`；此命令仅准备资源，不生成安装包。
+
 Desktop [补丁策略](../scripts/runtime-patch-policy.ts) 将每份工作区补丁明确归为共享、仅工作区或仅运行时。共享项复用根目录补丁字节，并对照根锁文件校验 hash；仅运行时项使用仓库内的独立文件，不改变工作区安装。仅工作区补丁用于构建工具或已嵌入客户端 bundle 的依赖。未分类或过期的条目、文件缺失、hash 改变、解析版本不兼容，以及仅工作区包进入运行时，都会阻止打包。[准备脚本](../scripts/prepare-runtime-patches.ts) 只写入临时项目；pnpm 负责应用选中的补丁，应用失败时会报错。
 
 Desktop 依赖 overrides 在补丁策略模块中单独声明，不从补丁版本推导。pi-ai 约束使运行时版本保持在共享补丁已验证的版本。Desktop 仍会在每次构建时重新解析运行时锁文件，再通过 `--frozen-lockfile` 安装；不同构建之间的依赖解析尚不保证可复现。CLI 打包安装测试及其他交付流程保留各自的配置。

@@ -42,6 +42,7 @@ async function selectionFixture(t) {
   let writes = 0;
   let candidateId = 0;
   const selection = new SelectionService({
+    workspaceRegistry: registry,
     read: () => stored,
     write: async value => { stored = structuredClone(value); writes++; },
     id: () => `selection-candidate-${++candidateId}`,
@@ -74,17 +75,17 @@ async function selectionFixture(t) {
 
 test('a selection Session reads chosen product facts in its candidate workspace without candidate writes', async t => {
   const f = await selectionFixture(t);
-  const ownCandidate = await f.call('selection_candidate_save', {
-    candidate: { title: 'Selection task candidate', platform: 'Amazon', site: 'US', itemId: 'B012345678' },
+  const ownCandidate = await f.call('selection_candidate_save', {targetPlatform:'Amazon',
+    candidate: { image:'https://example.com/product.jpg',title: 'Selection task candidate', platform: 'Amazon', site: 'US', itemId: 'B012345678' },
   });
-  const otherCandidate = await f.call('selection_candidate_save', {
-    candidate: { title: 'Another workspace candidate', platform: 'Amazon', site: 'US', itemId: 'B087654321' },
+  const otherCandidate = await f.call('selection_candidate_save', {targetPlatform:'Amazon',
+    candidate: { image:'https://example.com/product.jpg',title: 'Another workspace candidate', platform: 'Amazon', site: 'US', itemId: 'B087654321' },
   }, f.otherSession);
   assert.equal(ownCandidate.isError, false);
   assert.equal(otherCandidate.isError, false);
   assert.equal(ownCandidate.value.candidate.workspaceId, 'workspace-a');
   assert.equal(ownCandidate.value.candidate.sessionId, f.session.id);
-  const before = f.selection.snapshot();
+  const before = f.selection.snapshot({workspaceId:'workspace-a',targetPlatform:'Amazon'});
   const persistedBefore = f.stored;
   const writesBefore = f.writes;
 
@@ -98,7 +99,7 @@ test('a selection Session reads chosen product facts in its candidate workspace 
   assert.deepEqual(JSON.parse(result.content[0].text), result.value);
   assert.ok(!JSON.stringify(result.value).includes('private unrelated business'));
 
-  const listed = await f.call('selection_candidate_list', {});
+  const listed = await f.call('selection_candidate_list', {targetPlatform:'Amazon'});
   assert.equal(listed.isError, false);
   assert.deepEqual(listed.value.candidates.map(candidate => candidate.id), [ownCandidate.value.candidate.id]);
   assert.deepEqual(listed.value.library, { connected: false });
@@ -107,12 +108,12 @@ test('a selection Session reads chosen product facts in its candidate workspace 
   assert.equal(f.productReads, 1);
   assert.equal(f.writes, writesBefore);
   assert.deepEqual(f.stored, persistedBefore);
-  assert.deepEqual(f.selection.snapshot(), before);
+  assert.deepEqual(f.selection.snapshot({workspaceId:'workspace-a',targetPlatform:'Amazon'}), before);
 });
 
 test('forged query ownership cannot switch the selection Session to another workspace or save a candidate', async t => {
   const f = await selectionFixture(t);
-  const before = f.selection.snapshot();
+  const before = f.selection.snapshot({workspaceId:'workspace-a',targetPlatform:'Amazon'});
   for (const authority of [
     { workspaceId: 'workspace-b' },
     { sessionId: f.otherSession.id },
@@ -134,10 +135,10 @@ test('forged query ownership cannot switch the selection Session to another work
     { sessionId: f.session.id, workspaceId: 'workspace-a' },
     { sessionId: f.session.id, workspaceId: 'workspace-a' },
   ]);
-  const listed = await f.call('selection_candidate_list', {});
+  const listed = await f.call('selection_candidate_list', {targetPlatform:'Amazon'});
   assert.deepEqual(listed.value.candidates, []);
   assert.deepEqual(listed.value.library, { connected: false });
   assert.equal(f.writes, 0);
   assert.equal(f.stored, undefined);
-  assert.deepEqual(f.selection.snapshot(), before);
+  assert.deepEqual(f.selection.snapshot({workspaceId:'workspace-a',targetPlatform:'Amazon'}), before);
 });

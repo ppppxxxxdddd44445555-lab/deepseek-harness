@@ -11,6 +11,8 @@ English | [中文](guide.zh.md)
 
 Base-backed profiles and SDK minimal enable application protection. Chat, Session permission changes and approvals cannot authorize software changes. Arbitrary scripts, terminals, plugin/package management and unaudited non-MCP tools are denied. Configured MCP tools and the shared resource list, template list, and read tools remain callable without additional `allowedTools` entries, subject to existing connection and approval controls. MCP server permissions determine their effects; a local server can modify host files, so this protection does not guarantee application immutability through MCP. Filesystem writes use dedicated business/output directories instead of the Session workspace and host temp grants. Business storage and product settings retain their service-owned writes. This affects coding workflows and extensions that depended on unrestricted tools. An enabled sandbox-policy plugin must activate for startup to succeed.
 
+The shipped allowlist includes passive `data_query` and ERP-only `erp_brand_manage`; use the latter to list and create brands through the existing ERP write service. Custom policy rows must retain these names when those business capabilities are enabled.
+
 ## Migration
 
 1. Stop the application. Inspect the effective `sandbox-policy` row in the deployment profile and every overlay: matching rows replace the whole `config`. Retain `applicationProtection` when overriding mode or workspace settings. Custom compositions must load the policy, sandboxed filesystem and standard tool registry. Existing overrides that omit protection require an explicit configuration update; defaults do not overwrite user patches.

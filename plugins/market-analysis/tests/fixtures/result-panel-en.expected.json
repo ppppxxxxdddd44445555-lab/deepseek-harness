@@ -1,0 +1,20 @@
+{
+  "title": "Research materials",
+  "tabs": [
+    "Analysis results",
+    "Followed subjects",
+    "Task history"
+  ],
+  "activeTab": "Analysis results",
+  "mobileViews": [
+    "Research chat",
+    "Research materials"
+  ],
+  "resultsInConversation": 0,
+  "resultsInMaterials": 1,
+  "candidateCount": 2,
+  "materialsSelected": true,
+  "reportToggle": "Collapse report",
+  "reportExpanded": "true",
+  "builderOutsidePane": true
+}

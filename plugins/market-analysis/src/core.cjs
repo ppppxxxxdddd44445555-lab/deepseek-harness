@@ -37,7 +37,26 @@ const REGIONS = [
   { id: 'US', label: '美国站', domain: 'amazon.com', currency: 'USD' },
   { id: 'UK', label: '英国站', domain: 'amazon.co.uk', currency: 'GBP' },
   { id: 'DE', label: '德国站', domain: 'amazon.de', currency: 'EUR' },
-  { id: 'JP', label: '日本站', domain: 'amazon.co.jp', currency: 'JPY' }
+  { id: 'FR', label: '法国站', domain: 'amazon.fr', currency: 'EUR' },
+  { id: 'JP', label: '日本站', domain: 'amazon.co.jp', currency: 'JPY' },
+  { id: 'CA', label: '加拿大站', domain: 'amazon.ca', currency: 'CAD' },
+  { id: 'IT', label: '意大利站', domain: 'amazon.it', currency: 'EUR' },
+  { id: 'ES', label: '西班牙站', domain: 'amazon.es', currency: 'EUR' },
+  { id: 'MX', label: '墨西哥站', domain: 'amazon.com.mx', currency: 'MXN' },
+  { id: 'IN', label: '印度站', domain: 'amazon.in', currency: 'INR' },
+  { id: 'AE', label: '阿联酋站', domain: 'amazon.ae', currency: 'AED' },
+  { id: 'AU', label: '澳大利亚站', domain: 'amazon.com.au', currency: 'AUD' },
+  { id: 'BR', label: '巴西站', domain: 'amazon.com.br', currency: 'BRL' },
+  { id: 'SA', label: '沙特站', domain: 'amazon.sa', currency: 'SAR' },
+  { id: 'IE', label: '爱尔兰站', domain: 'amazon.ie', currency: 'EUR' },
+  { id: 'BE', label: '比利时站', domain: 'amazon.com.be', currency: 'EUR' },
+  { id: 'NL', label: '荷兰站', domain: 'amazon.nl', currency: 'EUR' },
+  { id: 'SE', label: '瑞典站', domain: 'amazon.se', currency: 'SEK' },
+  { id: 'PL', label: '波兰站', domain: 'amazon.pl', currency: 'PLN' },
+  { id: 'TR', label: '土耳其站', domain: 'amazon.com.tr', currency: 'TRY' },
+  { id: 'EG', label: '埃及站', domain: 'amazon.eg', currency: 'EGP' },
+  { id: 'SG', label: '新加坡站', domain: 'amazon.sg', currency: 'SGD' },
+  { id: 'ZA', label: '南非站', domain: 'amazon.co.za', currency: 'ZAR' }
 ];
 
 const PERIODS = ['7d', '30d', '90d', '180d', '365d', 'custom', 'all'];
@@ -153,6 +172,8 @@ const TASKS = {
     '按检测范围检查产品安全与测试/认证、标签/警示/责任人、包装及环保责任、Listing 的敏感或未经证实声明、受限商品政策。',
     '知识产权检查分开讨论商标、版权、专利和外观风险；说明检索地域与关键词。没有完成检索与专业核验，不下“无侵权”的保证。',
     '法规和政策只引用对应主管部门、官方数据库或 Amazon 官方页面，写明适用范围、版本/生效日期、检索日期与 URL；核验现行要求。',
+    '区分法律、平台政策、检测服务和营销声明。涉及德国时核对 LFGB 官方法条 https://www.gesetze-im-internet.de/lfgb/BJNR261810005.html ，不把法律本身称作自愿检测框架；是否适用于本产品需按用途和材质另行确认。涉及加州 Proposition 65 时核对 https://www.p65warnings.ca.gov/business-resources/frequently-asked-questions-businesses ，区分清单物质、实际暴露、安全港和未设置安全港的情形；不据产品含某物质就直接认定必须警告或必须检测。',
+    '美国知识产权检索先核验当前官方入口：商标 https://www.uspto.gov/trademarks/search ，状态记录 https://tsdr.uspto.gov/ ，专利公开检索 https://ppubs.uspto.gov/ ，申请与案卷 https://patentcenter.uspto.gov/ 。TESS 和 PAIR 是已退休入口，不作为当前执行入口。逐件官方记录与第三方摘要分开；通用入口不能冒充已取得逐件记录。检索计划与已执行查询逐项区分；未按权利人主体检索不得声称完成其名下检索；缺少技术特征图不得以未提供的结构降低侵权风险或判定 FTO 通过。',
     '输出风险表：检查项、适用依据、已见证据、缺少材料、风险程度、整改步骤和需进一步核验的人/机构。分析是初步风险筛查，不能替代认证或专业结论。'
   ],
   keywords: [
@@ -179,6 +200,9 @@ function buildPrompt(input) {
     '3. 不得编造销量、销售额、搜索量、增长率、广告费用、评论、认证结论或来源。清楚区分观测事实、第三方工具估算、分析推断和待验证假设。',
     '4. 关键结论紧邻标注可打开的来源 URL 与采集/发布日期；引用页面必须直接支持结论。来源冲突时说明差异与选择理由。',
     '5. 工具不可用、权限不足、页面无法访问或数据缺失时，明确写出“未取得/未验证”、受影响的判断以及补齐方法；完成不依赖缺失数据的部分。',
+    '6. 每条关键事实区分本次用户确认资料、本次工具观察、历史复用、第三方估算与分析假设，逐字段保留来源、原文短摘录、采集时间和数据周期。没有本次调用不能写已完成检索；抽取缺少图片/A+或规格不等于原页面缺失、不可访问或质量差。',
+    '7. 仅使用本次确认的品牌、卖家、包装数量与结构；未知数量不是事实冲突，没有设计图不能假定单碗、一体结构或无侧袋。生成词、截取词和主题推断不得写成用户输入、工具建议或评论原文。来源限制在正文、摘要、候选和 audit 中保持一致。',
+    '8. 计数与计算保留可复算的原文或分子分母；百分比区分评论条数和主题提及次数，样本分布不冒充市场份额，容量差不写成价格差，未知包装数不算单位价格。字符/字节、大小写归一词频及后台与标题去重均从实际文本计算，不凭估计宣称检查通过。测试方案写明工况、指标和暂定判定阈值；工程建议不得冒称法规或行业标准，未核实双方重量不判断轻重。',
     '',
     '研究流程：',
     ...TASKS[brief.type].map((task, index) => `${index + 1}. ${task}`),

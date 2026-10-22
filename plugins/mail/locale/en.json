@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mail",
+    "description": "Multi-account IMAP/SMTP mail, local full-text cache, per-account smart folders and agent mail tools (sending requires human confirmation)."
+  }
+}

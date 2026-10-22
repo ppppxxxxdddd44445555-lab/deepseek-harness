@@ -14,8 +14,38 @@ function loadClient(react = {}, globals = {}) {
     crypto: { randomUUID: () => 'client-test-request' },
     ...globals,
   });
-  return entry.factory(name => { assert.equal(name, 'react'); return react; });
+  return entry.factory(name => {
+    if (name === 'react') return react;
+    assert.equal(name, '@deepseek-ai/dsh-client-ui-primitives');
+    return { Tooltip: ({ children }) => children };
+  });
 }
+
+test('Listing and selection switch to one pane at the same available width', () => {
+  const listing = fs.readFileSync(new URL('../client.css', import.meta.url), 'utf8');
+  const selection = fs.readFileSync(new URL('../../selection-agent/src/client.css', import.meta.url), 'utf8');
+  const paneRule = (css, container, selector) => [...css.matchAll(/@container ([\w-]+) \(max-width:(\d+)px\)\{([\s\S]*?)(?=@container|@media|$)/g)]
+    .find(match => match[1] === container && match[3].includes(selector));
+  const actual = paneRule(listing, 'listing-workbench', '[data-mobile-tab=conversation] .la-materials{display:none}');
+  const reference = paneRule(selection, 'dsa-workbench', '.dsa-mobile-chat .dsa-candidate-pane{display:none}');
+  assert.ok(actual && reference);
+  assert.equal(Number(actual[2]), Number(reference[2]), 'both plugins must leave split view at the same container width');
+});
+
+test('completed tasks open once without replacing an edited result or reopening on refresh', () => {
+  const client = loadClient();
+  const old = { id: 'old', status: 'completed', completedSeq: 8 };
+  const recent = { id: 'new', status: 'completed', completedSeq: 18 };
+  const current = { bootstrap: { tasks: [old, { ...recent, status: 'running' }] }, activeTaskId: 'old' };
+  const selection = client.completedResultSelection(current, [old, recent]);
+  assert.equal(selection.activeTaskId, 'new');
+  assert.equal(selection.materialsTab, 'history');
+  assert.equal(selection.mobileTab, 'materials');
+  assert.equal(client.completedResultSelection({ ...current, resultDirty: true }, [old, recent]), null);
+  assert.equal(client.completedResultSelection({ bootstrap: { tasks: [old, recent] } }, [old, recent]), null);
+  assert.equal(client.completedResultSelection(current, [old, { ...recent, status: 'failed' }]), null);
+  assert.equal(client.completedResultSelection({ bootstrap: null }, [old, recent]).activeTaskId, 'new');
+});
 
 test('shared product material selection keeps its exact reference and does not turn missing facts into copy',()=>{
   const client=loadClient();
@@ -312,6 +342,17 @@ test('a product brief without references synthesizes one writable product from t
   const normalized = normalizeProducts(products);
   assert.deepEqual(JSON.parse(JSON.stringify(normalized)), [{ id: 'manual-session-a', name: 'Manual product', brand: 'Acme',
     features: ['feature line one', 'feature line two'], keywords: ['lamp', 'desk'], source: 'user-provided' }]);
+});
+
+test('labelled product facts use the product name and retain all usage restrictions', () => {
+  const client = loadClient();
+  const [product] = client.productsForTask({ products: [], fields: {
+    product: '品牌：TESTPAW\nSKU：TEST-LINT-001\n商品：手动宠物除毛刷，2件套\n手柄：ABS塑料\n刷头：硅胶\n尺寸：15×6厘米\n限制：不用于真皮、丝绸\n清水冲洗后晾干',
+  } }, 's1');
+  assert.equal(product.name, '手动宠物除毛刷，2件套');
+  assert.equal(product.brand, 'TESTPAW');
+  assert.ok(product.features.includes('限制：不用于真皮、丝绸'));
+  assert.ok(product.features.includes('清水冲洗后晾干'));
 });
 
 test('reference-role products stay out of the writable list and feed competitor references', () => {

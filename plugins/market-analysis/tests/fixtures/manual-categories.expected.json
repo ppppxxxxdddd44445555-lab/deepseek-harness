@@ -1,0 +1,17 @@
+{
+  "zh": {
+    "label": "手动填写类目",
+    "hint": "每行一个类目名称、链接或 ID，最多20个",
+    "note": "该站点没有类目目录，请手动填写；内容由用户提供，尚未核验。"
+  },
+  "en": {
+    "label": "Enter categories manually",
+    "hint": "One category name, link or ID per line, up to 20",
+    "note": "No category catalog is available for this marketplace. Enter your categories manually; these entries are user supplied and unverified."
+  },
+  "request": {
+    "manualCategoryText": "ペット用品 > 携帯用ボウル",
+    "categories": [],
+    "requested": "ペット用品 > 携帯用ボウル"
+  }
+}

@@ -6,6 +6,8 @@
  * The client never replays the session log and the plugin adds no event type.
  */
 const Audit=require('./report-audit.cjs');
+const { REGIONS } = require('./core.cjs');
+const marketplaceIds = new Set(REGIONS.map(region => region.id));
 const KEY = 'localMarketAnalysis';
 const OPEN = '<dsh-market-analysis-request>';
 const CLOSE = '</dsh-market-analysis-request>';
@@ -50,7 +52,7 @@ function requestBrief(value) {
   const copy = jsonCopy(value);
   nonempty(copy.query, 'Research query', 500);
   if (!['market','competitor','reviews','compliance','keywords'].includes(copy.type)) throw new TypeError('Unsupported analysis type');
-  if (!['US','UK','DE','JP'].includes(copy.region)) throw new TypeError('Unsupported marketplace');
+  if (!marketplaceIds.has(copy.region)) throw new TypeError('Unsupported marketplace');
   return copy;
 }
 
@@ -58,18 +60,23 @@ function requestBrief(value) {
 function buildProtocolPrompt(prompt, request) {
   nonempty(prompt, 'Analysis prompt', 1_000_000);
   const identity=request.version===2?'analysisId':'requestId';
+  const productResearch=['market','competitor'].includes(request.brief.type);
+  const coverage=productResearch
+    ? '报告必须列出“请求条件 / 实际覆盖 / 未完成原因”表，分别记录卡位数、去重商品数、父变体分组数；listingSample 是去重商品目标数，headListings 是头部统计数量，未达到时写明偏差。缺少上架日期时，newProductAge 及新品筛选标记未验证，不能假定已执行。'
+    : '报告必须列出“请求条件 / 实际覆盖 / 未完成原因”表；'+({reviews:'记录评论原文条数、涉及商品数、主题提及次数及样本偏差；不把主题提及数当评论数。',keywords:'分别记录工具观察词与模型生成候选词数量，注明语言、来源与周期；没有搜索量数据时写未取得。',compliance:'记录实际检查的产品属性、声明和权利类型；缺少证据不等于违规或不存在。'})[request.brief.type]+'本次不要求无关的市场卡位、父变体、销量汇总或新品指标。';
   const encoded = JSON.stringify(jsonCopy(request)).replace(/</g,'\\u003c').replace(/>/g,'\\u003e');
   if(utf8Bytes(encoded)>MAX_JSON)throw new RangeError('Encoded JSON scope is too large');
   return `${prompt}\n\n` +
     '完成上述分析后，请先正常呈现报告，并在最后追加一个且仅一个 dsh-market-analysis JSON 代码块。' +
     '该代码块供市场工作台读取，必须是最终消息的最后一部分。仅在研究结束后输出；等待授权或还需调用工具时不要输出。' +
-    '保持原请求的站点、类目路径、过滤条件和分析类型。最多返回20个候选，仅填写具体研究对象 query、唯一 id 和基于报告的 reason；' +
+    '保持原请求的站点、类目路径、过滤条件和分析类型。最多返回20个候选；没有可确认匹配项时返回 items: []，在 summary 说明原因，不得为满足数量而凑候选。仅填写具体研究对象 query、唯一 id 和基于报告的 reason；' +
     '请勿捏造销量、金额、排名或数据来源。缺少证据时在 summary 和 reason 中明确说明待验证。' +
-    '报告必须列出“请求条件 / 实际覆盖 / 未完成原因”表，分别记录卡位数、去重商品数、父变体分组数；listingSample 是去重商品目标数，headListings 是头部统计数量，未达到时写明偏差。' +
-    '缺少上架日期时，newProductAge 及新品筛选标记未验证，不能假定已执行。' +
+    coverage +
     '同一父变体、重复卡位或无法确认互不重叠的销量区间不得求和，不能称为销量下限；只能逐条展示观测值及来源、周期、变体限制。摘要和候选理由也必须遵守。' +
-    '在 JSON 中追加 audit：verification 为 verified/partial/unverified（仅为模型声明，非外部认证）；coverage 每项为 key、actual、status、reason。key 对应原请求的 query、非空 brand/seller/checkTypes、region、period、subtype、日期、listingSample、headListings、newProductAge 及非空 asins/categories/filters；actual 保留原值类型，复杂数组或对象用 JSON 字符串，无数据用 null。status 使用上述三值。' +
-    '可选 sales 只在取得原始观测后填写：nonOverlapping 是否已确认互不重叠、source 为可核对URL、period 同原请求、unit 固定 units、observations 为 groupId（去重销售分组ID）和非负整数 lowerBound；自定义周期还需 startDate/endDate。不能确认去重时 nonOverlapping=false，缺销量来源则不填 sales。所有证据限制须在正文保留。' +
+    '在 JSON 中追加 audit：verification 为 verified/partial/unverified（仅为模型声明，非外部认证）；coverage 每项为 key、actual、status、reason。key 对应原请求的 query、非空 brand/seller/checkTypes、region、period、subtype、日期、listingSample、headListings、newProductAge 及非空 asins/categories/filters/manualCategoryText；actual 保留原值类型，复杂数组或对象用 JSON 字符串，无数据用 null。status 使用上述三值。' +
+    'audit.evidence 最多20条关键证据，每条为唯一 id、kind（user/tool/history/inference）、claim、excerpt（原文短摘录，推断可为空），可选 url、sourceDate、period；tool 只用于本次请求的成功工具返回，history 用于历史复用。url 与 excerpt 必须同时原样出现在对应工具返回中，否则标为未核对；系统只核对摘录对应，不证明推断正确或外部事实真实。user 摘录须来自本次确认资料，缺少包装、图片或规格不能补造；不要自行输出 sourceMatch 或 loggedAt。没有证据时 evidence=[]，正文、摘要和候选均保留限制。' +
+    '正文涉及字符数、字节、词频、去重、比例或单位价格时，在 audit.calculations 提供对应原始输入，最多10项；每项为唯一 id、operation、input、可选 label 和 reported（正文申报值）。operation/input：characters 或 utf8Bytes 用 {text}；wordFrequency 用 {text,word}；duplicates 用 {text}；overlap 用 {text,otherText}；percentage 用 {numerator,denominator}（样本整数，非增长率）；unitPrice 用 {price,quantity}（包装数量必须已确认）；uniqueCount 用 {values:[文本]}。duplicates/overlap 的 reported 为词数组，其余为数字。字符按 Unicode 代码点含空格计数；词按字母数字分词、小写比较；比例与单价保留两位小数。不要自行填 calculated 或 matches；程序会复算并标出不一致。输入仍需对应来源；没有数据时 calculations=[]，不声称已完成程序核对，不推算未知包装数量。' +
+    (productResearch?'可选 sales 只在取得原始观测后填写：nonOverlapping 是否已确认互不重叠、source 为可核对URL、period 同原请求、unit 固定 units、observations 为 groupId（去重销售分组ID）和非负整数 lowerBound；自定义周期还需 startDate/endDate。不能确认去重时 nonOverlapping=false，缺销量来源则不填 sales。':'本次省略无关的 sales 字段。')+'所有证据限制须在正文保留。' +
     `${identity} 必须逐字复制以下请求数据。结构如下（示例内容需替换）：\n` +
     '```dsh-market-analysis\n' +
     JSON.stringify({[identity]:request[identity],summary:'报告结论与证据限制',audit:{verification:'unverified',coverage:[]},items:[{id:'candidate-1',query:'具体市场或产品关键词',reason:'选择依据、来源或待验证事项'}]}) +
@@ -120,10 +127,10 @@ function readAnswer(event, active) {
   try {
     const answer = JSON.parse(matches[0][1]);
     const identityMatches=active.analysisId?answer?.analysisId===active.analysisId:answer?.requestId===active.requestId;
-    if (!isRecord(answer) || !identityMatches || !Array.isArray(answer.items) || answer.items.length < 1 || answer.items.length > MAX_CANDIDATES) return null;
+    if (!isRecord(answer) || !identityMatches || !Array.isArray(answer.items) || answer.items.length > MAX_CANDIDATES) return null;
     // Bound repeated wire scope before materializing any candidate objects. Scope
     // references remain shared in memory; JSON transport will repeat them.
-    if (jsonBytes(active.brief) * answer.items.length + utf8Bytes(matches[0][1]) > MAX_REPORT_BYTES - 1024) {
+    if (jsonBytes(active.brief) * (answer.items.length+1) + utf8Bytes(matches[0][1]) > MAX_REPORT_BYTES - 1024) {
       return {error:'The structured report exceeds the size limit. Use fewer categories or candidates and retry.'};
     }
     const seen = new Set();
@@ -136,8 +143,8 @@ function readAnswer(event, active) {
     });
     const title = answer.title === undefined ? '' : nonempty(answer.title,'Report title',200);
     const summary = nonempty(answer.summary,'Report summary',4000);
-    const audit=Audit.normalizeAudit(answer.audit,active.brief);
-    return {title,summary,items,...audit?{audit}:{}};
+    const audit=Audit.normalizeAudit(answer.audit,active.brief,active.observations||[]);
+    return {title,summary,items,brief:active.brief,...audit?{audit}:{}};
   } catch { return null; }
 }
 
@@ -165,7 +172,7 @@ function validTimestamp(value) { return typeof value==='string' && Number.isFini
 function validateView(value) {
   if (!isRecord(value) || !Array.isArray(value.reports) || !Array.isArray(value.outcomes) || value.reports.length > MAX_REPORTS || value.outcomes.length > MAX_REPORTS) throw new TypeError('Invalid market projection view');
   for (const item of value.outcomes) {
-    if (!isRecord(item) || !['running','completed','failed'].includes(item.status)) throw new TypeError('Invalid market outcome');
+    if (!isRecord(item) || !['running','completed','failed','stopped'].includes(item.status)) throw new TypeError('Invalid market outcome');
     nonempty(item.requestId,'Outcome request ID',160);
     if(item.analysisId!==undefined)nonempty(item.analysisId,'Outcome analysis ID',160);
     if(item.brief!==undefined)requestBrief(item.brief);
@@ -174,7 +181,8 @@ function validateView(value) {
     if (item.error !== undefined) nonempty(item.error,'Outcome error',2000);
   }
   for (const report of value.reports) {
-    if (!isRecord(report) || report.status !== 'completed' || !Array.isArray(report.items) || report.items.length < 1 || report.items.length > MAX_CANDIDATES) throw new TypeError('Invalid completed market report');
+    if (!isRecord(report) || report.status !== 'completed' || !Array.isArray(report.items) || report.items.length > MAX_CANDIDATES) throw new TypeError('Invalid completed market report');
+    if(report.brief!==undefined || report.items.length===0)requestBrief(report.brief);
     nonempty(report.sessionId,'Report session ID',160);
     nonempty(report.requestId,'Report request ID',160);
     if(report.analysisId!==undefined)nonempty(report.analysisId,'Report analysis ID',160);
@@ -187,7 +195,7 @@ function validateView(value) {
     for (const candidate of report.items) {
       nonempty(candidate.id,'Candidate ID',120);
       nonempty(candidate.reason,'Candidate reason',2000);
-      if (!isRecord(candidate.brief) || !['US','UK','DE','JP'].includes(candidate.brief.region)) throw new TypeError('Invalid candidate scope');
+      if (!isRecord(candidate.brief) || !marketplaceIds.has(candidate.brief.region)) throw new TypeError('Invalid candidate scope');
       nonempty(candidate.brief.query,'Candidate query',500);
     }
   }
@@ -208,6 +216,9 @@ const stateSchema = {parse(value) {
     if(value.active.analysisId!==undefined)nonempty(value.active.analysisId,'Analysis ID',160);
     if(value.active.submittedAt!==undefined && !validTimestamp(value.active.submittedAt))throw new TypeError('Invalid submission time');
     requestBrief(value.active.brief);
+    if(value.active.observations!==undefined){
+      if(!Array.isArray(value.active.observations)||value.active.observations.length>10||value.active.observations.some(item=>!isRecord(item)||typeof item.text!=='string'||item.text.length>50000||!validTimestamp(item.loggedAt)))throw new TypeError('Invalid current tool observations');
+    }
   }
   return jsonCopy(value,MAX_STATE_BYTES);
 }};
@@ -215,7 +226,7 @@ const stateSchema = {parse(value) {
 function createReportProjection() {
   return {
     key:KEY,
-    stateVersion:2,
+    stateVersion:6,
     stateSchema,
     init(header, inheritedEventCount = 0) {
       return {sessionId:nonempty(header.id,'Session ID',160),inheritedEventCount,currentTurn:null,active:null,answer:null,view:{reports:[],outcomes:[]}};
@@ -241,6 +252,13 @@ function createReportProjection() {
         return {...state,active:{...request,turn:state.currentTurn},answer:null,view};
       }
       if (!state.active) return state;
+      if(event.type==='tool/result'&&event.data?.turn===state.active.turn&&!event.data.message?.isError){
+        const text=textContent(event.data.message);
+        if(text&&text.length<=50000&&Number.isFinite(event.time)){
+          const observation={text,loggedAt:new Date(event.time).toISOString()};
+          return {...state,active:{...state.active,observations:[...(state.active.observations||[]),observation].slice(-10)}};
+        }
+      }
       if (event.type === 'assistant/message') {
         if (event.data?.turn !== state.active.turn) return state;
         return {...state,answer:readAnswer(event,state.active)};
@@ -260,7 +278,8 @@ function createReportProjection() {
         const kind = event.data.reason?.kind;
         const reason = kind === 'completed' ? state.answer?.error || 'The conversation finished without a valid structured market result. Open its report to review or retry.'
           : `The analysis turn did not complete (${typeof kind === 'string' ? kind.slice(0,80) : 'unknown'}). Open the conversation for details.`;
-        view = outcome(state.view,state.active,'failed',reason);
+        view = kind==='aborted'&&event.data.reason.reason?.kind==='user'
+          ? outcome(state.view,state.active,'stopped') : outcome(state.view,state.active,'failed',reason);
       }
       return {...state,currentTurn:null,active:null,answer:null,view};
     },

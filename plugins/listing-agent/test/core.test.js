@@ -127,7 +127,7 @@ test('task brief includes normalized facts, form fields and a bound output schem
   assert.ok(brief.includes('突出便携'));
   assert.ok(brief.includes('自然英文'));
   assert.ok(brief.includes('listing-result'));
-  assert.ok(brief.startsWith('```listing-task\n'));
+  assert.ok(brief.startsWith('参考竞品写 Listing：便携电源'));
   const marker = JSON.parse(brief.split('```listing-task\n')[1].split('\n```')[0]);
   assert.equal(marker.taskId, 'task-one');
   assert.equal(marker.products[0].id, 'own-1');
@@ -135,6 +135,27 @@ test('task brief includes normalized facts, form fields and a bound output schem
   assert.match(brief, /不得.*编造/);
   assert.match(brief, /未调用.*Alexa/);
   assert.throws(() => buildTaskBrief({ taskId: 'x', scenario: 'removed', products }), errorCode('UNKNOWN_SCENARIO'));
+});
+
+test('new-product briefs lead with readable requirements and request a separate description', () => {
+  const brief = buildTaskBrief({ taskId: 'task-one', scenario: 'create', products,
+    prompt: '只使用已确认的资料', site: 'US', language: 'en-US' });
+  assert.ok(brief.startsWith('创建新品 Listing：便携电源'));
+  assert.ok(brief.indexOf('只使用已确认的资料') < brief.indexOf('```listing-task'));
+  assert.match(brief, /"description"/);
+  assert.match(brief, /套装.*不得.*推断/);
+});
+
+test('descriptions survive parsing and exports while older results remain readable', () => {
+  const value = output();
+  value.items[0].description = 'A manual brush for fabric surfaces.';
+  assert.equal(validateResult(value, expected).items[0].description, value.items[0].description);
+  assert.match(exportTxt(value), /A manual brush for fabric surfaces\./);
+  assert.match(exportCsv(value), /"Description"/);
+  assert.match(exportCsv(value), /A manual brush for fabric surfaces\./);
+  assert.deepEqual(validateResult(output(), expected), output());
+  value.items[0].description = 42;
+  assert.throws(() => validateResult(value, expected), errorCode('INVALID_RESULT'));
 });
 
 // Scenario-specific inputs must reach the model brief or the task fails loudly.

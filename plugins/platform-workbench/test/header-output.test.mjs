@@ -31,6 +31,7 @@ for (const language of ['zh', 'en']) for (const platform of ['amazon', 'tiktok']
         { createSnapshotStore: value => ({ getSnapshot: () => value, set(next) { value = next; } }) }, dictionaries, '', artwork);
       await plugin.apply({
         inject() {},
+        provide() {},
         effect(fn) { const cleanup = fn(); if (cleanup) effects.push(cleanup); },
         locale: { register: () => () => {}, subscribe: () => () => {}, bind: () => key => dictionaries[language][key] },
         layout: { panelInfo: { subscribe: () => () => {} } },

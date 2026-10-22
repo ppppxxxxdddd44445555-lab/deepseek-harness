@@ -46,7 +46,8 @@
     "调研发现可保存到右侧候选库": "调研发现可保存到右侧候选库",
     "共享数据服务未启用": "共享数据服务未启用",
     "商品调研与候选整理": "商品调研与候选整理",
-    "从调研线索，找到值得进一步评估的产品": "从调研线索，找到值得进一步评估的产品"
+    "从调研线索，找到值得进一步评估的产品": "从调研线索，找到值得进一步评估的产品",
+    "选择候选所属工作区": "选择候选所属工作区"
   },
   "en": {
     "插件已卸载": "Plugin is unloaded",
@@ -95,6 +96,7 @@
     "调研发现可保存到右侧候选库": "Save findings to the candidate library on the right",
     "共享数据服务未启用": "The shared data service is not enabled.",
     "商品调研与候选整理": "Product research and candidate management",
-    "从调研线索，找到值得进一步评估的产品": "Find products worth evaluating from your research"
+    "从调研线索，找到值得进一步评估的产品": "Find products worth evaluating from your research",
+    "选择候选所属工作区": "Choose the candidate workspace"
   }
 }

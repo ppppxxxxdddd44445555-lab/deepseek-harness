@@ -32,9 +32,8 @@ kind: "reference"
 | 状态 | 插件与维护位置 |
 |---|---|
 | 源码构建 | 广告 `plugins/amazon-ads-workbench`；Listing `plugins/listing-agent`；市场分析 `plugins/market-analysis`；选品 `plugins/selection-agent` |
-| 源码构建 | 邮件 `plugins/mail-import-0.2.3-olda.5/package`；平台工作台 `plugins/platform-workbench`；达人合作 `plugins/creator-workbench`；业务技能 `plugins/business-skills` |
-| 暂留归档 | ERP：恢复源码声明 `1.0.1-olda.3` 和旧 Harness 兼容范围，当前归档为 `1.0.1-olda.6+dsh.0.3.0-beta.1`，需核对功能差异和兼容性后再接入 |
-| 暂留归档 | 内容工作室：存在部分 Host 源码，但 Client 构建脚本只补丁已有 bundle，未找到完整界面重建入口 |
+| 源码构建 | 邮件 `plugins/mail`；平台工作台 `plugins/platform-workbench`；达人合作 `plugins/creator-workbench`；业务技能 `plugins/business-skills` |
+| 源码构建 | ERP `plugins/erp`；内容工作室 `plugins/content-studio`；共享数据查询 `plugins/data-access` |
 | 暂留归档 | 案例、免费研究、全局指令、项目中心、提示词优化、技能管理、团队、自动化、MCP 管理及路由等其余归档项：尚未找到可完整重建的对应源码，不自动解包冒充完整源码 |
 
 `index.js`、`client.js` 等手写 JavaScript 本身可以是维护源码；并非所有插件都有 `src/`。市场分析保留旧归档中的固定类目数据集，界面和逻辑从 `src/` 构建。未来正式打包也使用同一内置清单，避免测试源码与交付插件来源再次分离；打包仍需另行指令。
@@ -43,7 +42,7 @@ kind: "reference"
 
 ### 共享模拟数据
 
-当前开发实例通过桌面版原生插件管理 CLI 安装并选中了 `@local/dsh-data-access` 和 `@local/dsh-shared-mock-data`，两者链接到本仓库工作区源码，不加入正式内置清单。`Build` 和 `Plugins` 都会重新构建公共查询层；修改 `plugins/shared-mock-data/data.json` 的固定样例后重启开发版生效。界面入口是“更多功能 → 共享模拟数据”。[模拟层说明](../../shared-mock-data/README.zh.md)维护覆盖范围和重置行为。
+当前开发实例通过桌面版原生插件管理 CLI 安装并选中了 `@local/dsh-data-access` 和 `@local/dsh-shared-mock-data`，两者链接到本仓库工作区源码；公共查询层已纳入内置清单，共享模拟插件仅供开发使用。`Build` 和 `Plugins` 都会重新构建公共查询层；修改 `plugins/shared-mock-data/data.json` 的固定样例后重启开发版生效。界面入口是“更多功能 → 共享模拟数据”。[模拟层说明](../../shared-mock-data/README.zh.md)维护覆盖范围和重置行为。
 
 模拟模式只写开发实例及其独立模拟域，不接入真实 ERP 或平台接口。Listing 商品库、ERP 商品列表、广告、达人合作与内容工作室读取共享商品编号；未模拟的采购、物流、邮箱等功能仍可能显示空数据。重启恢复固定样例，业务流程记录、会话和设置不随模拟拥有者一起清空。停用时先在开发版插件管理中停用共享模拟插件；不要将这份测试配置复制到日常客户端。启用前的离线备份位于 `.artifacts/desktop-dev-backups/20261020-212516-232`。
 
@@ -68,7 +67,7 @@ Git 回退只恢复源码，不恢复数据库或设置。涉及持久化格式�
 
 ## ERP 源码开发
 
-ERP 已核对完整业务源码及归档的共享模拟入口，开发版通过插件管理 CLI 将 `@local/dsh-erp` 链接到 `plugins/erp`。生产内置清单仍保留原归档；开发版的 Build、Plugins、Start 会构建 ERP 源码。刷新 Client 修改即可生效，Host 修改需要重启开发版。
+ERP 已核对完整业务源码及归档的共享模拟入口，开发版通过插件管理 CLI 将 `@local/dsh-erp` 链接到 `plugins/erp`。内置清单也从该工作区加载 ERP；开发版的 Build、Plugins、Start 会构建 ERP 源码。刷新 Client 修改即可生效，Host 修改需要重启开发版。
 
 本轮不修改持久化格式。恢复数据前先停止开发版，并将冷备份中的 home、electron 成对恢复；重启会清空内存模拟业务，因此另存的会话 JSON 仅供查阅，不自动导入。
 

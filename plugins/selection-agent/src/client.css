@@ -21,8 +21,9 @@
 .dsa-root .dsa-dock>.dsa-button{padding:4px 7px;background:transparent;color:var(--dsa-sub);border-color:transparent;font-size:11px}@media(hover:hover){.dsa-root .dsa-dock>.dsa-button:hover{color:var(--dsa-accent);background:var(--dsa-accent-soft)}}
 .dsa-root .dsa-candidate-shortcut>.dsa-button{display:inline-flex;align-items:center;gap:6px;padding:4px 7px;background:transparent;border-color:transparent;font-size:11px;color:var(--dsa-sub)}
 .dsa-workbench .dsa-candidate-shortcut{display:none}
-.dsa-root .dsa-shortcuts>.dsa-button{min-height:40px;background:var(--dsa-panel);padding:8px 12px;border-radius:var(--dsw-radius-sm);border-color:var(--dsa-line);font-size:13px;color:var(--dsa-ink)}
-.dsa-root .dsa-shortcuts>.dsa-featured{color:var(--dsa-accent);background:var(--dsa-accent-soft);border-color:var(--dsa-accent)}
+.dsa-root .dsa-shortcuts>.dsa-button{min-height:30px;background:transparent;padding:4px 10px;border-radius:var(--dsw-radius-sm);border-color:var(--dsa-line);font-size:12px;gap:5px;color:var(--dsa-sub)}
+.dsa-root .dsa-shortcuts>.dsa-button svg{width:14px;height:14px;flex-shrink:0}
+@media(hover:hover){.dsa-root .dsa-shortcuts>.dsa-button:hover{background:var(--dsw-alias-interactive-bg-hover);border-color:var(--dsa-accent);color:var(--dsa-ink)}}
 .dsa-root .dsa-dock-root{background:transparent}
 .dsa-root .dsa-toast{padding:7px 10px;border-radius:8px;background:var(--dsw-alias-toast-bg);color:var(--dsw-alias-toast-label);font-size:12px;max-width:100%;overflow-wrap:anywhere}
 .dsa-root .selection-modal-layer,.dsa-root .dsa-confirm-layer{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:24px;background:color-mix(in srgb, var(--dsa-ink) 35%, transparent)}
@@ -116,7 +117,6 @@
  .dsa-root .dsa-agent-header{padding:18px 16px 0}
  .dsa-root .dsa-session-label{margin:14px 16px 8px}
  .dsa-workbench .dsa-shortcuts{margin:0 12px 10px;gap:6px}
- .dsa-root .dsa-shortcuts>.dsa-button{padding:8px;gap:5px}
  .dsa-workbench .dsa-dock{margin:0 12px;padding-bottom:12px}
  .dsa-workbench .dsa-dock>.dsa-button{padding:6px}
  .dsa-workbench .dsa-native-conversation [data-conversation-content]{--dsh-composer-side-clearance:12px}

@@ -76,7 +76,8 @@ test('source and built Web load application plugins and preserve native manager 
           process_.once('close', () => reject(new Error('Web closed before manager reply')))
         })
         process_.send(command)
-        return reply
+        const rows = await reply
+        return command === 'runtime' ? { ...rows, diagnostics: stderr.slice(-8000) } : rows
       }
     }
     async function stop() {
@@ -87,8 +88,9 @@ test('source and built Web load application plugins and preserve native manager 
     const inspect = await launch()
     const rows = await inspect('list')
     const runtime = await inspect('runtime')
-    for (const name of ['@local/dsh-amazon-ads-workbench', '@local/dsh-listing-agent', '@local/dsh-market-analysis', '@local/dsh-erp', '@oldaai/dsh-content-studio', '@olda/dsh-creator-workbench', '@local/dsh-platform-workbench']) {
-      assert.ok(runtime.entries.some(entry => entry.name === name && entry.active === 2), `Business Host active: ${name}`)
+    for (const name of ['@local/dsh-amazon-ads-workbench', '@local/dsh-selection-agent', '@olda/dsh-mail', '@local/dsh-listing-agent', '@local/dsh-market-analysis', '@local/dsh-erp', '@oldaai/dsh-content-studio', '@olda/dsh-creator-workbench', '@local/dsh-platform-workbench']) {
+      assert.ok(runtime.entries.some(entry => entry.name === name && entry.active === 2),
+        `Business Host active: ${name}; ${JSON.stringify({ entry: runtime.entries.find(entry => entry.name === name), diagnostics: runtime.diagnostics })}`)
       assert.ok(runtime.clients.includes(name), `Business Client delivered: ${name}`)
     }
     const actual = rows.filter(row => catalog.packages.some(pkg => pkg.name === row.name)).sort((a, b) => a.name < b.name ? -1 : 1)

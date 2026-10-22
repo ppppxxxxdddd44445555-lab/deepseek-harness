@@ -7,7 +7,11 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJS = (cb, mod) => function __require() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
 };
 var __export = (target, all) => {
   for (var name in all)
@@ -3883,7 +3887,7 @@ var RPC_NAMESPACE = "local-erp-v100";
 var PROTOCOL_VERSION = 4;
 
 // src/client-entry.jsx
-var import_react2 = __toESM(require("react"), 1);
+var import_react3 = __toESM(require("react"), 1);
 
 // src/client/react-localized.jsx
 var react_localized_exports = {};
@@ -5968,7 +5972,7 @@ function LogisticsPage({ route = "carriers", entity, business = {}, mutate, go, 
 var style_default = '.derp{--derp-card:#fff;--derp-background:#f3f6fb;--derp-line:#dde5f0;--derp-muted:#75869f;--derp-blue:#1765ff;--derp-ink:#142741;--derp-input:#fff;--derp-nav:#1c2d46;--derp-head:#18283f;color:var(--derp-ink);background:var(--derp-background);height:100%;min-height:500px;width:100%;display:flex;flex-direction:column;font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;font-size:13px;line-height:1.6;position:relative;isolation:isolate}.derp *{box-sizing:border-box}.derp button,.derp input,.derp textarea,.derp select{font:inherit}.derp button{cursor:pointer}.derp button:disabled{cursor:not-allowed;opacity:.5}.derp button:focus-visible,.derp input:focus-visible,.derp select:focus-visible,.derp textarea:focus-visible{outline:2px solid #72a5ff;outline-offset:2px}.derp-header{display:flex;align-items:center;gap:18px;background:var(--derp-head);color:#e1ebfa;min-height:58px;padding:9px 18px;border-bottom:1px solid #344963;flex-shrink:0}.derp-brand{border:0;background:none;color:#fff;display:flex;align-items:center;gap:10px;white-space:nowrap}.derp-brand strong{font-size:25px;color:#7cadff;letter-spacing:-1px}.derp-brand b{font-size:16px}.derp-header-breadcrumb{color:#a3b7d5;font-size:12px}.derp-version{background:#2b4262;padding:4px 9px;border-radius:5px;font-size:11px;white-space:nowrap;color:#bcd6ff}.derp-global-search{margin-left:auto;position:relative;width:280px}.derp-global-search input{width:100%;padding:7px 11px;border:1px solid #526787;border-radius:6px;color:#152843;background:#f6f9ff}.derp-search-results{position:absolute;top:40px;right:0;z-index:20;background:var(--derp-card);color:var(--derp-ink);border:1px solid var(--derp-line);box-shadow:0 10px 30px #0003;width:360px;max-height:400px;overflow:auto}.derp-search-results button{display:flex;flex-direction:column;border:0;border-bottom:1px solid var(--derp-line);background:none;width:100%;text-align:left;padding:10px 14px;color:var(--derp-ink)}.derp-search-results small{color:var(--derp-muted)}.derp-search-results p{padding:14px}.derp-layout{display:flex;flex:1;min-height:0;overflow:hidden}.derp-sidebar{width:190px;flex:0 0 190px;background:var(--derp-nav);color:#d5e2f5;border-right:1px solid #344763;padding:14px 9px;overflow:auto;display:flex;flex-direction:column;gap:4px}.derp-sidebar button{border:0;background:none;color:inherit;text-align:left;min-height:34px;border-radius:5px}.derp-sidebar>button{padding:9px 15px;font-size:14px}.derp-sidebar button:hover{background:#314665}.derp-sidebar button.active{background:#254c88;color:#fff;box-shadow:inset 3px 0 #70a6ff}.derp-nav-title{display:flex;justify-content:space-between;width:100%;font-weight:600;padding:9px 13px;font-size:13px}.derp-nav-group{margin-bottom:4px}.derp-nav-row{position:relative}.derp-nav-row>button:first-child{padding:7px 10px 7px 28px;width:100%;font-size:12px}.derp-tree-toggle{position:absolute;top:0;right:0;width:25px;text-align:center!important;min-height:34px}.derp-third-nav{padding:3px 0 5px 21px;margin-left:19px;border-left:1px solid #59708e}.derp-third-nav button{display:block;width:100%;padding:5px 10px;font-size:12px}.derp-sidebar-footer{border-top:1px solid #3c4d64;margin-top:20px;padding:16px 11px;color:#a4b9d6;font-size:11px;display:flex;flex-wrap:wrap;gap:7px}.derp-sidebar-footer small{width:100%;padding-left:14px}.derp-connection-dot{width:7px;height:7px;border-radius:50%;background:#8394ac;margin-top:6px}.derp-connection-dot.has-cache{background:#12b791}.derp-workspace{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}.derp-page-tabs{background:#253650;display:flex;gap:5px;padding:5px 9px;overflow-x:auto;min-height:43px;flex-shrink:0;border-bottom:1px solid #425777}.derp-page-tab{width:158px;flex:0 0 158px;border:1px solid #526984;display:flex;background:#2b405e;border-radius:5px 5px 0 0;height:33px;color:#dbe8ff;overflow:hidden}.derp-page-tab.active{background:var(--derp-card);color:var(--derp-blue);border-color:#8aabdb}.derp-page-tab button{color:inherit;background:none;border:0;padding:5px 8px;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.derp-page-tab button:first-child{flex:1;text-align:left;min-width:0}.derp-page-tab .derp-close{width:24px;flex:0 0 24px;padding:0;font-size:16px;color:#8fa2bd}.derp-page-tab em{font-size:9px;line-height:14px;background:#54709480;padding:1px 3px;border-radius:3px;font-style:normal;margin-right:5px}.derp-page-tab i{font-style:normal;color:#d79d14;font-size:14px;margin-left:4px}.derp-content{overflow:auto;padding:18px 22px 30px;flex:1;min-height:0}.derp-page-heading{margin-bottom:14px}.derp-breadcrumb{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--derp-muted)}.derp-breadcrumb button{border:0;background:none;padding:0;color:var(--derp-muted)}.derp-title-row{display:flex;align-items:center;gap:10px;margin-top:5px}.derp h1{font-size:25px;line-height:1.4;margin:0;color:var(--derp-ink);font-weight:750;letter-spacing:-.6px}.derp-level-label{background:#e9f0fc;color:#5c77a0;padding:2px 7px;border-radius:4px;font-size:10px}.derp-heading-actions{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--derp-muted);font-size:10px}.derp-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;border:1px solid var(--derp-line);border-radius:5px;background:var(--derp-input);color:var(--derp-ink);line-height:1.6;white-space:nowrap;font-size:12px}.derp-button.primary{color:#fff;background:var(--derp-blue);border-color:var(--derp-blue);box-shadow:0 2px 5px #1765ff18}.derp-button.danger{color:#d44956;border-color:#e5b8bd}.derp-button:hover:not(:disabled){filter:brightness(.97);border-color:#8babdf}.derp-button small{display:block;font-size:10px;color:var(--derp-blue)}.derp-table .derp-button{border:0;background:none;color:var(--derp-blue);padding:0;white-space:normal;display:flex;align-items:flex-start;text-align:left;flex-direction:column;box-shadow:none}.derp-card{border:1px solid var(--derp-line);background:var(--derp-card);border-radius:8px;padding:16px;margin-bottom:14px;min-width:0}.derp-card-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.derp-card h2{font-size:16px;font-weight:700;margin:0}.derp h3{font-size:13px;margin:20px 0 8px}.derp-kpis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--derp-card);border:1px solid var(--derp-line);border-radius:8px;padding:16px 0;margin-bottom:14px;overflow:hidden}.derp-kpis section{padding:0 20px;border-right:1px solid var(--derp-line);min-width:0}.derp-kpis section:last-child{border-right:0}.derp-kpis span{display:block;font-size:12px;color:var(--derp-muted)}.derp-kpis strong{display:block;font-size:24px;color:var(--derp-ink);line-height:1.4;margin-top:5px;overflow-wrap:anywhere}.derp-kpis small{display:block;color:var(--derp-muted);font-size:10px;margin-top:2px}.derp-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.derp-filterbar{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}.derp-filterbar .derp-field{min-width:110px;max-width:220px;flex:1}.derp-field{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0}.derp-field>span{font-size:11px;color:var(--derp-muted);font-weight:500}.derp input:not([type=checkbox]),.derp select,.derp textarea{background:var(--derp-input);color:var(--derp-ink);border:1px solid var(--derp-line);border-radius:5px;padding:7px 10px;width:100%;min-width:0}.derp textarea{min-height:90px;resize:vertical}.derp input[type=checkbox]{accent-color:var(--derp-blue);width:14px;height:14px}.derp-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:15px 0}.derp-form .wide{grid-column:1/-1}.derp-form-footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--derp-line);padding-top:14px}.derp-dimensions{border:1px solid var(--derp-line);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;grid-column:1/-1}.derp-dimensions legend,.derp-lines legend{color:var(--derp-muted);font-size:11px;padding:0 5px}.derp-lines{grid-column:1/-1;padding:12px;border:1px solid var(--derp-line);border-radius:6px}.derp-line{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}.derp-lines>b{float:right}.derp-details{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 15px}.derp-details div{padding:9px 10px;border-bottom:1px solid var(--derp-line);min-width:0}.derp-details dt{color:var(--derp-muted);font-size:10px}.derp-details dd{margin:4px 0 0;overflow-wrap:anywhere;font-size:12px}.derp-table-wrap{border:1px solid var(--derp-line);border-radius:6px;overflow:hidden;margin-top:12px;background:var(--derp-card)}.derp-table-scroll{overflow:auto}.derp-table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap;min-width:550px}.derp-table th{text-align:left;padding:10px 12px;background:var(--derp-background);font-weight:600;border-bottom:1px solid var(--derp-line);color:var(--derp-ink)}.derp-table td{padding:11px 12px;border-bottom:1px solid var(--derp-line);color:var(--derp-ink);vertical-align:middle;max-width:240px;white-space:normal;overflow-wrap:anywhere}.derp-table td small{display:block;color:var(--derp-muted);font-size:10px}.derp-table tr:hover td{background:#1765ff07}.derp-table tr.selected td{background:#1765ff0d}.derp-table .check{width:36px}.derp-table-search{display:flex;align-items:center;gap:10px;padding:10px;background:var(--derp-card);color:var(--derp-muted);font-size:11px}.derp-table-search input{max-width:340px}.derp-pagination{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:10px;color:var(--derp-muted);font-size:11px}.derp-pagination span{margin-right:auto}.derp-pagination b{font-size:10px}.derp-pagination .derp-button{padding:3px 8px;font-size:10px}.derp-empty{min-height:140px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:25px;color:var(--derp-muted);font-size:12px}.derp-empty-icon{font-size:30px;color:#aebdd3;line-height:1}.derp-empty p{margin:0}.derp-badge{display:inline-flex;font-size:10px;border-radius:4px;padding:2px 7px;background:#edf2fa;color:#6e7b91}.derp-badge.good{color:#00846d;background:#e1f4ee}.derp-badge.bad{color:#ba4351;background:#fbe9ec}.derp-badge.wait{color:#9c6700;background:#fff3d9}.derp-hint{font-size:11px;color:var(--derp-muted);margin:8px 0 13px}.derp-error{padding:11px 14px;border:1px solid #dfa5ac;background:#feeff1;color:#b73343;border-radius:6px;margin:8px 0;overflow-wrap:anywhere}.derp-notice,.derp-success{display:flex;justify-content:space-between;align-items:center;background:#e4f5ee;color:#00846d;border:1px solid #b6decf;border-radius:5px;padding:8px 12px;margin-bottom:12px;font-size:11px}.derp-notice button{border:0;background:none;color:inherit}.derp-bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:var(--derp-background);border-radius:6px;margin-bottom:10px}.derp-bulk select,.derp-bulk input{width:145px}.derp-bulk b{font-size:11px;margin-right:6px}.derp-subtabs{display:flex;gap:7px;padding-bottom:12px;border-bottom:1px solid var(--derp-line);margin-bottom:15px;overflow-x:auto}.derp-source-banner{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#e9f0ff;border:1px solid #c8d9fa;color:#426397;border-radius:6px;margin-bottom:12px;font-size:11px}.derp-home-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:0 14px}.derp-home-grid .wide{grid-column:1/-1}.derp-chart{display:block;width:100%;height:240px}.derp-chart line{stroke:var(--derp-line);stroke-width:1}.derp-chart text{fill:var(--derp-muted);font-size:10px}.derp-chart rect{fill:var(--derp-blue)}.derp-distribution,.derp-movement-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.derp-distribution .derp-button,.derp-movement-links .derp-button{display:flex;flex-direction:column;align-items:flex-start;padding:14px;white-space:normal}.derp-distribution strong{font-size:26px;line-height:1.3}.derp-distribution small{color:var(--derp-muted)}.derp-movement-links span{font-size:10px;opacity:.8}.derp-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--derp-line);border-left:1px solid var(--derp-line)}.derp-calendar>b{padding:7px;text-align:center;background:var(--derp-background);font-size:11px}.derp-calendar>div{min-height:86px;border-right:1px solid var(--derp-line);border-bottom:1px solid var(--derp-line);padding:8px;font-size:11px}.derp-calendar .today{background:#1765ff08}.derp-calendar .today>b{background:var(--derp-blue);color:#fff;padding:2px 5px;border-radius:50%}.derp-calendar .blank{background:var(--derp-background)}.derp-calendar .derp-button{display:block;width:100%;white-space:normal;font-size:9px;padding:3px;border:0;background:#edf3fd;margin-top:4px;color:var(--derp-blue)}.derp-menu-toggle{display:none!important}\n@media(prefers-color-scheme:dark){.derp{--derp-card:#1b2637;--derp-background:#131d2b;--derp-line:#34445a;--derp-muted:#9db0ca;--derp-blue:#5793ff;--derp-ink:#e1eafb;--derp-input:#142033}.derp-level-label,.derp-source-banner{background:#273b58;color:#b4cfff}.derp-error{background:#3c242d;color:#ffb4c0;border-color:#75505a}.derp-notice,.derp-success{background:#1a3934;color:#82e1c7;border-color:#335d51}.derp-badge.good{background:#1c443c;color:#7ddac1}.derp-badge.bad{background:#472b37;color:#ffadbd}.derp-badge.wait{background:#463b26;color:#ebcf89}}\n[data-theme=dark] .derp,.dark .derp{--derp-card:#1b2637;--derp-background:#131d2b;--derp-line:#34445a;--derp-muted:#9db0ca;--derp-blue:#5793ff;--derp-ink:#e1eafb;--derp-input:#142033}.derp[data-theme=dark]{--derp-card:#1b2637;--derp-background:#131d2b;--derp-line:#34445a;--derp-muted:#9db0ca;--derp-blue:#5793ff;--derp-ink:#e1eafb;--derp-input:#142033}\n@media(max-width:1100px){.derp-header-breadcrumb,.derp-version{display:none}.derp-form{grid-template-columns:repeat(2,minmax(0,1fr))}.derp-kpis section{padding:0 12px}.derp-kpis strong{font-size:21px}.derp-home-grid{grid-template-columns:1fr}.derp-content{padding:15px}.derp-sidebar{width:172px;flex-basis:172px}.derp-heading-actions>span{display:none}.derp-details{grid-template-columns:repeat(2,1fr)}}\n@media(max-width:720px){.derp-header{gap:10px;padding:9px 10px}.derp-header>.derp-button{font-size:10px;padding:5px 7px}.derp-brand b{display:none}.derp-brand strong{font-size:22px}.derp-global-search{width:auto;flex:1}.derp-global-search input{font-size:11px}.derp-search-results{width:min(360px,calc(100vw - 30px));right:-75px}.derp-menu-toggle{display:inline-flex!important;background:none!important;color:#fff!important;border:0!important;padding:0!important}.derp-sidebar{display:none;position:absolute;top:58px;bottom:0;left:0;width:190px;z-index:10;box-shadow:10px 0 30px #0004}.derp-sidebar.open{display:flex}.derp-content{padding:12px}.derp h1{font-size:21px}.derp-kpis{display:grid;grid-auto-flow:unset;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 0}.derp-kpis section{padding:10px 14px;border-bottom:1px solid var(--derp-line)}.derp-kpis section:nth-child(2n){border-right:0}.derp-kpis strong{font-size:22px}.derp-form{grid-template-columns:1fr}.derp-details{grid-template-columns:1fr 1fr}.derp-card{padding:12px}.derp-filterbar .derp-field{min-width:130px}.derp-home-grid{display:block}.derp-line{grid-template-columns:1fr 1fr}.derp-line .derp-field:first-child{grid-column:1/-1}.derp-dimensions{grid-template-columns:1fr}.derp-level-label{display:none}.derp-heading-actions .derp-button{font-size:10px}.derp-calendar>div{padding:5px;min-height:65px}.derp-calendar .derp-button{font-size:8px}.derp-bulk input,.derp-bulk select{width:130px}.derp-page-tab{width:158px;flex-basis:158px}.derp-chart{height:200px}}\n\n.derp .derp-global-error{position:sticky;top:0;z-index:5;background:var(--derp-background);padding:2px 0 6px}\nbody[data-ds-dark-theme] .derp{--derp-card:#1b2637;--derp-background:#131d2b;--derp-line:#34445a;--derp-muted:#9db0ca;--derp-blue:#5793ff;--derp-ink:#e1eafb;--derp-input:#142033}\nbody[data-ds-dark-theme] .derp .derp-level-label,body[data-ds-dark-theme] .derp .derp-source-banner{background:#273b58;color:#b4cfff}\nbody:not([data-ds-dark-theme]) .derp{--derp-card:#fff;--derp-background:#f3f6fb;--derp-line:#dde5f0;--derp-muted:#75869f;--derp-blue:#1765ff;--derp-ink:#142741;--derp-input:#fff}\nbody:not([data-ds-dark-theme]) .derp .derp-level-label{background:#e9f0fc;color:#5c77a0}\nbody:not([data-ds-dark-theme]) .derp .derp-source-banner{background:#e9f0ff;color:#426397}\nbody:not([data-ds-dark-theme]) .derp .derp-error{background:#feeff1;color:#b73343;border-color:#dfa5ac}\nbody:not([data-ds-dark-theme]) .derp .derp-notice,body:not([data-ds-dark-theme]) .derp .derp-success{background:#e4f5ee;color:#00846d;border-color:#b6decf}\nbody:not([data-ds-dark-theme]) .derp .derp-badge.good{background:#e1f4ee;color:#00846d}\nbody:not([data-ds-dark-theme]) .derp .derp-badge.bad{background:#fbe9ec;color:#ba4351}\nbody:not([data-ds-dark-theme]) .derp .derp-badge.wait{background:#fff3d9;color:#9c6700}\nbody[data-ds-dark-theme] .derp .derp-error{background:#3c242d;color:#ffb4c0;border-color:#75505a}\nbody[data-ds-dark-theme] .derp .derp-notice,body[data-ds-dark-theme] .derp .derp-success{background:#1a3934;color:#82e1c7;border-color:#335d51}\nbody[data-ds-dark-theme] .derp .derp-badge.good{background:#1c443c;color:#7ddac1}\nbody[data-ds-dark-theme] .derp .derp-badge.bad{background:#472b37;color:#ffadbd}\nbody[data-ds-dark-theme] .derp .derp-badge.wait{background:#463b26;color:#ebcf89}\n.derp .derp-header{padding-top:max(9px,var(--dsh-frame-top-clearance,0px));padding-left:max(18px,var(--dsh-frame-leading-clearance,0px))}\n[data-theme=light] .derp{--derp-card:#fff;--derp-background:#f3f6fb;--derp-line:#dde5f0;--derp-muted:#75869f;--derp-blue:#1765ff;--derp-ink:#142741;--derp-input:#fff}\n\n.derp .derp-action-scope{border:0;margin:0;padding:0;min-width:0}.derp .derp-action-scope:disabled{opacity:.85}.derp .derp-action-scope:disabled button,.derp .derp-action-scope:disabled input,.derp .derp-action-scope:disabled select{cursor:wait}\n.derp .derp-product-filter{padding:18px;border:1px solid var(--derp-line);border-radius:8px;background:var(--derp-card);margin-bottom:18px}.derp .derp-product-filter>.derp-toolbar{margin-bottom:18px}.derp .derp-product-types{display:flex;gap:8px;flex-wrap:wrap;margin-left:12px}.derp .derp-product-filter .derp-filterbar{gap:10px}.derp .derp-product-tools{margin-bottom:12px}.derp .derp-product-image,.derp .derp-product-noimage{width:48px;height:48px;object-fit:contain;border:1px solid var(--derp-line);border-radius:5px;background:var(--derp-input)}.derp .derp-product-noimage{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;font-size:10px;color:var(--derp-muted)}.derp .derp-product-image.large,.derp .derp-product-noimage.large{width:120px;height:120px}.derp .derp-product-more{position:relative}.derp .derp-product-more summary{padding:6px 12px;border:1px solid var(--derp-line);border-radius:5px;cursor:pointer;list-style:none}.derp .derp-product-more[open]>div{position:absolute;z-index:15;min-width:180px;top:38px;left:0;display:flex;flex-direction:column;padding:8px;background:var(--derp-card);border:1px solid var(--derp-line);box-shadow:0 8px 25px #0002;border-radius:6px}.derp .derp-product-more .derp-button{text-align:left;justify-content:flex-start;border:0}.derp .derp-product-overlay{position:absolute;inset:0;z-index:40;background:#12213b70;display:flex;align-items:center;justify-content:center;padding:24px}.derp .derp-product-dialog{width:min(900px,100%);max-height:90%;overflow:auto;box-shadow:0 12px 45px #0004}.derp .derp-product-dialog .derp-field{margin:12px 0}.derp .derp-product-editor-actions{justify-content:flex-end;margin-bottom:16px}.derp .derp-product-form{grid-template-columns:repeat(4,minmax(0,1fr))}.derp .derp-product-form>.derp-dimensions{grid-column:1/-1}.derp .derp-product-gallery{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}.derp .derp-product-gallery>div{display:flex;flex-direction:column;gap:5px}.derp .derp-product-gallery img{width:110px;height:110px;object-fit:contain;border:1px solid var(--derp-line);border-radius:6px;background:var(--derp-input)}.derp .derp-barcode-labels{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.derp .derp-barcode-labels>div{width:240px;padding:12px;background:#fff;color:#000;border:1px solid #ddd}.derp .derp-barcode-labels svg{width:100%;height:90px}\n@media(max-width:1100px){.derp .derp-product-form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:720px){.derp .derp-product-form{grid-template-columns:1fr}.derp .derp-product-overlay{padding:10px}.derp .derp-product-types{margin-left:0}.derp .derp-product-filter{padding:12px}}\n\n/* Purchase-only additions; v1.0.1 product styles are retained. */\n.derp .derp-purchase-filters{background:var(--derp-background);padding:14px;border:1px solid var(--derp-line);border-radius:8px;margin:14px 0}\n.derp .derp-purchase-bulk{flex-wrap:wrap;gap:8px}\n.derp .derp-purchase-products>div{display:flex;align-items:center;gap:8px;margin:4px 0;min-width:130px}\n.derp .derp-purchase-products small,.derp .derp-table td>small{display:block;margin-top:4px;color:var(--derp-muted)}\n.derp .derp-purchase-check{display:flex;align-items:center;gap:8px;padding:8px 0}\n.derp .derp-purchase-editor-actions{justify-content:flex-end;margin-bottom:12px}\n.derp .derp-purchase-summary{display:grid;grid-template-columns:2fr 1fr;gap:16px}\n.derp .derp-purchase-totals{margin:0}.derp .derp-purchase-totals>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0}.derp .derp-purchase-totals dd{margin:0}.derp .derp-purchase-totals .total{border-top:1px solid var(--derp-line);font-size:19px;font-weight:700;color:var(--derp-blue)}\n@media(max-width:800px){.derp .derp-purchase-summary{grid-template-columns:1fr}.derp .derp-purchase-bulk{align-items:flex-start}}\n\n/* Order / inventory / warehouse additions, scoped to new pages. */\n.derp .derp-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}\n.derp .derp-reference-product{display:flex;align-items:center;gap:10px;min-width:145px}.derp .derp-reference-product small,.derp .derp-table td>small{display:block;color:var(--derp-muted);margin-top:3px}\n.derp .derp-reference-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;margin:16px 0}.derp .derp-reference-steps>div{border:1px solid var(--derp-line);border-radius:6px;padding:12px}.derp .derp-reference-steps small{display:block;color:var(--derp-muted)}\n.derp .derp-reference-check{display:flex;align-items:center;gap:7px;padding:7px 0}.derp .derp-reference-filters{background:var(--derp-card);padding:12px;border:1px solid var(--derp-line);border-radius:8px;margin-bottom:14px}\n.derp .derp-reference-bar{padding:10px 0}.derp .derp-reference-bar>span{display:flex;justify-content:space-between;gap:12px}.derp .derp-reference-bar>i{display:block;height:9px;background:var(--derp-line);border-radius:5px;margin-top:6px;overflow:hidden}.derp .derp-reference-bar>i>b{display:block;height:100%;background:var(--derp-blue);border-radius:5px}\n.derp .derp-reference-location-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}.derp .derp-reference-tree{border-left:1px solid var(--derp-line);padding:5px 0 5px 12px;margin-left:14px}.derp .derp-reference-tree>span{display:block;color:var(--derp-muted);font-size:11px}\n@media(max-width:850px){.derp .derp-reference-grid,.derp .derp-reference-location-layout{grid-template-columns:1fr}.derp .derp-reference-steps{grid-auto-flow:unset;grid-template-columns:1fr 1fr}.derp .derp-bulk{flex-wrap:wrap}}\n\n/* Conversation revision: shared interaction and page layouts. */\n.derp .derp-error{display:flex;align-items:flex-start;gap:14px;justify-content:space-between}.derp-error>span{min-width:0}.derp-error>button{border:0;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 3px;flex-shrink:0}\n.derp-product-hero{display:flex;align-items:center;gap:26px;padding:12px}.derp-product-hero h2{font-size:26px;margin-bottom:12px}.derp-completeness{margin-left:auto;min-width:170px;color:var(--derp-muted)}.derp-completeness strong{display:block;font-size:30px;color:var(--derp-blue);margin:8px 0}.derp-completeness progress{width:100%;accent-color:var(--derp-blue)}.derp-detail-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);gap:18px}.derp-detail-grid>.derp-card:last-child{text-align:center}.derp-detail-grid>.derp-card:last-child img{display:block;margin:15px auto}.derp-detail-barcode svg{width:100%;max-height:110px;margin:15px 0}.derp-product-gallery>div{align-items:flex-start;max-width:140px}\n.derp-world-clock{position:relative;display:flex;justify-content:flex-end;margin-bottom:18px}.derp-clock-chip{display:flex;gap:9px;align-items:center;background:var(--derp-card);border:1px solid var(--derp-line);border-radius:6px;padding:7px 12px;font-variant-numeric:tabular-nums}.derp-clock-chip>span{color:var(--derp-muted)}.derp-clock-options{position:absolute;right:0;top:45px;z-index:25;background:var(--derp-card);border:1px solid var(--derp-line);padding:18px;border-radius:8px;box-shadow:0 8px 25px #0002}.derp-clock-options>label{display:flex;align-items:center;gap:10px;padding:8px 0}.derp-clock-options>.derp-toolbar{margin-top:12px}\n.derp-master-filters{padding:16px;background:var(--derp-background);border-radius:8px;margin-bottom:18px}.derp-master-filters .derp-filterbar:last-child{margin-bottom:0}.derp-carton{padding:16px;background:var(--derp-background);border:1px solid var(--derp-line);border-radius:8px;margin-bottom:16px}.derp-carton .derp-form{grid-template-columns:repeat(4,minmax(0,1fr))}.derp-first-mile>.derp-card{margin-bottom:18px}.derp-subtabs{gap:12px;margin-top:16px;margin-bottom:20px;padding:12px 0}.derp-logistics-notice{display:flex;justify-content:space-between;gap:12px}.derp-logistics-notice button{background:transparent;border:0;color:inherit;cursor:pointer}\n@media(max-width:900px){.derp-detail-grid{grid-template-columns:1fr}.derp-product-hero{flex-wrap:wrap}.derp-completeness{margin-left:0}.derp-carton .derp-form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.derp-product-hero{padding:0;gap:14px}.derp-product-hero h2{font-size:21px}.derp .derp-carton .derp-form{grid-template-columns:1fr}.derp-world-clock>.derp-toolbar{justify-content:flex-start}.derp-clock-chip{padding:5px 8px;font-size:11px}}\n\n.derp-field>label{font-size:11px;color:var(--derp-muted);font-weight:500}\n\n.derp .derp-picker{width:min(1100px,95vw)}.derp .derp-picker-selected{display:flex;gap:8px;flex-wrap:wrap;max-height:110px;overflow:auto;margin:12px 0}.derp .derp-calendar .derp-calendar-event{overflow-wrap:anywhere;white-space:normal;text-align:left}.derp .derp-calendar-event.completed{text-decoration:line-through;opacity:.6}.derp .derp-reminder-list{max-height:55vh;overflow:auto}.derp .derp-reminder-list article{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid #dbe4ef}.derp .derp-reminder-list small{display:block;margin-top:8px;color:#687993}.derp .derp-reminder-list p{white-space:pre-wrap;overflow-wrap:anywhere}\n\n.derp .derp-product-overlay h2{overflow-wrap:anywhere}\n\n.derp .derp-calendar>div>.derp-button:first-child{font-size:12px;font-weight:600;text-align:left;background:none}.derp .derp-calendar .today>.derp-button:first-child{color:#fff;background:var(--derp-blue);width:auto;border-radius:6px;padding:2px 6px}\n';
 
 // src/client/olda.css
-var olda_default = '/* ERP surfaces use the active application theme, including manual theme selection. */\nbody .derp.derp-olda {\n  --derp-card: var(--dsw-alias-bg-layer-1);\n  --derp-background: var(--dsw-alias-bg-base);\n  --derp-line: var(--dsw-alias-border-l1);\n  --derp-muted: var(--dsw-alias-label-secondary);\n  --derp-blue: var(--dsw-alias-brand-primary);\n  --derp-ink: var(--dsw-alias-label-primary);\n  --derp-input: var(--dsw-alias-bg-layer-1);\n  --derp-nav: var(--dsw-alias-bg-base);\n  --derp-head: var(--dsw-alias-bg-base);\n  min-height: 0;\n  overflow: hidden;\n  font-family: var(--dsw-font-family);\n  color-scheme: inherit;\n}\n.derp-olda * { scrollbar-width: thin; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }\n.derp-olda :is(button,input,select,textarea):focus-visible { outline-color: var(--derp-blue); }\n.derp-olda .derp-header {\n  min-height: 68px;\n  gap: 16px;\n  padding: 16px 24px 10px;\n  border: 0;\n  color: var(--derp-ink);\n  flex-wrap: wrap;\n}\n.derp-olda .derp-brand { padding: 0; color: var(--derp-ink); font-size: 22px; font-weight: 500; line-height: 1.4; }\n.derp-olda .derp-header-description { color: var(--derp-muted); font-size: 13px; }\n.derp-olda .derp-global-search { width: min(360px,100%); min-width: 160px; }\n.derp-olda .derp-global-search input { border-color: var(--dsw-alias-border-l2); background: var(--derp-card); color: var(--derp-ink); min-height: 38px; }\n.derp-olda .derp-search-results { top: calc(100% + 6px); width: min(360px,100%); max-height: 45dvh; border-radius: var(--dsw-radius-sm); box-shadow: 0 12px 30px color-mix(in srgb,var(--derp-ink) 12%,transparent); }\n.derp-olda .derp-search-results b { font-weight: 500; }\n.derp-olda .derp-business-nav {\n  display: flex;\n  align-items: stretch;\n  flex: none;\n  gap: 22px;\n  min-height: 46px;\n  margin: 0 24px;\n  border-bottom: 1px solid var(--derp-line);\n  overflow-x: auto;\n}\n.derp-olda .derp-business-nav > :is(button,select) {\n  flex: none;\n  width: auto;\n  min-height: 44px;\n  padding: 10px 2px;\n  border: 0;\n  border-radius: 0;\n  border-bottom: 2px solid transparent;\n  background: transparent;\n  color: var(--derp-ink);\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n}\n.derp-olda .derp-business-nav > select { width: 104px; }\n.derp-olda .derp-business-nav > select:is([data-nav-group="procurement"],[data-nav-group="logistics"]) { width: 72px; }\n.derp-olda .derp-business-nav option { color: var(--derp-ink); background: var(--derp-card); }\n.derp-olda .derp-business-nav > .active { color: var(--derp-blue); border-bottom-color: var(--derp-blue); }\n.derp-olda .derp-business-nav > :focus-visible { outline-offset: -3px; }\n.derp-olda .derp-workspace { width: 100%; }\n.derp-olda .derp-content { padding: 24px; }\n.derp-olda .derp-page-heading { margin-bottom: 18px; }\n.derp-olda .derp-title-row { flex-wrap: wrap; gap: 12px; margin-top: 0; }\n.derp-olda :is(h1,h2,h3,strong,b) { font-weight: 500; }\n.derp-olda h1 { font-size: 28px; letter-spacing: -.5px; }\n.derp-olda .derp-card h2 { font-size: 18px; }\n.derp-olda .derp-heading-actions { flex-wrap: wrap; gap: 16px; min-width: 0; }\n.derp-olda .derp-breadcrumb { margin-bottom: 10px; }\n.derp-olda .derp-page-tabs { margin: 0; min-height: 42px; padding: 8px 24px 0; background: var(--derp-background); border-color: var(--derp-line); }\n.derp-olda .derp-page-tab { background: var(--dsw-alias-bg-module-platform); color: var(--derp-muted); border-color: var(--derp-line); }\n.derp-olda .derp-page-tab.active { background: var(--derp-card); color: var(--derp-blue); border-color: var(--dsw-alias-border-l2); }\n.derp-olda .derp-page-tab em { color: var(--derp-muted); background: var(--dsw-alias-bg-layer-2); }\n.derp-olda .derp-page-tab .derp-close { color: var(--derp-muted); }\n.derp-olda :is(input:not([type=checkbox]),select,textarea,.derp-button) { border-radius: var(--dsw-radius-sm); }\n.derp-olda .derp-button { min-height: 36px; font-size: 13px; }\n.derp-olda .derp-button.primary { color: var(--dsw-alias-label-primary-foreground); box-shadow: none; }\n.derp-olda .derp-button.danger { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,var(--derp-line)); }\n.derp-olda .derp-card { border-radius: 12px; padding: 20px; margin-bottom: 18px; }\n.derp-olda .derp-home-filter-panel { border: 1px solid var(--derp-line); border-radius: 12px; padding: 18px; background: var(--derp-card); margin-bottom: 18px; }\n.derp-olda .derp-home-filters { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 12px; margin: 0; }\n.derp-olda .derp-home-filters .derp-field { min-width: 0; max-width: none; }\n.derp-olda .derp-field > label { font-size: 12px; }\n.derp-olda .derp-home-filters :is(input,select) { min-height: 38px; }\n.derp-olda .derp-home-filter-panel .derp-hint { margin: 12px 0 0; line-height: 1.7; }\n.derp-olda .derp-kpis { margin-bottom: 18px; padding: 18px 0; border-radius: 12px; }\n.derp-olda .derp-kpis section { padding: 0 18px; }\n.derp-olda .derp-kpis strong { font-size: 28px; margin: 8px 0 4px; }\n.derp-olda .derp-home-grid { grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: 0 18px; }\n.derp-olda .derp-home-grid .derp-card { display: flex; flex-direction: column; }\n.derp-olda .derp-home-grid .derp-card > :is(.derp-table-wrap,.derp-distribution) { flex: 1; }\n.derp-olda .derp-home-grid .derp-table { min-width: 0; }\n.derp-olda .derp-home-grid .derp-pagination { display: none; }\n.derp-olda .derp-home-grid .derp-pagination:has(button:not(:disabled)) { display: flex; }\n.derp-olda .derp-home-grid .derp-card-title .derp-button { padding: 0; min-height: 30px; border: 0; color: var(--derp-blue); background: transparent; }\n.derp-olda .derp-table th { background: var(--dsw-alias-bg-module-platform); font-weight: 500; }\n.derp-olda .derp-table tr.selected td { background: var(--dsw-alias-interactive-bg-active); }\n.derp-olda .derp-empty { flex: 1; min-height: 180px; gap: 12px; text-align: center; }\n.derp-olda .derp-empty strong { display: block; color: var(--derp-ink); font-size: 14px; }\n.derp-olda .derp-empty small { display: block; margin-top: 6px; font-size: 12px; color: var(--derp-muted); }\n.derp-olda .derp-empty-icon { color: var(--dsw-alias-label-tertiary); opacity: .55; }\n.derp-olda .derp-empty-trend { display: flex; flex: 1; min-height: 240px; border-bottom: 1px solid var(--derp-line); background: repeating-linear-gradient(to top,transparent 0,transparent 58px,var(--derp-line) 59px,transparent 60px); }\n.derp-olda .derp-empty-trend .derp-empty { width: 100%; background: color-mix(in srgb,var(--derp-card) 70%,transparent); }\n.derp-olda .derp-world-clock { margin: 0; min-width: 0; }\n.derp-olda .derp-world-clock > .derp-toolbar { gap: 14px; justify-content: flex-start; }\n.derp-olda .derp-clock-chip { padding: 0; gap: 6px; border: 0; background: transparent; font-size: 12px; }\n.derp-olda .derp-world-clock > .derp-toolbar > .derp-button { min-height: 30px; padding: 0; border: 0; color: var(--derp-muted); background: transparent; }\n.derp-olda .derp-clock-options { top: calc(100% + 8px); width: min(330px,100%); min-width: 220px; max-height: 55dvh; overflow-y: auto; padding: 18px; box-shadow: 0 12px 30px color-mix(in srgb,var(--derp-ink) 12%,transparent); }\n.derp-olda .derp-source-banner { margin: 12px 24px 0; background: var(--dsw-alias-bg-module-platform); border-color: var(--derp-line); color: var(--derp-muted); }\n.derp-olda .derp-calendar .today { background: var(--dsw-alias-interactive-bg-active); }\n.derp-olda .derp-calendar .derp-button { color: var(--derp-blue); background: var(--dsw-alias-bg-module-platform); }\n.derp-olda .derp-card :is(.derp-product-hint,.derp-reference-steps,.derp-product-note,.derp-reference-toolbar) { background: var(--dsw-alias-bg-module-platform); }\nbody:has(.derp-olda) .ecw-navigation .ecw-nav-row[aria-current="page"] { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,var(--dsw-specific-sidebar-fill)); box-shadow: inset 2px 0 var(--dsw-alias-brand-primary); }\n@media (hover:hover) {\n  .derp-olda .derp-button:hover:not(:disabled) { border-color: var(--derp-blue); filter: none; }\n  .derp-olda .derp-button.primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }\n  .derp-olda .derp-table tr:hover td { background: var(--dsw-alias-interactive-bg-hover); }\n}\n@media (max-width:1350px) {\n  .derp-olda .derp-home-filters { grid-template-columns: repeat(4,minmax(0,1fr)); }\n  .derp-olda .derp-header-description { display: none; }\n  .derp-olda .derp-home-grid { grid-template-columns: minmax(0,3fr) minmax(0,2fr); }\n  .derp-olda .derp-title-row { align-items: flex-start; }\n  .derp-olda .derp-heading-actions { margin-left: auto; }\n}\n@media (max-width:1000px) {\n  .derp-olda .derp-home-grid { grid-template-columns: minmax(0,1fr); }\n  .derp-olda .derp-kpis { grid-auto-flow: row; grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 18px; }\n  .derp-olda .derp-kpis section:nth-child(3n) { border-right: 0; }\n}\n@media (max-width:720px) {\n  .derp-olda .derp-header { padding: 16px 16px 8px; gap: 12px; }\n  .derp-olda .derp-brand { font-size: 22px; }\n  .derp-olda .derp-header > .derp-button { font-size: 13px; padding: 6px 10px; margin-left: auto; }\n  .derp-olda .derp-global-search { order: 3; flex: auto; width: 100%; min-width: 0; margin-left: 0; }\n  .derp-olda .derp-global-search input { font-size: 14px; }\n  .derp-olda .derp-search-results { right: 0; width: 100%; }\n  .derp-olda .derp-business-nav { margin: 0 16px; gap: 20px; }\n  .derp-olda .derp-content { padding: 20px 16px; }\n  .derp-olda h1 { font-size: 26px; }\n  .derp-olda .derp-heading-actions { width: 100%; gap: 12px; margin-left: 0; }\n  .derp-olda .derp-world-clock { width: 100%; }\n  .derp-olda .derp-clock-options { width: min(330px,100%); min-width: 0; }\n  .derp-olda .derp-home-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }\n  .derp-olda .derp-home-filter-panel { padding: 14px; }\n  .derp-olda .derp-home-filters .derp-field:last-child { grid-column: 1 / -1; }\n  .derp-olda .derp-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }\n  .derp-olda .derp-kpis section { padding: 0 14px; }\n  .derp-olda .derp-kpis section:nth-child(3n) { border-right: 1px solid var(--derp-line); }\n  .derp-olda .derp-kpis section:nth-child(2n) { border-right: 0; }\n  .derp-olda .derp-card { padding: 16px; }\n  .derp-olda .derp-page-tabs { padding-left: 16px; padding-right: 16px; }\n}\n';
+var olda_default = '/* ERP surfaces use the active application theme, including manual theme selection. */\nbody .derp.derp-olda {\n  --derp-card: var(--dsw-alias-bg-layer-1);\n  --derp-background: var(--dsw-alias-bg-base);\n  --derp-line: var(--dsw-alias-border-l1);\n  --derp-muted: var(--dsw-alias-label-secondary);\n  --derp-blue: var(--dsw-alias-brand-primary);\n  --derp-ink: var(--dsw-alias-label-primary);\n  --derp-input: var(--dsw-alias-bg-layer-1);\n  --derp-nav: var(--dsw-alias-bg-base);\n  --derp-head: var(--dsw-alias-bg-base);\n  min-height: 0;\n  overflow: hidden;\n  font-family: var(--dsw-font-family);\n  color-scheme: inherit;\n}\n.derp-olda * { scrollbar-width: thin; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }\n.derp-olda :is(button,input,select,textarea):focus-visible { outline-color: var(--derp-blue); }\n.derp-olda .derp-header {\n  min-height: 68px;\n  gap: 16px;\n  padding: 16px 24px 10px;\n  border: 0;\n  color: var(--derp-ink);\n  flex-wrap: wrap;\n}\n.derp-olda .derp-brand { padding: 0; color: var(--derp-ink); font-size: 22px; font-weight: 500; line-height: 1.4; }\n.derp-olda .derp-header-description { color: var(--derp-muted); font-size: 13px; }\n.derp-olda .derp-global-search { width: min(360px,100%); min-width: 160px; }\n.derp-olda .derp-global-search input { border-color: var(--dsw-alias-border-l2); background: var(--derp-card); color: var(--derp-ink); min-height: 38px; }\n.derp-olda .derp-search-results { top: calc(100% + 6px); width: min(360px,100%); max-height: 45dvh; border-radius: var(--dsw-radius-sm); box-shadow: 0 12px 30px color-mix(in srgb,var(--derp-ink) 12%,transparent); }\n.derp-olda .derp-search-results b { font-weight: 500; }\n.derp-olda .derp-business-nav {\n  display: flex;\n  align-items: stretch;\n  flex: none;\n  gap: 22px;\n  min-height: 46px;\n  margin: 0 24px;\n  border-bottom: 1px solid var(--derp-line);\n  overflow-x: auto;\n}\n.derp-olda .derp-business-nav > :is(button,select) {\n  flex: none;\n  width: auto;\n  min-height: 44px;\n  padding: 10px 2px;\n  border: 0;\n  border-radius: 0;\n  border-bottom: 2px solid transparent;\n  background: transparent;\n  color: var(--derp-ink);\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n}\n.derp-olda .derp-business-nav > select { width: 104px; }\n.derp-olda .derp-business-nav > select:is([data-nav-group="procurement"],[data-nav-group="logistics"]) { width: 72px; }\n.derp-olda .derp-business-nav option { color: var(--derp-ink); background: var(--derp-card); }\n.derp-olda .derp-business-nav > .active { color: var(--derp-blue); border-bottom-color: var(--derp-blue); }\n.derp-olda .derp-business-nav > :focus-visible { outline-offset: -3px; }\n@supports (appearance: base-select) {\n  .derp-olda .derp-business-nav > select,\n  .derp-olda .derp-business-nav > select:is([data-nav-group="procurement"],[data-nav-group="logistics"]) {\n    appearance: base-select;\n    align-items: center;\n    width: auto;\n    padding-inline: 8px;\n    border-radius: var(--dsw-radius-sm);\n  }\n  .derp-olda .derp-business-nav > select::picker-icon {\n    content: "";\n    box-sizing: border-box;\n    width: 7px;\n    height: 7px;\n    margin-inline-start: 8px;\n    border: solid currentColor;\n    border-width: 0 1.5px 1.5px 0;\n    transform: rotate(45deg);\n  }\n  .derp-olda .derp-business-nav > select:open {\n    background: color-mix(in srgb, var(--derp-blue) 8%, transparent);\n    color: var(--derp-blue);\n  }\n  .derp-olda .derp-business-nav > select:open::picker-icon { transform: rotate(225deg); }\n  .derp-olda .derp-business-nav > select::picker(select) {\n    appearance: base-select;\n    min-width: 200px;\n    max-height: min(420px, 60dvh);\n    overflow-y: auto;\n    margin-top: 8px;\n    padding: 6px;\n    border: 1px solid var(--derp-line);\n    border-radius: var(--dsw-radius-md);\n    background: var(--derp-card);\n    color: var(--derp-ink);\n    box-shadow: var(--dsw-elevation-prominent);\n  }\n  .derp-olda .derp-business-nav option { min-height: 38px; padding: 8px 10px; border-radius: var(--dsw-radius-sm); }\n  .derp-olda .derp-business-nav option[disabled] { display: none; }\n  .derp-olda .derp-business-nav option:is(:hover,:focus) { background: var(--dsw-alias-interactive-bg-hover); }\n}\n.derp-olda .derp-workspace { width: 100%; }\n.derp-olda .derp-content { padding: 24px; }\n.derp-olda .derp-page-heading { margin-bottom: 18px; }\n.derp-olda .derp-title-row { flex-wrap: wrap; gap: 12px; margin-top: 0; }\n.derp-olda :is(h1,h2,h3,strong,b) { font-weight: 500; }\n.derp-olda h1 { font-size: 28px; letter-spacing: -.5px; }\n.derp-olda .derp-card h2 { font-size: 18px; }\n.derp-olda .derp-heading-actions { flex-wrap: wrap; gap: 16px; min-width: 0; }\n.derp-olda .derp-breadcrumb { margin-bottom: 10px; }\n.derp-olda .derp-page-tabs { margin: 0; min-height: 42px; padding: 8px 24px 0; background: var(--derp-background); border-color: var(--derp-line); }\n.derp-olda .derp-page-tab { background: var(--dsw-alias-bg-module-platform); color: var(--derp-muted); border-color: var(--derp-line); }\n.derp-olda .derp-page-tab.active { background: var(--derp-card); color: var(--derp-blue); border-color: var(--dsw-alias-border-l2); }\n.derp-olda .derp-page-tab em { color: var(--derp-muted); background: var(--dsw-alias-bg-layer-2); }\n.derp-olda .derp-page-tab .derp-close { color: var(--derp-muted); }\n.derp-olda :is(input:not([type=checkbox]),select,textarea,.derp-button) { border-radius: var(--dsw-radius-sm); }\n.derp-olda .derp-button { min-height: 36px; font-size: 13px; }\n.derp-olda .derp-button.primary { color: var(--dsw-alias-label-primary-foreground); box-shadow: none; }\n.derp-olda .derp-button.danger { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,var(--derp-line)); }\n.derp-olda .derp-card { border-radius: 12px; padding: 20px; margin-bottom: 18px; }\n.derp-olda .derp-home-filter-panel { border: 1px solid var(--derp-line); border-radius: 12px; padding: 18px; background: var(--derp-card); margin-bottom: 18px; }\n.derp-olda .derp-home-filters { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 12px; margin: 0; }\n.derp-olda .derp-home-filters .derp-field { min-width: 0; max-width: none; }\n.derp-olda .derp-field > label { font-size: 12px; }\n.derp-olda .derp-home-filters :is(input,select) { min-height: 38px; }\n.derp-olda .derp-home-filter-panel .derp-hint { margin: 12px 0 0; line-height: 1.7; }\n.derp-olda .derp-kpis { margin-bottom: 18px; padding: 18px 0; border-radius: 12px; }\n.derp-olda .derp-kpis section { padding: 0 18px; }\n.derp-olda .derp-kpis strong { font-size: 28px; margin: 8px 0 4px; }\n.derp-olda .derp-home-grid { grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: 0 18px; }\n.derp-olda .derp-home-grid .derp-card { display: flex; flex-direction: column; }\n.derp-olda .derp-home-grid .derp-card > :is(.derp-table-wrap,.derp-distribution) { flex: 1; }\n.derp-olda .derp-home-grid .derp-table { min-width: 0; }\n.derp-olda .derp-home-grid .derp-pagination { display: none; }\n.derp-olda .derp-home-grid .derp-pagination:has(button:not(:disabled)) { display: flex; }\n.derp-olda .derp-home-grid .derp-card-title .derp-button { padding: 0; min-height: 30px; border: 0; color: var(--derp-blue); background: transparent; }\n.derp-olda .derp-table th { background: var(--dsw-alias-bg-module-platform); font-weight: 500; }\n.derp-olda .derp-table tr.selected td { background: var(--dsw-alias-interactive-bg-active); }\n.derp-olda .derp-empty { flex: 1; min-height: 180px; gap: 12px; text-align: center; }\n.derp-olda .derp-empty strong { display: block; color: var(--derp-ink); font-size: 14px; }\n.derp-olda .derp-empty small { display: block; margin-top: 6px; font-size: 12px; color: var(--derp-muted); }\n.derp-olda .derp-empty-icon { color: var(--dsw-alias-label-tertiary); opacity: .55; }\n.derp-olda .derp-empty-trend { display: flex; flex: 1; min-height: 240px; border-bottom: 1px solid var(--derp-line); background: repeating-linear-gradient(to top,transparent 0,transparent 58px,var(--derp-line) 59px,transparent 60px); }\n.derp-olda .derp-empty-trend .derp-empty { width: 100%; background: color-mix(in srgb,var(--derp-card) 70%,transparent); }\n.derp-olda .derp-world-clock { margin: 0; min-width: 0; }\n.derp-olda .derp-world-clock > .derp-toolbar { gap: 14px; justify-content: flex-start; }\n.derp-olda .derp-clock-chip { padding: 0; gap: 6px; border: 0; background: transparent; font-size: 12px; }\n.derp-olda .derp-world-clock > .derp-toolbar > .derp-button { min-height: 30px; padding: 0; border: 0; color: var(--derp-muted); background: transparent; }\n.derp-olda .derp-clock-options { top: calc(100% + 8px); width: min(330px,100%); min-width: 220px; max-height: 55dvh; overflow-y: auto; padding: 18px; box-shadow: 0 12px 30px color-mix(in srgb,var(--derp-ink) 12%,transparent); }\n.derp-olda .derp-source-banner { margin: 12px 24px 0; background: var(--dsw-alias-bg-module-platform); border-color: var(--derp-line); color: var(--derp-muted); }\n.derp-olda .derp-calendar .today { background: var(--dsw-alias-interactive-bg-active); }\n.derp-olda .derp-calendar .derp-button { color: var(--derp-blue); background: var(--dsw-alias-bg-module-platform); }\n.derp-olda .derp-card :is(.derp-product-hint,.derp-reference-steps,.derp-product-note,.derp-reference-toolbar) { background: var(--dsw-alias-bg-module-platform); }\nbody:has(.derp-olda) .ecw-navigation .ecw-nav-row[aria-current="page"] { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,var(--dsw-specific-sidebar-fill)); box-shadow: inset 2px 0 var(--dsw-alias-brand-primary); }\n@media (hover:hover) {\n  .derp-olda .derp-button:hover:not(:disabled) { border-color: var(--derp-blue); filter: none; }\n  .derp-olda .derp-button.primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }\n  .derp-olda .derp-table tr:hover td { background: var(--dsw-alias-interactive-bg-hover); }\n}\n@media (max-width:1350px) {\n  .derp-olda .derp-home-filters { grid-template-columns: repeat(4,minmax(0,1fr)); }\n  .derp-olda .derp-header-description { display: none; }\n  .derp-olda .derp-home-grid { grid-template-columns: minmax(0,3fr) minmax(0,2fr); }\n  .derp-olda .derp-title-row { align-items: flex-start; }\n  .derp-olda .derp-heading-actions { margin-left: auto; }\n}\n@media (max-width:1000px) {\n  .derp-olda .derp-home-grid { grid-template-columns: minmax(0,1fr); }\n  .derp-olda .derp-kpis { grid-auto-flow: row; grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 18px; }\n  .derp-olda .derp-kpis section:nth-child(3n) { border-right: 0; }\n}\n@media (max-width:720px) {\n  .derp-olda .derp-header { padding: 16px 16px 8px; gap: 12px; }\n  .derp-olda .derp-brand { font-size: 22px; }\n  .derp-olda .derp-header > .derp-button { font-size: 13px; padding: 6px 10px; margin-left: auto; }\n  .derp-olda .derp-global-search { order: 3; flex: auto; width: 100%; min-width: 0; margin-left: 0; }\n  .derp-olda .derp-global-search input { font-size: 14px; }\n  .derp-olda .derp-search-results { right: 0; width: 100%; }\n  .derp-olda .derp-business-nav { margin: 0 16px; gap: 20px; }\n  .derp-olda .derp-content { padding: 20px 16px; }\n  .derp-olda h1 { font-size: 26px; }\n  .derp-olda .derp-heading-actions { width: 100%; gap: 12px; margin-left: 0; }\n  .derp-olda .derp-world-clock { width: 100%; }\n  .derp-olda .derp-clock-options { width: min(330px,100%); min-width: 0; }\n  .derp-olda .derp-home-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }\n  .derp-olda .derp-home-filter-panel { padding: 14px; }\n  .derp-olda .derp-home-filters .derp-field:last-child { grid-column: 1 / -1; }\n  .derp-olda .derp-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }\n  .derp-olda .derp-kpis section { padding: 0 14px; }\n  .derp-olda .derp-kpis section:nth-child(3n) { border-right: 1px solid var(--derp-line); }\n  .derp-olda .derp-kpis section:nth-child(2n) { border-right: 0; }\n  .derp-olda .derp-card { padding: 16px; }\n  .derp-olda .derp-page-tabs { padding-left: 16px; padding-right: 16px; }\n}\n';
 
 // src/client/BusinessNavigation.jsx
 var groups = businessNavigation();
@@ -6151,7 +6155,7 @@ function ERPPage({ api, t = (label) => label, controllerRef }) {
 }
 
 // src/rpc-client.mjs
-var methods = /* @__PURE__ */ new Set(["status", "read", "sync", "mutate", "calculate", "media"]);
+var methods = /* @__PURE__ */ new Set(["status", "read", "sync", "mutate", "calculate", "media", "store"]);
 function createApi(connection, namespace = "local-erp") {
   return { async call(method, payload = {}, signal) {
     if (!methods.has(method)) throw Error("不支持此接口");
@@ -10486,18 +10490,445 @@ function localeFace(service) {
   return { subscribe: (listener) => service.subscribe(listener), getSnapshot: () => service.getSnapshot() };
 }
 
+// src/store-locales.mjs
+var storeLocales = {
+  zh: {
+    official: "紫鸟官方授权（推荐）",
+    cliNote: "如果这台电脑已授权过紫鸟 CLI，可直接连接。首次使用请完成网页授权，并保持紫鸟客户端登录。",
+    connectCli: "连接已授权账号",
+    authorize: "首次授权 / 更换账号",
+    cliAccount: "授权配置",
+    apiMode: "API Key 连接",
+    advanced: "高级连接：手动输入 API Key",
+    authWaiting: "等待你在紫鸟官方页面确认授权",
+    authPreparing: "正在获取授权链接…",
+    authOpen: "打开紫鸟官方授权页",
+    authNote: "网页授权完成后自动加载店铺。请核对授权的企业和账号；授权会新增并切换紫鸟 CLI 配置。",
+    authCancel: "取消授权",
+    authCancelled: "已停止等待授权。若已在网页确认，紫鸟可能已保存配置，可点击连接已授权账号检查。",
+    CLI_MISSING: "紫鸟连接组件缺失，请修复 OLDA 安装或在高级连接中使用 API Key。",
+    CLI_AUTH_REQUIRED: "尚未找到有效授权，请点击首次授权并在网页确认。",
+    CLI_ACCOUNT_CHANGED: "紫鸟 CLI 的账号或配置已切换，操作已停止。请核对账号并重新连接。",
+    CLI_FAILED: "紫鸟 CLI 未完成操作，请启动并登录紫鸟；首次使用请完成网页授权。",
+    CLI_TIMEOUT: "紫鸟操作或授权等待已超时，请检查客户端与网络后重新连接。",
+    nav: "店铺管理",
+    title: "连接亚马逊店铺",
+    intro: "通过紫鸟官方授权连接本机客户端，选择店铺查询信息。商品和广告修改先预览，再由你确认提交。",
+    key: "紫鸟 API Key",
+    keyPlaceholder: "输入 API Key",
+    keyNote: "Key 保存在 OLDA 本机凭据库，不显示原值，不发送给模型。",
+    connect: "连接并保存",
+    refresh: "刷新店铺",
+    disconnect: "移除连接",
+    disconnectAsk: "仅移除 OLDA 保存的连接；紫鸟授权、CLI 配置和店铺窗口保留。",
+    disconnectConfirm: "确认移除连接",
+    connected: "已保存连接",
+    unconfigured: "尚未连接",
+    busy: "处理中…",
+    select: "选择亚马逊店铺",
+    choose: "请选择店铺",
+    open: "打开紫鸟后台",
+    inspect: "读取当前页面",
+    pageNote: "在紫鸟中打开所选店铺的商品编辑页或广告编辑页，再读取当前页面。支持可明确识别的标题、价格、预算、竞价、启停表单；其他页面请在后台操作。",
+    empty: "当前授权下没有可用的亚马逊店铺。",
+    query: "页面信息",
+    fields: "可修改字段",
+    noFields: "当前页面没有可安全修改的字段。请先在紫鸟打开具体商品或广告的编辑表单。",
+    field: "选择字段",
+    value: "新值",
+    preview: "预览修改",
+    confirmation: "确认这项修改",
+    before: "当前值",
+    after: "修改后",
+    object: "操作对象",
+    confirmLabel: "我已核对店铺、对象、字段和新值，同意提交修改",
+    confirm: "确认提交到亚马逊",
+    cancel: "取消修改",
+    expired: "确认有效期已结束，请重新读取并预览。",
+    submitted: "已点击页面保存按钮，尚未验证亚马逊是否保存成功。请在紫鸟后台核对结果，不要直接重复提交。",
+    starting: "紫鸟正在准备店铺浏览器，请就绪后再读取页面。",
+    opened: "已打开或复用所选紫鸟店铺窗口。",
+    receipts: "最近修改回执",
+    unknown: "结果未知，请到亚马逊后台核对；不要重复提交。",
+    notSubmitted: "未提交，请重新核对页面；输入框可能已变化。",
+    noReceipts: "尚无修改提交记录。",
+    saved: "连接已验证并保存。",
+    disconnected: "OLDA 连接已移除。",
+    confirmExpiry: "确认有效期至",
+    status: "启停",
+    titleField: "商品标题",
+    price: "商品价格",
+    budget: "广告预算",
+    bid: "广告竞价",
+    fieldKind: "修改类型",
+    accountNotice: "紫鸟连接成功不代表亚马逊账号没有访问限制，也不代表零关联风险。",
+    KEY_REQUIRED: "请先连接已授权账号，或完成首次授权。",
+    INVALID_KEY: "请输入有效的 API Key。",
+    AUTH_REQUIRED: "Key 无效或与当前紫鸟账号不一致，请核对授权、终端绑定和登录账号。",
+    BRIDGE_UNAVAILABLE: "无法连接本机紫鸟客户端，请启动并登录紫鸟后重试。",
+    BRIDGE_FAILED: "紫鸟未完成操作，请检查客户端状态和授权。",
+    INVALID_RESPONSE: "紫鸟返回的数据不完整或版本不兼容，未发布新结果。",
+    INVALID_BRIDGE: "紫鸟连接地址必须使用本机 loopback HTTP 地址。",
+    UNKNOWN_STORE: "当前账号已无权访问所选店铺，请刷新列表。",
+    AMAZON_ONLY: "本版仅支持亚马逊店铺。",
+    AMAZON_PAGE_REQUIRED: "请在所选紫鸟店铺中打开亚马逊美国站或广告后台页面。",
+    LOGIN_REQUIRED: "请在紫鸟店铺窗口完成亚马逊登录或验证码。",
+    FIELD_UNAVAILABLE: "未找到可明确识别的修改字段，请重新读取编辑页。",
+    INVALID_VALUE: "请填写与当前值不同的有效新值。金额必须大于 0，最多两位小数；标题最多 200 字符。",
+    CONFIRM_REQUIRED: "请核对修改内容并勾选人工确认。",
+    PROPOSAL_EXPIRED: "修改预览已失效，请重新读取并预览。",
+    PAGE_CHANGED: "页面、字段或原值已变化，未提交保存。请在紫鸟核对后重新读取。",
+    WRITE_UNKNOWN: "修改可能已经提交，结果未知。请到亚马逊后台核对，不要重试原修改。",
+    CANCELLED: "操作已取消，请重新检查当前状态。",
+    CLOSED: "服务已关闭，请重新打开设置。",
+    INVALID_REQUEST: "请求不受支持，请重新打开店铺管理。",
+    STORE_FAILED: "店铺操作失败，请检查连接后重试。"
+  },
+  en: {
+    official: "Official Ziniao authorization (recommended)",
+    cliNote: "Connect directly if Ziniao CLI is already authorized on this computer. Otherwise authorize in the browser and keep the Ziniao client signed in.",
+    connectCli: "Connect authorized account",
+    authorize: "First authorization / Switch account",
+    cliAccount: "Authorized profile",
+    apiMode: "API Key connection",
+    advanced: "Advanced: Enter API Key manually",
+    authWaiting: "Waiting for your approval on the official Ziniao page",
+    authPreparing: "Getting authorization link…",
+    authOpen: "Open official Ziniao authorization",
+    authNote: "Stores load automatically after approval. Check the company and account. Authorization adds and activates a Ziniao CLI profile.",
+    authCancel: "Cancel authorization",
+    authCancelled: "Stopped waiting. If you already approved in the browser, Ziniao may have saved a profile. Connect the authorized account to check.",
+    CLI_MISSING: "The Ziniao connection component is missing. Repair OLDA or use an API Key under Advanced.",
+    CLI_AUTH_REQUIRED: "No valid authorization found. Start first-time authorization and approve in the browser.",
+    CLI_ACCOUNT_CHANGED: "The Ziniao CLI account or profile changed. Operation stopped. Check the account and reconnect.",
+    CLI_FAILED: "Ziniao CLI did not complete the operation. Start Ziniao and sign in; complete browser authorization on first use.",
+    CLI_TIMEOUT: "Ziniao operation or authorization timed out. Check the client and network before reconnecting.",
+    nav: "Store management",
+    title: "Connect Amazon stores",
+    intro: "Connect the local client with official Ziniao authorization and select a store to query. Product and advertising edits require your preview and confirmation.",
+    key: "Ziniao API Key",
+    keyPlaceholder: "Enter API Key",
+    keyNote: "OLDA stores the Key in its local credential store, never returns its value or sends it to the model.",
+    connect: "Connect and save",
+    refresh: "Refresh stores",
+    disconnect: "Remove connection",
+    disconnectAsk: "Remove only the connection saved by OLDA. Ziniao authorization, CLI profiles and store windows remain intact.",
+    disconnectConfirm: "Confirm removal",
+    connected: "Connection saved",
+    unconfigured: "Not connected",
+    busy: "Working…",
+    select: "Select an Amazon store",
+    choose: "Select a store",
+    open: "Open Ziniao store",
+    inspect: "Read current page",
+    pageNote: "Open the selected store’s product or advertising edit page in Ziniao, then read it here. Only clearly identifiable title, price, budget, bid and status forms are supported; use the backend for other pages.",
+    empty: "No Amazon stores are available under this authorization.",
+    query: "Page information",
+    fields: "Editable fields",
+    noFields: "No safely editable fields were found. Open a specific product or advertising edit form in Ziniao first.",
+    field: "Select a field",
+    value: "New value",
+    preview: "Preview edit",
+    confirmation: "Confirm this edit",
+    before: "Current value",
+    after: "New value",
+    object: "Target",
+    confirmLabel: "I checked the store, target, field and new value and authorize this submission.",
+    confirm: "Confirm submission to Amazon",
+    cancel: "Cancel edit",
+    expired: "The confirmation expired. Read the page and preview again.",
+    submitted: "The page save button was clicked. Amazon persistence has not been verified. Check the result in Ziniao before submitting again.",
+    starting: "Ziniao is preparing the store browser. Read the page after it is ready.",
+    opened: "The selected Ziniao store window was opened or reused.",
+    receipts: "Recent edit receipts",
+    unknown: "Outcome unknown. Check Amazon before submitting again.",
+    notSubmitted: "Not submitted. Check the page again; the input may have changed.",
+    noReceipts: "No edit submissions yet.",
+    saved: "Connection verified and saved.",
+    disconnected: "OLDA connection removed.",
+    confirmExpiry: "Confirmation expires at",
+    status: "Advertising status",
+    titleField: "Product title",
+    price: "Product price",
+    budget: "Advertising budget",
+    bid: "Advertising bid",
+    fieldKind: "Edit type",
+    accountNotice: "A Ziniao connection does not verify unrestricted Amazon access or guarantee no account association.",
+    KEY_REQUIRED: "Connect an authorized account or complete first-time authorization.",
+    INVALID_KEY: "Enter a valid API Key.",
+    AUTH_REQUIRED: "The Key is invalid or does not match the signed-in account. Check authorization, terminal binding and account.",
+    BRIDGE_UNAVAILABLE: "Cannot reach the local Ziniao client. Start it and sign in before retrying.",
+    BRIDGE_FAILED: "Ziniao did not complete the operation. Check client status and authorization.",
+    INVALID_RESPONSE: "Ziniao returned incomplete or incompatible data. No new result was published.",
+    INVALID_BRIDGE: "The Ziniao URL must be a local loopback HTTP address.",
+    UNKNOWN_STORE: "This account no longer has access to that store. Refresh the list.",
+    AMAZON_ONLY: "This version supports Amazon stores only.",
+    AMAZON_PAGE_REQUIRED: "Open Amazon US Seller Central or Advertising in the selected Ziniao store.",
+    LOGIN_REQUIRED: "Complete Amazon sign-in or verification in the Ziniao store window.",
+    FIELD_UNAVAILABLE: "No unambiguous editable field was found. Read the edit page again.",
+    INVALID_VALUE: "Enter a valid new value different from the current value. Amounts must be positive with at most two decimal places; titles are limited to 200 characters.",
+    CONFIRM_REQUIRED: "Review the edit and check the confirmation box.",
+    PROPOSAL_EXPIRED: "The preview expired. Read the page and preview again.",
+    PAGE_CHANGED: "The page, field or original value changed. Save was not submitted. Check Ziniao and read again.",
+    WRITE_UNKNOWN: "The edit may have been submitted. Check Amazon and do not retry the same edit.",
+    CANCELLED: "Operation cancelled. Check the current state again.",
+    CLOSED: "The service closed. Reopen settings.",
+    INVALID_REQUEST: "Unsupported request. Reopen store management.",
+    STORE_FAILED: "Store operation failed. Check the connection before retrying."
+  }
+};
+
+// src/client/StoreSettings.jsx
+var import_react2 = __toESM(require("react"), 1);
+
+// src/client/store-settings.css
+var store_settings_default = ".olda-stores { color:var(--dsw-alias-label-primary); font:13px/1.6 var(--dsw-font-family); max-width:800px; min-width:0; padding:16px; overflow-wrap:anywhere; }\n.olda-stores * { box-sizing:border-box; }\n.olda-stores h2,.olda-stores h3 { font-weight:500; margin:0 0 12px; }\n.olda-stores h2 { font-size:18px; }\n.olda-stores h3 { font-size:15px; }\n.olda-stores section { padding:16px 0; border-bottom:1px solid var(--dsw-alias-border-l1); }\n.olda-stores p { margin:8px 0; }\n.olda-stores label { display:block; margin:8px 0; }\n.olda-stores input:not([type=checkbox]),.olda-stores select { width:100%; min-width:0; min-height:38px; padding:8px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-sm); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; }\n.olda-stores button { min-height:36px; max-width:100%; padding:7px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-sm); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; cursor:pointer; }\n.olda-stores button:disabled { opacity:.5; cursor:not-allowed; }\n.olda-stores :is(input,select,button):focus-visible { outline:2px solid var(--dsw-alias-brand-primary); outline-offset:2px; }\n.olda-stores-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }\n.olda-stores-muted,.olda-stores-url { color:var(--dsw-alias-label-secondary); }\n.olda-stores-error { border-left:3px solid var(--dsw-alias-brand-primary); padding:8px 12px; }\n.olda-stores-confirm { padding:16px!important; border:1px solid var(--dsw-alias-brand-primary)!important; border-radius:var(--dsw-radius-sm); }\n.olda-stores pre { max-height:280px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; padding:12px; background:var(--dsw-alias-bg-layer-1); border-radius:var(--dsw-radius-sm); }\n.olda-stores dl { display:grid; grid-template-columns:100px minmax(0,1fr); gap:8px; }\n.olda-stores dd { margin:0; white-space:pre-wrap; }\n.olda-stores .olda-stores-checkbox { display:flex; align-items:flex-start; gap:8px; }\n.olda-stores input[type=checkbox] { flex:none; margin-top:4px; }\n.olda-stores article { border-top:1px solid var(--dsw-alias-border-l1); padding:8px 0; }\n@media(max-width:480px) { .olda-stores { padding:12px; } .olda-stores dl { grid-template-columns:1fr; gap:4px; } }\n\n.olda-stores details { margin-top:16px; }\n.olda-stores summary { cursor:pointer; color:var(--dsw-alias-label-secondary); }\n.olda-stores a { color:var(--dsw-alias-brand-primary); }\n";
+
+// src/client/StoreSettings.jsx
+function StoreSettings({ call, t }) {
+  const [key, setKey] = (0, import_react2.useState)(""), [configured, setConfigured] = (0, import_react2.useState)(false), [mode, setMode] = (0, import_react2.useState)(""), [profile, setProfile] = (0, import_react2.useState)(""), [auth, setAuth] = (0, import_react2.useState)(null), [stores, setStores] = (0, import_react2.useState)([]), [storeId, setStoreId] = (0, import_react2.useState)("");
+  const [page, setPage] = (0, import_react2.useState)(null), [fieldId, setFieldId] = (0, import_react2.useState)(""), [value2, setValue] = (0, import_react2.useState)(""), [proposal, setProposal] = (0, import_react2.useState)(null), [agreed, setAgreed] = (0, import_react2.useState)(false);
+  const [busy, setBusy] = (0, import_react2.useState)(false), [error, setError] = (0, import_react2.useState)(""), [notice, setNotice] = (0, import_react2.useState)(""), [receipts, setReceipts] = (0, import_react2.useState)([]), [remove, setRemove] = (0, import_react2.useState)(false);
+  const authorization = (0, import_react2.useRef)(null), alive = (0, import_react2.useRef)(false), controller = (0, import_react2.useRef)(null), running = (0, import_react2.useRef)(false), confirmButton = (0, import_react2.useRef)(null);
+  const clearPreview = () => {
+    setProposal(null);
+    setAgreed(false);
+  };
+  const kind = (k) => t(k === "title" ? "titleField" : k);
+  async function request(payload) {
+    if (running.current) return null;
+    running.current = true;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await call(payload, controller.current.signal);
+      if (!alive.current) return null;
+      return result;
+    } catch (error2) {
+      if (alive.current) {
+        setError(error2.code || "STORE_FAILED");
+        if (error2.code === "WRITE_UNKNOWN") clearPreview();
+      }
+      return null;
+    } finally {
+      running.current = false;
+      if (alive.current) setBusy(false);
+    }
+  }
+  const pending = auth?.state === "pending", locked = busy || pending;
+  function connected(result) {
+    setConfigured(result.configured);
+    setMode(result.mode || "");
+    setProfile(result.profile || "");
+    setStores(result.stores || []);
+    setStoreId("");
+    setPage(null);
+    clearPreview();
+    setNotice("saved");
+  }
+  (0, import_react2.useEffect)(() => {
+    const abort = new AbortController();
+    controller.current = abort;
+    alive.current = true;
+    running.current = true;
+    setBusy(true);
+    call({ action: "status" }, abort.signal).then(async (result) => {
+      if (abort.signal.aborted) return;
+      setConfigured(result.configured);
+      setMode(result.mode || "");
+      setProfile(result.profile || "");
+      setReceipts(result.receipts || []);
+      if (result.configured) {
+        const listing = await call({ action: "list" }, abort.signal);
+        if (!abort.signal.aborted) setStores(listing.stores);
+      }
+    }).catch((error2) => {
+      if (!abort.signal.aborted) setError(error2.code || "STORE_FAILED");
+    }).finally(() => {
+      if (!abort.signal.aborted) {
+        running.current = false;
+        setBusy(false);
+      }
+    });
+    return () => {
+      alive.current = false;
+      abort.abort();
+      if (authorization.current) {
+        void call({ action: "cancel-authorization", id: authorization.current }, AbortSignal.timeout(5e3)).catch(() => {
+        });
+        authorization.current = null;
+      }
+    };
+  }, [call]);
+  (0, import_react2.useEffect)(() => {
+    if (!pending) return;
+    const abort = new AbortController();
+    let timer;
+    async function poll() {
+      let connecting = false;
+      try {
+        const result = await call({ action: "authorization", id: auth.id }, abort.signal);
+        if (abort.signal.aborted) return;
+        if (result.state === "pending") {
+          setAuth((previous) => ({ ...previous, ...result }));
+          timer = setTimeout(poll, auth.pollMs);
+          return;
+        }
+        authorization.current = null;
+        if (result.state === "authorized") {
+          connecting = true;
+          running.current = true;
+          setBusy(true);
+          const connection = await call({ action: "connect-cli", authorizationId: auth.id }, abort.signal);
+          if (!abort.signal.aborted) {
+            connected(connection);
+            setAuth(null);
+          }
+        } else {
+          setAuth(result);
+          if (result.code) setError(result.code);
+        }
+      } catch (error2) {
+        if (!abort.signal.aborted) {
+          authorization.current = null;
+          setAuth(null);
+          setError(error2.code || "STORE_FAILED");
+        }
+      } finally {
+        if (connecting && !abort.signal.aborted) {
+          running.current = false;
+          setBusy(false);
+        }
+      }
+    }
+    timer = setTimeout(poll, auth.pollMs);
+    return () => {
+      abort.abort();
+      clearTimeout(timer);
+    };
+  }, [call, auth?.id, pending]);
+  (0, import_react2.useEffect)(() => {
+    if (proposal) confirmButton.current?.focus();
+  }, [proposal]);
+  const field = page?.fields.find((f) => f.id === fieldId);
+  async function refresh() {
+    const result = await request({ action: "list" });
+    if (result) {
+      setStores(result.stores);
+      setConfigured(true);
+      setStoreId(result.stores.some((s) => s.id === storeId) ? storeId : "");
+      setPage(null);
+      clearPreview();
+    }
+  }
+  async function readPage() {
+    clearPreview();
+    setPage(null);
+    const result = await request({ action: "inspect", storeId });
+    if (result) {
+      setPage(result.page);
+      setFieldId("");
+      setValue("");
+    }
+  }
+  async function confirm() {
+    const current = proposal;
+    clearPreview();
+    const result = await request({ action: "confirm", proposalId: current.id, confirmed: agreed });
+    if (result) {
+      setNotice("submitted");
+      setPage(null);
+      setReceipts((rows) => [...rows, result]);
+    }
+  }
+  const amazon = stores.filter((s) => /亚马逊|amazon/i.test(s.platform));
+  return /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores", "aria-busy": locked }, /* @__PURE__ */ import_react2.default.createElement("style", null, store_settings_default), /* @__PURE__ */ import_react2.default.createElement("h2", null, t("title")), /* @__PURE__ */ import_react2.default.createElement("p", null, t("intro")), /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("official")), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("cliNote")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked, onClick: async () => {
+    const result = await request({ action: "connect-cli" });
+    if (result) connected(result);
+  } }, t("connectCli")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked, onClick: async () => {
+    setPage(null);
+    clearPreview();
+    const result = await request({ action: "authorize" });
+    if (result) {
+      authorization.current = result.state === "pending" ? result.id : null;
+      setAuth(result);
+      if (result.code) setError(result.code);
+    }
+  } }, t("authorize")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked || !configured, onClick: refresh }, t("refresh")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked || !configured, onClick: () => setRemove(true) }, t("disconnect"))), /* @__PURE__ */ import_react2.default.createElement("p", { role: "status" }, busy ? t("busy") : t(configured ? "connected" : "unconfigured"), configured && mode === "cli" ? ` · ${t("cliAccount")}: ${profile}` : configured ? ` · ${t("apiMode")}` : ""), pending && /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-confirm", "aria-live": "polite" }, /* @__PURE__ */ import_react2.default.createElement("p", null, t("authWaiting")), auth.url ? /* @__PURE__ */ import_react2.default.createElement("a", { href: auth.url, target: "_blank", rel: "noopener noreferrer" }, t("authOpen")) : /* @__PURE__ */ import_react2.default.createElement("p", null, t("authPreparing")), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("authNote")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: busy, onClick: async () => {
+    const result = await request({ action: "cancel-authorization", id: auth.id });
+    if (result) {
+      authorization.current = null;
+      setAuth(null);
+      setNotice("authCancelled");
+    }
+  } }, t("authCancel"))), /* @__PURE__ */ import_react2.default.createElement("details", null, /* @__PURE__ */ import_react2.default.createElement("summary", null, t("advanced")), /* @__PURE__ */ import_react2.default.createElement("form", { onSubmit: async (e) => {
+    e.preventDefault();
+    const secret = key;
+    setKey("");
+    setPage(null);
+    clearPreview();
+    const result = await request({ action: "connect", apiKey: secret });
+    if (result) connected(result);
+  } }, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-key" }, t("key")), /* @__PURE__ */ import_react2.default.createElement("input", { id: "olda-store-key", type: "password", autoComplete: "off", spellCheck: false, value: key, onChange: (e) => setKey(e.target.value), placeholder: t("keyPlaceholder"), disabled: locked }), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("keyNote")), /* @__PURE__ */ import_react2.default.createElement("button", { type: "submit", disabled: locked || !key.trim() }, t("connect")))), remove && /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-confirm" }, /* @__PURE__ */ import_react2.default.createElement("p", null, t("disconnectAsk")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked, onClick: async () => {
+    const result = await request({ action: "disconnect" });
+    if (result) {
+      setConfigured(false);
+      setStores([]);
+      setStoreId("");
+      setPage(null);
+      clearPreview();
+      setRemove(false);
+      setNotice("disconnected");
+    }
+  } }, t("disconnectConfirm")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked, onClick: () => setRemove(false) }, t("cancel")))), configured && /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-select" }, t("select")), /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-select", value: storeId, disabled: locked, onChange: (e) => {
+    setStoreId(e.target.value);
+    setPage(null);
+    clearPreview();
+  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), amazon.map((s) => /* @__PURE__ */ import_react2.default.createElement("option", { key: s.id, value: s.id }, s.name, " · ", s.id))), !amazon.length && /* @__PURE__ */ import_react2.default.createElement("p", null, t("empty")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { disabled: !storeId || locked, onClick: async () => {
+    clearPreview();
+    setPage(null);
+    const result = await request({ action: "open", storeId });
+    if (result) setNotice(result.status);
+  } }, t("open")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: !storeId || locked, onClick: readPage }, t("inspect"))), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("pageNote"))), error && /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-error", role: "alert" }, t(Object.hasOwn(storeLocales.en, error) ? error : "STORE_FAILED")), notice && /* @__PURE__ */ import_react2.default.createElement("p", { role: "status" }, t(notice)), page && /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("query")), /* @__PURE__ */ import_react2.default.createElement("p", null, page.title), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-url" }, page.url), /* @__PURE__ */ import_react2.default.createElement("pre", null, page.text), /* @__PURE__ */ import_react2.default.createElement("h3", null, t("fields")), !page.fields.length ? /* @__PURE__ */ import_react2.default.createElement("p", null, t("noFields")) : /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-field" }, t("field")), /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-field", value: fieldId, disabled: locked, onChange: (e) => {
+    setFieldId(e.target.value);
+    setValue("");
+    clearPreview();
+  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), page.fields.map((f) => /* @__PURE__ */ import_react2.default.createElement("option", { key: f.id, value: f.id }, kind(f.kind), " · ", f.label, " · ", f.context))), field && /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement("p", null, t("before"), ": ", field.value), /* @__PURE__ */ import_react2.default.createElement("label", { htmlFor: "olda-store-value" }, t("value")), field.kind === "status" ? /* @__PURE__ */ import_react2.default.createElement("select", { id: "olda-store-value", value: value2, disabled: locked, onChange: (e) => {
+    setValue(e.target.value);
+    clearPreview();
+  } }, /* @__PURE__ */ import_react2.default.createElement("option", { value: "" }, t("choose")), field.options.map((o) => /* @__PURE__ */ import_react2.default.createElement("option", { key: o.value, value: o.value }, o.label))) : /* @__PURE__ */ import_react2.default.createElement("input", { id: "olda-store-value", value: value2, maxLength: 200, disabled: locked, onChange: (e) => {
+    setValue(e.target.value);
+    clearPreview();
+  } }), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked || !value2.trim(), onClick: async () => {
+    const result = await request({ action: "prepare", storeId, fieldId, value: value2 });
+    if (result) {
+      setProposal(result);
+      setAgreed(false);
+    }
+  } }, t("preview"))))), proposal && /* @__PURE__ */ import_react2.default.createElement("section", { className: "olda-stores-confirm", role: "region", "aria-label": t("confirmation") }, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("confirmation")), /* @__PURE__ */ import_react2.default.createElement("dl", null, /* @__PURE__ */ import_react2.default.createElement("dt", null, t("select")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.store.name, " · ", proposal.store.id), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("object")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.context), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("fieldKind")), /* @__PURE__ */ import_react2.default.createElement("dd", null, kind(proposal.kind), " · ", proposal.label), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("before")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.before), /* @__PURE__ */ import_react2.default.createElement("dt", null, t("after")), /* @__PURE__ */ import_react2.default.createElement("dd", null, proposal.after)), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-url" }, proposal.url), /* @__PURE__ */ import_react2.default.createElement("p", null, t("confirmExpiry"), ": ", new Date(proposal.expiresAt).toLocaleTimeString()), /* @__PURE__ */ import_react2.default.createElement("label", { className: "olda-stores-checkbox" }, /* @__PURE__ */ import_react2.default.createElement("input", { type: "checkbox", checked: agreed, onChange: (e) => setAgreed(e.target.checked) }), t("confirmLabel")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "olda-stores-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { ref: confirmButton, disabled: locked || !agreed, onClick: confirm }, t("confirm")), /* @__PURE__ */ import_react2.default.createElement("button", { disabled: locked, onClick: async () => {
+    const id = proposal.id;
+    clearPreview();
+    await request({ action: "cancel", proposalId: id });
+  } }, t("cancel")))), /* @__PURE__ */ import_react2.default.createElement("section", null, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("receipts")), !receipts.length ? /* @__PURE__ */ import_react2.default.createElement("p", null, t("noReceipts")) : receipts.slice().reverse().map((r) => /* @__PURE__ */ import_react2.default.createElement("article", { key: r.id }, /* @__PURE__ */ import_react2.default.createElement("p", null, r.store.name, " · ", kind(r.kind), " · ", r.at), /* @__PURE__ */ import_react2.default.createElement("p", null, r.context), /* @__PURE__ */ import_react2.default.createElement("p", null, r.before, " → ", r.after), /* @__PURE__ */ import_react2.default.createElement("p", null, t(r.status === "unknown" ? "unknown" : r.status === "not-submitted" ? "notSubmitted" : "submitted"))))), /* @__PURE__ */ import_react2.default.createElement("p", { className: "olda-stores-muted" }, t("accountNotice")));
+}
+
 // src/client-entry.jsx
 var inject = ["slots", "locale", "connection", "layout"];
 function apply(ctx) {
   const namespace = "local.erp", panel = "local-dsh-erp";
   ctx.effect(() => ctx.locale.register(namespace, localeDictionaries), "ERP: locale");
   const bound = ctx.locale.bind(namespace), t = createTranslator(bound), face = localeFace(ctx.locale), api = createApi(ctx.connection, RPC_NAMESPACE);
+  const storeNamespace = "local.erp.store";
+  ctx.effect(() => ctx.locale.register(storeNamespace, storeLocales), "ERP: store management locale");
+  const callStore = (payload, signal) => api.call("store", payload, signal);
+  ctx.slots.inject("settings.section", () => ctx.slots.register({ name: "settings.section", id: "olda-store-management", order: 35, locale: storeNamespace, label: () => ctx.locale.bind(storeNamespace)("nav"), inject: () => ({ call: callStore }) }, StoreSettings));
   function Main() {
-    import_react2.default.useSyncExternalStore(face.subscribe, face.getSnapshot, face.getSnapshot);
-    return /* @__PURE__ */ import_react2.default.createElement(ERPPage, { api, t });
+    import_react3.default.useSyncExternalStore(face.subscribe, face.getSnapshot, face.getSnapshot);
+    return /* @__PURE__ */ import_react3.default.createElement(ERPPage, { api, t });
   }
   function Icon({ size = 20 }) {
-    return /* @__PURE__ */ import_react2.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", "aria-hidden": "true" }, /* @__PURE__ */ import_react2.default.createElement("path", { d: "m3 9 9-6 9 6v12H3ZM7 21V11h10v10M7 16h10" }));
+    return /* @__PURE__ */ import_react3.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", "aria-hidden": "true" }, /* @__PURE__ */ import_react3.default.createElement("path", { d: "m3 9 9-6 9 6v12H3ZM7 21V11h10v10M7 16h10" }));
   }
   ctx.slots.inject("main", () => ctx.slots.register({ name: "main", id: panel, key: panel, locale: namespace }, Main));
   ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({ name: "sidebar.panellist", id: panel, order: 40, locale: namespace, label: () => bound("title") }, Icon));

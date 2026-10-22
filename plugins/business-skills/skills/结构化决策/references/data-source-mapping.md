@@ -28,7 +28,7 @@
 
 1. 复用用户指定且在当前宿主暴露的工具。多个候选优先使用直接服务来源、符合所需口径者；没有明确对应时不自动选相似指标冒充。
 2. 保存脱敏查询参数、原始返回、查询时间、数据日期、市场、样本边界、分页范围和计算方法。不要把 token、cookie 或鉴权头写进文件。
-3. 将可用结果整理成 `findings.json`。每条 evidence 至少有 `text` 和 `source`；`source` 对应 `report-context.json.sources` 的 ID，额外 provenance 可保留在 evidence 中。
+3. 将可用结果整理成 `findings.json`。每条 evidence 至少有 `text` 和 `source`；`source` 对应 `report-context.json.sources` 的 ID，额外来源说明可保留在 evidence 中。
 4. 写入 `source_checks`，分别标记 `ok`、`unavailable`、`empty`、`auth_failed`、`partial`、`historical`、`not_requested`。工具未验证不填 `ok`；认证失败不循环重试或索取明文凭证。
 5. 新 source_checks 缺口应同步进入 findings 的 `upstream_limitations`；包装器也会独立展示 source_checks，但不改写引擎输入与计算。
 

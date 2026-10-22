@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write plugins/listing-agent/README.md
 /listing-agent:
-  en: 085ed892ff9a937d
-  zh: 523c18bb05a3b27e
+  en: fc54f568785f2d10
+  zh: b3437a8392365585
 /listing-agent/installation:
   en: 535fe3e115a1627b
   zh: 7cf147edb2f89550
 /listing-agent/usage:
-  en: a3ef20ff5cc84112
-  zh: 42622ec40eb73a24
+  en: ae119db1cc020eca
+  zh: 84d7cb6e8ad05fa4
 /listing-agent/product-facts-and-limitations:
   en: 915123615bcb3900
   zh: 87afa1b5e202d6f7
@@ -24,11 +24,11 @@
   en: f55f9188d8a63c89
   zh: 04a6db1f7b529bc1
 /listing-agent/repository-maintenance:
-  en: 83e81923e6342d71
-  zh: 3ef63a741d98b92c
+  en: 851f5f68b4e2a0e0
+  zh: dad1962d00c5a480
 /listing-agent/disable-and-rollback:
   en: f86ddeeccbead9c4
   zh: 3b23291d1881d11a
 /listing-agent/shared-products-and-saved-results:
-  en: 331d08893b5dc674
-  zh: c97d3e0a45322df4
+  en: f18dc6b55d06d054
+  zh: 7c94f021cfb58157

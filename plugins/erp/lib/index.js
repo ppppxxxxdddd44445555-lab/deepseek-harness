@@ -93,12 +93,12 @@ function currency(get) {
   return "USD";
 }
 function dateValue(value, label) {
-  const text = string(value);
-  if (!text || !/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(text) || !Number.isFinite(Date.parse(text))) throw dataError("IMPORT_INVALID", `${label}必须是有效 ISO 日期，例如 2026-10-01`);
-  const prefix = text.slice(0, 10);
+  const text2 = string(value);
+  if (!text2 || !/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(text2) || !Number.isFinite(Date.parse(text2))) throw dataError("IMPORT_INVALID", `${label}必须是有效 ISO 日期，例如 2026-10-01`);
+  const prefix = text2.slice(0, 10);
   const exact = (/* @__PURE__ */ new Date(`${prefix}T00:00:00Z`)).toISOString().slice(0, 10);
   if (exact !== prefix) throw dataError("IMPORT_INVALID", `${label}日期无效`);
-  return text;
+  return text2;
 }
 function validateContext({ resource, storeId, marketplace = "US", range }) {
   if (!RESOURCES.includes(resource)) throw dataError("IMPORT_INVALID", "仅支持 products、orders、fba 数据");
@@ -249,9 +249,9 @@ function normalizeRows(resource, records, context = {}) {
 }
 
 // src/host/import.mjs
-function parseDelimited(text) {
-  if (typeof text !== "string" || text.length > 32 * 1024 * 1024) throw dataError("IMPORT_INVALID", "导入文件必须是小于 32 MB 的 CSV/TSV 文本");
-  const source = text.replace(/^\uFEFF/, "");
+function parseDelimited(text2) {
+  if (typeof text2 !== "string" || text2.length > 32 * 1024 * 1024) throw dataError("IMPORT_INVALID", "导入文件必须是小于 32 MB 的 CSV/TSV 文本");
+  const source = text2.replace(/^\uFEFF/, "");
   let inQuote = false;
   let tabs = 0;
   let commas = 0;
@@ -305,9 +305,9 @@ function parseDelimited(text) {
   if (cell || row.length || quoteEnded) finishRow();
   return rows;
 }
-function parseImport(text, context = {}) {
+function parseImport(text2, context = {}) {
   validateContext(context);
-  const matrix = parseDelimited(text);
+  const matrix = parseDelimited(text2);
   if (matrix.length < 2) throw dataError("IMPORT_INVALID", "导入文件没有数据记录，不替换现有缓存");
   const headers = matrix[0].map((value) => value.trim());
   if (headers.some((header) => !header) || new Set(headers.map(headerKey)).size !== headers.length) throw dataError("IMPORT_INVALID", "字段名为空或重复");
@@ -375,24 +375,24 @@ var stockBucketKey = (r) => JSON.stringify([r.sku, r.warehouseId, r.locationId |
 var movementWasConfirmed = (d) => ["已完成", "已盘点"].includes(d.status) || !!d.confirmedAt || (d.events || []).some((e) => e.action === "void" && ["已完成", "已盘点"].includes(e.from));
 var movementConfig = { outbound: { title: "出库单", initial: "待提交", ready: "待出库", done: "已完成", cancel: "已撤销" }, inbound: { title: "入库单", initial: "待提交", ready: "待入库", done: "已完成", cancel: "已撤销" }, stocktake: { title: "盘点单", initial: "待盘点", ready: "盘点中", done: "已盘点", cancel: "已作废" }, receipts: { title: "收货单", initial: "待收货", ready: "待审批", done: "已完成", cancel: "已驳回" } };
 var movementStockRows = (s, d) => s.stocks.filter((r) => r.warehouseId === d.warehouseId && r.sku === d.sku && (!d.locationId || r.locationId === d.locationId) && (!d.storeId || (r.storeId || "") === d.storeId) && (!d.batch || (r.batch || "") === d.batch));
-function checkInboundLocation(s, d, quantity, fail2) {
+function checkInboundLocation(s, d, quantity, fail3) {
   const w = s.warehouses.find((w2) => w2.id === d.warehouseId), l = s.locations.find((l2) => l2.id === d.locationId);
-  if (w?.status === "停用") fail2("仓库已停用");
+  if (w?.status === "停用") fail3("仓库已停用");
   if (l) {
-    if (["停用", "锁定"].includes(l.status)) fail2("仓位已停用或锁定");
+    if (["停用", "锁定"].includes(l.status)) fail3("仓位已停用或锁定");
     const stored = s.stocks.filter((r) => r.locationId === l.id && r.warehouseId === l.warehouseId && r.quantity > 0);
-    if (l.capacity != null && stored.reduce((n, r) => n + r.quantity, 0) + quantity > l.capacity) fail2("入库量超过仓位容量");
-    if (l.mixedSku === false && stored.some((r) => r.sku !== d.sku)) fail2("仓位不允许多SKU混放");
-    if (l.mixedBatch === false && stored.some((r) => (r.batch || "") !== (d.batch || ""))) fail2("仓位不允许不同批次混放");
+    if (l.capacity != null && stored.reduce((n, r) => n + r.quantity, 0) + quantity > l.capacity) fail3("入库量超过仓位容量");
+    if (l.mixedSku === false && stored.some((r) => r.sku !== d.sku)) fail3("仓位不允许多SKU混放");
+    if (l.mixedBatch === false && stored.some((r) => (r.batch || "") !== (d.batch || ""))) fail3("仓位不允许不同批次混放");
   }
 }
 var warehouseOperationTypes = /* @__PURE__ */ new Set(["movementAction", "saveStockSnapshot", "stockImport", "stockQuality"]);
-function applyWarehouseOperation(s, op, { now, fail: fail2, validate, confirm: confirm2 }) {
+function applyWarehouseOperation(s, op, { now, fail: fail3, validate, confirm: confirm2 }) {
   if (op.type === "stockQuality") {
     const old = s.stocks.find((r) => r.id === op.id);
-    if (!old) fail2("库存记录不存在");
-    if (op.expectedUpdated != null && op.expectedUpdated !== old.updated) fail2("库存已变化，请刷新后重试", "revision-conflict");
-    if (!String(op.reason || "").trim()) fail2("请填写质检调整原因");
+    if (!old) fail3("库存记录不存在");
+    if (op.expectedUpdated != null && op.expectedUpdated !== old.updated) fail3("库存已变化，请刷新后重试", "revision-conflict");
+    if (!String(op.reason || "").trim()) fail3("请填写质检调整原因");
     const updated = validate("stocks", { ...old, defective: op.defective, pendingQuality: op.pendingQuality });
     s.stocks[s.stocks.findIndex((r) => r.id === old.id)] = updated;
     s.ledger.push({ id: crypto.randomUUID(), stockId: old.id, warehouseId: old.warehouseId, locationId: old.locationId || "", storeId: old.storeId || "", batch: old.batch || "", sku: old.sku, kind: "quality", before: old.quantity, delta: 0, after: old.quantity, qualityBefore: { defective: old.defective || 0, pendingQuality: old.pendingQuality || 0 }, qualityAfter: { defective: updated.defective || 0, pendingQuality: updated.pendingQuality || 0 }, reason: op.reason, operator: op.operator || "本地用户", time: now, created: now });
@@ -400,13 +400,13 @@ function applyWarehouseOperation(s, op, { now, fail: fail2, validate, confirm: c
   }
   const snapshot = (record2) => {
     const w = s.warehouses.find((w2) => w2.id === record2?.warehouseId);
-    if (!w || !(w.scope === "overseas" || ["overseas", "海外仓"].includes(w.type))) fail2("库存快照仅允许海外实体仓");
-    if (w.status === "停用") fail2("海外仓已停用");
+    if (!w || !(w.scope === "overseas" || ["overseas", "海外仓"].includes(w.type))) fail3("库存快照仅允许海外实体仓");
+    if (w.status === "停用") fail3("海外仓已停用");
     const old = s.stocks.find((r) => r.id === record2.id), quantity = Number(record2.quantity);
-    if (record2.quantity == null || record2.quantity === "" || !Number.isFinite(quantity) || quantity < 0) fail2("快照数量无效");
+    if (record2.quantity == null || record2.quantity === "" || !Number.isFinite(quantity) || quantity < 0) fail3("快照数量无效");
     const checked = validate("stocks", { ...record2, quantity }, { stockSnapshot: true }), before = old?.quantity || 0;
     checked.quantity = quantity;
-    if (availableStock(checked) < 0) fail2("锁定量与不可用量超过库存");
+    if (availableStock(checked) < 0) fail3("锁定量与不可用量超过库存");
     const index = s.stocks.findIndex((r) => r.id === checked.id);
     if (index < 0) s.stocks.push(checked);
     else s.stocks[index] = checked;
@@ -417,18 +417,18 @@ function applyWarehouseOperation(s, op, { now, fail: fail2, validate, confirm: c
     return;
   }
   if (op.type === "stockImport") {
-    if (!Array.isArray(op.records) || !op.records.length || op.records.length > 1e3) fail2("库存导入需要1至1000条记录");
+    if (!Array.isArray(op.records) || !op.records.length || op.records.length > 1e3) fail3("库存导入需要1至1000条记录");
     const seen = /* @__PURE__ */ new Set();
     for (const record2 of op.records) {
       const key = stockBucketKey(record2);
-      if (seen.has(key)) fail2("库存导入存在重复仓库/店铺/批次");
+      if (seen.has(key)) fail3("库存导入存在重复仓库/店铺/批次");
       seen.add(key);
       const old = s.stocks.find((r2) => stockBucketKey(r2) === key), w = s.warehouses.find((w2) => w2.id === record2.warehouseId);
-      if (!w) fail2("仓库不存在");
+      if (!w) fail3("仓库不存在");
       const r = { ...record2, id: old?.id || record2.id || crypto.randomUUID() };
       if (w.scope === "overseas" || ["海外仓", "overseas"].includes(w.type)) snapshot(r);
       else {
-        if (s.ledger.some((l) => l.warehouseId === r.warehouseId && l.sku === r.sku)) fail2("已有流水的本地库存请通过入库或盘点调整");
+        if (s.ledger.some((l) => l.warehouseId === r.warehouseId && l.sku === r.sku)) fail3("已有流水的本地库存请通过入库或盘点调整");
         const checked = validate("stocks", r), index = s.stocks.findIndex((v) => v.id === checked.id);
         if (index < 0) s.stocks.push(checked);
         else s.stocks[index] = checked;
@@ -436,19 +436,19 @@ function applyWarehouseOperation(s, op, { now, fail: fail2, validate, confirm: c
     }
     return;
   }
-  if (!Array.isArray(op.ids) || !op.ids.length || op.ids.length > 1e3 || !["submit", "start", "confirm", "cancel", "reject", "urgent", "void"].includes(op.action)) fail2("请选择作业单及有效操作");
+  if (!Array.isArray(op.ids) || !op.ids.length || op.ids.length > 1e3 || !["submit", "start", "confirm", "cancel", "reject", "urgent", "void"].includes(op.action)) fail3("请选择作业单及有效操作");
   const docs = [...new Set(op.ids)].map((id) => {
     const d = s.movements.find((d2) => d2.id === id);
-    if (!d) fail2("作业单不存在");
-    if (op.expectedUpdated && op.expectedUpdated[id] !== d.updated) fail2("单据已被其他页面修改，请刷新后重试", "revision-conflict");
+    if (!d) fail3("作业单不存在");
+    if (op.expectedUpdated && op.expectedUpdated[id] !== d.updated) fail3("单据已被其他页面修改，请刷新后重试", "revision-conflict");
     return d;
   });
   for (const d of docs) {
     const cfg = movementConfig[d.kind], from = d.status;
-    if (!cfg) fail2("单据类型无效");
+    if (!cfg) fail3("单据类型无效");
     const terminal = ["已完成", "已盘点"].includes(d.status);
     if (op.action === "void") {
-      if (!terminal) fail2("只有已完成或已盘点单据可以作废");
+      if (!terminal) fail3("只有已完成或已盘点单据可以作废");
       d.status = "已作废";
       d.voidedAt = now;
       d.updated = now;
@@ -456,16 +456,16 @@ function applyWarehouseOperation(s, op, { now, fail: fail2, validate, confirm: c
       continue;
     }
     if (op.action === "confirm" && terminal) continue;
-    if (terminal || ["已作废", "已撤销", "已驳回"].includes(d.status)) fail2("当前单据状态不能操作");
+    if (terminal || ["已作废", "已撤销", "已驳回"].includes(d.status)) fail3("当前单据状态不能操作");
     if (op.action === "submit" || op.action === "start") {
-      if (![cfg.initial, "待提交"].includes(d.status) || (d.kind === "stocktake" ? op.action !== "start" : op.action !== "submit")) fail2("当前单据状态不能提交");
+      if (![cfg.initial, "待提交"].includes(d.status) || (d.kind === "stocktake" ? op.action !== "start" : op.action !== "submit")) fail3("当前单据状态不能提交");
       d.status = cfg.ready;
       if (d.kind === "stocktake") d.book = movementStockRows(s, d).reduce((n, r) => n + r.quantity, 0);
     } else if (op.action === "confirm") {
-      if (d.workflowVersion === 1 && d.status !== cfg.ready) fail2("请先提交，当前状态不能确认");
+      if (d.workflowVersion === 1 && d.status !== cfg.ready) fail3("请先提交，当前状态不能确认");
       confirm2(s, d.id, now);
     } else if (op.action === "cancel" || op.action === "reject") {
-      if (d.kind === "receipts" && op.action !== "reject" || d.kind !== "receipts" && op.action === "reject") fail2("作废操作与单据类型不符");
+      if (d.kind === "receipts" && op.action !== "reject" || d.kind !== "receipts" && op.action === "reject") fail3("作废操作与单据类型不符");
       d.status = cfg.cancel;
     } else d.urgent = op.urgent !== false;
     d.updated = now;
@@ -479,30 +479,30 @@ function validCalendarDate(value) {
   const d = /* @__PURE__ */ new Date(value + "T12:00:00Z");
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
-function applyCalendarEvent(s, op, { now, fail: fail2 }) {
+function applyCalendarEvent(s, op, { now, fail: fail3 }) {
   const events = s.calendarEvents || [];
   s.calendarEvents = events;
   const id = op.record?.id || op.id, old = events.find((e) => e.id === id);
-  if (typeof id !== "string" || !id.trim() || id.length > 256) fail2("日历事项标识无效");
+  if (typeof id !== "string" || !id.trim() || id.length > 256) fail3("日历事项标识无效");
   const stamp = op.record?.updated ?? op.expectedUpdated;
-  if (old && stamp != null && stamp !== old.updated) fail2("日历事项已变化，请刷新后重试", "revision-conflict");
+  if (old && stamp != null && stamp !== old.updated) fail3("日历事项已变化，请刷新后重试", "revision-conflict");
   if (op.action === "save") {
     const r = op.record;
-    if (typeof r.title !== "string" || !r.title.trim() || r.title.length > 120) fail2("事项名称不能为空且不能超过120字");
-    if (!validCalendarDate(r.date) || r.remindDate && !validCalendarDate(r.remindDate)) fail2("请填写有效的事项日期和提醒日期");
-    if (r.content != null && (typeof r.content !== "string" || r.content.length > 4e3)) fail2("事项内容不能超过4000字");
+    if (typeof r.title !== "string" || !r.title.trim() || r.title.length > 120) fail3("事项名称不能为空且不能超过120字");
+    if (!validCalendarDate(r.date) || r.remindDate && !validCalendarDate(r.remindDate)) fail3("请填写有效的事项日期和提醒日期");
+    if (r.content != null && (typeof r.content !== "string" || r.content.length > 4e3)) fail3("事项内容不能超过4000字");
     const saved = { id, title: r.title.trim(), content: r.content || "", date: r.date, remindDate: r.remindDate || "", completed: !!r.completed, created: old?.created || now, updated: now };
     if (old) events[events.indexOf(old)] = saved;
     else events.push(saved);
   } else if (op.action === "delete") {
-    if (!old) fail2("日历事项不存在");
+    if (!old) fail3("日历事项不存在");
     s.calendarEvents = events.filter((e) => e.id !== id);
   } else if (op.action === "complete") {
-    if (!old) fail2("日历事项不存在");
-    if (typeof op.completed !== "boolean") fail2("完成标记无效");
+    if (!old) fail3("日历事项不存在");
+    if (typeof op.completed !== "boolean") fail3("完成标记无效");
     old.completed = op.completed;
     old.updated = now;
-  } else fail2("日历操作无效");
+  } else fail3("日历操作无效");
 }
 
 // src/host/business.mjs
@@ -808,9 +808,9 @@ function confirm(s, id, now) {
   d.updated = now;
   return true;
 }
-function applyOperation(current, request, { now = (/* @__PURE__ */ new Date()).toISOString() } = {}) {
+function applyOperation(current, request2, { now = (/* @__PURE__ */ new Date()).toISOString() } = {}) {
   validateBusiness(current);
-  const { expectedRevision, operation: op, requestId } = request || {};
+  const { expectedRevision, operation: op, requestId } = request2 || {};
   if (requestId && current.processedRequests.includes(requestId)) return structuredClone(current);
   if (expectedRevision !== current.revision) fail("数据版本已变化，请刷新后重试", "revision-conflict", { revision: current.revision });
   if (!op || typeof op.type !== "string") fail("操作格式无效");
@@ -902,8 +902,8 @@ function applyOperation(current, request, { now = (/* @__PURE__ */ new Date()).t
       }
       if (op.action === "link1688") record2.sourcing1688Url = required(op.url, "1688采购链接");
       if (op.action === "edit") {
-        const allowed = ["status", "owner", "category", "attribute", "material", "unit", "brandId", "supplierId", "developmentStatus", "cost", "quote", "leadTime", "cartonQuantity"];
-        if (!op.patch || !Object.keys(op.patch).length || Object.keys(op.patch).some((k) => !allowed.includes(k))) fail("批量编辑字段无效");
+        const allowed3 = ["status", "owner", "category", "attribute", "material", "unit", "brandId", "supplierId", "developmentStatus", "cost", "quote", "leadTime", "cartonQuantity"];
+        if (!op.patch || !Object.keys(op.patch).length || Object.keys(op.patch).some((k) => !allowed3.includes(k))) fail("批量编辑字段无效");
         record2 = { ...p, ...op.patch };
       }
       const saved = validateRecord(s, "products", record2, now);
@@ -1195,248 +1195,8 @@ function orderLocalOperation(op, business, cache) {
   return { type: "upsert", collection: "notes", record: saved };
 }
 
-// src/host/service.mjs
-var defaultSettings = { schemaVersion: 1, revision: 0, nodePath: "C:/Users/LEGION/AppData/Local/Programs/DeepSeek Harness/resources/runtime/primary-runtime/dependencies/node/bin/node.exe", cliPath: "", profile: "", storeIds: [], syncIntervalMinutes: 0, timeZones: ["Asia/Shanghai", "Europe/London", "America/New_York"] };
-var emptyCache = () => ({ schemaVersion: 1, revision: 0, stores: {} });
-var error = (code, message) => new BusinessError(code, message);
-function settingsValue(value) {
-  const s = { ...defaultSettings, ...value };
-  for (const k of ["nodePath", "cliPath", "profile"]) if (typeof s[k] !== "string" || s[k].length > 1024) throw error("validation", "连接配置格式无效");
-  if (!Array.isArray(s.storeIds) || s.storeIds.some((v) => typeof v !== "string" || v.length > 256)) throw error("validation", "店铺配置格式无效");
-  if (!Number.isFinite(Number(s.syncIntervalMinutes)) || Number(s.syncIntervalMinutes) < 0 || Number(s.syncIntervalMinutes) > 1440) throw error("validation", "自动同步间隔无效");
-  if (!Array.isArray(s.timeZones) || s.timeZones.length > 5 || new Set(s.timeZones).size !== s.timeZones.length || s.timeZones.some((z2) => !["Asia/Tokyo", "Asia/Shanghai", "Europe/Berlin", "Europe/London", "America/New_York", "America/Los_Angeles"].includes(z2))) throw error("validation", "请选择最多5个有效时区");
-  s.syncIntervalMinutes = Number(s.syncIntervalMinutes);
-  return Object.fromEntries(Object.keys(defaultSettings).map((k) => [k, s[k]]));
-}
-function createService({ tables, collectorFactory, calculator, parseImport: parseImport2, defaults = {} }) {
-  const instanceId = crypto.randomUUID();
-  let writeChain = Promise.resolve(), disposed = false;
-  const active = /* @__PURE__ */ new Map(), progress = {};
-  const queue = (fn) => {
-    const task = writeChain.then(() => {
-      if (disposed) throw error("closed", "插件已关闭");
-      return fn();
-    });
-    writeChain = task.catch(() => {
-    });
-    return task;
-  };
-  const business = () => validateBusiness(tables.business.get("main") || emptyBusiness());
-  const cache = () => tables.cache.get("main") || emptyCache();
-  const settings = () => settingsValue({ ...defaultSettings, ...defaults, ...tables.settings.get("main") });
-  const read = () => structuredClone({ business: business(), cache: cache(), settings: settings(), sync: progress, runtime: { version: PLUGIN_VERSION, protocol: PROTOCOL_VERSION, instanceId } });
-  async function commitPacket(packet, store) {
-    if (!packet?.complete || !Array.isArray(packet.rows) || !["products", "orders", "fba"].includes(packet.resource) || packet.storeId !== store.id || packet.marketplace !== "US") throw error("partial-result", "数据采集未完整完成，保留上次缓存");
-    const ids = /* @__PURE__ */ new Set();
-    for (const row of packet.rows) {
-      if (!row || typeof row.id !== "string" || !row.id || ids.has(row.id)) throw error("invalid-record", "缓存记录标识缺失或重复");
-      ids.add(row.id);
-      if (row.storeId && row.storeId !== store.id) throw error("wrong-store", "采集店铺不匹配");
-      if (row.marketplace && row.marketplace !== "US") throw error("wrong-marketplace", "只支持亚马逊美国站");
-    }
-    return queue(async () => {
-      const next = structuredClone(cache()), old = next.stores[store.id] || { id: store.id, name: store.name || store.id, marketplace: "US", products: [], orders: [], fba: [], resources: {} };
-      let rows = structuredClone(packet.rows);
-      if (packet.resource === "orders") {
-        const map2 = new Map(old.orders.map((r) => [r.id, r]));
-        for (const r of rows) map2.set(r.id, r);
-        rows = [...map2.values()];
-      }
-      old[packet.resource] = rows;
-      old.resources[packet.resource] = { status: "ready", lastSuccess: packet.fetchedAt || (/* @__PURE__ */ new Date()).toISOString(), lastAttempt: (/* @__PURE__ */ new Date()).toISOString(), coverage: packet.coverage || null, source: packet.source || "ziniao-cli", count: packet.rows.length, pages: packet.pages || 1, error: null };
-      next.stores[store.id] = old;
-      next.revision++;
-      await tables.cache.put("main", next);
-      return read();
-    });
-  }
-  async function sync(payload, signal) {
-    const { resource, storeId } = payload;
-    if (!["products", "orders", "fba"].includes(resource) || typeof storeId !== "string" || !storeId.trim()) throw error("validation", "请选择店铺和同步数据类型");
-    if (storeId.length > 256 || storeId !== storeId.trim() || Object.hasOwn(Object.prototype, storeId) || storeId === "prototype") throw error("validation", "店铺标识无效，请使用真实店铺 ID，避免保留名称或首尾空格");
-    if (payload.mode && !["collect", "import"].includes(payload.mode)) throw error("validation", "同步方式无效");
-    const key = storeId + ":" + resource, signature = JSON.stringify({ resource, mode: payload.mode || "collect", range: payload.range || null, settingsRevision: settings().revision });
-    const pending = active.get(storeId);
-    if (pending) {
-      if (payload.mode !== "import" && pending.signature === signature) return pending.task;
-      throw error("sync-busy", "该店铺正在同步，请等待完成后重试");
-    }
-    const task = (async () => {
-      const store = { id: storeId, name: payload.storeName || storeId, marketplace: "US" };
-      progress[key] = { status: "running", startedAt: (/* @__PURE__ */ new Date()).toISOString() };
-      try {
-        let packet;
-        if (payload.mode === "import") {
-          if (typeof payload.text !== "string" || payload.text.length > 5e6) throw error("validation", "请选择不超过5MB的 CSV/TSV 文件");
-          if (!parseImport2) throw error("unavailable", "导入解析器不可用");
-          packet = parseImport2(payload.text, { resource, storeId, marketplace: "US", range: payload.range });
-        } else {
-          const collector = collectorFactory({ settings: settings() });
-          packet = await collector.collect(resource, store, { range: payload.range, signal });
-        }
-        signal?.throwIfAborted();
-        const result = await commitPacket(packet, store);
-        progress[key] = { status: "ready", finishedAt: (/* @__PURE__ */ new Date()).toISOString() };
-        return { ...result, sync: structuredClone(progress) };
-      } catch (e) {
-        progress[key] = { status: "failed", message: e.message, code: e.code || "sync-failed", finishedAt: (/* @__PURE__ */ new Date()).toISOString() };
-        await queue(async () => {
-          const next = structuredClone(cache()), s = next.stores[storeId];
-          if (s) {
-            const old = s.resources[resource] || {};
-            s.resources[resource] = { ...old, status: "failed", lastAttempt: (/* @__PURE__ */ new Date()).toISOString(), error: { code: e.code || "sync-failed", message: e.message } };
-            next.revision++;
-            await tables.cache.put("main", next);
-          }
-        }).catch(() => {
-        });
-        throw e;
-      } finally {
-        active.delete(storeId);
-      }
-    })();
-    active.set(storeId, { signature, task });
-    return task;
-  }
-  return {
-    async dispatch(method, payload = {}, signal) {
-      if (disposed) throw error("closed", "插件已关闭");
-      signal?.throwIfAborted();
-      if (payload.dataMode && payload.dataMode !== "production") throw error("unsupported-mode", "此版本仅支持正式业务数据，请重新加载插件");
-      if (method === "read") return read();
-      if (method === "media") {
-        if (!tables.images) throw error("unavailable", "图片存储未加载，请更新插件并重新打开");
-        if (payload.action === "upload") return queue(async () => {
-          const metadata = validateImageUpload(payload.data), id = crypto.randomUUID();
-          await tables.images.put(id, { data: payload.data, ...metadata });
-          return { ref: "erp-image:" + id, ...metadata };
-        });
-        if (payload.action === "read" && typeof payload.id === "string" && /^[a-f0-9-]{36}$/.test(payload.id)) {
-          const image = tables.images.get(payload.id);
-          if (!image) throw error("not-found", "图片不存在");
-          return structuredClone(image);
-        }
-        throw error("validation", "图片操作无效");
-      }
-      if (method === "status") {
-        const c = collectorFactory({ settings: settings() });
-        if (payload.action === "doctor") return c.doctor({ signal });
-        if (payload.action === "stores") return { stores: await c.stores({ signal }) };
-        return { version: PLUGIN_VERSION, marketplace: "US", settings: settings(), cacheRevision: cache().revision, sync: structuredClone(progress) };
-      }
-      if (method === "sync") return sync(payload, signal);
-      if (method === "calculate") {
-        if (payload.kind === "head-freight") {
-          const b = business(), channel = b.channels.find((c) => c.id === payload.channelId);
-          if (!channel || channel.status === "停用" || b.carriers.find((c) => c.id === channel.carrierId)?.status === "停用") throw error("validation", "请选择已启用的物流渠道和物流商");
-          return calculateHeadFreight(payload.input, channel);
-        }
-        if (!calculator) throw error("unavailable", "测算不可用");
-        return calculator(payload.input || payload, payload.channel || {});
-      }
-      if (method === "mutate") return queue(async () => {
-        if (payload.expectedInstanceId && payload.expectedInstanceId !== instanceId) throw new BusinessError("revision-conflict", "测试服务已重新加载，请读取最新数据并核对草稿后重试", { instanceId, revision: business().revision });
-        if (payload.operation?.type === "settings") {
-          if (payload.expectedSettingsRevision !== settings().revision) throw new BusinessError("revision-conflict", "连接设置版本已变化，请刷新后重试", { revision: settings().revision });
-          const next2 = settingsValue({ ...settings(), ...payload.operation.settings, revision: settings().revision + 1 });
-          await tables.settings.put("main", next2);
-          return read();
-        }
-        const current = business();
-        if (payload.requestId && current.processedRequests.includes(payload.requestId)) return read();
-        const operation = payload.operation?.type === "syncProductFields" ? productSyncOperation(payload.operation, current, cache()) : payload.operation?.type === "saveOrderLocal" ? orderLocalOperation(payload.operation, current, cache()) : payload.operation;
-        if (operation?.type === "upsert" && operation.collection === "quotes" && operation.record?.kind === "head-freight") {
-          const channel = current.channels.find((c) => c.id === operation.record.channelId);
-          if (!channel || channel.status === "停用" || current.carriers.find((c) => c.id === channel.carrierId)?.status === "停用") throw error("validation", "物流渠道或物流商不可用");
-          operation.record = { ...operation.record, result: calculateHeadFreight(operation.record.input, channel) };
-        }
-        const next = applyOperation(current, { ...payload, operation });
-        await tables.business.put("main", next);
-        return read();
-      });
-      throw error("unsupported", "不支持此接口");
-    },
-    dispose() {
-      disposed = true;
-    }
-  };
-}
-
-// src/host/rpc.mjs
-var methods = ["status", "read", "sync", "mutate", "calculate", "media"];
-function registerRpc(ctx, service) {
-  const disposers = ["local-erp", RPC_NAMESPACE].flatMap((namespace) => methods.map((method) => ctx.effect(() => ctx.connection.fetch.register({ path: `/api/${namespace}/${method}`, methods: ["POST"], requestBody: "buffered", async fetch(request) {
-    let envelope;
-    try {
-      const text = await request.text();
-      if (text.length > (method === "media" ? 71e5 : 6e6)) throw Error("请求过大");
-      envelope = JSON.parse(text);
-      if (envelope?.type !== "client-request" || typeof envelope.rpcId !== "string" || envelope.rpcId.length > 128 || envelope.method !== `${namespace}/${method}` || !envelope.payload || typeof envelope.payload !== "object" || Array.isArray(envelope.payload)) throw Error("接口请求格式无效");
-    } catch (e) {
-      return Response.json({ error: "invalid-request" }, { status: 400 });
-    }
-    let result;
-    try {
-      result = { ok: true, value: await service.dispatch(method, envelope.payload, request.signal) };
-    } catch (e) {
-      result = { ok: false, error: { code: e.code || "internal", message: e.message || "操作失败", details: e.details && typeof e.details === "object" ? e.details : {} } };
-    }
-    return Response.json({ type: "server-response", rpcId: envelope.rpcId, result });
-  } }), `ERP: ${namespace}/${method}`)));
-  return () => {
-    for (const dispose of disposers.reverse()) if (typeof dispose === "function") dispose();
-  };
-}
-
-// src/host/development.mjs
-function createDevelopmentTables(source) {
-  const state = /* @__PURE__ */ new Map([["business", emptyBusiness()]]);
-  const table = (name) => ({
-    get() {
-      const value = structuredClone(state.get(name));
-      if (name !== "business") return value;
-      return {
-        ...value,
-        revision: value.revision + source.version,
-        products: source.products().map((row) => ({ ...value.products.find((p) => p.id === row.id), ...row }))
-      };
-    },
-    async put(_key, value) {
-      const next = structuredClone(value);
-      if (name === "business") {
-        source.replaceProducts(next.products.map((row) => ({
-          ...row,
-          ...row.productDimensions || row.packageDimensions ? { dimensionUnit: "cm" } : {},
-          ...row.netWeight != null || row.grossWeight != null ? { weightUnit: "kg" } : {}
-        })));
-        next.revision = value.revision - source.version;
-      }
-      state.set(name, next);
-    }
-  });
-  return { business: table("business"), cache: table("cache"), settings: table("settings") };
-}
-var inject = ["connection", "localProductData"];
-function apply(ctx) {
-  const service = createService({ tables: createDevelopmentTables(ctx.localProductData), collectorFactory: () => {
-    throw Object.assign(new Error("Development data only: external connectors are disabled."), { code: "development-only" });
-  } });
-  const pending = /* @__PURE__ */ new Set();
-  ctx.effect(() => async () => {
-    service.dispose();
-    await Promise.allSettled([...pending]);
-  }, "ERP development: service");
-  registerRpc(ctx, { dispatch(method, payload, signal) {
-    const operation = service.dispatch(method, payload, signal).then((value) => method === "read" || method === "mutate" ? { ...value, runtime: { ...value.runtime, testData: true } } : value);
-    pending.add(operation);
-    operation.then(() => pending.delete(operation), () => pending.delete(operation));
-    return operation;
-  } });
-}
-
-// src/host/index.mjs
-import Schema from "@deepseek-ai/schemastery";
-import { defineDomain, domainTable } from "@deepseek-ai/dsh-storage-domain";
+// src/host/selection-products.mjs
+import { createHash } from "node:crypto";
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -2017,7 +1777,7 @@ function $constructor(name, initializer3, params) {
   Object.defineProperty(_, "name", { value: name });
   return _;
 }
-var $brand = Symbol("zod_brand");
+var $brand = /* @__PURE__ */ Symbol("zod_brand");
 var $ZodAsyncError = class extends Error {
   constructor() {
     super(`Encountered Promise during synchronous parse. Use .parseAsync() instead.`);
@@ -5861,7 +5621,7 @@ __export(locales_exports, {
 });
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ar.js
-var error2 = () => {
+var error = () => {
   const Sizable = {
     string: { unit: "حرف", verb: "أن يحوي" },
     file: { unit: "بايت", verb: "أن يحوي" },
@@ -5963,12 +5723,12 @@ var error2 = () => {
 };
 function ar_default() {
   return {
-    localeError: error2()
+    localeError: error()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/az.js
-var error3 = () => {
+var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmalıdır" },
     file: { unit: "bayt", verb: "olmalıdır" },
@@ -6069,7 +5829,7 @@ var error3 = () => {
 };
 function az_default() {
   return {
-    localeError: error3()
+    localeError: error2()
   };
 }
 
@@ -6089,7 +5849,7 @@ function getBelarusianPlural(count, one, few, many) {
   }
   return many;
 }
-var error4 = () => {
+var error3 = () => {
   const Sizable = {
     string: {
       unit: {
@@ -6226,12 +5986,12 @@ var error4 = () => {
 };
 function be_default() {
   return {
-    localeError: error4()
+    localeError: error3()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/bg.js
-var error5 = () => {
+var error4 = () => {
   const Sizable = {
     string: { unit: "символа", verb: "да съдържа" },
     file: { unit: "байта", verb: "да съдържа" },
@@ -6347,12 +6107,12 @@ var error5 = () => {
 };
 function bg_default() {
   return {
-    localeError: error5()
+    localeError: error4()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ca.js
-var error6 = () => {
+var error5 = () => {
   const Sizable = {
     string: { unit: "caràcters", verb: "contenir" },
     file: { unit: "bytes", verb: "contenir" },
@@ -6456,12 +6216,12 @@ var error6 = () => {
 };
 function ca_default() {
   return {
-    localeError: error6()
+    localeError: error5()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/cs.js
-var error7 = () => {
+var error6 = () => {
   const Sizable = {
     string: { unit: "znaků", verb: "mít" },
     file: { unit: "bajtů", verb: "mít" },
@@ -6568,12 +6328,12 @@ var error7 = () => {
 };
 function cs_default() {
   return {
-    localeError: error7()
+    localeError: error6()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/da.js
-var error8 = () => {
+var error7 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
     file: { unit: "bytes", verb: "havde" },
@@ -6684,12 +6444,12 @@ var error8 = () => {
 };
 function da_default() {
   return {
-    localeError: error8()
+    localeError: error7()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/de.js
-var error9 = () => {
+var error8 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
     file: { unit: "Bytes", verb: "zu haben" },
@@ -6793,12 +6553,12 @@ var error9 = () => {
 };
 function de_default() {
   return {
-    localeError: error9()
+    localeError: error8()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/el.js
-var error10 = () => {
+var error9 = () => {
   const Sizable = {
     string: { unit: "χαρακτήρες", verb: "να έχει" },
     file: { unit: "bytes", verb: "να έχει" },
@@ -6903,12 +6663,12 @@ var error10 = () => {
 };
 function el_default() {
   return {
-    localeError: error10()
+    localeError: error9()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/en.js
-var error11 = () => {
+var error10 = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
     file: { unit: "bytes", verb: "to have" },
@@ -7016,12 +6776,12 @@ var error11 = () => {
 };
 function en_default() {
   return {
-    localeError: error11()
+    localeError: error10()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/eo.js
-var error12 = () => {
+var error11 = () => {
   const Sizable = {
     string: { unit: "karaktrojn", verb: "havi" },
     file: { unit: "bajtojn", verb: "havi" },
@@ -7126,12 +6886,12 @@ var error12 = () => {
 };
 function eo_default() {
   return {
-    localeError: error12()
+    localeError: error11()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/es.js
-var error13 = () => {
+var error12 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
     file: { unit: "bytes", verb: "tener" },
@@ -7259,12 +7019,12 @@ var error13 = () => {
 };
 function es_default() {
   return {
-    localeError: error13()
+    localeError: error12()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/fa.js
-var error14 = () => {
+var error13 = () => {
   const Sizable = {
     string: { unit: "کاراکتر", verb: "داشته باشد" },
     file: { unit: "بایت", verb: "داشته باشد" },
@@ -7374,12 +7134,12 @@ var error14 = () => {
 };
 function fa_default() {
   return {
-    localeError: error14()
+    localeError: error13()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/fi.js
-var error15 = () => {
+var error14 = () => {
   const Sizable = {
     string: { unit: "merkkiä", subject: "merkkijonon" },
     file: { unit: "tavua", subject: "tiedoston" },
@@ -7487,12 +7247,12 @@ var error15 = () => {
 };
 function fi_default() {
   return {
-    localeError: error15()
+    localeError: error14()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/fr.js
-var error16 = () => {
+var error15 = () => {
   const Sizable = {
     string: { unit: "caractères", verb: "avoir" },
     file: { unit: "octets", verb: "avoir" },
@@ -7613,12 +7373,12 @@ var error16 = () => {
 };
 function fr_default() {
   return {
-    localeError: error16()
+    localeError: error15()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/fr-CA.js
-var error17 = () => {
+var error16 = () => {
   const Sizable = {
     string: { unit: "caractères", verb: "avoir" },
     file: { unit: "octets", verb: "avoir" },
@@ -7721,12 +7481,12 @@ var error17 = () => {
 };
 function fr_CA_default() {
   return {
-    localeError: error17()
+    localeError: error16()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/he.js
-var error18 = () => {
+var error17 = () => {
   const TypeNames = {
     string: { label: "מחרוזת", gender: "f" },
     number: { label: "מספר", gender: "m" },
@@ -7916,12 +7676,12 @@ var error18 = () => {
 };
 function he_default() {
   return {
-    localeError: error18()
+    localeError: error17()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/hr.js
-var error19 = () => {
+var error18 = () => {
   const Sizable = {
     string: { unit: "znakova", verb: "imati" },
     file: { unit: "bajtova", verb: "imati" },
@@ -8039,12 +7799,12 @@ var error19 = () => {
 };
 function hr_default() {
   return {
-    localeError: error19()
+    localeError: error18()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/hu.js
-var error20 = () => {
+var error19 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
     file: { unit: "byte", verb: "legyen" },
@@ -8148,7 +7908,7 @@ var error20 = () => {
 };
 function hu_default() {
   return {
-    localeError: error20()
+    localeError: error19()
   };
 }
 
@@ -8163,7 +7923,7 @@ function withDefiniteArticle(word) {
   const lastChar = word[word.length - 1];
   return word + (vowels.includes(lastChar) ? "ն" : "ը");
 }
-var error21 = () => {
+var error20 = () => {
   const Sizable = {
     string: {
       unit: {
@@ -8296,12 +8056,12 @@ var error21 = () => {
 };
 function hy_default() {
   return {
-    localeError: error21()
+    localeError: error20()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/id.js
-var error22 = () => {
+var error21 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
     file: { unit: "byte", verb: "memiliki" },
@@ -8403,12 +8163,12 @@ var error22 = () => {
 };
 function id_default() {
   return {
-    localeError: error22()
+    localeError: error21()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/is.js
-var error23 = () => {
+var error22 = () => {
   const Sizable = {
     string: { unit: "stafi", verb: "að hafa" },
     file: { unit: "bæti", verb: "að hafa" },
@@ -8513,12 +8273,12 @@ var error23 = () => {
 };
 function is_default() {
   return {
-    localeError: error23()
+    localeError: error22()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/it.js
-var error24 = () => {
+var error23 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
     file: { unit: "byte", verb: "avere" },
@@ -8622,12 +8382,12 @@ var error24 = () => {
 };
 function it_default() {
   return {
-    localeError: error24()
+    localeError: error23()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ja.js
-var error25 = () => {
+var error24 = () => {
   const Sizable = {
     string: { unit: "文字", verb: "である" },
     file: { unit: "バイト", verb: "である" },
@@ -8730,12 +8490,12 @@ var error25 = () => {
 };
 function ja_default() {
   return {
-    localeError: error25()
+    localeError: error24()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ka.js
-var error26 = () => {
+var error25 = () => {
   const Sizable = {
     string: { unit: "სიმბოლო", verb: "უნდა შეიცავდეს" },
     file: { unit: "ბაიტი", verb: "უნდა შეიცავდეს" },
@@ -8843,12 +8603,12 @@ var error26 = () => {
 };
 function ka_default() {
   return {
-    localeError: error26()
+    localeError: error25()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/km.js
-var error27 = () => {
+var error26 = () => {
   const Sizable = {
     string: { unit: "តួអក្សរ", verb: "គួរមាន" },
     file: { unit: "បៃ", verb: "គួរមាន" },
@@ -8954,7 +8714,7 @@ var error27 = () => {
 };
 function km_default() {
   return {
-    localeError: error27()
+    localeError: error26()
   };
 }
 
@@ -8964,7 +8724,7 @@ function kh_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ko.js
-var error28 = () => {
+var error27 = () => {
   const Sizable = {
     string: { unit: "문자", verb: "to have" },
     file: { unit: "바이트", verb: "to have" },
@@ -9071,13 +8831,13 @@ var error28 = () => {
 };
 function ko_default() {
   return {
-    localeError: error28()
+    localeError: error27()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text) => {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+var capitalizeFirstCharacter = (text2) => {
+  return text2.charAt(0).toUpperCase() + text2.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -9089,7 +8849,7 @@ function getUnitTypeFromNumber(number4) {
     return "one";
   return "few";
 }
-var error29 = () => {
+var error28 = () => {
   const Sizable = {
     string: {
       unit: {
@@ -9275,12 +9035,12 @@ var error29 = () => {
 };
 function lt_default() {
   return {
-    localeError: error29()
+    localeError: error28()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/mk.js
-var error30 = () => {
+var error29 = () => {
   const Sizable = {
     string: { unit: "знаци", verb: "да имаат" },
     file: { unit: "бајти", verb: "да имаат" },
@@ -9385,12 +9145,12 @@ var error30 = () => {
 };
 function mk_default() {
   return {
-    localeError: error30()
+    localeError: error29()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ms.js
-var error31 = () => {
+var error30 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
     file: { unit: "bait", verb: "mempunyai" },
@@ -9493,12 +9253,12 @@ var error31 = () => {
 };
 function ms_default() {
   return {
-    localeError: error31()
+    localeError: error30()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/nl.js
-var error32 = () => {
+var error31 = () => {
   const Sizable = {
     string: { unit: "tekens", verb: "heeft" },
     file: { unit: "bytes", verb: "heeft" },
@@ -9604,12 +9364,12 @@ var error32 = () => {
 };
 function nl_default() {
   return {
-    localeError: error32()
+    localeError: error31()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/no.js
-var error33 = () => {
+var error32 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "å ha" },
     file: { unit: "bytes", verb: "å ha" },
@@ -9713,12 +9473,12 @@ var error33 = () => {
 };
 function no_default() {
   return {
-    localeError: error33()
+    localeError: error32()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ota.js
-var error34 = () => {
+var error33 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmalıdır" },
     file: { unit: "bayt", verb: "olmalıdır" },
@@ -9823,12 +9583,12 @@ var error34 = () => {
 };
 function ota_default() {
   return {
-    localeError: error34()
+    localeError: error33()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ps.js
-var error35 = () => {
+var error34 = () => {
   const Sizable = {
     string: { unit: "توکي", verb: "ولري" },
     file: { unit: "بایټس", verb: "ولري" },
@@ -9938,12 +9698,12 @@ var error35 = () => {
 };
 function ps_default() {
   return {
-    localeError: error35()
+    localeError: error34()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/pl.js
-var error36 = () => {
+var error35 = () => {
   const Sizable = {
     string: { unit: "znaków", verb: "mieć" },
     file: { unit: "bajtów", verb: "mieć" },
@@ -10048,12 +9808,12 @@ var error36 = () => {
 };
 function pl_default() {
   return {
-    localeError: error36()
+    localeError: error35()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/pt.js
-var error37 = () => {
+var error36 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "ter" },
     file: { unit: "bytes", verb: "ter" },
@@ -10157,12 +9917,12 @@ var error37 = () => {
 };
 function pt_default() {
   return {
-    localeError: error37()
+    localeError: error36()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ro.js
-var error38 = () => {
+var error37 = () => {
   const Sizable = {
     string: { unit: "caractere", verb: "să aibă" },
     file: { unit: "octeți", verb: "să aibă" },
@@ -10277,7 +10037,7 @@ var error38 = () => {
 };
 function ro_default() {
   return {
-    localeError: error38()
+    localeError: error37()
   };
 }
 
@@ -10297,7 +10057,7 @@ function getRussianPlural(count, one, few, many) {
   }
   return many;
 }
-var error39 = () => {
+var error38 = () => {
   const Sizable = {
     string: {
       unit: {
@@ -10434,12 +10194,12 @@ var error39 = () => {
 };
 function ru_default() {
   return {
-    localeError: error39()
+    localeError: error38()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/sl.js
-var error40 = () => {
+var error39 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
     file: { unit: "bajtov", verb: "imeti" },
@@ -10544,12 +10304,12 @@ var error40 = () => {
 };
 function sl_default() {
   return {
-    localeError: error40()
+    localeError: error39()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/sv.js
-var error41 = () => {
+var error40 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
     file: { unit: "bytes", verb: "att ha" },
@@ -10655,12 +10415,12 @@ var error41 = () => {
 };
 function sv_default() {
   return {
-    localeError: error41()
+    localeError: error40()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ta.js
-var error42 = () => {
+var error41 = () => {
   const Sizable = {
     string: { unit: "எழுத்துக்கள்", verb: "கொண்டிருக்க வேண்டும்" },
     file: { unit: "பைட்டுகள்", verb: "கொண்டிருக்க வேண்டும்" },
@@ -10766,12 +10526,12 @@ var error42 = () => {
 };
 function ta_default() {
   return {
-    localeError: error42()
+    localeError: error41()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/th.js
-var error43 = () => {
+var error42 = () => {
   const Sizable = {
     string: { unit: "ตัวอักษร", verb: "ควรมี" },
     file: { unit: "ไบต์", verb: "ควรมี" },
@@ -10877,12 +10637,12 @@ var error43 = () => {
 };
 function th_default() {
   return {
-    localeError: error43()
+    localeError: error42()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/tr.js
-var error44 = () => {
+var error43 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "olmalı" },
     file: { unit: "bayt", verb: "olmalı" },
@@ -10983,12 +10743,12 @@ var error44 = () => {
 };
 function tr_default() {
   return {
-    localeError: error44()
+    localeError: error43()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/uk.js
-var error45 = () => {
+var error44 = () => {
   const Sizable = {
     string: { unit: "символів", verb: "матиме" },
     file: { unit: "байтів", verb: "матиме" },
@@ -11092,7 +10852,7 @@ var error45 = () => {
 };
 function uk_default() {
   return {
-    localeError: error45()
+    localeError: error44()
   };
 }
 
@@ -11102,7 +10862,7 @@ function ua_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/ur.js
-var error46 = () => {
+var error45 = () => {
   const Sizable = {
     string: { unit: "حروف", verb: "ہونا" },
     file: { unit: "بائٹس", verb: "ہونا" },
@@ -11208,12 +10968,12 @@ var error46 = () => {
 };
 function ur_default() {
   return {
-    localeError: error46()
+    localeError: error45()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/uz.js
-var error47 = () => {
+var error46 = () => {
   const Sizable = {
     string: { unit: "belgi", verb: "bo‘lishi kerak" },
     file: { unit: "bayt", verb: "bo‘lishi kerak" },
@@ -11319,12 +11079,12 @@ var error47 = () => {
 };
 function uz_default() {
   return {
-    localeError: error47()
+    localeError: error46()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/vi.js
-var error48 = () => {
+var error47 = () => {
   const Sizable = {
     string: { unit: "ký tự", verb: "có" },
     file: { unit: "byte", verb: "có" },
@@ -11428,12 +11188,12 @@ var error48 = () => {
 };
 function vi_default() {
   return {
-    localeError: error48()
+    localeError: error47()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/zh-CN.js
-var error49 = () => {
+var error48 = () => {
   const Sizable = {
     string: { unit: "字符", verb: "包含" },
     file: { unit: "字节", verb: "包含" },
@@ -11538,12 +11298,12 @@ var error49 = () => {
 };
 function zh_CN_default() {
   return {
-    localeError: error49()
+    localeError: error48()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/zh-TW.js
-var error50 = () => {
+var error49 = () => {
   const Sizable = {
     string: { unit: "字元", verb: "擁有" },
     file: { unit: "位元組", verb: "擁有" },
@@ -11646,12 +11406,12 @@ var error50 = () => {
 };
 function zh_TW_default() {
   return {
-    localeError: error50()
+    localeError: error49()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/locales/yo.js
-var error51 = () => {
+var error50 = () => {
   const Sizable = {
     string: { unit: "àmi", verb: "ní" },
     file: { unit: "bytes", verb: "ní" },
@@ -11754,14 +11514,14 @@ var error51 = () => {
 };
 function yo_default() {
   return {
-    localeError: error51()
+    localeError: error50()
   };
 }
 
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/core/registries.js
 var _a2;
-var $output = Symbol("ZodOutput");
-var $input = Symbol("ZodInput");
+var $output = /* @__PURE__ */ Symbol("ZodOutput");
+var $input = /* @__PURE__ */ Symbol("ZodInput");
 var $ZodRegistry = class {
   constructor() {
     this._map = /* @__PURE__ */ new WeakMap();
@@ -15952,18 +15712,401 @@ function date4(params) {
 // ../../node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/classic/external.js
 config(en_default());
 
+// src/host/selection-products.mjs
+var text = external_exports.string().trim().min(1).max(1e3);
+var request = external_exports.object({
+  action: external_exports.enum(["lookup", "create", "associate"]),
+  workspaceId: text,
+  sku: external_exports.string().trim().max(256).default(""),
+  name: external_exports.string().trim().max(256).default(""),
+  productId: text.optional(),
+  expectedUpdated: external_exports.string().optional(),
+  candidate: external_exports.object({
+    id: text,
+    title: text,
+    platform: text,
+    siteCode: text,
+    itemId: external_exports.string().optional(),
+    url: external_exports.string().optional(),
+    image: external_exports.string().optional(),
+    brand: external_exports.string().optional(),
+    category: external_exports.string().optional(),
+    summary: external_exports.string().optional(),
+    notes: external_exports.string().optional(),
+    evidence: external_exports.array(external_exports.json()).optional()
+  }).passthrough()
+}).strict();
+var summary = (p) => ({ id: p.id, name: p.name, sku: p.sku, status: p.status, updated: p.updated });
+function selectionProductOperation(business, payload) {
+  const parsed = request.safeParse(payload);
+  if (!parsed.success) throw new BusinessError("validation", "请核对候选商品、内部SKU和产品名称。");
+  const input = parsed.data, c = input.candidate;
+  const key = createHash("sha256").update(JSON.stringify([input.workspaceId, ...c.targetPlatform ? [c.targetPlatform] : [], c.platform, c.siteCode, c.itemId || c.url || c.id])).digest("hex");
+  const origins = (p) => p.selectionOrigins || [];
+  const linked = business.products.find((p) => origins(p).some((origin2) => origin2.key === key || !origin2.targetPlatform && origin2.workspaceId === input.workspaceId && origin2.candidateId === c.id));
+  const matches = business.products.filter((p) => p === linked || input.sku && p.sku === input.sku || p.name === input.name).filter((p) => !p.archivedAt);
+  if (input.action === "lookup") return { result: { products: matches.map(summary) } };
+  if (linked) {
+    if (linked.archivedAt) throw new BusinessError("archived-product", "已关联的产品已归档，请在ERP中核对后重试。");
+    return { result: { product: structuredClone(linked), created: false } };
+  }
+  const origin = { key, candidateId: c.id, workspaceId: input.workspaceId, platform: c.platform, site: c.siteCode, itemId: c.itemId || "", url: c.url || "", ...c.targetPlatform ? { targetPlatform: c.targetPlatform, targetSite: c.targetSiteCode ?? null } : {} };
+  let product;
+  if (input.action === "associate") {
+    product = business.products.find((p) => p.id === input.productId && !p.archivedAt);
+    if (!product) throw new BusinessError("not-found", "关联的产品不存在或已归档。");
+    if (product.updated !== input.expectedUpdated) throw new BusinessError("revision-conflict", "产品已变化，请重新检查重复商品后再关联。");
+    product = { ...product, selectionOrigins: [...origins(product), origin] };
+  } else {
+    if (!input.sku || !input.name) throw new BusinessError("validation", "请填写内部SKU和产品名称。");
+    if (business.products.some((p) => p.sku === input.sku)) throw new BusinessError("duplicate-product", "内部SKU已存在，请检查重复商品并明确选择关联，原产品未被修改。");
+    product = {
+      id: "selection-" + key,
+      name: input.name,
+      sku: input.sku,
+      status: "开发中",
+      developmentStatus: "开发中",
+      type: "普通产品",
+      category: c.category || "",
+      brand: c.brand || "",
+      images: c.image ? [c.image] : [],
+      selectionOrigins: [origin],
+      selectionResearch: { title: c.title, summary: c.summary || "", notes: c.notes || "", evidence: c.evidence || [] }
+    };
+  }
+  return { operation: { type: "upsert", collection: "products", record: product }, productId: product.id, created: input.action === "create" };
+}
+
+// src/host/service.mjs
+var defaultSettings = { schemaVersion: 1, revision: 0, nodePath: "C:/Users/LEGION/AppData/Local/Programs/DeepSeek Harness/resources/runtime/primary-runtime/dependencies/node/bin/node.exe", cliPath: "", profile: "", storeIds: [], syncIntervalMinutes: 0, timeZones: ["Asia/Shanghai", "Europe/London", "America/New_York"] };
+var emptyCache = () => ({ schemaVersion: 1, revision: 0, stores: {} });
+var error51 = (code, message) => new BusinessError(code, message);
+function settingsValue(value) {
+  const s = { ...defaultSettings, ...value };
+  for (const k of ["nodePath", "cliPath", "profile"]) if (typeof s[k] !== "string" || s[k].length > 1024) throw error51("validation", "连接配置格式无效");
+  if (!Array.isArray(s.storeIds) || s.storeIds.some((v) => typeof v !== "string" || v.length > 256)) throw error51("validation", "店铺配置格式无效");
+  if (!Number.isFinite(Number(s.syncIntervalMinutes)) || Number(s.syncIntervalMinutes) < 0 || Number(s.syncIntervalMinutes) > 1440) throw error51("validation", "自动同步间隔无效");
+  if (!Array.isArray(s.timeZones) || s.timeZones.length > 5 || new Set(s.timeZones).size !== s.timeZones.length || s.timeZones.some((z2) => !["Asia/Tokyo", "Asia/Shanghai", "Europe/Berlin", "Europe/London", "America/New_York", "America/Los_Angeles"].includes(z2))) throw error51("validation", "请选择最多5个有效时区");
+  s.syncIntervalMinutes = Number(s.syncIntervalMinutes);
+  return Object.fromEntries(Object.keys(defaultSettings).map((k) => [k, s[k]]));
+}
+function createService({ tables, collectorFactory, calculator, parseImport: parseImport2, defaults = {} }) {
+  const instanceId = crypto.randomUUID();
+  let writeChain = Promise.resolve(), disposed = false;
+  const active = /* @__PURE__ */ new Map(), progress = {};
+  const queue = (fn) => {
+    const task = writeChain.then(() => {
+      if (disposed) throw error51("closed", "插件已关闭");
+      return fn();
+    });
+    writeChain = task.catch(() => {
+    });
+    return task;
+  };
+  const business = () => validateBusiness(tables.business.get("main") || emptyBusiness());
+  const cache = () => tables.cache.get("main") || emptyCache();
+  const settings = () => settingsValue({ ...defaultSettings, ...defaults, ...tables.settings.get("main") });
+  const read = () => structuredClone({ business: business(), cache: cache(), settings: settings(), sync: progress, runtime: { version: PLUGIN_VERSION, protocol: PROTOCOL_VERSION, instanceId } });
+  async function commitPacket(packet, store) {
+    if (!packet?.complete || !Array.isArray(packet.rows) || !["products", "orders", "fba"].includes(packet.resource) || packet.storeId !== store.id || packet.marketplace !== "US") throw error51("partial-result", "数据采集未完整完成，保留上次缓存");
+    const ids = /* @__PURE__ */ new Set();
+    for (const row of packet.rows) {
+      if (!row || typeof row.id !== "string" || !row.id || ids.has(row.id)) throw error51("invalid-record", "缓存记录标识缺失或重复");
+      ids.add(row.id);
+      if (row.storeId && row.storeId !== store.id) throw error51("wrong-store", "采集店铺不匹配");
+      if (row.marketplace && row.marketplace !== "US") throw error51("wrong-marketplace", "只支持亚马逊美国站");
+    }
+    return queue(async () => {
+      const next = structuredClone(cache()), old = next.stores[store.id] || { id: store.id, name: store.name || store.id, marketplace: "US", products: [], orders: [], fba: [], resources: {} };
+      let rows = structuredClone(packet.rows);
+      if (packet.resource === "orders") {
+        const map2 = new Map(old.orders.map((r) => [r.id, r]));
+        for (const r of rows) map2.set(r.id, r);
+        rows = [...map2.values()];
+      }
+      old[packet.resource] = rows;
+      old.resources[packet.resource] = { status: "ready", lastSuccess: packet.fetchedAt || (/* @__PURE__ */ new Date()).toISOString(), lastAttempt: (/* @__PURE__ */ new Date()).toISOString(), coverage: packet.coverage || null, source: packet.source || "ziniao-cli", count: packet.rows.length, pages: packet.pages || 1, error: null };
+      next.stores[store.id] = old;
+      next.revision++;
+      await tables.cache.put("main", next);
+      return read();
+    });
+  }
+  async function sync(payload, signal) {
+    const { resource, storeId } = payload;
+    if (!["products", "orders", "fba"].includes(resource) || typeof storeId !== "string" || !storeId.trim()) throw error51("validation", "请选择店铺和同步数据类型");
+    if (storeId.length > 256 || storeId !== storeId.trim() || Object.hasOwn(Object.prototype, storeId) || storeId === "prototype") throw error51("validation", "店铺标识无效，请使用真实店铺 ID，避免保留名称或首尾空格");
+    if (payload.mode && !["collect", "import"].includes(payload.mode)) throw error51("validation", "同步方式无效");
+    const key = storeId + ":" + resource, signature = JSON.stringify({ resource, mode: payload.mode || "collect", range: payload.range || null, settingsRevision: settings().revision });
+    const pending = active.get(storeId);
+    if (pending) {
+      if (payload.mode !== "import" && pending.signature === signature) return pending.task;
+      throw error51("sync-busy", "该店铺正在同步，请等待完成后重试");
+    }
+    const task = (async () => {
+      const store = { id: storeId, name: payload.storeName || storeId, marketplace: "US" };
+      progress[key] = { status: "running", startedAt: (/* @__PURE__ */ new Date()).toISOString() };
+      try {
+        let packet;
+        if (payload.mode === "import") {
+          if (typeof payload.text !== "string" || payload.text.length > 5e6) throw error51("validation", "请选择不超过5MB的 CSV/TSV 文件");
+          if (!parseImport2) throw error51("unavailable", "导入解析器不可用");
+          packet = parseImport2(payload.text, { resource, storeId, marketplace: "US", range: payload.range });
+        } else {
+          const collector = collectorFactory({ settings: settings() });
+          packet = await collector.collect(resource, store, { range: payload.range, signal });
+        }
+        signal?.throwIfAborted();
+        const result = await commitPacket(packet, store);
+        progress[key] = { status: "ready", finishedAt: (/* @__PURE__ */ new Date()).toISOString() };
+        return { ...result, sync: structuredClone(progress) };
+      } catch (e) {
+        progress[key] = { status: "failed", message: e.message, code: e.code || "sync-failed", finishedAt: (/* @__PURE__ */ new Date()).toISOString() };
+        await queue(async () => {
+          const next = structuredClone(cache()), s = next.stores[storeId];
+          if (s) {
+            const old = s.resources[resource] || {};
+            s.resources[resource] = { ...old, status: "failed", lastAttempt: (/* @__PURE__ */ new Date()).toISOString(), error: { code: e.code || "sync-failed", message: e.message } };
+            next.revision++;
+            await tables.cache.put("main", next);
+          }
+        }).catch(() => {
+        });
+        throw e;
+      } finally {
+        active.delete(storeId);
+      }
+    })();
+    active.set(storeId, { signature, task });
+    return task;
+  }
+  return {
+    async dispatch(method, payload = {}, signal) {
+      if (disposed) throw error51("closed", "插件已关闭");
+      signal?.throwIfAborted();
+      if (payload.dataMode && payload.dataMode !== "production") throw error51("unsupported-mode", "此版本仅支持正式业务数据，请重新加载插件");
+      if (method === "read") return read();
+      if (method === "predevelopment") return queue(async () => {
+        signal?.throwIfAborted();
+        const current = business(), resolved = selectionProductOperation(current, payload);
+        if (resolved.result) return resolved.result;
+        const next = applyOperation(current, { expectedRevision: current.revision, operation: resolved.operation });
+        await tables.business.put("main", next);
+        return { product: structuredClone(next.products.find((p) => p.id === resolved.productId)), created: resolved.created };
+      });
+      if (method === "media") {
+        if (!tables.images) throw error51("unavailable", "图片存储未加载，请更新插件并重新打开");
+        if (payload.action === "upload") return queue(async () => {
+          const metadata = validateImageUpload(payload.data), id = crypto.randomUUID();
+          await tables.images.put(id, { data: payload.data, ...metadata });
+          return { ref: "erp-image:" + id, ...metadata };
+        });
+        if (payload.action === "read" && typeof payload.id === "string" && /^[a-f0-9-]{36}$/.test(payload.id)) {
+          const image = tables.images.get(payload.id);
+          if (!image) throw error51("not-found", "图片不存在");
+          return structuredClone(image);
+        }
+        throw error51("validation", "图片操作无效");
+      }
+      if (method === "status") {
+        const c = collectorFactory({ settings: settings() });
+        if (payload.action === "doctor") return c.doctor({ signal });
+        if (payload.action === "stores") return { stores: await c.stores({ signal }) };
+        return { version: PLUGIN_VERSION, marketplace: "US", settings: settings(), cacheRevision: cache().revision, sync: structuredClone(progress) };
+      }
+      if (method === "sync") return sync(payload, signal);
+      if (method === "calculate") {
+        if (payload.kind === "head-freight") {
+          const b = business(), channel = b.channels.find((c) => c.id === payload.channelId);
+          if (!channel || channel.status === "停用" || b.carriers.find((c) => c.id === channel.carrierId)?.status === "停用") throw error51("validation", "请选择已启用的物流渠道和物流商");
+          return calculateHeadFreight(payload.input, channel);
+        }
+        if (!calculator) throw error51("unavailable", "测算不可用");
+        return calculator(payload.input || payload, payload.channel || {});
+      }
+      if (method === "mutate") return queue(async () => {
+        if (payload.expectedInstanceId && payload.expectedInstanceId !== instanceId) throw new BusinessError("revision-conflict", "测试服务已重新加载，请读取最新数据并核对草稿后重试", { instanceId, revision: business().revision });
+        if (payload.operation?.type === "settings") {
+          if (payload.expectedSettingsRevision !== settings().revision) throw new BusinessError("revision-conflict", "连接设置版本已变化，请刷新后重试", { revision: settings().revision });
+          const next2 = settingsValue({ ...settings(), ...payload.operation.settings, revision: settings().revision + 1 });
+          await tables.settings.put("main", next2);
+          return read();
+        }
+        const current = business();
+        if (payload.requestId && current.processedRequests.includes(payload.requestId)) return read();
+        const operation = payload.operation?.type === "syncProductFields" ? productSyncOperation(payload.operation, current, cache()) : payload.operation?.type === "saveOrderLocal" ? orderLocalOperation(payload.operation, current, cache()) : payload.operation;
+        if (operation?.type === "upsert" && operation.collection === "quotes" && operation.record?.kind === "head-freight") {
+          const channel = current.channels.find((c) => c.id === operation.record.channelId);
+          if (!channel || channel.status === "停用" || current.carriers.find((c) => c.id === channel.carrierId)?.status === "停用") throw error51("validation", "物流渠道或物流商不可用");
+          operation.record = { ...operation.record, result: calculateHeadFreight(operation.record.input, channel) };
+        }
+        const next = applyOperation(current, { ...payload, operation });
+        await tables.business.put("main", next);
+        return read();
+      });
+      throw error51("unsupported", "不支持此接口");
+    },
+    async dispose() {
+      disposed = true;
+      await writeChain;
+    }
+  };
+}
+
+// src/host/rpc.mjs
+var methods = ["status", "read", "sync", "mutate", "calculate", "media"];
+function registerRpc(ctx, service, storeManager) {
+  const activeMethods = storeManager ? [...methods, "store"] : methods;
+  const disposers = ["local-erp", RPC_NAMESPACE].flatMap((namespace) => activeMethods.map((method) => ctx.effect(() => ctx.connection.fetch.register({ path: `/api/${namespace}/${method}`, methods: ["POST"], requestBody: "buffered", async fetch(request2) {
+    let envelope;
+    try {
+      const text2 = await request2.text();
+      if (text2.length > (method === "media" ? 71e5 : 6e6)) throw Error("请求过大");
+      envelope = JSON.parse(text2);
+      if (envelope?.type !== "client-request" || typeof envelope.rpcId !== "string" || envelope.rpcId.length > 128 || envelope.method !== `${namespace}/${method}` || !envelope.payload || typeof envelope.payload !== "object" || Array.isArray(envelope.payload)) throw Error("接口请求格式无效");
+    } catch (e) {
+      return Response.json({ error: "invalid-request" }, { status: 400 });
+    }
+    let result;
+    try {
+      result = { ok: true, value: method === "store" ? await storeManager.dispatch(envelope.payload, request2.signal) : await service.dispatch(method, envelope.payload, request2.signal) };
+    } catch (e) {
+      result = { ok: false, error: { code: method === "store" ? e.code || "STORE_FAILED" : e.code || "internal", message: method === "store" ? "Store operation failed" : e.message || "操作失败", details: method === "store" ? {} : e.details && typeof e.details === "object" ? e.details : {} } };
+    }
+    return Response.json({ type: "server-response", rpcId: envelope.rpcId, result });
+  } }), `ERP: ${namespace}/${method}`)));
+  return () => {
+    for (const dispose of disposers.reverse()) if (typeof dispose === "function") dispose();
+  };
+}
+
+// src/host/brand-tool.mjs
+import { createHash as createHash2 } from "node:crypto";
+import { defineTool } from "@deepseek-ai/dsh-tools";
+var requestSchema = external_exports.discriminatedUnion("action", [
+  external_exports.object({ action: external_exports.literal("list") }).strict(),
+  external_exports.object({
+    action: external_exports.literal("create"),
+    name: external_exports.string().trim().min(1).max(256),
+    owner: external_exports.string().max(256),
+    description: external_exports.string().max(4e3),
+    status: external_exports.enum(["启用", "停用", "不可用"]).default("启用"),
+    expectedRevision: external_exports.number().int().nonnegative(),
+    requestId: external_exports.string().min(1).max(128)
+  }).strict()
+]);
+function brandFields(brand) {
+  return Object.fromEntries(["id", "name", "owner", "description", "status"].filter((key) => brand[key] !== void 0).map((key) => [key, brand[key]]));
+}
+function createBrandTool(service) {
+  return defineTool({
+    name: "erp_brand_manage",
+    description: "List ERP brands with the current revision, or create a brand explicitly requested by the user. Ask for missing owner/description; never invent them. Use list before create for expectedRevision. Reuse requestId for a retry of the same creation. This tool cannot edit settings or other ERP collections.",
+    parameters: {
+      action: { type: "string", enum: ["list", "create"], required: true },
+      name: { type: "string", description: "Brand name, required for create; at most 256 characters." },
+      owner: { type: "string", description: "User-provided owner, required for create; use empty only if explicitly requested." },
+      description: { type: "string", description: "User-provided brand description, required for create." },
+      status: { type: "string", enum: ["启用", "停用", "不可用"], description: "Defaults to 启用 for create." },
+      expectedRevision: { type: "number", description: "Revision returned by list; required for create." },
+      requestId: { type: "string", description: "Unique creation request identifier; keep unchanged when retrying." }
+    },
+    output: { schema: { type: "json" }, render: (_args, value) => [{ type: "text", text: JSON.stringify(value) }] },
+    isConcurrencySafe: (args) => args.action === "list",
+    presentCall: (args) => ({ card: "generic", kind: args.action === "list" ? "read" : "edit", title: "ERP brands" }),
+    async execute(args, execution) {
+      execution.signal.throwIfAborted();
+      const parsed = requestSchema.safeParse(args);
+      if (!parsed.success) throw new BusinessError("validation", "品牌参数无效：请提供名称、所有者、说明、当前版本和请求标识；不支持其他业务或配置操作。");
+      const input = parsed.data;
+      const current = await service.dispatch("read", {}, execution.signal);
+      if (input.action === "list") return { revision: current.business.revision, brands: current.business.brands.map(brandFields) };
+      const id = "brand-" + createHash2("sha256").update(input.requestId).digest("hex");
+      const record2 = { id, name: input.name, owner: input.owner, description: input.description, status: input.status };
+      const check2 = (snapshot) => {
+        const brand = snapshot.business.brands.find((row) => row.id === id);
+        if (!brand || Object.keys(record2).some((key) => brand[key] !== record2[key])) {
+          throw new BusinessError("request-conflict", "请求标识已被其他操作使用：请核对品牌列表，并为新的新增操作使用新的请求标识。");
+        }
+        return { revision: snapshot.business.revision, brand: brandFields(brand) };
+      };
+      if (current.business.brands.some((row) => row.id === id)) return check2(current);
+      const saved = await service.dispatch("mutate", {
+        expectedRevision: input.expectedRevision,
+        requestId: input.requestId,
+        operation: { type: "upsert", collection: "brands", record: record2 }
+      }, execution.signal);
+      return check2(saved);
+    }
+  });
+}
+function registerBrandTool(ctx, service) {
+  return ctx.effect(() => ctx.tools.register(createBrandTool(service)), "ERP: brand tool");
+}
+
+// src/host/development.mjs
+function createDevelopmentTables(source) {
+  const state = /* @__PURE__ */ new Map([["business", emptyBusiness()]]);
+  const table = (name) => ({
+    get() {
+      const value = structuredClone(state.get(name));
+      if (name !== "business") return value;
+      return {
+        ...value,
+        revision: value.revision + source.version,
+        products: source.products().map((row) => ({ ...value.products.find((p) => p.id === row.id), ...row }))
+      };
+    },
+    async put(_key, value) {
+      const next = structuredClone(value);
+      if (name === "business") {
+        source.replaceProducts(next.products.map((row) => ({
+          ...row,
+          ...row.productDimensions || row.packageDimensions ? { dimensionUnit: "cm" } : {},
+          ...row.netWeight != null || row.grossWeight != null ? { weightUnit: "kg" } : {}
+        })));
+        next.revision = value.revision - source.version;
+      }
+      state.set(name, next);
+    }
+  });
+  return { business: table("business"), cache: table("cache"), settings: table("settings") };
+}
+var inject = ["connection", "localProductData", "tools"];
+function apply(ctx) {
+  const service = createService({ tables: createDevelopmentTables(ctx.localProductData), collectorFactory: () => {
+    throw Object.assign(new Error("Development data only: external connectors are disabled."), { code: "development-only" });
+  } });
+  const pending = /* @__PURE__ */ new Set();
+  ctx.effect(() => async () => {
+    await service.dispose();
+    await Promise.allSettled([...pending]);
+  }, "ERP development: service");
+  registerRpc(ctx, { dispatch(method, payload, signal) {
+    const operation = service.dispatch(method, payload, signal).then((value) => method === "read" || method === "mutate" ? { ...value, runtime: { ...value.runtime, testData: true } } : value);
+    pending.add(operation);
+    operation.then(() => pending.delete(operation), () => pending.delete(operation));
+    return operation;
+  } });
+  registerBrandTool(ctx, service);
+}
+
+// src/host/index.mjs
+import Schema from "@deepseek-ai/schemastery";
+import { defineDomain, domainTable } from "@deepseek-ai/dsh-storage-domain";
+
 // src/host/ziniao.mjs
 import { execFile } from "node:child_process";
 import { access } from "node:fs/promises";
 import { constants } from "node:fs";
-import { createHash } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 var CLI_CONTRACT = Object.freeze({ version: "1.1.3", verification: "VERIFIED_OFFICIAL_CLI_HELP", doctor: "text", store: ["store", "list", "--all", "--format", "json"], references: ["https://github.com/ziniao-open/skills/blob/main/skills/ziniao-page/SKILL.md", "https://github.com/ziniao-open/skills/blob/main/skills/ziniao-shared/SKILL.md"] });
 var NODE_DEFAULT = "C:/Users/LEGION/AppData/Local/Programs/DeepSeek Harness/resources/runtime/primary-runtime/dependencies/node/bin/node.exe";
 var ENDPOINTS = Object.freeze({ products: "/myinventory/inventory", orders: "/orders-v3/all", fba: "/inventoryplanning/manageinventoryhealth" });
 var AMAZON_UI_ADAPTER = Object.freeze({ verification: "OFFLINE_SEMANTIC_DOM_TESTED_LIVE_STORE_UNVERIFIED", version: 1, paths: ENDPOINTS, navigation: "current-page-only", pathsVerifiedLive: false });
 var NEXT_SELECTOR = '[data-dsh-erp-pagination-next="1"]';
 var abort = (signal) => signal?.throwIfAborted();
-var redact = (text) => String(text).replace(/(["']?\b(?:api[\s_-]*key|token|authorization|secret|password|cookie)["']?\s*[:=：]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\r\n,}]+)/ig, "$1[redacted]");
+var redact = (text2) => String(text2).replace(/(["']?\b(?:api[\s_-]*key|token|authorization|secret|password|cookie)["']?\s*[:=：]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\r\n,}]+)/ig, "$1[redacted]");
 function processRun(settings) {
   return (args, { signal, timeout = 6e4 } = {}) => new Promise((resolve, reject) => {
     const script = /\.(?:m?js|cjs)$/i.test(settings.cliPath);
@@ -15986,7 +16129,7 @@ function decode3(value, accept) {
   }
   if (accept(value)) return value;
   if (value && typeof value === "object") {
-    for (const key of ["result", "data", "value", "content", "text", "output"]) {
+    for (const key of ["result", "data", "value", "content", "text", "output", "items"]) {
       if (value[key] === void 0) continue;
       const candidates = Array.isArray(value[key]) ? [value[key], ...value[key]] : [value[key]];
       for (const candidate of candidates) {
@@ -16000,9 +16143,9 @@ function decode3(value, accept) {
   throw dataError("LAYOUT_CHANGED", "CLI 返回结构不受支持；请核对官方 CLI 版本及页面布局");
 }
 function doctorBlocks(output) {
-  const text = redact(typeof output === "string" ? output : JSON.stringify(output));
+  const text2 = redact(typeof output === "string" ? output : JSON.stringify(output));
   const checks = [];
-  for (const chunk of text.split(/(?=检查[^\n]*[.。…])/)) {
+  for (const chunk of text2.split(/(?=检查[^\n]*[.。…])/)) {
     const name = chunk.split(/\r?\n/)[0].replace(/^检查/, "").replace(/[.。…]+$/, "").trim();
     if (!name || !/配置|API\s*Key|Bridge|客户端|服务端|网络/.test(name)) continue;
     checks.push({ name, ok: /[✓✔]/.test(chunk) && !/[✗✘]|CLIENT_LOGGED_OUT|未登录|尚未登录|不一致|不可连接|未找到|未配置|无效/.test(chunk), message: chunk.trim().slice(0, 700) });
@@ -16017,8 +16160,8 @@ function currentProfile(output) {
     return data.profile || data.profileName;
   } catch {
   }
-  const text = typeof output === "string" ? output : JSON.stringify(output);
-  return text.match(/(?:profile|当前配置|当前\s*profile)\s*[:：=]\s*([\w.-]+)/i)?.[1] || "";
+  const text2 = typeof output === "string" ? output : JSON.stringify(output);
+  return text2.match(/(?:profile|当前配置|当前\s*profile)\s*[:：=]\s*([\w.-]+)/i)?.[1] || "";
 }
 function storeRecords(output) {
   const raw = decode3(output, (value) => Array.isArray(value) || value && typeof value === "object" && (Array.isArray(value.stores) || Array.isArray(value.list)));
@@ -16041,10 +16184,10 @@ function verifyPage(snapshot, storeId) {
   if (snapshot.storeId && String(snapshot.storeId) !== storeId) throw dataError("WRONG_STORE", "页面所属店铺与选择店铺不一致");
 }
 function recognizedLayout(resource, headers) {
-  const text = headers.map(headerKey).join("|");
-  if (resource === "products") return /sku/.test(text) && /productname|itemname|商品|产品|asin/.test(text);
-  if (resource === "orders") return /order|订单/.test(text) && /date|时间/.test(text) && /product|商品|sku|订单详情|orderdetails/.test(text);
-  return /sku|asin/.test(text) && /available|fulfillable|inventory|reserved|可售|库存|数量/.test(text);
+  const text2 = headers.map(headerKey).join("|");
+  if (resource === "products") return /sku/.test(text2) && /productname|itemname|商品|产品|asin/.test(text2);
+  if (resource === "orders") return /order|订单/.test(text2) && /date|时间/.test(text2) && /product|商品|sku|订单详情|orderdetails/.test(text2);
+  return /sku|asin/.test(text2) && /available|fulfillable|inventory|reserved|可售|库存|数量/.test(text2);
 }
 function browserSnapshot(resource, currentOnly = false) {
   const all = (selector, root = document) => {
@@ -16064,12 +16207,12 @@ function browserSnapshot(resource, currentOnly = false) {
   const login = !!document.querySelector('#ap_email, #signInSubmit, input[name="password"]');
   const captcha = !!document.querySelector('#captchacharacters, input[name="guess"]') || /enter the characters you see|输入您看到的字符/i.test(body);
   const dateText = (value) => {
-    const text = String(value || "").trim();
-    const iso = text.match(/^\d{4}-\d{2}-\d{2}(?:T\S+)?/);
+    const text2 = String(value || "").trim();
+    const iso = text2.match(/^\d{4}-\d{2}-\d{2}(?:T\S+)?/);
     if (iso) return iso[0];
-    const numeric3 = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const numeric3 = text2.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
     if (numeric3) return `${numeric3[3]}-${numeric3[1].padStart(2, "0")}-${numeric3[2].padStart(2, "0")}`;
-    const named = text.match(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2}),?\s+(\d{4})/i);
+    const named = text2.match(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2}),?\s+(\d{4})/i);
     if (!named) return "";
     const month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(named[1].slice(0, 3).toLowerCase()) + 1;
     return `${named[3]}-${String(month).padStart(2, "0")}-${named[2].padStart(2, "0")}`;
@@ -16102,8 +16245,8 @@ function browserSnapshot(resource, currentOnly = false) {
     }
     const record2 = Object.fromEntries(headers.map((header, i) => [header, txt(cells[i])]));
     const existing = (names) => Object.entries(record2).find(([key, value]) => names.includes(key.toLowerCase().replace(/[\s_\-/]/g, "")) && String(value).trim())?.[1] || "";
-    const text = txt(row);
-    const pick2 = (regex) => text.match(regex)?.[1]?.trim() || "";
+    const text2 = txt(row);
+    const pick2 = (regex) => text2.match(regex)?.[1]?.trim() || "";
     record2.sku ||= existing(["sku", "sellersku", "merchantsku"]) || pick2(/(?:Seller\s*SKU|SKU)\s*[:：]\s*([^\n\r]+)/i);
     record2.asin ||= existing(["asin", "asin1"]) || pick2(/ASIN\s*[:：]\s*([A-Z0-9]{10})/i);
     record2.fnsku ||= existing(["fnsku"]) || pick2(/FNSKU\s*[:：]\s*([A-Z0-9]+)/i);
@@ -16114,7 +16257,7 @@ function browserSnapshot(resource, currentOnly = false) {
       if (picture) record2.imageUrl = picture.currentSrc || picture.src;
     }
     if (resource === "orders") {
-      record2.orderId ||= text.match(/\b\d{3}-\d{7}-\d{7}\b/)?.[0] || "";
+      record2.orderId ||= text2.match(/\b\d{3}-\d{7}-\d{7}\b/)?.[0] || "";
       const time3 = row.querySelector("time[datetime]");
       record2.ordered ||= dateText(time3?.getAttribute("datetime") || existing(["ordered", "orderdate", "purchasedate", "订购时间", "订单时间"]));
       record2.qty ||= pick2(/(?:Quantity|Qty|数量)\s*[:：]\s*(\d+)/i);
@@ -16209,7 +16352,7 @@ function createZiniaoCollector({ settings = {}, run } = {}) {
       if (!recognizedLayout(resource, snapshot.headers || [])) throw dataError("LAYOUT_CHANGED", `请先在所选紫鸟店铺打开${{ products: "管理所有库存（商品）", orders: "管理订单", fba: "FBA 库存" }[resource]}页面。当前表头未识别，未提交缓存；可改用对应 CSV/TSV 报表导入`);
       if (snapshot.complete !== true || snapshot.pagination?.known !== true) throw dataError("PARTIAL_RESULT", "页面仍在加载或无法确认分页终点；保留原缓存");
       if (resource === "orders" && (!snapshot.coverage || snapshot.coverage.start !== coverage.start || snapshot.coverage.end !== coverage.end)) throw dataError("PARTIAL_RESULT", "无法确认所选订单日期范围。请在店铺页面选择相同范围后重试，或导入对应日期的订单报表");
-      const fingerprint = createHash("sha256").update(JSON.stringify(snapshot.rows)).digest("hex");
+      const fingerprint = createHash3("sha256").update(JSON.stringify(snapshot.rows)).digest("hex");
       if (seen.has(fingerprint)) throw dataError("PARTIAL_RESULT", "分页内容重复，未确认翻页成功；保留原缓存");
       seen.add(fingerprint);
       pageCount++;
@@ -16241,15 +16384,650 @@ function createZiniaoCollector({ settings = {}, run } = {}) {
   };
 }
 
+// src/host/product-query.mjs
+import { createHash as createHash4 } from "node:crypto";
+var fields = {
+  name: "string",
+  sku: "string",
+  brand: "string",
+  category: "string",
+  status: "string",
+  material: "string",
+  description: "string",
+  imageUrl: "string",
+  images: "json",
+  productDimensions: "json",
+  dimensionUnit: "string"
+};
+function createErpProductProvider(service, workspaces) {
+  const permitted = /* @__PURE__ */ new WeakMap();
+  const rows = async (access2, signal) => {
+    const workspaceId = permitted.get(access2);
+    const state = await service.dispatch("read", {}, signal);
+    return state.business.products.filter((p) => p.selectionOrigins?.some((o) => o.workspaceId === workspaceId)).map((p) => {
+      const values = { ...p, imageUrl: p.images?.[0] || p.imageUrl };
+      const revision = createHash4("sha256").update(JSON.stringify(p)).digest("hex");
+      const evidenceId = "erp-product:" + p.id + ":" + revision;
+      return {
+        ref: { dataset: "product", id: p.id, revision },
+        visibility: { workspaceId, available: !p.archivedAt && p.status !== "停用" },
+        fields: Object.fromEntries(Object.keys(fields).map((k) => [k, values[k] === void 0 || values[k] === null || values[k] === "" ? { state: "missing", reason: "not_provided", evidence: [] } : { state: "present", value: values[k], evidence: [evidenceId], ...k === "productDimensions" && p.dimensionUnit ? { unit: p.dimensionUnit } : {} }])),
+        evidence: [{ id: evidenceId, origin: "manual", source: { provider: "erp", recordId: p.id }, scope: {}, contentModifiedAt: p.updated, retrievedAt: null }]
+      };
+    }).sort((a, b) => a.ref.id < b.ref.id ? -1 : a.ref.id > b.ref.id ? 1 : 0);
+  };
+  return {
+    descriptor: {
+      id: "product",
+      description: "ERP development products confirmed from candidates in this workspace",
+      storageCategory: "shared_facts",
+      scopeDimensions: [],
+      requiredScope: [],
+      requiresPeriod: false,
+      fields: Object.fromEntries(Object.entries(fields).map(([name, type]) => [name, { type, description: name }])),
+      filters: { available: { type: "boolean" }, id: { type: "string" }, sku: { type: "string" } },
+      freshnessModes: ["stored"]
+    },
+    async resolveAccess(context, _requested, signal) {
+      signal.throwIfAborted();
+      const workspace = workspaces.list().find((w) => w.id === context.workspaceId && w.sessionIds.includes(context.sessionId));
+      if (!workspace) return null;
+      const access2 = {
+        scope: {},
+        allowedFields: Object.keys(fields),
+        allowedFilters: ["available", "id", "sku"],
+        authorizationKey: "erp-products:" + workspace.id,
+        isVisible: (row) => row.visibility.workspaceId === workspace.id
+      };
+      permitted.set(access2, workspace.id);
+      return access2;
+    },
+    async search(spec, access2, signal) {
+      const selected = (await rows(access2, signal)).filter((row) => Object.entries(spec.filters).every(([k, v]) => k === "available" ? row.visibility.available === v : k === "id" ? row.ref.id === v : row.fields[k]?.value === v)).filter((row) => !spec.query || ["name", "sku", "brand"].some((k) => String(row.fields[k]?.value || "").toLowerCase().includes(spec.query.toLowerCase()))).filter((row) => !spec.cursor || row.ref.id > spec.cursor);
+      const page = selected.slice(0, spec.limit);
+      return { records: page, nextCursor: selected.length > page.length ? page.at(-1).ref.id : null };
+    },
+    async get(spec, access2, signal) {
+      return (await rows(access2, signal)).find((row) => row.ref.id === spec.target.id && (!spec.target.revision || row.ref.revision === spec.target.revision)) || null;
+    }
+  };
+}
+
+// src/host/product-library.mjs
+function createProductLibrary(service) {
+  const project = (p) => ({
+    id: p.id,
+    name: p.name,
+    sku: p.sku,
+    status: p.status,
+    category: p.category,
+    brand: p.brand,
+    material: p.material,
+    description: p.description,
+    images: structuredClone(p.images || []),
+    archived: !!p.archivedAt
+  });
+  return {
+    /** List active product identities and confirmed basic fields without modifying ERP. */
+    async list(signal) {
+      const state = await service.dispatch("read", {}, signal);
+      return state.business.products.filter((p) => !p.archivedAt && p.status !== "停用").map(project);
+    },
+    /** Read one product, including its archive flag, for existing association checks. */
+    async get(id, signal) {
+      const state = await service.dispatch("read", {}, signal);
+      const product = state.business.products.find((p) => p.id === id);
+      return product ? project(product) : null;
+    }
+  };
+}
+
 // src/host/index.mjs
-var inject2 = ["storageDomain", "connection"];
+import { credentialKey } from "@deepseek-ai/dsh-credentials";
+
+// src/host/store-manager.mjs
+import { randomUUID as randomUUID2 } from "node:crypto";
+
+// src/host/store-bridge.mjs
+var allowed = /* @__PURE__ */ new Set(["list_stores", "open_store", "get_page_content", "execute_script"]);
+var failure = (code) => Object.assign(new Error(code), { code });
+function createStoreBridge(config2, fetcher = fetch) {
+  const url2 = new URL(config2.baseUrl);
+  if (url2.protocol !== "http:" || !["127.0.0.1", "[::1]"].includes(url2.hostname) || url2.username || url2.password || url2.pathname !== "/" || url2.search || url2.hash) throw failure("INVALID_BRIDGE");
+  return async (tool, args, key, signal) => {
+    if (!allowed.has(tool)) throw failure("INVALID_REQUEST");
+    let response;
+    try {
+      response = await fetcher(new URL("/zclaw/tools/invoke", url2), { method: "POST", redirect: "error", headers: { "content-type": "application/json", "X-ZClaw-Api-Key": key }, body: JSON.stringify({ tool, args }), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(config2.timeoutMs)]) : AbortSignal.timeout(config2.timeoutMs) });
+    } catch (error52) {
+      if (signal?.aborted) throw failure("CANCELLED");
+      throw failure("BRIDGE_UNAVAILABLE");
+    }
+    if (response.status === 401 || response.status === 403) throw failure("AUTH_REQUIRED");
+    if (!response.ok) throw failure("BRIDGE_FAILED");
+    let value;
+    try {
+      let text2 = "";
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let bytes = 0;
+      try {
+        while (true) {
+          const next = await reader.read();
+          if (next.done) break;
+          bytes += next.value.byteLength;
+          if (bytes > config2.maxResponseBytes) throw failure("INVALID_RESPONSE");
+          text2 += decoder.decode(next.value, { stream: true });
+        }
+        text2 += decoder.decode();
+      } finally {
+        await reader.cancel();
+        reader.releaseLock();
+      }
+      value = JSON.parse(text2);
+    } catch (error52) {
+      throw failure("INVALID_RESPONSE");
+    }
+    if (value?.ret !== 0) throw failure(["ACCOUNT_API_KEY_MISMATCH", "INVALID_API_KEY", "UNAUTHORIZED"].includes(value?.code) ? "AUTH_REQUIRED" : "BRIDGE_FAILED");
+    let data = value.data, targetId;
+    for (let depth = 0; depth < 6; depth++) {
+      if (data?.ok === false || data?.isError === true) throw failure("BRIDGE_FAILED");
+      if (data?.exceptionDetails) throw failure("BRIDGE_FAILED");
+      if (typeof data?.targetId === "string") targetId = data.targetId;
+      if (data?.ok === true && data.data !== void 0) {
+        data = data.data;
+        continue;
+      }
+      if (typeof data === "string") {
+        try {
+          data = JSON.parse(data);
+          continue;
+        } catch (error52) {
+          throw failure("INVALID_RESPONSE");
+        }
+      }
+      if (data?.result !== void 0) {
+        data = data.result;
+        continue;
+      }
+      break;
+    }
+    return tool === "execute_script" && data && typeof data === "object" && targetId ? { ...data, targetId } : data;
+  };
+}
+
+// src/host/store-ads-page.mjs
+function readAdvertisingPage(maxChars) {
+  const url2 = new URL(location.href);
+  const allowed3 = url2.protocol === "https:" && url2.hostname === "advertising.amazon.com";
+  const login = /\/ap\/(?:signin|cvf)|captcha/i.test(url2.pathname) || !!document.querySelector('#ap_email,#captchacharacters,input[type="password"]');
+  const visible = (el) => el.getClientRects().length > 0;
+  const text2 = (el) => (el?.innerText || el?.textContent || "").trim();
+  let remaining = maxChars;
+  const take = (value) => {
+    const out = String(value || "").slice(0, remaining);
+    remaining -= out.length;
+    return out;
+  };
+  const result = { status: login ? "login" : allowed3 ? "ready" : "unsupported", url: location.href, title: document.title, text: "", tables: [], truncated: false };
+  if (result.status !== "ready") return JSON.stringify(result);
+  for (const table of document.querySelectorAll('table,[role="grid"],[role="table"]')) {
+    if (!visible(table) || table.parentElement?.closest('table,[role="grid"],[role="table"]')) continue;
+    const rows = [];
+    for (const row of table.querySelectorAll('tr,[role="row"]')) {
+      if (!visible(row)) continue;
+      const cells = [...row.querySelectorAll('th,td,[role="columnheader"],[role="rowheader"],[role="cell"],[role="gridcell"]')].filter(visible).map((el) => take(text2(el)));
+      if (cells.some(Boolean)) rows.push(cells);
+      if (!remaining) {
+        result.truncated = true;
+        break;
+      }
+    }
+    if (rows.length) result.tables.push(rows);
+    if (!remaining) break;
+  }
+  result.text = take(text2(document.body));
+  result.truncated = result.truncated || remaining === 0;
+  return JSON.stringify(result);
+}
+function storeAdsPageScript(maxChars) {
+  return `(${readAdvertisingPage.toString()})(${JSON.stringify(maxChars)})`;
+}
+
+// src/host/store-page.mjs
+function inspectAmazonPage(maxPageChars) {
+  const url2 = new URL(location.href);
+  const seller = url2.protocol === "https:" && url2.hostname === "sellercentral.amazon.com";
+  const ads = url2.protocol === "https:" && url2.hostname === "advertising.amazon.com";
+  if (!seller && !ads) return { page: { status: "unsupported", url: location.href, title: document.title, text: "", fields: [] }, choices: [] };
+  if (/\/ap\/(?:signin|cvf)|captcha/i.test(url2.pathname) || document.querySelector("#captchacharacters")) return { page: { status: "login", url: location.href, title: document.title, text: "", fields: [] }, choices: [] };
+  const visible = (el) => el.getClientRects().length > 0;
+  const label = (el) => [el.getAttribute("aria-label"), ...el.labels || []].filter(Boolean).map((x) => typeof x === "string" ? x : x.textContent).join(" ").trim() || el.getAttribute("placeholder") || "";
+  const controls = [...document.querySelectorAll('input[type="text"],input[type="number"],input:not([type]),textarea,select')].filter((el) => visible(el) && !el.disabled && !el.readOnly);
+  const choices = [];
+  for (const [index, el] of controls.entries()) {
+    const name = label(el);
+    let kind;
+    if (seller && /^(?:item name|product title|title|商品名称|商品标题|标题)\s*[:：*]?$/i.test(name)) kind = "title";
+    if (seller && /^(?:your price|price|standard price|售价|您的价格|价格)\s*[:：*]?(?:\s*\(?\$\)?)?$/i.test(name)) kind = "price";
+    if (ads && /^(?:daily budget|budget|每日预算|日预算|预算)\s*[:：*]?(?:\s*\(?\$\)?)?$/i.test(name)) kind = "budget";
+    if (ads && /^(?:default bid|bid|默认竞价|竞价)\s*[:：*]?(?:\s*\(?\$\)?)?$/i.test(name)) kind = "bid";
+    if (ads && el.tagName === "SELECT" && /^(?:status|state|状态)\s*[:：*]?$/i.test(name)) kind = "status";
+    if (!kind) continue;
+    const root = el.closest('form,[role="dialog"],[role="row"],tr') || document;
+    const buttons = [...root.querySelectorAll('button,input[type="submit"],[role="button"]')].filter((b) => visible(b) && /^(?:save|save changes|save and finish|apply|保存|保存更改|保存并完成|应用)$/i.test((b.innerText || b.value || b.getAttribute("aria-label") || "").trim()));
+    if (buttons.length !== 1) continue;
+    const context = (root === document ? document.querySelector("h1")?.textContent : root.innerText || root.textContent)?.trim().slice(0, 500) || document.title;
+    const options = kind === "status" ? [...el.options].filter((o) => /^(?:enabled|paused|active|启用|暂停|已启用|已暂停)$/i.test(o.textContent.trim())).map((o) => ({ value: o.value, label: o.textContent.trim() })) : void 0;
+    if (kind === "status" && (!options?.length || !options.some((o) => o.value === el.value))) continue;
+    const save = buttons[0];
+    const field = { id: `${kind}:${index}`, kind, label: name, value: el.value, context, signature: JSON.stringify([el.tagName, el.type, el.name, el.id, name, context, save.innerText || save.value]), ...options ? { options } : {} };
+    choices.push({ field, el, save, root });
+  }
+  return { page: { status: "ready", url: location.href, title: document.title, text: (document.body?.innerText || "").slice(0, maxPageChars), fields: choices.map((x) => x.field) }, choices };
+}
+function applyAmazonChange(change, inspect, maxPageChars) {
+  const { page, choices } = inspect(maxPageChars);
+  const selected = choices.find((x) => x.field.id === change.field.id);
+  if (page.status !== "ready" || location.href !== change.url || document.title !== change.title || !selected || JSON.stringify(selected.field) !== JSON.stringify(change.field)) return { status: "changed" };
+  const { el, save, root } = selected;
+  if (save.disabled || save.getAttribute("aria-disabled") === "true") return { status: "changed" };
+  const other = [...root.querySelectorAll('input[type="text"],input[type="number"],input[type="checkbox"],input[type="radio"],input[type="date"],input[type="email"],input[type="url"],input[type="tel"],input[type="search"],input:not([type]),textarea,select')].filter((x) => x !== el);
+  if (other.some((x) => x.tagName === "SELECT" ? [...x.options].some((o) => o.selected !== o.defaultSelected) : ["checkbox", "radio"].includes(x.type) ? x.checked !== x.defaultChecked : x.value !== x.defaultValue)) return { status: "dirty" };
+  const setter = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype, "value")?.set;
+  if (!setter) return { status: "changed" };
+  setter.call(el, change.value);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+  el.blur();
+  if (el.value !== change.value) return { status: "changed" };
+  if (el.form && !el.form.checkValidity()) return { status: "invalid" };
+  save.click();
+  return { status: "submitted" };
+}
+function storePageScript(change, maxPageChars = 2e4) {
+  if (change) return `/* OLDA_APPLY_CONFIRMED */ JSON.stringify((${applyAmazonChange.toString()})(${JSON.stringify(change)},${inspectAmazonPage.toString()},${JSON.stringify(maxPageChars)}))`;
+  return `JSON.stringify((${inspectAmazonPage.toString()})(${JSON.stringify(maxPageChars)}).page)`;
+}
+
+// src/host/store-cli.mjs
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { dirname, join, isAbsolute } from "node:path";
+import { randomUUID } from "node:crypto";
+var failure2 = (code) => Object.assign(new Error(code), { code });
+var allowed2 = /* @__PURE__ */ new Set(["list_stores", "open_store", "execute_script"]);
+var same = (a, b) => a.profile === b.profile && a.companyId === b.companyId && a.userId === b.userId;
+function createCliProcessRunner(config2, spawnProcess = spawn) {
+  return async (args, signal, onOutput) => {
+    let binary = config2.cliPath;
+    if (!binary) {
+      try {
+        binary = join(dirname(createRequire(import.meta.url).resolve("@ziniao-open/cli/package.json")), "bin", process.platform === "win32" ? "ziniao-cli.exe" : "ziniao-cli");
+      } catch (error52) {
+        throw failure2("CLI_MISSING");
+      }
+    }
+    if (!isAbsolute(binary) || /\.(?:[cm]?js|cmd|bat|ps1)$/i.test(binary)) throw failure2("CLI_MISSING");
+    signal?.throwIfAborted();
+    return new Promise((resolve, reject) => {
+      const child = spawnProcess(binary, args, { shell: false, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+      let output = "", bytes = 0, code;
+      const stop = (reason) => {
+        code = reason;
+        child.kill();
+      };
+      const abort2 = () => stop("CANCELLED");
+      signal?.addEventListener("abort", abort2, { once: true });
+      if (signal?.aborted) abort2();
+      const timer = setTimeout(() => stop("CLI_TIMEOUT"), onOutput ? config2.authTimeoutMs : config2.timeoutMs);
+      const collect = (chunk) => {
+        bytes += Buffer.byteLength(chunk);
+        if (bytes > config2.maxResponseBytes) {
+          stop("INVALID_RESPONSE");
+          return;
+        }
+        if (onOutput) onOutput(chunk);
+        else output += chunk;
+      };
+      child.stdout.setEncoding("utf8");
+      child.stderr.setEncoding("utf8");
+      child.stdout.on("data", collect);
+      child.stderr.on("data", (chunk) => {
+        if (onOutput) collect(chunk);
+        else {
+          bytes += Buffer.byteLength(chunk);
+          if (bytes > config2.maxResponseBytes) stop("INVALID_RESPONSE");
+        }
+      });
+      child.on("error", (error52) => {
+        code = error52.code === "ENOENT" ? "CLI_MISSING" : "CLI_FAILED";
+      });
+      child.on("close", (status) => {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", abort2);
+        if (code || status !== 0) reject(failure2(code || "CLI_FAILED"));
+        else resolve(output);
+      });
+    });
+  };
+}
+function decode4(output, tool) {
+  let value;
+  try {
+    value = JSON.parse(output);
+  } catch (error52) {
+    throw failure2("INVALID_RESPONSE");
+  }
+  let targetId;
+  for (let i = 0; i < 8; i++) {
+    if (value?.ok === false || value?.isError === true || value?.exceptionDetails) throw failure2("CLI_FAILED");
+    if (typeof value?.targetId === "string") targetId = value.targetId;
+    if (value?.ok === true && value.data !== void 0) {
+      value = value.data;
+      continue;
+    }
+    if (typeof value === "string") {
+      try {
+        value = JSON.parse(value);
+        continue;
+      } catch (error52) {
+        throw failure2("INVALID_RESPONSE");
+      }
+    }
+    if (value?.result !== void 0) {
+      value = value.result;
+      continue;
+    }
+    break;
+  }
+  return tool === "execute_script" && value && typeof value === "object" && targetId ? { ...value, targetId } : value;
+}
+function createStoreCli(config2, run = createCliProcessRunner(config2)) {
+  const lifecycle = new AbortController();
+  let job, closed = false;
+  const signalFor = (signal) => signal ? AbortSignal.any([signal, lifecycle.signal]) : lifecycle.signal;
+  async function account(signal) {
+    if (closed) throw failure2("CLOSED");
+    const value = decode4(await run(["config", "show"], signalFor(signal)));
+    if (!value || ["profile", "companyId", "userId"].some((key) => typeof value[key] !== "string" || !value[key] || value[key].length > 256)) throw failure2("CLI_AUTH_REQUIRED");
+    return { profile: value.profile, companyId: value.companyId, userId: value.userId };
+  }
+  const snapshot = () => ({ id: job.id, state: job.state, ...job.url ? { url: job.url } : {}, ...job.code ? { code: job.code } : {}, pollMs: config2.authPollMs });
+  return {
+    account,
+    async invoke(tool, args, identity, signal) {
+      if (!allowed2.has(tool)) throw failure2("INVALID_REQUEST");
+      if (!same(await account(signal), identity)) throw failure2("CLI_ACCOUNT_CHANGED");
+      const result = decode4(await run(["zclaw", "invoke", tool, "--args", JSON.stringify(args)], signalFor(signal)), tool);
+      if (!same(await account(signal), identity)) throw failure2("CLI_ACCOUNT_CHANGED");
+      return result;
+    },
+    async start(signal) {
+      if (closed) throw failure2("CLOSED");
+      signal?.throwIfAborted();
+      if (job?.state === "pending") return snapshot();
+      const controller = new AbortController(), profile = `olda-${randomUUID()}`;
+      job = { id: randomUUID(), state: "pending", controller };
+      const current = job;
+      let tail = "";
+      const timeout = setTimeout(() => {
+        current.code = "CLI_TIMEOUT";
+        controller.abort();
+      }, config2.authTimeoutMs);
+      const output = (chunk) => {
+        tail = (tail + chunk).slice(-4096);
+        const match = tail.match(/https:\/\/open\.ziniao\.com\/memberAuth\?cliRequestId=([a-f0-9-]{36})(?:&from=cli)?(?:\s|$)/i);
+        if (match && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(match[1])) current.url = `https://open.ziniao.com/memberAuth?cliRequestId=${match[1]}&from=cli`;
+      };
+      current.done = (async () => {
+        try {
+          await run(["config", "init", "--new", "--profile", profile], AbortSignal.any([controller.signal, lifecycle.signal]), output);
+          controller.signal.throwIfAborted();
+          const identity = await account(controller.signal);
+          if (identity.profile !== profile) throw failure2("CLI_ACCOUNT_CHANGED");
+          current.identity = identity;
+          current.state = "authorized";
+        } catch (error52) {
+          current.state = controller.signal.aborted || lifecycle.signal.aborted ? "cancelled" : "failed";
+          current.code = current.code || (["CLI_MISSING", "CLI_TIMEOUT", "CLI_ACCOUNT_CHANGED", "CLI_AUTH_REQUIRED"].includes(error52.code) ? error52.code : "CLI_FAILED");
+        } finally {
+          clearTimeout(timeout);
+          tail = "";
+        }
+      })();
+      await Promise.resolve();
+      return snapshot();
+    },
+    async poll(id) {
+      if (!job || id !== job.id) throw failure2("INVALID_REQUEST");
+      return snapshot();
+    },
+    async authorized(id) {
+      if (!job || job.id !== id || job.state !== "authorized") throw failure2("CLI_AUTH_REQUIRED");
+      return { ...job.identity };
+    },
+    async cancel(id) {
+      if (!job || id !== job.id) throw failure2("INVALID_REQUEST");
+      if (job.state === "pending") {
+        job.controller.abort();
+        await job.done;
+      }
+      return snapshot();
+    },
+    async settled() {
+      await job?.done;
+    },
+    async dispose() {
+      closed = true;
+      lifecycle.abort();
+      job?.controller.abort();
+      await job?.done;
+    }
+  };
+}
+
+// src/host/store-manager.mjs
+var fail2 = (code) => {
+  throw Object.assign(new Error(code), { code });
+};
+var actions = /* @__PURE__ */ new Set(["status", "connect", "connect-cli", "authorize", "authorization", "cancel-authorization", "disconnect", "list", "open", "inspect", "ads-read", "prepare", "confirm", "cancel"]);
+var kinds = /* @__PURE__ */ new Set(["title", "price", "budget", "bid", "status"]);
+function createStoreManager({ credentials, credentialKey: credentialKey2, config: config2, journal, transport: bridge = createStoreBridge(config2), cli = createStoreCli(config2) }) {
+  let queue = Promise.resolve(), closed = false;
+  const proposals = /* @__PURE__ */ new Map();
+  const lifecycle = new AbortController();
+  const cliRecord = (record2) => record2?.kind === "grant" && record2.payload?.mode === "cli" && ["profile", "companyId", "userId"].every((k) => typeof record2.payload[k] === "string" && record2.payload[k] && record2.payload[k].length <= 256);
+  const connection = (record2) => record2?.kind === "api-key" ? { configured: true, mode: "api" } : cliRecord(record2) ? { configured: true, mode: "cli", profile: record2.payload.profile } : { configured: false };
+  async function key() {
+    const record2 = await credentials.readRecord(credentialKey2);
+    if (cliRecord(record2)) {
+      const { profile, companyId, userId } = record2.payload;
+      return { profile, companyId, userId };
+    }
+    if (record2?.kind !== "api-key" || !record2.key) fail2("KEY_REQUIRED");
+    return record2.key;
+  }
+  const transport = (tool, args, secret, signal) => typeof secret === "string" ? bridge(tool, args, secret, signal) : cli.invoke(tool, args, secret, signal);
+  async function list(secret, signal) {
+    const result = await transport("list_stores", { all: true, limit: config2.maxStores }, secret, signal);
+    const items = result?.items;
+    if (!Array.isArray(items) || items.length > config2.maxStores || !Number.isInteger(result.total) || result.total !== items.length) fail2("INVALID_RESPONSE");
+    const ids = /* @__PURE__ */ new Set();
+    return items.map((row) => {
+      if (typeof row?.storeId !== "string" || !row.storeId || row.storeId.length > 256 || ids.has(row.storeId) || typeof row.storeName !== "string" || typeof row.platformName !== "string") fail2("INVALID_RESPONSE");
+      ids.add(row.storeId);
+      return { id: row.storeId, name: row.storeName.slice(0, 256), platform: row.platformName.slice(0, 256) };
+    });
+  }
+  async function authorized(storeId, secret, signal) {
+    const store = (await list(secret, signal)).find((s) => s.id === storeId);
+    if (!store) fail2("UNKNOWN_STORE");
+    if (!/亚马逊|amazon/i.test(store.platform)) fail2("AMAZON_ONLY");
+    return store;
+  }
+  async function inspect(storeId, secret, signal, targetId) {
+    const page = await transport("execute_script", { storeId, script: storePageScript(void 0, config2.maxPageChars), returnByValue: true, timeoutMs: config2.timeoutMs, ...targetId ? { targetId } : {} }, secret, signal);
+    if (typeof page?.url !== "string" || typeof page.title !== "string" || typeof page.text !== "string" || typeof page.targetId !== "string" || !page.targetId || !Array.isArray(page.fields)) fail2("INVALID_RESPONSE");
+    if (targetId && page.targetId !== targetId) fail2("PAGE_CHANGED");
+    if (page.status === "login") fail2("LOGIN_REQUIRED");
+    if (page.status === "unsupported") fail2("AMAZON_PAGE_REQUIRED");
+    let url2;
+    try {
+      url2 = new URL(page.url);
+    } catch (error52) {
+      fail2("INVALID_RESPONSE");
+    }
+    if (url2.protocol !== "https:" || !["sellercentral.amazon.com", "advertising.amazon.com"].includes(url2.hostname)) fail2("AMAZON_PAGE_REQUIRED");
+    if (page.fields.length > 500 || page.fields.some((f) => !kinds.has(f.kind) || typeof f.id !== "string" || typeof f.value !== "string" || typeof f.signature !== "string" || typeof f.label !== "string" || typeof f.context !== "string")) fail2("INVALID_RESPONSE");
+    return { ...page, text: page.text.slice(0, config2.maxPageChars) };
+  }
+  async function run(request2, signal) {
+    if (!request2 || !actions.has(request2.action)) fail2("INVALID_REQUEST");
+    signal.throwIfAborted();
+    const { action } = request2;
+    if (action === "status") return { ...connection(await credentials.readRecord(credentialKey2)), receipts: journal ? await journal.read() : [] };
+    if (action === "authorize") {
+      proposals.clear();
+      return cli.start(signal);
+    }
+    if (action === "authorization") return cli.poll(request2.id);
+    if (action === "cancel-authorization") return cli.cancel(request2.id);
+    if (action === "connect-cli") {
+      const identity = request2.authorizationId ? await cli.authorized(request2.authorizationId) : await cli.account(signal);
+      const stores = await list(identity, signal);
+      signal.throwIfAborted();
+      await credentials.modifyRecord(credentialKey2, async () => ({ kind: "grant", payload: { mode: "cli", ...identity } }));
+      proposals.clear();
+      return { configured: true, mode: "cli", profile: identity.profile, stores };
+    }
+    if (action === "disconnect") {
+      await credentials.deleteRecord(credentialKey2);
+      proposals.clear();
+      return { configured: false, stores: [] };
+    }
+    if (action === "cancel") {
+      proposals.delete(request2.proposalId);
+      return { cancelled: true };
+    }
+    if (action === "connect") {
+      if (typeof request2.apiKey !== "string" || !request2.apiKey.trim() || request2.apiKey.length > 4096 || /[\r\n]/.test(request2.apiKey)) fail2("INVALID_KEY");
+      const secret2 = request2.apiKey.trim();
+      const stores = await list(secret2, signal);
+      signal.throwIfAborted();
+      await credentials.modifyRecord(credentialKey2, async () => ({ kind: "api-key", key: secret2 }));
+      proposals.clear();
+      return { configured: true, mode: "api", stores };
+    }
+    const secret = await key();
+    if (action === "list") return { configured: true, stores: await list(secret, signal) };
+    if (action === "confirm") {
+      if (request2.confirmed !== true) fail2("CONFIRM_REQUIRED");
+      const proposal2 = proposals.get(request2.proposalId);
+      proposals.delete(request2.proposalId);
+      if (!proposal2 || proposal2.expiresAt <= Date.now()) fail2("PROPOSAL_EXPIRED");
+      await authorized(proposal2.store.id, secret, signal);
+      const page2 = await inspect(proposal2.store.id, secret, signal, proposal2.targetId);
+      const field2 = page2.fields.find((f) => f.id === proposal2.field.id);
+      if (page2.url !== proposal2.url || page2.title !== proposal2.title || JSON.stringify(field2) !== JSON.stringify(proposal2.field)) fail2("PAGE_CHANGED");
+      const receipt = { id: proposal2.id, store: proposal2.store, kind: field2.kind, label: field2.label, context: field2.context, before: field2.value, after: proposal2.after, at: (/* @__PURE__ */ new Date()).toISOString(), status: "unknown" };
+      if (journal) await journal.write(receipt);
+      let result;
+      try {
+        result = await transport("execute_script", { storeId: proposal2.store.id, targetId: proposal2.targetId, script: storePageScript({ url: proposal2.url, title: proposal2.title, field: field2, value: proposal2.after }, config2.maxPageChars), returnByValue: true, timeoutMs: config2.timeoutMs }, secret, signal);
+      } catch (error52) {
+        fail2("WRITE_UNKNOWN");
+      }
+      if (["changed", "dirty", "invalid"].includes(result?.status)) {
+        if (journal) await journal.write({ ...receipt, status: "not-submitted" });
+        fail2("PAGE_CHANGED");
+      }
+      if (result?.status !== "submitted") fail2("WRITE_UNKNOWN");
+      const submitted = { ...receipt, status: "submitted" };
+      if (journal) {
+        try {
+          await journal.write(submitted);
+        } catch (error52) {
+          fail2("WRITE_UNKNOWN");
+        }
+      }
+      return submitted;
+    }
+    if (typeof request2.storeId !== "string" || !request2.storeId) fail2("INVALID_REQUEST");
+    const store = await authorized(request2.storeId, secret, signal);
+    if (action === "open") {
+      const result = await transport("open_store", { storeId: store.id, expectedName: store.name, privacyMode: false }, secret, signal);
+      if (result?.storeId !== store.id) fail2("INVALID_RESPONSE");
+      return { store, status: result?.kernelDownloading ? "starting" : "opened" };
+    }
+    if (action === "ads-read") {
+      const page2 = await transport("execute_script", { storeId: store.id, script: storeAdsPageScript(config2.maxPageChars), returnByValue: true, timeoutMs: config2.timeoutMs }, secret, signal);
+      if (!page2 || typeof page2.url !== "string" || typeof page2.title !== "string" || typeof page2.text !== "string" || !Array.isArray(page2.tables) || typeof page2.truncated !== "boolean") fail2("INVALID_RESPONSE");
+      if (page2.status === "login") fail2("LOGIN_REQUIRED");
+      let url2;
+      try {
+        url2 = new URL(page2.url);
+      } catch (error52) {
+        fail2("INVALID_RESPONSE");
+      }
+      if (page2.status !== "ready" || url2.protocol !== "https:" || url2.hostname !== "advertising.amazon.com") fail2("ADS_PAGE_REQUIRED");
+      if (page2.tables.some((table) => !Array.isArray(table) || table.some((row) => !Array.isArray(row) || row.some((cell) => typeof cell !== "string"))) || page2.text.length + page2.tables.flat(2).reduce((n, cell) => n + cell.length, 0) > config2.maxPageChars) fail2("INVALID_RESPONSE");
+      await authorized(store.id, secret, signal);
+      return { store, page: { url: page2.url, title: page2.title, text: page2.text, tables: page2.tables, truncated: page2.truncated }, fetchedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    }
+    const page = await inspect(store.id, secret, signal);
+    if (action === "inspect") return { store, page };
+    if (action !== "prepare") fail2("INVALID_REQUEST");
+    const field = page.fields.find((f) => f.id === request2.fieldId);
+    if (!field) fail2("FIELD_UNAVAILABLE");
+    if (typeof request2.value !== "string") fail2("INVALID_VALUE");
+    const after = request2.value.trim();
+    if (!after || after.length > 200 || after === field.value) fail2("INVALID_VALUE");
+    if (["budget", "bid", "price"].includes(field.kind) && (!/^\d+(?:\.\d{1,2})?$/.test(after) || Number(after) <= 0)) fail2("INVALID_VALUE");
+    if (field.kind === "status" && !field.options?.some((o) => o.value === after)) fail2("INVALID_VALUE");
+    proposals.clear();
+    const proposal = { id: randomUUID2(), store, field, url: page.url, title: page.title, targetId: page.targetId, after, expiresAt: Date.now() + config2.proposalTtlMs };
+    proposals.set(proposal.id, proposal);
+    return { id: proposal.id, store, kind: field.kind, label: field.label, context: field.context, before: field.value, after, url: page.url, title: page.title, expiresAt: proposal.expiresAt };
+  }
+  return {
+    dispatch(request2, signal) {
+      if (closed) return Promise.reject(Object.assign(new Error("CLOSED"), { code: "CLOSED" }));
+      const combined = signal ? AbortSignal.any([signal, lifecycle.signal]) : lifecycle.signal;
+      const task = queue.then(() => run(request2, combined));
+      queue = task.catch(() => {
+      });
+      return task;
+    },
+    async dispose() {
+      closed = true;
+      lifecycle.abort();
+      await cli.dispose();
+      await queue;
+      proposals.clear();
+    }
+  };
+}
+
+// src/host/index.mjs
+var inject2 = ["storageDomain", "connection", "tools", "credentials"];
 var Config = Schema.object({
   sharedMock: Schema.boolean().default(false).description("Use the explicitly enabled shared mock owner in the isolated desktop test profile."),
   developmentData: Schema.boolean().default(false).description("Enable the explicitly isolated in-memory development source; requires DSH_DATA_DEVELOPMENT=1."),
   nodePath: Schema.string().default(defaultSettings.nodePath).description("官方 CLI 使用的 Node 程序路径"),
   cliPath: Schema.string().default("").description("ziniao-cli 的 scripts/run.js 绝对路径"),
   profile: Schema.string().default("").description("必须与当前 CLI 配置一致的账号 profile"),
-  syncIntervalMinutes: Schema.number().min(0).max(1440).default(0).description("自动同步间隔分钟；0关闭")
+  syncIntervalMinutes: Schema.number().min(0).max(1440).default(0).description("自动同步间隔分钟；0关闭"),
+  storeBridgeUrl: Schema.string().default("http://127.0.0.1:9481").description("本机紫鸟 Bridge HTTP 地址；仅支持 loopback IP"),
+  storeTimeoutMs: Schema.number().min(1e3).max(3e5).default(12e4).description("紫鸟店铺请求超时毫秒"),
+  storeProposalTtlMs: Schema.number().min(1e3).max(6e5).default(12e4).description("人工确认草案有效期毫秒"),
+  storeMaxStores: Schema.number().min(1).max(1e3).default(1e3).description("店铺列表最大条数"),
+  storeMaxPageChars: Schema.number().min(1e3).max(1e5).default(2e4).description("页面查询最大字符数"),
+  storeMaxResponseBytes: Schema.number().min(1024).max(16e6).default(2e6).description("紫鸟响应最大字节数"),
+  storeMaxReceipts: Schema.number().min(1).max(1e3).default(100).description("店铺修改回执保留条数"),
+  storeCliPath: Schema.string().default("").description("紫鸟官方原生 CLI 绝对路径；空值使用插件依赖"),
+  storeAuthTimeoutMs: Schema.number().min(1e4).max(36e5).default(3e5).description("紫鸟网页授权等待上限毫秒"),
+  storeAuthPollMs: Schema.number().min(500).max(1e4).default(1e3).description("紫鸟授权状态刷新间隔毫秒")
 });
 var businessSchema = external_exports.custom((value) => {
   try {
@@ -16263,10 +17041,14 @@ var cacheSchema = external_exports.object({ schemaVersion: external_exports.lite
 var settingsSchema = external_exports.object({ schemaVersion: external_exports.literal(1), revision: external_exports.number().int().nonnegative(), nodePath: external_exports.string(), cliPath: external_exports.string(), profile: external_exports.string(), storeIds: external_exports.array(external_exports.string()), syncIntervalMinutes: external_exports.number().min(0).max(1440), timeZones: external_exports.array(external_exports.string()).optional() });
 var storageSpec = defineDomain({ name: "local_erp", version: 1, tables: { business: domainTable(businessSchema), cache: domainTable(cacheSchema), settings: domainTable(settingsSchema) } });
 async function apply2(ctx, config2 = {}) {
+  config2 = Config(config2);
   if (config2.sharedMock) {
     ctx.inject(["localProductData"], (bound) => apply(bound));
     return;
   }
+  for (const key of ["storeTimeoutMs", "storeProposalTtlMs", "storeMaxStores", "storeMaxPageChars", "storeMaxResponseBytes", "storeMaxReceipts", "storeAuthTimeoutMs", "storeAuthPollMs"]) if (!Number.isInteger(config2[key])) throw Error(`${key} must be an integer`);
+  const storeConfig = { baseUrl: config2.storeBridgeUrl, timeoutMs: config2.storeTimeoutMs, proposalTtlMs: config2.storeProposalTtlMs, maxStores: config2.storeMaxStores, maxPageChars: config2.storeMaxPageChars, maxResponseBytes: config2.storeMaxResponseBytes, cliPath: config2.storeCliPath, authTimeoutMs: config2.storeAuthTimeoutMs, authPollMs: config2.storeAuthPollMs };
+  const storeTransport = createStoreBridge(storeConfig);
   if (config2.developmentData) {
     if (process.env.DSH_DATA_DEVELOPMENT !== "1" || process.env.NODE_ENV === "production") throw Error("Development ERP data requires the isolated development environment");
     await ctx.plugin(development_exports);
@@ -16288,7 +17070,21 @@ async function apply2(ctx, config2 = {}) {
   }));
   tables.images = { get: (key) => imageDomain.table("images").get(key), put: (key, value) => imageDomain.table("images").put(key, value) };
   const service = createService({ tables, defaults: config2, collectorFactory: createZiniaoCollector, parseImport, calculator: calculateEstimate });
-  registerRpc(ctx, service);
+  const receiptSchema = external_exports.object({ id: external_exports.string(), store: external_exports.object({ id: external_exports.string(), name: external_exports.string(), platform: external_exports.string() }), kind: external_exports.string(), label: external_exports.string(), context: external_exports.string(), before: external_exports.string(), after: external_exports.string(), at: external_exports.string(), status: external_exports.enum(["unknown", "submitted", "not-submitted"]) });
+  let managementDomain, storeManager;
+  try {
+    managementDomain = await ctx.storageDomain.open(defineDomain({ name: "local_store_management", version: 1, tables: { receipts: domainTable(external_exports.array(receiptSchema)) } }));
+    const receipts = managementDomain.table("receipts");
+    storeManager = createStoreManager({ credentials: ctx.credentials, credentialKey: credentialKey("local-dsh-erp", "ziniao"), config: storeConfig, transport: storeTransport, journal: { read: async () => receipts.get("main") || [], write: async (receipt) => {
+      const rows = receipts.get("main") || [];
+      await receipts.put("main", receiptSchema.array().parse([...rows.filter((r) => r.id !== receipt.id), receipt].slice(-config2.storeMaxReceipts)));
+    } } });
+  } catch (error52) {
+    await service.dispose();
+    if (managementDomain) await managementDomain.close();
+    await Promise.all([domain2.close(), imageDomain.close()]);
+    throw error52;
+  }
   const controller = new AbortController();
   let running = false, lastAuto = Date.now();
   ctx.effect(() => {
@@ -16309,13 +17105,28 @@ async function apply2(ctx, config2 = {}) {
       }
     }, 6e4);
     timer.unref?.();
-    return () => {
+    return async () => {
       clearInterval(timer);
       controller.abort();
-      service.dispose();
-      return Promise.all([domain2.close(), imageDomain.close()]);
+      await Promise.all([service.dispose(), storeManager.dispose()]);
+      await Promise.all([domain2.close(), imageDomain.close(), managementDomain.close()]);
     };
   }, "ERP: storage, sync lifecycle");
+  registerRpc(ctx, service, storeManager);
+  ctx.provide("ziniaoStores", {
+    status: (signal) => storeManager.dispatch({ action: "status" }, signal).then(({ configured }) => ({ configured })),
+    list: (signal) => storeManager.dispatch({ action: "list" }, signal),
+    open: (storeId, signal) => storeManager.dispatch({ action: "open", storeId }, signal),
+    readAdvertising: (storeId, signal) => storeManager.dispatch({ action: "ads-read", storeId }, signal)
+  });
+  ctx.provide("erpProducts", {
+    ...createProductLibrary(service),
+    transfer: (input, signal) => service.dispatch("predevelopment", input, signal)
+  });
+  ctx.inject(["localDataAccess", "workspaceRegistry"], (scope) => {
+    scope.effect(() => scope.localDataAccess.register(createErpProductProvider(service, scope.workspaceRegistry)), "ERP: shared development products");
+  });
+  registerBrandTool(ctx, service);
 }
 export {
   Config,

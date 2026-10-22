@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-10-22-auto-review-removal-permissions.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-22-auto-review-removal-permissions.md
+/agent-note-auto-review-removal-returns-to-request-approval:
+  en: ffe4abfd2e98b68f
+  zh: f18e2ff7baa299cf
+/agent-note-auto-review-removal-returns-to-request-approval/problem:
+  en: 7c99559a35458586
+  zh: 6c691cbf16edd037
+/agent-note-auto-review-removal-returns-to-request-approval/decision:
+  en: 18f2748cc57fd998
+  zh: 9555e474ad31d8f6
+/agent-note-auto-review-removal-returns-to-request-approval/alternatives-considered:
+  en: 1820bc600a696869
+  zh: d2b04a52d0f05f72
+/agent-note-auto-review-removal-returns-to-request-approval/consequences:
+  en: 1d45da8b1200af4e
+  zh: a0e7ac02b08468ce

@@ -1,6 +1,6 @@
 {
   "name": "@oldaai/dsh-content-studio",
-  "version": "0.1.4-olda.28.native.1+dsh.0.3.0-beta.1",
+  "version": "0.1.4-olda.28.native.1",
   "private": true,
   "type": "module",
   "description": "OLDA AI 内容工作室：商品图片、视频、品牌和素材管理",
@@ -15,6 +15,7 @@
     "client.js",
     "cordis.patch.yml",
     "src/*.mjs",
+    "skills",
     "src/providers",
     "docs",
     "README.md",
@@ -23,10 +24,12 @@
     "locale",
     "scripts/patch-shared-client.mjs",
     "README.zh.md",
-    "reference.md"
+    "reference.md",
+    "src/client",
+    "scripts/build-client.mjs"
   ],
   "scripts": {
-    "build": "node scripts/patch-shared-client.mjs",
+    "build": "node scripts/build-client.mjs",
     "test": "node --test tests/*.test.mjs tests/providers/*.test.mjs tests/client/*.test.mjs",
     "test:storage": "node --test tests/storage.test.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
@@ -34,10 +37,10 @@
   },
   "engines": {
     "node": ">=22.13.0",
-    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1"
+    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1 || 0.3.0-beta.2"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": "0.2.1-alpha.4"
+    "@deepseek-ai/dsh": "workspace:*"
   },
   "devDependencies": {
     "acorn": "8.15.0"

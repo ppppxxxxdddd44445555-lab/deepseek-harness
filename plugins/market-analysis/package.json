@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-market-analysis",
-  "version": "0.4.12+dsh.0.3.0-beta.1",
+  "version": "0.4.12",
   "private": true,
   "type": "module",
   "description": "Amazon 市场洞察、竞品、评论、合规与关键词分析。",
@@ -10,7 +10,7 @@
   },
   "icon": "./icon.svg",
   "engines": {
-    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1"
+    "dsh": ">=0.2.0-rc.2 <0.3.0 || 0.3.0-beta.1 || 0.3.0-beta.2"
   },
   "exports": {
     ".": "./index.js",
@@ -33,6 +33,7 @@
     "README.md",
     "locale",
     "data/category-snapshot.json",
+    "data/regional-category-snapshots.json",
     "src/category-multiselect.cjs",
     "src/category-multiselect.css",
     "src/amazon-category-data.cjs",
@@ -78,12 +79,12 @@
   },
   "devDependencies": {
     "esbuild": "0.25.12",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "@local/dsh-data-access": "link:../data-access"
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@local/dsh-data-access": "workspace:*"
   },
   "peerDependencies": {
-    "@local/dsh-data-access": "^0.1.0"
+    "@local/dsh-data-access": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@local/dsh-data-access": {

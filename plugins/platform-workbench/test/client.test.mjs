@@ -15,6 +15,7 @@ function bench() {
   const original = ['listing-agent', 'oldaai-content-studio', 'third-party'].map(id => ({ options: { id, label: id } }));
   const document = { createElement: () => ({ dataset: {}, remove() { styles.delete(this); } }), head: { append: style => styles.add(style) } };
   const ctx = {
+    provide(key, value) { this[key] = value; },
     inject() {},
     effect(fn) { const dispose = fn(); if (typeof dispose === 'function') effects.push(dispose); },
     locale: { register: () => () => {}, subscribe: () => () => {}, bind: () => key => key },
@@ -43,6 +44,7 @@ test('workbench loads host configuration, keeps native pages registered and disp
     assert.equal(b.registrations.get('settings.section').options.label(), 'integrations');
     assert.deepEqual(face.hooks.panels.getSnapshot().platform.map(p => p.id), ['listing-agent']);
     face.choosePlatform('tiktok');
+    assert.equal(b.ctx.businessPlatform.getSnapshot(), 'tiktok');
     assert.equal(b.ctx.layout.panelInfo.getSnapshot().activePanelId, 'ecommerce-home-tiktok');
     assert.deepEqual(face.hooks.panels.getSnapshot().platform, []);
     assert.equal(b.original.length, 3);
