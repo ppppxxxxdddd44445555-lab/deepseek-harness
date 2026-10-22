@@ -349,7 +349,7 @@ window.ViewMounts = window.ViewMounts || {};
   function input(label,value,name,extra=''){return H.field(label,`<input name="${name}" value="${escape(value)}" ${extra}>`);}
   function textarea(label,value,name,extra=''){return H.field(label,`<textarea name="${name}" ${extra}>${escape(value)}</textarea>`);}
   function check(label,on=true,extra=''){return `<label class="check"><input type="checkbox" ${on?'checked':''} ${extra}>${label}</label>`;}
-  function uploadThumbs(){const arr=state.projectImages||['bottle-white','bottle-angle','bottle-back'];return `<div class="upload-thumbs">${arr.map((im,i)=>`<div>${H.img(im)}<button class="remove-thumb" data-action="remove-upload" data-index="${i}" aria-label="移除第${i+1}张素材">×</button></div>`).join('')||'<p class="muted small">添加商品素材开始创作。</p>'}</div><div class="upload-tools">${H.btn(icon('upload')+' 本地上传','upload')}${H.route(icon('assets')+' 商品库','asset-picker')}</div>`;}
+  function uploadThumbs(){const arr=state.projectImages||['bottle-white','bottle-angle','bottle-back'];return `<div class="upload-thumbs">${arr.map((im,i)=>`<div>${H.img(im)}<button class="remove-thumb" data-action="remove-upload" data-index="${i}" aria-label="移除第${i+1}张素材">×</button></div>`).join('')||'<p class="muted small">添加商品素材开始创作。</p>'}</div><div class="upload-tools">${H.btn(icon('upload')+' 本地上传','upload',false,'data-kind="video-product"')}${H.route(icon('assets')+' 商品库','asset-picker')}</div>`;}
 
   const templateData=[['自然户外封面','TikTok 封面','bottle-ad'],['极简产品主图','商品主图','bottle-white'],['生活场景卖点','卖点图','bottle-scene'],['产品细节特写','特写图','bottle-detail'],['多角度对比展示','商品主图','bottle-sheet'],['品牌故事横版','A+ 模块','bottle-sky']];
   window.Views.templates=()=>{const current=state.template||0;return `<div class="split" style="grid-template-columns:2.2fr 1fr"><section><div class="template-filter">${['全部','TikTok 封面','卖点图','商品主图','A+ 模块','我的收藏'].map(v=>`<button data-action="template-filter" data-value="${v}" class="${(state.templateFilter||'全部')===v?'active':''}">${v}</button>`).join('')}</div><label class="field"><input type="search" data-input="template-search" placeholder="搜索模板名称或场景关键词" aria-label="搜索模板" value="${escape(state.templateQuery||'')}"></label><div class="grid three" id="template-grid">${templateData.map(([title,type,im],i)=>({title,type,im,i})).filter(t=>(!state.templateQuery||t.title.includes(state.templateQuery))&&(!state.templateFilter||state.templateFilter==='全部'||state.templateFilter===t.type||(state.templateFilter==='我的收藏'&&(state.favoriteTemplates||[]).includes(t.i)))).map(({title,type,im,i})=>`<button class="template-card ${i===current?'selected':''}" data-action="select-template" data-index="${i}">${H.img(im)}${i===current?'<span class="selected-mark">✓</span>':''}<h3>${title}</h3><p>${type} · ${i===5?'16:9':'1:1'}</p></button>`).join('')||'<div class="empty">暂无匹配模板，请尝试其他关键词。</div>'}</div></section><aside class="panel template-preview"><div class="section-head"><h2>模板预览</h2>${H.btn(icon('star'),'favorite-template',false,'aria-label="收藏模板"')}</div>${H.img(templateData[current][2])}<h3 style="margin-top:12px">${templateData[current][0]}</h3><p class="small muted" style="margin:5px 0 14px">适用于 ${templateData[current][1]} · 1080 × 1080</p>${textarea('编辑文案',state.templateText||'一杯多场景，陪伴你的每一天','templateText','data-input="template-text"')}${H.chips(['上班通勤','运动健身','户外出行','居家生活'])}<div class="bottom-actions">${H.btn('保存模板','save-template')}${H.btn('应用排版 '+icon('arrow'),'apply-template',true)}</div></aside></div>`;};
@@ -361,7 +361,7 @@ window.ViewMounts = window.ViewMounts || {};
   const videoModes=[['amazon','亚马逊视频','商品展示与演示'],['remix','TK 爆款复刻','参考视频换商品'],['talking','口播视频','人物讲解与测评']];
   const videoModeTitle=id=>((videoModes.find(m=>m[0]===id)||[])[1]||'视频创作');
   const videoModeSource=id=>id==='remix'?'参考爆款':id==='talking'?'数字人口播':'商品素材';
-  function videoState(){state.video=state.video||{};const v=state.video;v.mode=v.mode||'amazon';v.tab=v.tab||'script';v.stage=v.stage||'draft';v.projectId=v.projectId||null;v.refSource=v.refSource||'视频链接';return v;}
+  function videoState(){state.video=state.video||{};const v=state.video;v.mode=v.mode||'amazon';v.tab=v.tab||'script';v.stage=v.stage||'draft';v.projectId=v.projectId||null;v.refSource=v.refSource||'视频链接';v.actorMode=v.actorMode||'auto';return v;}
   function videoProject(){const v=videoState();return v.projectId?videoProjects().find(p=>p.id===v.projectId):null;}
   function ensureVideoProject(){let p=videoProject();if(!p){const v=videoState();p={id:'vp'+Date.now(),name:(v.productName?v.productName+' · ':'')+videoModeTitle(v.mode),status:'草稿',image:'bottle-sky',duration:'00:25',source:videoModeSource(v.mode),mode:v.mode};videoProjects().unshift(p);v.projectId=p.id;}return p;}
   function videoProductList(){const lib=window.AssetProductLibrary;return lib&&lib.products?lib.products():[];}
@@ -369,6 +369,7 @@ window.ViewMounts = window.ViewMounts || {};
   let videoPendingFill=null,videoPendingProduct=null;
   function applyVideoProductFill(text,product){const v=videoState();v.productInfo=text;v.productName=product&&product.name||'';v.productId=product&&product.id||null;videoPendingFill=null;videoPendingProduct=null;save();closeModal();render();toast('已带入所选产品的资料');}
   window.ViewActions['video-ref-remove']=()=>{delete videoState().refAsset;save();render();};
+  window.ViewActions['video-actor-mode']=b=>{videoState().actorMode=b.dataset.value;delete videoState().avatarAssetId;save();render();};
   function videoModeMaterials(v){
     if(v.mode==='remix'){
       const src=v.refSource;
@@ -383,7 +384,10 @@ window.ViewMounts = window.ViewMounts || {};
       return `<section class="v-section"><h3>参考视频</h3><div class="segment vf-source">${['视频链接','上传视频','素材库'].map(x=>`<button type="button" data-action="video-ref-source" data-value="${x}" class="${src===x?'active':''}" aria-pressed="${src===x}">${x}</button>`).join('')}</div>${src==='上传视频'&&preview?preview:inputs}</section><section class="v-section"><h3>我的商品素材</h3>${uploadThumbs()}</section>`;
     }
     if(v.mode==='talking'){
-      return `<section class="v-section"><h3>出镜形象</h3><div class="avatar-grid">${['Maya','Leo','Emma','Sora','Noah','Lily'].map((n,i)=>`<button type="button" class="avatar-card ${(v.avatar||0)===i?'active':''}" data-action="video-avatar" data-index="${i}">${H.img('avatar'+(i+1),'',n+' 虚拟演员')}<span>${n}</span></button>`).join('')}</div><button type="button" class="upload-zone" data-action="upload">${icon('user')}上传有授权的形象<small class="muted">JPG / PNG / MP4</small></button></section><section class="v-section"><div class="v-section-head"><h3>口播脚本</h3>${H.btn(icon('magic')+' AI 帮我写','video-script-ai')}</div><textarea data-input="video-script-text" rows="4" placeholder="输入人物要说的话，或让 AI 代写">${escape(v.script||'')}</textarea></section>`;
+      const automatic=(v.actorMode||'auto')==='auto';
+      const picker=`<div class="segment v-actor-source" role="group" aria-label="出镜方式">${[['auto','AI 自动选角'],['authorized','指定授权人物']].map(([value,label])=>`<button type="button" data-action="video-actor-mode" data-value="${value}" class="${(automatic?'auto':'authorized')===value?'active':''}" aria-pressed="${(automatic?'auto':'authorized')===value}">${label}</button>`).join('')}</div>`;
+      const portrait=automatic?`<div class="v-auto-actor"><strong>${icon('magic')} AI 虚构人物</strong><p class="small muted">根据脚本生成一名成年虚构人物及声音，整段生成并要求同一人物贯穿。</p><p class="small muted">请选择支持原生声音的 Seedance 2.0 系列或 2.5。当前方式整段生成，无需上传人物照片。</p></div>`:`<div class="avatar-grid">${['Maya','Leo','Emma','Sora','Noah','Lily'].map((n,i)=>`<button type="button" class="avatar-card ${(v.avatar||0)===i?'active':''}" data-action="video-avatar" data-index="${i}">${H.img('avatar'+(i+1),'',n+' 虚拟演员')}<span>${n}</span></button>`).join('')}</div><button type="button" class="upload-zone" data-action="upload" data-kind="video-avatar">${icon('user')}上传有授权的形象<small class="muted">JPG / PNG / MP4</small></button>`;
+      return `<section class="v-section"><h3>出镜形象</h3>${picker}${portrait}</section><section class="v-section"><h3>商品素材</h3>${uploadThumbs()}</section><section class="v-section"><div class="v-section-head"><h3>口播脚本</h3>${H.btn(icon('magic')+' AI 帮我写','video-script-ai')}</div><textarea data-input="video-script-text" rows="4" placeholder="输入人物要说的话，或让 AI 代写">${escape(v.script||'')}</textarea></section>`;
     }
     return `<section class="v-section"><h3>商品素材</h3><p class="small muted" style="margin:2px 0 8px">上传图片或视频，保留商品真实外观。</p>${uploadThumbs()}</section>`;
   }
@@ -1822,18 +1826,23 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
 
   async function submitVideo(planning = false, scriptOnly = false) {
     const video = captureVideo();
+    if (video.mode === 'talking') video.actorMode ||= 'auto';
     if (!video.productInfo?.trim() && !video.request?.trim() && !video.script?.trim()) throw new Error('请填写产品信息或视频创作要求。');
     if(planning)needModel('text');else if(!models().some(model=>model.id===video.modelId&&model.kind==='video'&&model.configured))throw new Error(videoCopy.unconfigured);
     if (planning && video.planModelId && !models().some(model => model.kind === 'text' && model.configured && model.id === video.planModelId)) throw new Error('所选文字模型不可用，请重新选择或检查模型设置。');
     if (planning && video.mode === 'remix' && !controller.capabilities.referenceVideoAnalysis) throw new Error('尚未配置参考视频分析模型；请配置视觉分析服务并上传本地参考视频。');
-    if (!planning && video.mode === 'talking') {
+    if (!planning && video.mode === 'talking' && (video.actorMode || 'auto') === 'auto') {
+      const selected = models().find(model => model.id === video.modelId && model.kind === 'video' && model.configured);
+      if (!selected || selected.provider !== 'seedance' || !selected.capabilities?.nativeAudio) throw new Error('AI 自动选角口播需要支持原生声音的 Seedance 2.0 系列或 2.5，请切换视频模型。');
+    }
+    if (!planning && video.mode === 'talking' && video.actorMode === 'authorized') {
       const actors = controller.capabilities.actors || [];
       if (!controller.capabilities.digitalHuman || !actors.some(actor => actor.index === Number(video.avatar || 0))) {
         throw new Error(video.avatarAssetId ? '人物素材已保存；请先在方舟登记授权人物资产，并在工作室映射相应演员后生成。' : '尚未配置口播所需视频模型或授权演员，请先完成配置。');
       }
     }
     const refs = assetIds(state().projectImages || []);
-    if (video.refAsset && !refs.includes(video.refAsset)) refs.push(video.refAsset);
+    if (video.mode === 'remix' && video.refAsset && !refs.includes(video.refAsset)) refs.push(video.refAsset);
     if (video.mode === 'remix' && !video.refAsset && !video.refUrl?.trim()) throw new Error('请选择或上传参考视频。');
     return submit(planning ? 'video.plan' : 'video.render', { video: structuredClone(video), mode: video.mode || 'amazon', scenes: structuredClone(state().script || []), scriptOnly, ...(!planning&&video.modelId?{model:video.modelId,provider:models().find(m=>m.id===video.modelId)?.provider}:{}) }, refs, video.productId);
   }
@@ -1932,6 +1941,7 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
         if ((state().imageStudio?.referenceImages || []).length >= 4) throw new Error('商品参考图最多 4 张。');
       }
       if (id === 'composer-file-upload' && (state().composer?.referenceIds || []).length >= 12) throw new Error('最多引用 12 个参考素材。');
+      if (kind === 'video-product' && !file.type.startsWith('image/')) throw new Error('商品参考素材请选择图片文件。');
       if (kind === 'video-reference' && !file.type.startsWith('video/')) throw new Error('参考视频请选择视频文件。');
       if (kind === 'logo' && !file.type.startsWith('image/')) throw new Error('品牌 Logo 请选择图片文件。');
       const productId = id === 'product-assets-file' ? uploadTarget || state().assetProductId : selectedProduct();
@@ -1941,6 +1951,7 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
       const asset = result.asset;
       if (id === 'image-studio-upload') { state().imageStudio ||= {}; state().imageStudio.referenceImages ||= []; state().imageStudio.referenceImages.push(source(asset)); }
       else if (id === 'composer-file-upload') { state().composer ||= {}; state().composer.referenceIds ||= []; state().composer.referenceIds.push(asset.id); }
+      else if (kind === 'video-product') { state().projectImages ||= []; state().projectImages.push(source(asset)); }
       else if (kind === 'logo') {
         state().brand.logo = source(asset);
         const profile = state().brandProfiles?.find(brand => brand.name === state().brand.name); if (profile) profile.logo = source(asset);
@@ -2047,7 +2058,7 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
 
     if (name === 'new-video') {
       const video = captureVideo();
-      const settings = Object.fromEntries(['mode', 'modelId', 'planModelId', 'ratio', 'resolution', 'duration', 'platform', 'language', 'voice', 'shootingStyle']
+      const settings = Object.fromEntries(['mode', 'actorMode', 'modelId', 'planModelId', 'ratio', 'resolution', 'duration', 'platform', 'language', 'voice', 'shootingStyle']
         .filter(key => video[key] !== undefined).map(key => [key, video[key]]));
       if (video.projectId || video.productInfo?.trim() || video.request?.trim() || video.script?.trim() || video.refUrl?.trim()
         || video.refAsset || video.avatarAssetId || video.resultAssetId || state().projectImages?.length || state().script?.length) {
@@ -2116,12 +2127,13 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     if (name === 'video-project-open') {
       const project = (state().videoProjects || []).find(item => item.id === button.dataset.id); if (!project) throw new Error('视频项目已不存在。');
       state().video = { ...(project.video || {}), projectId: project.id, productId: project.productId || project.video?.productId || null, mode: project.mode || 'amazon', stage: project.status === '已完成' ? 'generated' : project.script?.length ? 'planned' : 'draft', tab: 'script', resultAssetId: project.resultAssetId };
+      if (state().video.mode === 'talking') state().video.actorMode ||= 'authorized';
       state().projectImages = structuredClone(project.projectImages || []);
       state().projectAssets = structuredClone(project.projectAssets || []);
       state().videoVersions = structuredClone(project.videoVersions || []);
       state().script = structuredClone(project.script || []); controller.markDirty(); studio().closeModal(); studio().render(); studio().toast('已载入项目：' + project.name); return;
     }
-    if (name === 'video-avatar') { state().video ||= {}; state().video.avatar = Number(button.dataset.index); delete state().video.avatarAssetId; controller.markDirty(); studio().render(); return; }
+    if (name === 'video-avatar') { state().video ||= {}; state().video.avatar = Number(button.dataset.index); state().video.actorMode = 'authorized'; delete state().video.avatarAssetId; controller.markDirty(); studio().render(); return; }
     if (name === 'video-save-draft') {
       saveVideoDraft(captureVideo());
       studio().render(); studio().toast('草稿已保存。'); return;
@@ -2338,6 +2350,11 @@ const integrationCss = `
 .oldaai-root .v-settings .upload-thumbs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .oldaai-root .v-settings .upload-thumbs>div{aspect-ratio:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--back);overflow:hidden}
 .oldaai-root .v-settings .upload-thumbs img{width:100%;height:100%!important;object-fit:contain!important;border-radius:0}
+.oldaai-root .v-actor-source{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.oldaai-root .v-actor-source button{min-width:0;white-space:normal}
+.oldaai-root .v-auto-actor{padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--back)}
+.oldaai-root .v-auto-actor strong{display:flex;align-items:center;gap:8px}
+.oldaai-root .v-auto-actor p{margin:8px 0 0;line-height:1.6}
 .oldaai-root .v-reference-preview{min-width:0}
 .oldaai-root .v-reference-preview video{display:block;width:100%;max-height:200px;object-fit:contain;background:var(--back);border-radius:8px}
 .oldaai-root .v-reference-preview p{overflow-wrap:anywhere;margin:8px 0;color:var(--ink)}
