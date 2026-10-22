@@ -62,6 +62,7 @@ function compileScript(source, index) {
       if (index === 0 && name === 'downloadImage') return body(node, 'return bridge.downloadImage(im,name);');
       if (index === 0 && name === 'exportSelection') return body(node, 'return bridge.exportSelection();');
       if (index === 0 && name === 'openExport') return body(node, 'return bridge.openExport();');
+      if (index === 0 && name === 'planningModelSelector') return body(node, 'return bridge.planningModelSelector?.() || "";');
       if (index === 0 && name === 'videoPreview') return body(node, 'return bridge.videoPreview();');
       if (index === 0 && name === 'getScenes') return body(node, 'if(!Array.isArray(state.script))state.script=[];return state.script;');
       if (index === 4 && name === 'schedule') return body(node, 'return;');

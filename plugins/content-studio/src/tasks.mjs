@@ -480,7 +480,7 @@ export class TaskEngine {
     }
     if (task.kind === 'video.plan') {
       const request = { ...this.#model('text', params), prompt, product, duration: Number(video.duration) || Number(params.duration) || 25, signal,
-        mode: params.mode || video.mode || 'amazon', phase: params.scriptOnly ? 'script' : 'storyboard', confirmedScript: params.scriptOnly ? '' : video.script || '',
+        planModelId: video.planModelId || '', mode: params.mode || video.mode || 'amazon', phase: params.scriptOnly ? 'script' : 'storyboard', confirmedScript: params.scriptOnly ? '' : video.script || '',
         settings: { modelId: video.modelId, duration: video.duration, ratio: video.ratio, resolution: video.resolution,
           platform: video.platform, language: video.language, voice: video.voice, shootingStyle: video.shootingStyle, audience: video.audience,
           context: clone(task.snapshot.context || {}), modelCapabilities: clone(this.providers.listModels?.().find(model => model.kind === 'video' && model.id === video.modelId)?.capabilities || {}) },

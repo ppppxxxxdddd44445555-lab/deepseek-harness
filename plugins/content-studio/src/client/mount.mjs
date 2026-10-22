@@ -9,6 +9,26 @@ const integrationCss = `
 .prototype-bar{position:sticky;bottom:0;margin-top:20px;left:auto;right:auto}.modal-backdrop{position:absolute;min-height:100%;align-items:flex-start;padding-top:40px}#toast{position:sticky;left:50%;bottom:22px;width:max-content;max-width:90%;margin:auto;z-index:110}
 .oldaai-root[data-busy="true"] .main,.oldaai-root[data-busy="true"] .modal{pointer-events:none}
 .lib-detail-image:empty{display:none}video{max-width:100%}
+.oldaai-root .video-work{grid-template-columns:minmax(280px,.55fr) minmax(0,1.45fr);gap:20px}
+.oldaai-root .v-output{min-width:0;padding:24px}
+.oldaai-root .v-editor-toolbar{display:flex;justify-content:flex-end;margin-bottom:16px}
+.oldaai-root .v-shot{grid-template-columns:28px minmax(0,1fr);gap:12px 16px;padding:20px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+.oldaai-root .v-shot-index{font-weight:500}
+.oldaai-root .v-shot-media{display:flex;align-items:center;gap:12px;min-width:0}
+.oldaai-root .v-shot-media small{font-size:14px;margin:0}
+.oldaai-root .v-shot>.field{grid-column:1/-1;min-width:0}
+.oldaai-root .v-shot .field>span{font-size:14px;color:var(--ink);margin-bottom:8px}
+.oldaai-root .v-shot textarea,.oldaai-root .v-script-editor>textarea{width:100%;box-sizing:border-box;font-size:15px;line-height:1.75;padding:14px;min-height:120px;resize:vertical;field-sizing:content}
+.oldaai-root .v-shot [data-input=script-desc]{min-height:210px}
+.oldaai-root .v-script-editor>textarea{min-height:320px}
+.oldaai-root .v-planning-model{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:0;color:var(--ink);font-size:14px}
+.oldaai-root .v-planning-model>span{flex-shrink:0}
+.oldaai-root .v-planning-model select{min-width:0;width:100%;max-width:360px;font:inherit;background:var(--back);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+.oldaai-root .v-output .bottom-actions{flex-wrap:wrap;gap:10px}
+.oldaai-root .video-work.is-expanded{grid-template-columns:minmax(0,1fr)}
+.oldaai-root .video-work.is-expanded>.v-settings{display:none}
+@container oldaai (max-width:800px){.oldaai-root .video-work{grid-template-columns:minmax(0,1fr)}}
+@container oldaai (max-width:600px){.oldaai-root .v-output{padding:14px}.oldaai-root .v-shot{padding:14px}.oldaai-root .v-planning-model{flex-basis:100%;flex-wrap:wrap}}
 @container oldaai (max-width:700px){.modal-backdrop{padding:12px;padding-top:28px}.prototype-controls{gap:6px}.prototype-page strong{display:none}}
 `;
 

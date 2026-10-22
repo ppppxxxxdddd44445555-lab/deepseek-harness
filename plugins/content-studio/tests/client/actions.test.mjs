@@ -102,6 +102,23 @@ test('storyboard generation requires the editable script and submits it after co
   env.controller.dispose();
 });
 
+test('script and storyboard share the explicit settings model and block a removed selection', async () => {
+  const env = setup([{ provider: 'custom', id: 'host:custom:writer', name: '<自定义写作>', kind: 'text', configured: true }]);
+  env.controller.state.video = { productInfo: '瓶子', mode: 'amazon', script: '台词', planModelId: 'host:custom:writer' };
+  env.actions.root.querySelector = () => null;
+  env.actions.root.querySelectorAll = () => [];
+  const markup = env.actions.planningModelSelector();
+  assert.match(markup, /selected>&lt;自定义写作&gt;/);
+  await env.actions.action('video-plan');
+  assert.equal(env.sent.payload.params.video.planModelId, 'host:custom:writer');
+  await env.actions.action('video-build-storyboard');
+  assert.equal(env.sent.payload.params.video.planModelId, 'host:custom:writer');
+  env.controller.state.video.planModelId = 'removed';
+  await assert.rejects(env.actions.action('video-plan'), /所选文字模型不可用/);
+  assert.match(env.actions.planningModelSelector(), /所选模型已不可用/);
+  env.controller.dispose();
+});
+
 test('adopting a generated version updates the canonical file while preserving identity and selection', async () => {
   const env = setup([]);
   const original = env.controller.state.assets[0];

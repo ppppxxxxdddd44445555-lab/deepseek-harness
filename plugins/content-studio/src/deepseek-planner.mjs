@@ -6,13 +6,13 @@ import { loadPlanningSkill } from './planning-skills.mjs';
 function parsePlan(text, duration, confirmedScript) {
   let plan;
   try { plan = JSON.parse(text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); }
-  catch (error) { throw new StudioError('invalid-plan', 'DeepSeek 未返回有效的分镜 JSON，请调整要求后重试。'); }
+  catch (error) { throw new StudioError('invalid-plan', '文字模型未返回有效的分镜 JSON，请调整要求后重试。'); }
   if (!plan || typeof plan.script !== 'string' || !plan.script.trim() || typeof plan.document !== 'string' || !plan.document.trim()
     || typeof plan.title !== 'string' || !plan.title.trim() || !Array.isArray(plan.shots)
     || !plan.shots.length || plan.shots.length > 30 || plan.shots.some(shot => !shot || typeof shot.prompt !== 'string'
       || !shot.prompt.trim() || typeof shot.narration !== 'string' || !Number.isInteger(shot.duration) || shot.duration < 1 || shot.duration > 60)
     || plan.shots.reduce((sum, shot) => sum + shot.duration, 0) !== duration) {
-    throw new StudioError('invalid-plan', 'DeepSeek 分镜字段或总时长不符合要求，未保存方案，请调整要求后重试。');
+    throw new StudioError('invalid-plan', '文字模型分镜字段或总时长不符合要求，未保存方案，请调整要求后重试。');
   }
   if (confirmedScript && plan.script.trim() !== confirmedScript.trim()) throw new StudioError('invalid-plan', '分镜改动了已确认脚本，未保存方案，请保留原脚本后重试。');
   return { title: plan.title, script: plan.script, document: plan.document, shots: plan.shots.map(({ prompt, narration, duration }) => ({ prompt, narration, duration })) };
@@ -26,36 +26,61 @@ document 只输出本阶段需要的中文方案，不在一个请求中重做�
 只返回 JSON：{"title":"标题","script":"本次选定的完整脚本，不含备选和方案说明","document":"按 Skill 组织的完整中文 Markdown 方案","shots":[{"prompt":"画面、动作、镜头、声音和素材对应说明","narration":"本镜台词，可为空","duration":5}]}。shots 为1–30个主片镜头，每个duration为1–60整数秒，总和严格等于targetDurationSeconds。script字段用于编辑，document用于查看完整方案。`;
 
 /**
- * Replace text planning with the configured host DeepSeek model without copying credentials.
+ * Route text planning through settings models without copying credentials.
  * @param registry Media registry, retained for visual planning and media generation.
  * @param options Host model selection, Session logging and output/timeout limits.
- * @returns Registry with DeepSeek text planning and the original media operations.
+ * @returns Registry with selectable host text planning and the original media operations.
  */
 export function withDeepSeekPlanner(registry, { llm, selection, sessions, persistence, maxTokens = 16384, timeoutMs = 120000 }) {
   const pending = new Set();
   let closed = false;
-  function selected() {
+  let catalog = [];
+  let refreshing;
+  const modelId = value => `host:${encodeURIComponent(value.provider)}:${encodeURIComponent(value.model)}`;
+  function selected(id) {
     const value = selection();
-    if (!value || !llm || !sessions || !persistence || !/^deepseek(?:[-/]|$)/i.test(value.model)
-      || !llm.listProviders().some(provider => provider.id === value.provider)) return null;
-    return structuredClone(value);
+    const chosen = id ? (value && modelId(value) === id ? value : catalog.find(item => item.id === id && item.configured)?.selection) : value;
+    if (!chosen || !llm || !sessions || !persistence
+      || !llm.listProviders().some(provider => provider.id === chosen.provider)) return null;
+    return structuredClone(chosen);
+  }
+  async function refreshPlanningModels() {
+    if (closed) throw new StudioError('closed', '工作室服务已经关闭。');
+    if (refreshing) return refreshing;
+    refreshing = (async () => {
+      const groups = await Promise.all((llm?.listProviders() || []).map(async provider => {
+        try {
+          return (await llm.listModels(provider.id)).map(model => ({ id: modelId({ provider: provider.id, model: model.id }),
+            name: `${model.name || model.id} · ${provider.name || provider.id}`, provider: provider.id, kind: 'text',
+            configured: true, accountVerified: false, capabilities: {}, selection: { provider: provider.id, model: model.id } }));
+        } catch (error) {
+          // A provider catalog failure disables that group; other settings models remain available.
+          return [{ id: `unavailable:${provider.id}`, name: `${provider.name || provider.id} · 模型列表暂不可用`, provider: provider.id,
+            kind: 'text', configured: false, accountVerified: false, capabilities: {} }];
+        }
+      }));
+      catalog = groups.flat();
+    })();
+    try { await refreshing; } finally { refreshing = undefined; }
   }
   return {
     ...registry,
     listModels() {
       const model = selected();
-      return [...registry.listModels().filter(item => item.kind !== 'text'), {
-        id: model?.model || 'deepseek-host', name: 'DeepSeek · 宿主默认模型', provider: 'deepseek', kind: 'text',
-        configured: Boolean(model), accountVerified: false, capabilities: {},
-      }];
+      const defaults = model ? [{ id: modelId(model), name: `${model.model} · 默认模型`, provider: model.provider, kind: 'text',
+        configured: true, accountVerified: false, capabilities: {} }] : [];
+      return [...registry.listModels().filter(item => item.kind !== 'text'), ...defaults,
+        ...catalog.filter(item => !defaults.some(value => value.id === item.id)).map(({ selection, ...descriptor }) => descriptor)];
     },
+    refreshPlanningModels,
     async planVideo(req) {
       if (closed) throw new StudioError('closed', '工作室服务已经关闭。');
       const work = (async () => {
       req.signal?.throwIfAborted();
       const skill = loadPlanningSkill(req.mode || 'amazon');
-      const model = selected();
-      if (!model) throw new StudioError('deepseek-not-configured', '请先在 OLDA AI 模型设置中配置并选择 DeepSeek，再生成视频方案。');
+      if (req.planModelId) await refreshPlanningModels();
+      const model = selected(req.planModelId);
+      if (!model) throw new StudioError('planning-model-unavailable', '所选文字模型不可用，请在模型设置中检查预设和凭据，再重新选择。');
       if (typeof req.prompt !== 'string' || !req.prompt.trim() || req.prompt.length > 30000
         || !Number.isInteger(req.duration) || req.duration < 1 || req.duration > 300) {
         throw new StudioError('invalid-plan-input', '请填写视频创作要求和有效的目标时长。');
@@ -65,7 +90,7 @@ export function withDeepSeekPlanner(registry, { llm, selection, sessions, persis
       try { prepared = await llm.prepareCall({ ...model, maxTokens }, signal); }
       catch (error) {
         signal.throwIfAborted();
-        throw new StudioError('deepseek-not-configured', 'DeepSeek 暂不可用，请检查 OLDA AI 模型设置中的模型和凭据。');
+        throw new StudioError('deepseek-not-configured', '所选文字模型暂不可用，请检查 OLDA AI 模型设置中的模型和凭据。');
       }
       signal.throwIfAborted();
       const system = `以下为用户指定的创作 Skill 参考文件。仅应用当前阶段相关的创作规则；独立工具操作和输出方式以文件后的工作室集成规则为准。\n<skill-reference>\n${skill.content}\n</skill-reference>\n\n${planningContract}`;
@@ -97,14 +122,14 @@ export function withDeepSeekPlanner(registry, { llm, selection, sessions, persis
           ...(prepared.adapterDefaults?.reasoningEffort === true || prepared.adapterDefaults?.maxTokens === true ? { adapterDefaults: prepared.adapterDefaults } : {}) }, reason: 'initial' });
         session.append('system/message', { turn: 1, step: 1, message: systemMessage }, { surfaceOp: 'append' });
         session.append('user/message', message, { surfaceOp: 'append' });
-        if (!await sessions.flush(session)) throw new StudioError('plan-log-failed', '方案输入记录保存失败，未调用 DeepSeek，请检查本机存储后重试。');
+        if (!await sessions.flush(session)) throw new StudioError('plan-log-failed', '方案输入记录保存失败，未调用文字模型，请检查本机存储后重试。');
         if (visual) {
           const evidence = { referenceAnalysis: await registry.planVideo({ ...req, signal }),
             referenceLimitations: '现有视觉服务返回的是基于参考画面的适配草稿，不是逐字转写或逐帧原始证据；原声、未采样动作和完整节奏未验证。' };
           const evidenceMessage = { id: randomUUID(), role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: JSON.stringify(evidence) }] };
           messages.push(evidenceMessage);
           session.append('user/message', evidenceMessage, { surfaceOp: 'append' });
-          if (!await sessions.flush(session)) throw new StudioError('plan-log-failed', '参考分析记录未保存，未调用 DeepSeek，请检查本机存储后重试。');
+          if (!await sessions.flush(session)) throw new StudioError('plan-log-failed', '参考分析记录未保存，未调用文字模型，请检查本机存储后重试。');
         }
         for await (const chunk of prepared.stream({ ...prepared.config, system, messages, signal })) {
           stream.push({ type: 'chunk', time: Date.now(), chunk: JSON.parse(JSON.stringify(chunk)) });
@@ -113,7 +138,7 @@ export function withDeepSeekPlanner(registry, { llm, selection, sessions, persis
           if (chunk.type === 'finish') finish = chunk.reason;
         }
         signal.throwIfAborted();
-        if (finish?.kind !== 'stop') throw new StudioError('invalid-plan', 'DeepSeek 未完整生成方案，请检查连接、额度或缩短要求后重试。');
+        if (finish?.kind !== 'stop') throw new StudioError('invalid-plan', '文字模型未完整生成方案，请检查连接、额度或缩短要求后重试。');
         session.append('assistant/message', { turn: 1, step: 1, message: { id: randomUUID(), role: 'assistant', source: { kind: 'model', provider: prepared.config.provider, model: prepared.config.model }, content: [{ type: 'text', text }] }, stream }, { surfaceOp: 'append' });
         settled = true;
         return { ...parsePlan(text, req.duration, req.phase === 'storyboard' ? req.confirmedScript : ''), skill: { id: skill.id, name: skill.name, sha256: skill.sha256 }, auditSessionId: session.id };
@@ -121,7 +146,7 @@ export function withDeepSeekPlanner(registry, { llm, selection, sessions, persis
         reason = signal.aborted ? { kind: 'aborted', reason: { kind: 'legacy' } } : { kind: 'error', error: { code: error instanceof StudioError ? error.code : 'deepseek-request-failed', message: '视频方案未完成。' } };
         if (error instanceof StudioError) throw error;
         signal.throwIfAborted();
-        throw new StudioError('deepseek-request-failed', 'DeepSeek 方案生成失败，请检查模型连接、凭据或额度后重试。');
+        throw new StudioError('deepseek-request-failed', '文字模型方案生成失败，请检查模型连接、凭据或额度后重试。');
       } finally {
         try {
           if (!settled) session.append('assistant/attempt', { turn: 1, step: 1, stream });
@@ -137,6 +162,6 @@ export function withDeepSeekPlanner(registry, { llm, selection, sessions, persis
       try { return await work; }
       finally { pending.delete(work); }
     },
-    async closePlanner() { closed = true; await Promise.allSettled([...pending]); },
+    async closePlanner() { closed = true; await Promise.allSettled([...pending, ...(refreshing ? [refreshing] : [])]); },
   };
 }

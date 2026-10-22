@@ -35,7 +35,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     if (!model) {
       if (capability === 'productReference') throw new Error('商品参考图需要配置 Seedream；MiniMax image-01 只支持人物参考，不能保留商品外观。');
       if (capability === 'editing') throw new Error('图片编辑需要配置支持编辑的 Seedream 模型。');
-      if (kind === 'text') throw new Error('请先在 OLDA AI 模型设置中配置并选择 DeepSeek，再生成视频方案。');
+      if (kind === 'text') throw new Error('请先在 OLDA AI 模型设置中配置文字模型，再生成脚本或分镜。');
       throw new Error(`请先在插件设置中配置${kind === 'video' ? ' Seedance 视频' : kind === 'vision' ? ' MiniMax 视觉分析' : '图像'}服务。`);
     }
     return model;
@@ -124,6 +124,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     const video = captureVideo();
     if (!video.productInfo?.trim() && !video.request?.trim() && !video.script?.trim()) throw new Error('请填写产品信息或视频创作要求。');
     needModel(planning ? 'text' : 'video');
+    if (planning && video.planModelId && !models().some(model => model.kind === 'text' && model.configured && model.id === video.planModelId)) throw new Error('所选文字模型不可用，请重新选择或检查模型设置。');
     if (planning && video.mode === 'remix' && !controller.capabilities.referenceVideoAnalysis) throw new Error('尚未配置参考视频分析模型；请配置视觉分析服务并上传本地参考视频。');
     if (!planning && video.mode === 'talking') {
       const actors = controller.capabilities.actors || [];
@@ -470,6 +471,12 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
   }
 
   return {
+    planningModelSelector: () => {
+      const id = state().video?.planModelId || '';
+      const available = models().filter(model => model.kind === 'text');
+      const missing = id && !available.some(model => model.id === id);
+      return `<label class="v-planning-model"><span>文字模型</span><select aria-label="脚本与分镜模型" data-input="video-plan-model"><option value="">跟随设置默认模型</option>${missing ? `<option value="${escapeHtml(id)}" selected disabled>所选模型已不可用</option>` : ''}${available.map(model => `<option value="${escapeHtml(model.id)}"${id === model.id ? ' selected' : ''}${model.configured ? '' : ' disabled'}>${escapeHtml(model.name || model.id)}</option>`).join('')}</select></label>`;
+    },
     root, scope, action, upload, afterRender, videoPreview, attachViews, submitImages, submitComposer,
     pickerProducts, pickerProduct, captureVideo,
     recentWorks: () => {
