@@ -25,6 +25,12 @@ const integrationCss = `
 .oldaai-root .v-planning-model>span{flex-shrink:0}
 .oldaai-root .v-planning-model select{min-width:0;width:100%;max-width:360px;font:inherit;background:var(--back);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
 .oldaai-root .v-output .bottom-actions{flex-wrap:wrap;gap:10px}
+.oldaai-root .v-script-controls{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);min-width:0}
+.oldaai-root .v-script-controls .v-planning-model{font-size:12px;flex-wrap:wrap;gap:6px}
+.oldaai-root .v-script-controls .v-planning-model select{max-width:none;padding:8px;min-height:34px}
+.oldaai-root .v-script-controls .bottom-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:0;border-top:0}
+.oldaai-root .v-script-controls .btn{font-size:12px;padding:8px 10px;min-height:34px;white-space:normal}
+.oldaai-root .v-script-controls .btn.primary{flex:1 1 140px}
 .oldaai-root .video-work.is-expanded{grid-template-columns:minmax(0,1fr)}
 .oldaai-root .video-work.is-expanded>.v-settings{display:none}
 @container oldaai (max-width:800px){.oldaai-root .video-work{grid-template-columns:minmax(0,1fr)}}
