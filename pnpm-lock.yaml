@@ -15726,7 +15726,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/core/tools
       '@local/dsh-data-access':
-        specifier: link:../data-access
+        specifier: workspace:*
         version: link:../data-access
 
   plugins/mail:

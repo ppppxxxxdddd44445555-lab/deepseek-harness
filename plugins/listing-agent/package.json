@@ -76,6 +76,6 @@
   "devDependencies": {
     "@deepseek-ai/dsh-storage-domain": "workspace:*",
     "@deepseek-ai/dsh-tools": "workspace:*",
-    "@local/dsh-data-access": "link:../data-access"
+    "@local/dsh-data-access": "workspace:*"
   }
 }
