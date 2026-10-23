@@ -6,7 +6,7 @@
   "type": "module",
   "license": "UNLICENSED",
   "engines": {
-    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1 || 0.3.0-beta.2",
+    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1 || 0.3.0-beta.2 || 0.3.0-beta.3",
     "node": ">=22"
   },
   "exports": {

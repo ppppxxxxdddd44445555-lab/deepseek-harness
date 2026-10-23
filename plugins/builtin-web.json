@@ -18,9 +18,9 @@
     {
       "name": "@local/dsh-case-center",
       "kind": "archive",
-      "path": "plugins/compatible/beta/local-dsh-case-center-0.1.1-olda.3+dsh.0.3.0-beta.2.tgz",
-      "sha256": "c67cc47fc6fdab0f0fa63d0b3ea4bfcf6a49ab303744a88b607e32bbd3a6e3a0",
-      "version": "0.1.1-olda.3+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/local-dsh-case-center-0.1.1-olda.3+dsh.0.3.0-beta.3.tgz",
+      "sha256": "b2eec9c4d950fcb5391048af2e91a6b827de2c63cf47fa38cc40a7076fc31235",
+      "version": "0.1.1-olda.3+dsh.0.3.0-beta.3"
     },
     {
       "name": "@local/dsh-erp",
@@ -32,16 +32,16 @@
     {
       "name": "@local/dsh-free-research",
       "kind": "archive",
-      "path": "plugins/compatible/beta/local-dsh-free-research-0.1.0+dsh.0.3.0-beta.2.tgz",
-      "sha256": "6cf9dd234a2b843eb8bc7da7a73ecabad80d13509c124b65e47046951dbce52e",
-      "version": "0.1.0+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/local-dsh-free-research-0.1.0+dsh.0.3.0-beta.3.tgz",
+      "sha256": "750ee3b6edd4d38545ab1242a7e2a5d25e0bf1599a59af164c712b2e8144181a",
+      "version": "0.1.0+dsh.0.3.0-beta.3"
     },
     {
       "name": "@local/dsh-global-instructions",
       "kind": "archive",
-      "path": "plugins/compatible/beta/local-dsh-global-instructions-0.2.0-olda.1+dsh.0.3.0-beta.2.tgz",
-      "sha256": "4d99b8c7fec36d331d404298a129cac069583b2f7a8764169f2ef6c183920fe2",
-      "version": "0.2.0-olda.1+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/local-dsh-global-instructions-0.2.0-olda.1+dsh.0.3.0-beta.3.tgz",
+      "sha256": "d4a61603a3045e240f31daf588d57bf219a1624147eeb36eca3fbe7a769b76a0",
+      "version": "0.2.0-olda.1+dsh.0.3.0-beta.3"
     },
     {
       "name": "@local/dsh-listing-agent",
@@ -67,16 +67,16 @@
     {
       "name": "@local/dsh-project-center",
       "kind": "archive",
-      "path": "plugins/compatible/beta/local-dsh-project-center-0.1.3-olda.2+dsh.0.3.0-beta.2.tgz",
-      "sha256": "b3e5e4d3041bca8b2acdf37b0ee4d5f938834ed37c2ea7e0b346752a7a3ce3a2",
-      "version": "0.1.3-olda.2+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/local-dsh-project-center-0.1.3-olda.2+dsh.0.3.0-beta.3.tgz",
+      "sha256": "4575db4c8e3ce592854481c23f0b82949c2696343a64a853c2dc9a3b55c69592",
+      "version": "0.1.3-olda.2+dsh.0.3.0-beta.3"
     },
     {
       "name": "@local/dsh-prompt-optimizer",
       "kind": "archive",
-      "path": "plugins/compatible/beta/local-dsh-prompt-optimizer-1.0.0-olda.1.native.1+dsh.0.3.0-beta.2.tgz",
-      "sha256": "3c2aa5a18cd9b7f6a82a33543d3aea30ed67fd513d8e6021ece0dc9fec396336",
-      "version": "1.0.0-olda.1.native.1+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/local-dsh-prompt-optimizer-1.0.0-olda.1.native.1+dsh.0.3.0-beta.3.tgz",
+      "sha256": "14b38702aa6d55abf7bb4c4472897ebacb70cfeaf859d718917f30150831f904",
+      "version": "1.0.0-olda.1.native.1+dsh.0.3.0-beta.3"
     },
     {
       "name": "@local/dsh-selection-agent",
@@ -88,16 +88,16 @@
     {
       "name": "@local/dsh-skill-manager",
       "kind": "archive",
-      "path": "plugins/compatible/beta/local-dsh-skill-manager-1.0.0-olda.2+dsh.0.3.0-beta.2.tgz",
-      "sha256": "22ca6b8b589b2ff8145aea861cc664635920e03216f7040954dce43ad5cc9701",
-      "version": "1.0.0-olda.2+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/local-dsh-skill-manager-1.0.0-olda.2+dsh.0.3.0-beta.3.tgz",
+      "sha256": "0cafebaaf5d5d86e68f8c4e53d2d21193c486382fab3a5a77014e9f4b4ee8cdd",
+      "version": "1.0.0-olda.2+dsh.0.3.0-beta.3"
     },
     {
       "name": "@nanmicoder/dsh-agent-teams",
       "kind": "archive",
-      "path": "plugins/compatible/beta/nanmicoder-dsh-agent-teams-0.1.23-olda.native.1+dsh.0.3.0-beta.2.tgz",
-      "sha256": "04d6ca5f8bcc176c46f70cc039e235c171b3170c4d1824077623e958fa1a7653",
-      "version": "0.1.23-olda.native.1+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/nanmicoder-dsh-agent-teams-0.1.23-olda.native.1+dsh.0.3.0-beta.3.tgz",
+      "sha256": "d28941bc2134da85a88c2511538c97bf376366c374e827a64f5b61ccf7585299",
+      "version": "0.1.23-olda.native.1+dsh.0.3.0-beta.3"
     },
     {
       "name": "@oldaai/dsh-content-studio",
@@ -109,30 +109,30 @@
     {
       "name": "@orld/dsh-agent-team",
       "kind": "archive",
-      "path": "plugins/compatible/beta/orld-dsh-agent-team-1.0.0-olda.2+dsh.0.3.0-beta.2.tgz",
-      "sha256": "cf8af732a4bcd00707bf4041e01405a26f82f96a241230b7cdcf625e1e4db985",
-      "version": "1.0.0-olda.2+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/orld-dsh-agent-team-1.0.0-olda.2+dsh.0.3.0-beta.3.tgz",
+      "sha256": "81cb2b27dda7d35d1ecc561508cc6ed464e7cc65c22f0b84759b4173e1a8d15e",
+      "version": "1.0.0-olda.2+dsh.0.3.0-beta.3"
     },
     {
       "name": "@orld/dsh-automation",
       "kind": "archive",
-      "path": "plugins/compatible/beta/orld-dsh-automation-1.0.0-olda.2+dsh.0.3.0-beta.2.tgz",
-      "sha256": "f84b38154b1f066dd31cd57b625bbc2b75875bae7c49c33d68a58b360d3a1d6a",
-      "version": "1.0.0-olda.2+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/orld-dsh-automation-1.0.0-olda.2+dsh.0.3.0-beta.3.tgz",
+      "sha256": "8f019bfcd92073039b3d01f9d461e6948950280130da2a64e387ad7f177a6f84",
+      "version": "1.0.0-olda.2+dsh.0.3.0-beta.3"
     },
     {
       "name": "@orld/dsh-mcp-manager",
       "kind": "archive",
-      "path": "plugins/compatible/beta/orld-dsh-mcp-manager-1.1.1-olda.1+dsh.0.3.0-beta.2.tgz",
-      "sha256": "82dee007fbf404b4de3965a56d99bbc00e7869b41ee04b26ed04602880f7c5bb",
-      "version": "1.1.1-olda.1+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/orld-dsh-mcp-manager-1.1.1-olda.1+dsh.0.3.0-beta.3.tgz",
+      "sha256": "b467f56bc8cca5824d856fe98772256ef12c11dddd848381cd2d32d7e2abfc8e",
+      "version": "1.1.1-olda.1+dsh.0.3.0-beta.3"
     },
     {
       "name": "ecommerce-agent-router",
       "kind": "archive",
-      "path": "plugins/compatible/beta/ecommerce-agent-router-0.4.2+dsh.0.3.0-beta.2.tgz",
-      "sha256": "7e097dad7252d2e9b038b99715011edeb7818cfcadd1b66045e9371bd1e0ac3a",
-      "version": "0.4.2+dsh.0.3.0-beta.2"
+      "path": "plugins/compatible/beta/ecommerce-agent-router-0.4.2+dsh.0.3.0-beta.3.tgz",
+      "sha256": "d2133ffd62682d6908ea85e8f87a070d698b2422d57351799f7260c22aa3f711",
+      "version": "0.4.2+dsh.0.3.0-beta.3"
     },
     {
       "name": "@olda/dsh-creator-workbench",
