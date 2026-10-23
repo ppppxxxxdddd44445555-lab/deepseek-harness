@@ -212,6 +212,8 @@ Apple tooling uses the active macOS network service's HTTP/HTTPS proxies. Config
 
 ## Directory builds and preparation
 
+The temporary build runtime permits the pinned `@ziniao-open/cli@1.2.0` installer to download and verify the store connection binary. This permission applies only while preparing application resources; external plugin profiles retain their own pnpm build permissions.
+
 Create a runnable application directory instead of an installer by using the matching `:dir` command, such as:
 
 ```sh
