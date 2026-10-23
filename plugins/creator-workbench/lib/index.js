@@ -14855,6 +14855,7 @@ function migrateCooperations(state) {
       db.cooperationAliases[row.id] = keep.id;
       for (const key of ["address", "carrier", "tracking", "publishDate", "videoUrl", "code", "authorization", "note", "draft", "terms", "invitationTerms"]) if (!keep[key] && row[key]) keep[key] = structuredClone(row[key]);
     }
+    Object.assign(keep.videos[0], { url: keep.videoUrl || "", code: keep.code || "" });
     keep.revision++;
   }
   const resolve = (id) => db.cooperationAliases[id] || id;

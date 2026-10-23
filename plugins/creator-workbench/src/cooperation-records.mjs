@@ -1,6 +1,6 @@
 import {STAGES} from './model.mjs';
 
-/** Consolidate active store/creator/product records; retain complete originals for later inspection. */
+/** Consolidate active store/creator/product records, synchronize their primary work, and retain complete originals. */
 export function migrateCooperations(state){
  const next=structuredClone(state),db=next.db;
  if(db.cooperationVersion===1)return next;
@@ -14,6 +14,7 @@ export function migrateCooperations(state){
    if(row===keep)continue;db.cooperationAliases[row.id]=keep.id;
    for(const key of ['address','carrier','tracking','publishDate','videoUrl','code','authorization','note','draft','terms','invitationTerms'])if(!keep[key]&&row[key])keep[key]=structuredClone(row[key]);
   }
+  Object.assign(keep.videos[0],{url:keep.videoUrl||'',code:keep.code||''});
   keep.revision++;
  }
  const resolve=id=>db.cooperationAliases[id]||id;
