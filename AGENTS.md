@@ -12,7 +12,7 @@ Record each externally perceptible breaking change immediately in an [upgrade gu
 
 **Application launch.** Only `dsh` profiles launch supported Node apps; package bins, demos, and public SDK argv escapes are forbidden ([rule](docs/architecture.md#application-launch)).
 
-**OLDA development and delivery.** Follow [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). Use isolated, source-built Desktop for functional tests. Validate and locally commit each independent completed change; preserve other work separately. Pushing, packaging, uploading, and publishing each require explicit instructions. Back up data before format changes and document recovery; reverting source does not restore data.
+**OLDA development and delivery.** Follow [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) and the [isolated source-built Desktop workflow](plugins/development/desktop/README.zh.md). Builds and test restarts are authorized. Validate and locally commit each independent change; preserve unrelated work. Pushing, packaging, uploading, and publishing each require explicit instructions. Back up data before format changes and document recovery; Git rollback does not restore data.
 
 ## Repository layout
 

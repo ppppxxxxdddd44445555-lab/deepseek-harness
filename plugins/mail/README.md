@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-OLDA Mail provides independent IMAP/SMTP accounts, local mail caching and agent tools. This workspace supports DSH `0.2.1-alpha.4` and `0.3.0-beta.1` and uses the host theme and native menus and dialogs.
+OLDA Mail provides independent IMAP/SMTP accounts, local mail caching and agent tools. This workspace supports DSH `0.2.1-alpha.4`, `0.3.0-beta.1`, and `0.3.0-beta.2` and uses the host theme and native menus and dialogs.
 
 ## Use
 

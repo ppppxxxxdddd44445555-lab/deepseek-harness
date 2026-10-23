@@ -16,6 +16,7 @@ import {createStoreManager} from './store-manager.mjs';
 import {createStoreBridge} from './store-bridge.mjs';
 export const inject=['storageDomain','connection','tools','credentials'];
 export const Config=Schema.object({
+ sharedMock:Schema.boolean().default(false).description('Use the explicitly enabled shared mock owner in the isolated desktop test profile.'),
  developmentData:Schema.boolean().default(false).description('Enable the explicitly isolated in-memory development source; requires DSH_DATA_DEVELOPMENT=1.'),
  nodePath:Schema.string().default(defaultSettings.nodePath).description('官方 CLI 使用的 Node 程序路径'),
  cliPath:Schema.string().default('').description('ziniao-cli 的 scripts/run.js 绝对路径'),
@@ -38,6 +39,7 @@ const settingsSchema=z.object({schemaVersion:z.literal(1),revision:z.number().in
 export const storageSpec=defineDomain({name:'local_erp',version:1,tables:{business:domainTable(businessSchema),cache:domainTable(cacheSchema),settings:domainTable(settingsSchema)}});
 export async function apply(ctx,config={}){
  config=Config(config);
+ if(config.sharedMock){ctx.inject(['localProductData'],bound=>development.apply(bound));return;}
  for(const key of ['storeTimeoutMs','storeProposalTtlMs','storeMaxStores','storeMaxPageChars','storeMaxResponseBytes','storeMaxReceipts','storeAuthTimeoutMs','storeAuthPollMs'])if(!Number.isInteger(config[key]))throw Error(`${key} must be an integer`);
  const storeConfig={baseUrl:config.storeBridgeUrl,timeoutMs:config.storeTimeoutMs,proposalTtlMs:config.storeProposalTtlMs,maxStores:config.storeMaxStores,maxPageChars:config.storeMaxPageChars,maxResponseBytes:config.storeMaxResponseBytes,cliPath:config.storeCliPath,authTimeoutMs:config.storeAuthTimeoutMs,authPollMs:config.storeAuthPollMs};
  const storeTransport=createStoreBridge(storeConfig);

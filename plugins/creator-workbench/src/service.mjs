@@ -5,6 +5,8 @@ import {migrateCollaboration,collaborationService,conversationFor,newCandidate} 
 import {migrateWorkspace,workspaceService} from './workspace.mjs';
 import {createNativeSessions} from './native-session.mjs';
 import {withoutSharedCatalog} from './shared-catalog.mjs';
+import {migrateCooperations} from './cooperation-records.mjs';
+import {detailIssue,transitionIssue} from './cooperation-validation.mjs';
 
 export const RPC_NAMESPACE='olda-creator';
 const copy=x=>structuredClone(x);
@@ -43,7 +45,7 @@ export async function createService(repository,{demo=true,clock=()=>new Date(),p
  if(!state){state=initial(demo,clock,!!sharedCatalog);await persist(state);}
  fail(![1,2,3].includes(state.schemaVersion),'数据版本不兼容，请使用匹配版本或先迁移备份','schema-mismatch');
  fail(state.mode!==(demo?'demo':'formal'),'数据域模式不一致','mode-mismatch');
- const migrated=migrateWorkspace(migrateCollaboration(state));if(JSON.stringify(migrated)!==JSON.stringify(state)){if(state.schemaVersion<3&&repository.backup)await repository.backup(copy(state));await persist(migrated);state=migrated;}
+ const migrated=migrateCooperations(migrateWorkspace(migrateCollaboration(state)));if(JSON.stringify(migrated)!==JSON.stringify(state)){if((state.schemaVersion<3||!state.db.cooperationVersion)&&repository.backup)await repository.backup(copy(state));await persist(migrated);state=migrated;}
  const hydrate=()=>{if(sharedCatalog)state={...state,db:{...state.db,...sharedCatalog()}};};
  let queue=Promise.resolve(),closed=false;
  const read=scope=>{hydrate();return {...project(state,scope),capabilities:collaboration?.capabilities,inviteRules:collaboration?.rules,
@@ -71,11 +73,13 @@ export async function createService(repository,{demo=true,clock=()=>new Date(),p
  const create=(creatorId,productId,shopId)=>{
  fail(!db.shops.some(s=>s.id===shopId),'请选择有效的所属店铺');fail(p.scope&&p.scope!==shopId,'新合作所属店铺与当前店铺范围不一致');
  fail(!db.creators.some(c=>c.id===creatorId),'达人不存在');const product=db.products.find(v=>v.id===productId);fail(!product,'商品不存在');
+ fail(product.managedShopIds&&!product.managedShopIds.includes(shopId),'商品不属于所选店铺');
+ const existing=db.deals.find(d=>d.shopId===shopId&&d.creatorId===creatorId&&d.productId===productId&&d.stage!=='已作废');if(existing)return existing;
  const c=db.creators.find(c=>c.id===creatorId),record=newCandidate(db,creatorId,productId,shopId,at);
  record.draft=`Hi ${c.nickname}! We'd love to collaborate on our ${product.name}. Would you be interested?`;return record;
  };
  const collect=(raw,country='美国')=>{const handle=validateHandle(raw);fail(!COUNTRIES.includes(country),'国家/地区无效');let c=db.creators.find(v=>v.name.toLowerCase()===handle.toLowerCase());if(!c){const template=seed().creators[0];c={...template,id:'c-'+randomUUID(),name:handle,nickname:handle,handle:'@'+handle,country,created:at.slice(0,10),followers:12800,sales:0,gmv:0,growth:0,videos:3,potential:72};db.creators.push(c);}return c;};
- const applyFields=fields=>{editable();fail(!fields||typeof fields!=='object'||Array.isArray(fields),'字段格式无效');const allowed=['address','tracking','publishDate','videoUrl','code','note','draft','language','terms','authorization'];for(const [key,value] of Object.entries(fields)){fail(!allowed.includes(key),'不允许修改字段：'+key);d[key]=text(value);if(key==='videoUrl'||key==='code'){d.videos=normalizedVideos(d);d.videos[0][key==='code'?'code':'url']=d[key];}}syncVideos(d);};
+ const applyFields=fields=>{editable();fail(!fields||typeof fields!=='object'||Array.isArray(fields),'字段格式无效');const allowed=['address','carrier','tracking','publishDate','videoUrl','code','note','draft','language','terms','authorization'];for(const [key,value] of Object.entries(fields)){fail(!allowed.includes(key),'不允许修改字段：'+key);const clean=text(value);if(d[key]!==clean){d.fieldHistory??=[];d.fieldHistory.push({field:key,from:d[key]||'',to:clean,at});}d[key]=clean;if(key==='videoUrl'||key==='code'){d.videos=normalizedVideos(d);d.videos[0][key==='code'?'code':'url']=d[key];}}syncVideos(d);};
  switch(command){
  case 'create':create(p.creatorId,p.productId,p.shopId,p.owner);break;
  case 'import':{
@@ -86,12 +90,13 @@ export async function createService(repository,{demo=true,clock=()=>new Date(),p
  case 'collect':{const c=collect(p.handle,p.country);if(p.country)c.country=p.country;break;}
  case 'bulk':fail(!Array.isArray(p.creatorIds)||!p.creatorIds.length||p.creatorIds.length>100,'请选择1至100位达人');p.creatorIds.forEach(id=>create(id,p.productId,p.shopId,p.owner));break;
  case 'advance':{
-  editable();fail(!d.productId,'请先关联商品');fail(db.invitations.some(b=>['queued','sending','unknown','processing'].includes(b.status)&&Object.values(b.reuse).includes(d.id)),'该候选正在发送或核对邀请，请稍后再推进');const when=p.at||at;fail(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(when)||!Number.isFinite(Date.parse(when)),'操作时间无效');fail(Date.parse(when)<Date.parse(d.history.at(-1).at),'操作时间不能早于上一阶段');
-  if(p.fields)applyFields(p.fields);const prev=d.stage;const next=advance(d,when);Object.assign(d,next);d.updated=at;
+  editable();fail(!d.productId,'请先关联商品');fail(d.stage==='候选','请先编辑并发送邀约消息');fail(db.invitations.some(b=>['queued','sending','unknown','processing'].includes(b.status)&&Object.values(b.reuse).includes(d.id)),'该候选正在发送或核对邀请，请稍后再推进');const when=p.at||at;fail(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(when)||!Number.isFinite(Date.parse(when)),'操作时间无效');fail(Date.parse(when)<Date.parse(d.history.at(-1).at),'操作时间不能早于上一阶段：'+d.history.at(-1).at.replace('T',' '));
+  const issue=transitionIssue(d,p.fields);if(issue)throw Object.assign(error('invalid-input',issue.message),{details:{field:issue.field}});
+  if(p.fields)applyFields(p.fields);const prev=d.stage;const next=advance(d,when);Object.assign(d,next);d.stageEvents??=[];d.stageEvents.push({stage:d.stage,at:when,fields:copy(p.fields||{})});d.updated=at;
   if(prev==='寄样')d.shippedAt=when;if(prev==='待发布')d.publishedAt=when;if(prev==='已发布')d.authorizedAt=when;syncVideos(d);break;
  }
  case 'void':editable();fail(db.invitations.some(b=>['queued','sending','unknown','processing'].includes(b.status)&&Object.values(b.reuse).includes(d.id)),'候选邀请正在处理，请先完成或取消未派发批次');Object.assign(d,voidDeal(d,text(p.reason||''),at));break;
- case 'edit':applyFields(p.fields);break;
+ case 'edit':{const issue=detailIssue(d,p.fields||{});if(issue)throw Object.assign(error('invalid-input',issue.message),{details:{field:issue.field}});applyFields(p.fields);break;}
  case 'codes':editable();fail(!Array.isArray(p.videos)||!p.videos.length||p.videos.length>30,'作品数量须为1至30');d.videos=p.videos.map(v=>({title:text(v.title||'合作作品',200),url:text(v.url||'',2000),code:text(v.code||'',2000)}));syncVideos(d);break;
  case 'send':case 'reply':case 'send-fail':case 'incoming':{
   editable();
@@ -99,7 +104,7 @@ export async function createService(repository,{demo=true,clock=()=>new Date(),p
   break;
  }
  case 'read-messages':fail(!d,'合作记录不存在');db.messages.filter(m=>m.conversationId===d.conversationId).forEach(m=>m.unread=false);break;
- case 'reset':fail(!demo,'仅演示模式可重置');draft.db=migrateWorkspace(migrateCollaboration(initial(true,clock))).db;break;
+ case 'reset':fail(!demo,'仅演示模式可重置');draft.db=migrateCooperations(migrateWorkspace(migrateCollaboration(initial(true,clock)))).db;break;
  default:throw error('unknown-command','未知业务操作');
  }
  if(d){d.revision++;if(command!=='read-messages')d.updated=at;}

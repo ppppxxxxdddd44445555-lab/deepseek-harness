@@ -9,7 +9,7 @@ kind: "reference"
 
 ## 概述
 
-OLDA 邮件提供独立的 IMAP/SMTP 账号、本地邮件缓存及 Agent 工具。此工作区支持 DSH `0.2.1-alpha.4` 和 `0.3.0-beta.1`，采用宿主主题及原生菜单和弹窗。
+OLDA 邮件提供独立的 IMAP/SMTP 账号、本地邮件缓存及 Agent 工具。此工作区支持 DSH `0.2.1-alpha.4`、`0.3.0-beta.1` 和 `0.3.0-beta.2`，采用宿主主题及原生菜单和弹窗。
 
 ## 使用
 

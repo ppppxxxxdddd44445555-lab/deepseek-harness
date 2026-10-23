@@ -1,3 +1,5 @@
+storeDir: ../.pnpm-store
+
 packages:
   - vendor/*
   - packages/*/*
@@ -18,6 +20,7 @@ packages:
   - plugins/content-studio
   - plugins/erp
   - plugins/mail
+  - plugins/shared-mock-data
   # Private package owning repository-level benchmark dependencies.
   - benchmarks
   - website

@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const req=createRequire(new URL('../../../apps/cli/package.json',import.meta.url));
+const pluginRequire=createRequire(new URL('../package.json',import.meta.url));
 const {Context}=await import(pathToFileURL(req.resolve('@deepseek-ai/cordis')));
 const {default:SystemPrompt}=await import(pathToFileURL(req.resolve('@deepseek-ai/dsh-system-prompt')));
 const {default:ToolRuntime}=await import(pathToFileURL(req.resolve('@deepseek-ai/dsh-tools')));
@@ -14,7 +15,7 @@ const hostFile=join(work,'host.mjs');
 const inbound=join(work,'inbound-must-not-be-scanned');mkdirSync(inbound);writeFileSync(join(inbound,'shop.json'),JSON.stringify({email:'pending@example.com',source:'test'}));
 let host=readFileSync(new URL('../lib/index.js',import.meta.url),'utf8')
  .replaceAll('import.meta.url',JSON.stringify(new URL('../lib/index.js',import.meta.url).href))
- .replace(/from "(@deepseek-ai\/[^"]+)"/g,(_,name)=>'from '+JSON.stringify(pathToFileURL(req.resolve(name)).href));
+ .replace(/from "(@deepseek-ai\/[^"]+)"/g,(_,name)=>'from '+JSON.stringify(pathToFileURL(pluginRequire.resolve(name)).href));
 writeFileSync(hostFile,host+'\nexport {createService,registerTools};\n');
 const {createService,registerTools}=await import(pathToFileURL(hostFile));
 after(()=>{rmSync(hostFile);rmSync(join(inbound,'shop.json'));rmdirSync(inbound);rmdirSync(work);});

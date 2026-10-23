@@ -67,10 +67,10 @@ function selectionTitle(selection,accounts,t) {
   if(selection.kind==='smart') return account?.folders?.find(folder=>folder.id===selection.sf)?.name||t('智能分类');
   return (account?.name||account?.email||'')+' · '+t({inbox:'收件箱',sent:'发件箱',trash:'已删除'}[selection.folder]||'收件箱');
 }
-/** Portal menus through the host so clipping, Escape and keyboard navigation share its behavior. */
+/** Anchor host portal menus to their live trigger so scrolling and resizing preserve placement. */
 function MailActionMenu({menu,onClose}) {
   return h(MailPrimitives.Menu,{open:true,portal:true,className:'om-menu-anchor',listClassName:'omail om-native-menu',side:'bottom',onClose,
-    anchor:h('span',{'aria-hidden':true,style:{position:'fixed',left:menu.x,top:menu.y,width:1,height:1}}),
+    anchor:null,getAnchorRect:()=>menu.anchor.getBoundingClientRect(),
     items:menu.items.map((item,index)=>({id:String(index),label:h('span',{className:'om-menu-label'},item.icon,item.label),danger:item.danger})),
     onSelect:id=>{onClose();menu.items[Number(id)].fn();}});
 }

@@ -15650,6 +15650,13 @@ importers:
       '@deepseek-ai/cordis':
         specifier: link:../../vendor/cordis
         version: link:../../vendor/cordis
+      '@deepseek-ai/schemastery':
+        specifier: link:../../vendor/schemastery
+        version: link:../../vendor/schemastery
+      zod:
+        specifier: 4.4.3
+        version: 4.4.3
+    devDependencies:
       '@deepseek-ai/dsh-brand':
         specifier: workspace:*
         version: link:../../packages/util/brand
@@ -15662,12 +15669,6 @@ importers:
       '@deepseek-ai/dsh-workspace':
         specifier: workspace:*
         version: link:../../packages/workspace/workspace
-      '@deepseek-ai/schemastery':
-        specifier: link:../../vendor/schemastery
-        version: link:../../vendor/schemastery
-      zod:
-        specifier: 4.4.3
-        version: 4.4.3
 
   plugins/erp:
     dependencies:
@@ -15714,18 +15715,19 @@ importers:
       '@deepseek-ai/dsh-storage-domain':
         specifier: link:../../packages/storage/storage-domain
         version: link:../../packages/storage/storage-domain
-      '@deepseek-ai/dsh-tools':
-        specifier: workspace:*
-        version: link:../../packages/core/tools
       '@deepseek-ai/schemastery':
         specifier: link:../../vendor/schemastery
         version: link:../../vendor/schemastery
-      '@local/dsh-data-access':
-        specifier: workspace:*
-        version: link:../data-access
       zod:
         specifier: ^4.4.3
         version: 4.4.3
+    devDependencies:
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../packages/core/tools
+      '@local/dsh-data-access':
+        specifier: link:../data-access
+        version: link:../data-access
 
   plugins/mail:
     dependencies:
@@ -15743,11 +15745,10 @@ importers:
         version: link:../../vendor/schemastery
 
   plugins/market-analysis:
-    dependencies:
+    devDependencies:
       '@local/dsh-data-access':
         specifier: workspace:*
         version: link:../data-access
-    devDependencies:
       esbuild:
         specifier: 0.25.12
         version: 0.25.12
@@ -15769,15 +15770,26 @@ importers:
       '@deepseek-ai/dsh-storage-domain':
         specifier: link:../../packages/storage/storage-domain
         version: link:../../packages/storage/storage-domain
-      '@deepseek-ai/dsh-tools':
-        specifier: workspace:*
-        version: link:../../packages/core/tools
       '@deepseek-ai/schemastery':
         specifier: link:../../vendor/schemastery
         version: link:../../vendor/schemastery
       zod:
         specifier: ^4.4.3
         version: 4.4.3
+    devDependencies:
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../packages/core/tools
+
+  plugins/shared-mock-data:
+    dependencies:
+      '@deepseek-ai/schemastery':
+        specifier: link:../../vendor/schemastery
+        version: link:../../vendor/schemastery
+    devDependencies:
+      '@local/dsh-data-access':
+        specifier: workspace:*
+        version: link:../data-access
 
   python/sdk-runtime:
     dependencies:

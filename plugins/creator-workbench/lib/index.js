@@ -13939,6 +13939,10 @@ function conversationFor(db, shopId, creatorId, platformConversationId = "") {
   return c;
 }
 function newCandidate(db, creatorId, productId, shopId, at) {
+  if (productId) {
+    const existing = db.deals.find((d2) => d2.shopId === shopId && d2.creatorId === creatorId && d2.productId === productId && d2.stage !== "\u5DF2\u4F5C\u5E9F");
+    if (existing) return existing;
+  }
   const d = { ...newDeal(creatorId, productId, at, { allowUnassigned: true }), id: "CO-" + randomUUID().toUpperCase(), shopId, revision: 1, source: "manual", videos: [{ title: "\u672C\u6B21\u5408\u4F5C\u4F5C\u54C1", url: "", code: "" }], conversationId: conversationFor(db, shopId, creatorId).id };
   db.deals.unshift(d);
   return d;
@@ -13994,37 +13998,18 @@ function validateForm(db, form, shopId, today, rules) {
   return clean;
 }
 function plannedReuse(db, form) {
-  const reuse = {}, conflicts = [];
-  for (const c of form.creatorIds) {
-    const unassigned = db.deals.filter((d) => d.shopId === form.shopId && d.creatorId === c && !d.productId && d.stage === "\u5019\u9009");
-    if (unassigned.length > 1 && !form.reuse?.[pair(c, "")]) conflicts.push({ creatorId: c, productId: "", message: "\u5B58\u5728\u591A\u6761\u5F85\u5173\u8054\u5019\u9009\uFF0C\u8BF7\u660E\u786E\u9009\u62E9", ids: unassigned.map((d) => d.id) });
-    for (const p of form.products) {
-      const rows = db.deals.filter((d) => d.shopId === form.shopId && d.creatorId === c && d.productId === p.id && d.stage !== "\u5DF2\u4F5C\u5E9F");
-      const pending = rows.filter((d) => db.invitations.some((b) => active(b) && b.recipients.some((r) => r.creatorId === c) && b.form.products.some((p2) => p2.id === d.productId) && b.shopId === d.shopId));
-      if (pending.length) {
-        conflicts.push({ creatorId: c, productId: p.id, message: "\u539F\u9080\u8BF7\u7ED3\u679C\u5F85\u786E\u8BA4\uFF0C\u8BF7\u5148\u6838\u5BF9" });
-        continue;
+  const reuse = {};
+  for (const creatorId of form.creatorIds) {
+    let unassigned = db.deals.find((d) => d.shopId === form.shopId && d.creatorId === creatorId && !d.productId && d.stage === "\u5019\u9009");
+    for (const product of form.products) {
+      const record3 = db.deals.find((d) => d.shopId === form.shopId && d.creatorId === creatorId && d.productId === product.id && d.stage !== "\u5DF2\u4F5C\u5E9F");
+      if (record3) reuse[pair(creatorId, product.id)] = record3.id;
+      else if (unassigned) {
+        reuse[pair(creatorId, product.id)] = unassigned.id;
+        unassigned = null;
       }
-      const unused = rows.filter((d) => d.stage === "\u5019\u9009" && !d.sent && !d.invitationBatchId);
-      if (rows.some((d) => !unused.includes(d)) && !form.newRound) {
-        conflicts.push({ creatorId: c, productId: p.id, message: "\u5DF2\u6709\u6B63\u5E38\u5408\u4F5C\uFF0C\u8BF7\u660E\u786E\u65B0\u5EFA\u4E00\u8F6E\u5408\u4F5C" });
-        continue;
-      }
-      if (form.newRound) continue;
-      const selected = form.reuse?.[pair(c, p.id)], match = selected ? unused.find((d) => d.id === selected) : unused.length === 1 ? unused[0] : null;
-      if (unused.length > 1 && !match) {
-        conflicts.push({ creatorId: c, productId: p.id, message: "\u5B58\u5728\u591A\u6761\u5019\u9009\uFF0C\u8BF7\u660E\u786E\u9009\u62E9", ids: unused.map((d) => d.id) });
-        continue;
-      }
-      if (match) reuse[pair(c, p.id)] = match.id;
-    }
-    if (!Object.keys(reuse).some((k) => k.startsWith(c + ":")) && unassigned.length) {
-      const chosen = form.reuse?.[pair(c, "")];
-      const d = chosen ? unassigned.find((d2) => d2.id === chosen) : unassigned[0];
-      if (d) reuse[pair(c, form.products[0].id)] = d.id;
     }
   }
-  requireValue(!conflicts.length, "\u5DF2\u6709\u6216\u91CD\u590D\u5408\u4F5C\uFF0C\u8BF7\u5904\u7406\u51B2\u7A81\u540E\u518D\u53D1\u9001", "invite-conflict", { conflicts });
   return reuse;
 }
 function simulatedPlatform() {
@@ -14066,9 +14051,23 @@ function collaborationService({ transact, getState, read, clock, provider = simu
         inFlight.delete(p.batchId);
       }
     }
-    return transact(p, (state) => {
+    return transact(p, async (state) => {
       const db = state.db, shopId = p.shopId;
-      if (p.op === "draft-save") {
+      if (p.op === "start-invite") {
+        const d = db.deals.find((d2) => d2.id === p.id);
+        requireValue(d && d.shopId === shopId, "\u5408\u4F5C\u4E0D\u5C5E\u4E8E\u5F53\u524D\u5E97\u94FA");
+        requireValue(d.revision === p.expectedRevision, "\u5408\u4F5C\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u5237\u65B0\u540E\u91CD\u8BD5", "revision-conflict");
+        requireValue(d.stage === "\u5019\u9009", "\u5F53\u524D\u9636\u6BB5\u4E0D\u80FD\u5F00\u59CB\u9080\u7EA6");
+        const body = trim(p.text || "", 5e3);
+        requireValue(body, "\u8BF7\u586B\u5199\u9080\u7EA6\u6D88\u606F");
+        requireValue(d.productId, "\u8BF7\u5148\u5173\u8054\u5546\u54C1");
+        const receipt = await provider.sendMessage({ requestId: p.requestId, shopId, creatorId: d.creatorId, dealId: d.id, conversationId: d.conversationId, text: body });
+        requireValue(receipt?.status === "success", receipt?.error || "\u9080\u7EA6\u6D88\u606F\u53D1\u9001\u5931\u8D25", "send-failed");
+        const when = at();
+        Object.assign(d, advance(d, when), { draft: body, sent: true, sentAt: when, updated: when, revision: d.revision + 1 });
+        d.history.at(-1).action = "\u53D1\u9001\u9080\u7EA6\uFF08\u6A21\u62DF\uFF09";
+        db.messages.push({ id: randomUUID(), dealId: d.id, conversationId: d.conversationId, shopId, creatorId: d.creatorId, direction: "out", unread: false, text: body, at: when, provider: "simulated", status: "success", kind: "invitation" });
+      } else if (p.op === "draft-save") {
         requireValue(db.shops.some((s) => s.id === shopId), "\u8BF7\u9009\u62E9\u6240\u5C5E\u5E97\u94FA", "invalid-input", { field: "managedShop" });
         requireValue(p.form && typeof p.form === "object" && JSON.stringify(p.form).length < 5e4, "\u8349\u7A3F\u683C\u5F0F\u65E0\u6548");
         let draft = db.inviteDrafts.find((d) => d.shopId === shopId);
@@ -14188,11 +14187,14 @@ function collaborationService({ transact, getState, read, clock, provider = simu
             if (d) continue;
             const reused = b.reuse[pair(creatorId, product.id)];
             d = reused ? db.deals.find((d2) => d2.id === reused) : null;
-            requireValue(!reused || d?.stage === "\u5019\u9009" && !d.sent, "\u539F\u5019\u9009\u5DF2\u6539\u53D8\uFF0C\u8BF7\u6838\u5BF9\u540E\u4FEE\u590D\u672C\u5730\u5173\u8054", "local-link-conflict");
+            requireValue(!reused || d && d.stage !== "\u5DF2\u4F5C\u5E9F", "\u539F\u5408\u4F5C\u5DF2\u6539\u53D8\uFF0C\u8BF7\u6838\u5BF9\u540E\u4FEE\u590D\u672C\u5730\u5173\u8054", "local-link-conflict");
             if (!d) d = newCandidate(db, creatorId, product.id, b.shopId, at(), b.form.owner || "Olivia");
             Object.assign(d, { productId: product.id, invitationBatchId: b.id, platformInvitationId: r.platformInvitationId, invitationTerms: copy({ ...product, sample: b.form.sample }), sent: true, sentAt: at(), draft: b.form.message, terms: `\u4F63\u91D1\u6BD4\u4F8B ${product.commission}%
 ${b.form.sample.enabled ? "\u63D0\u4F9B\u514D\u8D39\u6837\u54C1\uFF0C" + (b.form.sample.approval === "auto" ? "\u81EA\u52A8\u6279\u51C6\u7533\u8BF7" : "\u4EBA\u5DE5\u5BA1\u6838\u7533\u8BF7") : "\u4E0D\u63D0\u4F9B\u514D\u8D39\u6837\u54C1"}`, revision: d.revision + 1, updated: at() });
             r.dealIds.push(d.id);
+            d.invitationEvents ??= [];
+            d.invitationEvents.push({ batchId: b.id, at: at(), form: copy(b.form), platformInvitationId: r.platformInvitationId });
+            db.messages.push({ id: randomUUID(), dealId: d.id, conversationId: d.conversationId, shopId: d.shopId, creatorId: d.creatorId, direction: "out", unread: false, text: b.form.message + "\n\u5546\u54C1\uFF1A" + (db.products.find((p2) => p2.id === product.id)?.name || product.id) + "\n\u6807\u51C6\u4F63\u91D1\uFF1A" + product.commission + "%" + (product.adEnabled ? "\uFF1B\u5E7F\u544A\u4F63\u91D1\uFF1A" + product.adCommission + "%" : ""), at: at(), provider: "simulated", status: "success", kind: "invitation", invitationBatchId: b.id, invitationTerms: copy({ ...product, sample: b.form.sample }) });
           }
         }
       }
@@ -14829,6 +14831,79 @@ async function purgeDemoRecords(table) {
   return removed;
 }
 
+// src/cooperation-records.mjs
+function migrateCooperations(state) {
+  const next = structuredClone(state), db = next.db;
+  if (db.cooperationVersion === 1) return next;
+  db.cooperationArchives ??= [];
+  db.cooperationAliases ??= {};
+  const groups2 = /* @__PURE__ */ new Map();
+  for (const d of db.deals) {
+    if (!d.productId || d.stage === "\u5DF2\u4F5C\u5E9F") continue;
+    const key = JSON.stringify([d.shopId, d.creatorId, d.productId]);
+    if (!groups2.has(key)) groups2.set(key, []);
+    groups2.get(key).push(d);
+  }
+  for (const rows of groups2.values()) {
+    if (rows.length < 2) continue;
+    rows.sort((a, b) => STAGES.indexOf(b.stage) - STAGES.indexOf(a.stage) || b.updated.localeCompare(a.updated) || a.created.localeCompare(b.created) || a.id.localeCompare(b.id));
+    const keep = rows[0];
+    keep.mergedIds = [.../* @__PURE__ */ new Set([...keep.mergedIds || [], ...rows.slice(1).map((d) => d.id)])];
+    for (const row of rows) {
+      if (!db.cooperationArchives.some((d) => d.id === row.id)) db.cooperationArchives.push(structuredClone(row));
+      if (row === keep) continue;
+      db.cooperationAliases[row.id] = keep.id;
+      for (const key of ["address", "carrier", "tracking", "publishDate", "videoUrl", "code", "authorization", "note", "draft", "terms", "invitationTerms"]) if (!keep[key] && row[key]) keep[key] = structuredClone(row[key]);
+    }
+    keep.revision++;
+  }
+  const resolve = (id) => db.cooperationAliases[id] || id;
+  db.deals = db.deals.filter((d) => !db.cooperationAliases[d.id]);
+  for (const m of db.messages) {
+    if (resolve(m.dealId) !== m.dealId) {
+      m.originalDealId = m.dealId;
+      m.dealId = resolve(m.dealId);
+      m.conversationId = db.deals.find((d) => d.id === m.dealId)?.conversationId || m.conversationId;
+    }
+  }
+  for (const b of db.invitations || []) {
+    for (const r of b.recipients) r.dealIds = [...new Set(r.dealIds.map(resolve))];
+    for (const key of Object.keys(b.reuse || {})) b.reuse[key] = resolve(b.reuse[key]);
+  }
+  for (const a of next.audit) if (a.dealId && resolve(a.dealId) !== a.dealId) {
+    a.originalDealId = a.dealId;
+    a.dealId = resolve(a.dealId);
+  }
+  db.cooperationVersion = 1;
+  return next;
+}
+
+// src/cooperation-validation.mjs
+function httpLink(value) {
+  try {
+    const url2 = new URL(value);
+    return ["https:", "http:"].includes(url2.protocol) && !!url2.hostname;
+  } catch {
+    return false;
+  }
+}
+function transitionIssue(record3, fields = {}) {
+  const d = { ...record3, ...fields };
+  if (record3.stage === "\u5BC4\u6837") {
+    for (const [field, label] of [["address", "\u6536\u8D27\u5730\u5740"], ["carrier", "\u7269\u6D41\u516C\u53F8"], ["tracking", "\u7269\u6D41\u5355\u53F7"]]) if (!d[field]?.trim()) return { field, message: "\u8BF7\u586B\u5199" + label + "\u540E\u518D\u8FDB\u5165\u5F85\u53D1\u5E03" };
+  }
+  if (record3.stage === "\u5F85\u53D1\u5E03" && !httpLink(d.videoUrl)) return { field: "videoUrl", message: "\u8BF7\u586B\u5199\u6709\u6548\u7684\u4F5C\u54C1\u94FE\u63A5\u540E\u518D\u8FDB\u5165\u5DF2\u53D1\u5E03" };
+  return null;
+}
+function detailIssue(record3, fields) {
+  if (["\u5F85\u53D1\u5E03", "\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(record3.stage) && ["address", "carrier", "tracking"].some((key) => key in fields)) {
+    const issue2 = transitionIssue({ ...record3, stage: "\u5BC4\u6837" }, fields);
+    if (issue2) return issue2;
+  }
+  if (["\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(record3.stage) && "videoUrl" in fields) return transitionIssue({ ...record3, stage: "\u5F85\u53D1\u5E03" }, fields);
+  return null;
+}
+
 // src/service.mjs
 var RPC_NAMESPACE = "olda-creator";
 var copy2 = (x) => structuredClone(x);
@@ -14906,9 +14981,9 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
   }
   fail2(![1, 2, 3].includes(state.schemaVersion), "\u6570\u636E\u7248\u672C\u4E0D\u517C\u5BB9\uFF0C\u8BF7\u4F7F\u7528\u5339\u914D\u7248\u672C\u6216\u5148\u8FC1\u79FB\u5907\u4EFD", "schema-mismatch");
   fail2(state.mode !== (demo ? "demo" : "formal"), "\u6570\u636E\u57DF\u6A21\u5F0F\u4E0D\u4E00\u81F4", "mode-mismatch");
-  const migrated = migrateWorkspace(migrateCollaboration(state));
+  const migrated = migrateCooperations(migrateWorkspace(migrateCollaboration(state)));
   if (JSON.stringify(migrated) !== JSON.stringify(state)) {
-    if (state.schemaVersion < 3 && repository.backup) await repository.backup(copy2(state));
+    if ((state.schemaVersion < 3 || !state.db.cooperationVersion) && repository.backup) await repository.backup(copy2(state));
     await persist(migrated);
     state = migrated;
   }
@@ -14986,6 +15061,9 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
         fail2(!db.creators.some((c2) => c2.id === creatorId), "\u8FBE\u4EBA\u4E0D\u5B58\u5728");
         const product = db.products.find((v) => v.id === productId);
         fail2(!product, "\u5546\u54C1\u4E0D\u5B58\u5728");
+        fail2(product.managedShopIds && !product.managedShopIds.includes(shopId), "\u5546\u54C1\u4E0D\u5C5E\u4E8E\u6240\u9009\u5E97\u94FA");
+        const existing = db.deals.find((d2) => d2.shopId === shopId && d2.creatorId === creatorId && d2.productId === productId && d2.stage !== "\u5DF2\u4F5C\u5E9F");
+        if (existing) return existing;
         const c = db.creators.find((c2) => c2.id === creatorId), record3 = newCandidate(db, creatorId, productId, shopId, at);
         record3.draft = `Hi ${c.nickname}! We'd love to collaborate on our ${product.name}. Would you be interested?`;
         return record3;
@@ -15004,10 +15082,15 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
       const applyFields = (fields) => {
         editable();
         fail2(!fields || typeof fields !== "object" || Array.isArray(fields), "\u5B57\u6BB5\u683C\u5F0F\u65E0\u6548");
-        const allowed = ["address", "tracking", "publishDate", "videoUrl", "code", "note", "draft", "language", "terms", "authorization"];
+        const allowed = ["address", "carrier", "tracking", "publishDate", "videoUrl", "code", "note", "draft", "language", "terms", "authorization"];
         for (const [key, value] of Object.entries(fields)) {
           fail2(!allowed.includes(key), "\u4E0D\u5141\u8BB8\u4FEE\u6539\u5B57\u6BB5\uFF1A" + key);
-          d[key] = text(value);
+          const clean = text(value);
+          if (d[key] !== clean) {
+            d.fieldHistory ??= [];
+            d.fieldHistory.push({ field: key, from: d[key] || "", to: clean, at });
+          }
+          d[key] = clean;
           if (key === "videoUrl" || key === "code") {
             d.videos = normalizedVideos(d);
             d.videos[0][key === "code" ? "code" : "url"] = d[key];
@@ -15043,14 +15126,19 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
         case "advance": {
           editable();
           fail2(!d.productId, "\u8BF7\u5148\u5173\u8054\u5546\u54C1");
+          fail2(d.stage === "\u5019\u9009", "\u8BF7\u5148\u7F16\u8F91\u5E76\u53D1\u9001\u9080\u7EA6\u6D88\u606F");
           fail2(db.invitations.some((b) => ["queued", "sending", "unknown", "processing"].includes(b.status) && Object.values(b.reuse).includes(d.id)), "\u8BE5\u5019\u9009\u6B63\u5728\u53D1\u9001\u6216\u6838\u5BF9\u9080\u8BF7\uFF0C\u8BF7\u7A0D\u540E\u518D\u63A8\u8FDB");
           const when = p.at || at;
           fail2(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(when) || !Number.isFinite(Date.parse(when)), "\u64CD\u4F5C\u65F6\u95F4\u65E0\u6548");
-          fail2(Date.parse(when) < Date.parse(d.history.at(-1).at), "\u64CD\u4F5C\u65F6\u95F4\u4E0D\u80FD\u65E9\u4E8E\u4E0A\u4E00\u9636\u6BB5");
+          fail2(Date.parse(when) < Date.parse(d.history.at(-1).at), "\u64CD\u4F5C\u65F6\u95F4\u4E0D\u80FD\u65E9\u4E8E\u4E0A\u4E00\u9636\u6BB5\uFF1A" + d.history.at(-1).at.replace("T", " "));
+          const issue2 = transitionIssue(d, p.fields);
+          if (issue2) throw Object.assign(error48("invalid-input", issue2.message), { details: { field: issue2.field } });
           if (p.fields) applyFields(p.fields);
           const prev = d.stage;
           const next = advance(d, when);
           Object.assign(d, next);
+          d.stageEvents ??= [];
+          d.stageEvents.push({ stage: d.stage, at: when, fields: copy2(p.fields || {}) });
           d.updated = at;
           if (prev === "\u5BC4\u6837") d.shippedAt = when;
           if (prev === "\u5F85\u53D1\u5E03") d.publishedAt = when;
@@ -15063,9 +15151,12 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
           fail2(db.invitations.some((b) => ["queued", "sending", "unknown", "processing"].includes(b.status) && Object.values(b.reuse).includes(d.id)), "\u5019\u9009\u9080\u8BF7\u6B63\u5728\u5904\u7406\uFF0C\u8BF7\u5148\u5B8C\u6210\u6216\u53D6\u6D88\u672A\u6D3E\u53D1\u6279\u6B21");
           Object.assign(d, voidDeal(d, text(p.reason || ""), at));
           break;
-        case "edit":
+        case "edit": {
+          const issue2 = detailIssue(d, p.fields || {});
+          if (issue2) throw Object.assign(error48("invalid-input", issue2.message), { details: { field: issue2.field } });
           applyFields(p.fields);
           break;
+        }
         case "codes":
           editable();
           fail2(!Array.isArray(p.videos) || !p.videos.length || p.videos.length > 30, "\u4F5C\u54C1\u6570\u91CF\u987B\u4E3A1\u81F330");
@@ -15091,7 +15182,7 @@ async function createService(repository, { demo = true, clock = () => /* @__PURE
           break;
         case "reset":
           fail2(!demo, "\u4EC5\u6F14\u793A\u6A21\u5F0F\u53EF\u91CD\u7F6E");
-          draft.db = migrateWorkspace(migrateCollaboration(initial(true, clock))).db;
+          draft.db = migrateCooperations(migrateWorkspace(migrateCollaboration(initial(true, clock)))).db;
           break;
         default:
           throw error48("unknown-command", "\u672A\u77E5\u4E1A\u52A1\u64CD\u4F5C");
@@ -15213,7 +15304,7 @@ function renderPanel(db, ui, assets, d) {
   if (chat) {
     const conversationId = convo?.id || d.conversationId, messages = db.messages.filter((m) => m.conversationId === conversationId).sort((a, b) => a.at.localeCompare(b.at));
     const deals = db.deals.filter((v) => v.conversationId === conversationId && v.stage !== "\u5DF2\u4F5C\u5E9F");
-    return `<div class="card creator-panel">${head}${tabs}<div class="panel-body"><p class="notice">\u6A21\u62DF\u804A\u5929\uFF1B\u53D1\u9001\u6D88\u606F\u4E0D\u63A8\u8FDB\u5408\u4F5C\u9636\u6BB5\u3002</p>${deals.length > 1 ? `<label class="field">\u5173\u8054\u5408\u4F5C\uFF08\u53EF\u9009\uFF09<select data-chat-deal><option value="">\u672A\u6307\u5B9A\u5546\u54C1</option>${deals.map((v) => `<option value="${e(v.id)}">${e(db.products.find((p2) => p2.id === v.productId)?.name || "\u5F85\u5173\u8054\u5546\u54C1")} \xB7 ${e(v.stage)}</option>`).join("")}</select></label>` : ""}<div class="chat-history" data-chat-history>${messages.map((m) => `<article class="message ${m.direction === "out" ? "out" : ""}" data-message-id="${e(m.id)}"><p>${e(m.text)}</p><time>${m.direction === "out" ? "\u6211" : "\u8FBE\u4EBA"} \xB7 ${time3(m.at)} \xB7 ${m.status === "failed" ? "\u53D1\u9001\u5931\u8D25" : "\u6A21\u62DF\u6D88\u606F"}</time></article>`).join("") || '<p class="muted">\u6682\u65E0\u804A\u5929\u8BB0\u5F55</p>'}</div><label class="field"><span>\u6D88\u606F</span><textarea data-chat-compose data-conversation="${e(conversationId)}" rows="4" placeholder="\u8F93\u5165\u6D88\u606F"></textarea></label><div class="flex">${button("\u6A21\u62DF\u6536\u5230\u56DE\u4FE1", "chat-incoming", `data-conversation="${e(conversationId)}"`, "small")}${button("\u53D1\u9001\uFF08\u6A21\u62DF\uFF09", "chat-send", `data-conversation="${e(conversationId)}"`, "primary")}</div></div></div>`;
+    return `<div class="card creator-panel">${head}${tabs}<div class="panel-body"><p class="notice">\u6A21\u62DF\u804A\u5929\uFF1B\u53D1\u9001\u6D88\u606F\u4E0D\u63A8\u8FDB\u5408\u4F5C\u9636\u6BB5\u3002</p>${deals.length > 1 ? `<label class="field">\u5173\u8054\u5408\u4F5C\uFF08\u53EF\u9009\uFF09<select data-chat-deal><option value="">\u672A\u6307\u5B9A\u5546\u54C1</option>${deals.map((v) => `<option value="${e(v.id)}" ${v.id === d?.id ? "selected" : ""}>${e(db.products.find((p2) => p2.id === v.productId)?.name || "\u5F85\u5173\u8054\u5546\u54C1")} \xB7 ${e(v.stage)}</option>`).join("")}</select></label>` : ""}<div class="chat-history" data-chat-history>${messages.map((m) => `<article class="message ${m.direction === "out" ? "out" : ""}" data-message-id="${e(m.id)}"><p>${e(m.text)}</p><time>${m.direction === "out" ? "\u6211" : "\u8FBE\u4EBA"} \xB7 ${time3(m.at)} \xB7 ${m.status === "failed" ? "\u53D1\u9001\u5931\u8D25" : "\u6A21\u62DF\u6D88\u606F"}</time></article>`).join("") || '<p class="muted">\u6682\u65E0\u804A\u5929\u8BB0\u5F55</p>'}</div><label class="field"><span>\u6D88\u606F</span><textarea data-chat-compose data-conversation="${e(conversationId)}" rows="4" placeholder="\u8F93\u5165\u6D88\u606F"></textarea></label><div class="flex">${button("\u6A21\u62DF\u6536\u5230\u56DE\u4FE1", "chat-incoming", `data-conversation="${e(conversationId)}"`, "small")}${button("\u53D1\u9001\uFF08\u6A21\u62DF\uFF09", "chat-send", `data-conversation="${e(conversationId)}"`, "primary")}</div></div></div>`;
   }
   const p = db.products.find((p2) => p2.id === d.productId), readonly2 = d.stage === "\u5DF2\u4F5C\u5E9F", attr = `data-id="${e(d.id)}"`;
   return `<div class="card creator-panel">${head}${tabs}<div class="panel-body"><p class="monospace">${e(d.id)}</p><p>\u9636\u6BB5\uFF1A${e(d.stage)}</p>${p ? `<div class="product-box"><img class="product-img" src="${e(assets[p.image] || "")}" alt=""><strong>${e(p.name)}</strong><span class="price">$${e(p.price)}</span></div>` : `<div class="notice">\u5F85\u5173\u8054\u5546\u54C1 ${!readonly2 ? button("\u5173\u8054\u5546\u54C1", "associate", attr, "small soft") : ""}</div>`}<label class="field"><span>\u8BED\u8A00</span><select data-draft="language" ${attr} ${readonly2 ? "disabled" : ""}>${["\u82F1\u8BED\uFF08\u7F8E\u5F0F\uFF09", "\u4E2D\u6587", "\u6CF0\u8BED", "\u5370\u5C3C\u8BED", "\u8D8A\u5357\u8BED"].map((x) => `<option ${d.language === x ? "selected" : ""}>${x}</option>`).join("")}</select></label><label class="field"><span>\u9080\u8BF7\u5185\u5BB9\u8349\u7A3F</span><textarea data-draft="draft" ${attr} rows="5" ${readonly2 ? "readonly" : ""}>${e(d.draft)}</textarea></label><div class="field"><span>\u5408\u4F5C\u6761\u6B3E</span>${(d.terms || "").split("\n").map((t) => `<p class="terms">${e(t)}</p>`).join("")}${!readonly2 ? button("\u7F16\u8F91\u6761\u6B3E", "terms", attr, "small") : ""}</div>${d.invitationBatchId ? `<p class="notice">\u9080\u8BF7\u5DF2\u53D1\u9001 \xB7 ${e(d.platformInvitationId)}<br>\u5F53\u524D\u4ECD\u4E3A${e(d.stage)}</p>` : ""}${readonly2 ? `<div class="notice">\u4F5C\u5E9F\u539F\u56E0\uFF1A${e(d.reason)}<br>\u4F5C\u5E9F\u65F6\u95F4\uFF1A${time3(d.voidAt)}</div>` : ""}</div><div class="panel-footer">${button("\u5408\u4F5C\u8BE6\u60C5", "deal-detail", attr, "small")}${!readonly2 && d.productId && d.stage !== "\u5DF2\u6388\u6743" ? button(BUTTONS[STAGES.indexOf(d.stage)], "advance", attr, "primary") : ""}${!readonly2 && STAGES.slice(0, 4).includes(d.stage) ? button("\u4F5C\u5E9F", "void", attr, "danger small") : ""}${!readonly2 && d.stage === "\u5019\u9009" && p ? button("\u9080\u8BF7\u8FBE\u4EBA", "invite-existing", attr, "soft") : ""}</div></div>`;
@@ -15305,7 +15396,7 @@ function renderStoreProducts(db, ui, v = {}) {
 function renderSparseDetail(kind, record3, ui = {}) {
   const creator = kind === "creator", title = creator ? "\u8FBE\u4EBA\u8BE6\u60C5" : "\u5546\u54C1\u8BE6\u60C5", name2 = creator ? record3.handle : record3.name, sections = creator ? [["c-overview", "\u6570\u636E\u603B\u89C8"], ["c-core", "\u6838\u5FC3\u6570\u636E"], ["c-fans", "\u7C89\u4E1D\u5206\u6790"], ["c-hours", "\u6D3B\u8DC3\u65F6\u6BB5"], ["c-video", "\u89C6\u9891\u5206\u6790"], ["c-live", "\u76F4\u64AD\u5206\u6790"], ["c-sales", "\u5E26\u8D27\u5206\u6790"], ["c-stores", "TOP5 \u5408\u4F5C\u5E97\u94FA"], ["c-products", "\u5E26\u8D27\u5546\u54C1\u5217\u8868"]] : [["p-overview", "\u6570\u636E\u603B\u89C8"], ["p-sku", "SKU\u5206\u6790"], ["p-creators", "\u5546\u54C1\u5173\u8054\u8FBE\u4EBA"], ["p-ads", "\u6295\u6D41\u5206\u6790"], ["p-videos", "\u5546\u54C1\u5173\u8054\u89C6\u9891"], ["p-lives", "\u5546\u54C1\u5173\u8054\u76F4\u64AD"], ["p-voc", "VOC\u6D88\u8D39\u8005\u6D1E\u5BDF"], ["p-reviews", "\u5546\u54C1\u8BC4\u8BBA"]];
   const metrics = creator ? [["\u7C89\u4E1D\u6570", record3.followers == null ? "\u2014" : num(record3.followers)], ["\u7EDF\u8BA1\u671F GMV", record3.gmv == null ? "\u2014" : escapeHtml(record3.currency || "") + " " + record3.gmv.toLocaleString("zh-CN")], ["\u4E92\u52A8\u7387", record3.engagement == null ? "\u2014" : escapeHtml(record3.engagement) + "%"]] : [["\u4EF7\u683C", record3.price == null ? "\u2014" : escapeHtml(record3.currency || "") + " " + record3.price.toFixed(2)], ["\u4F63\u91D1", record3.commission == null ? "\u2014" : escapeHtml(record3.commission) + "%"], ["\u5546\u54C1\u72B6\u6001", record3.status === "active" ? "\u5728\u552E" : "\u5F85\u6838\u5B9E"]];
-  return `<div class="page-head"><div><h1>${title}</h1><p>${escapeHtml(record3.country || "")} / ${escapeHtml(name2)}</p></div><div class="flex">${renderDetailReturns(ui)}</div></div><div class="detail-summary ${creator ? "" : "product-summary"}">${creator ? `<div class="card card-body">${record3.avatar || record3.image ? `<img class="${creator ? "avatar big" : "product-img"}" src="${asset(record3.avatar || record3.image)}" alt="${escapeHtml(name2)}">` : ""}<h2>${escapeHtml(name2)}</h2><p>${escapeHtml(record3.category || "\u6682\u65E0\u5206\u7C7B")}</p></div>` : renderProductGallery(record3, "", new Proxy({}, { get: (_, key) => asset(key) }), "pd-" + record3.id + "gallery")}<div class="card card-body ${creator ? "" : "product-details"}">${creator ? `<h2>${escapeHtml(name2)}</h2>` : renderProductHeading(record3)}<p class="notice">${record3.sample ? "\u7B2C\u4E09\u65B9\u6570\u636E\u793A\u4F8B" : "\u5E97\u94FA\u540C\u6B65\u8D44\u6599"} \xB7 \u4EC5\u5C55\u793A\u5DF2\u53D6\u5F97\u7684\u6570\u636E\uFF0C\u5176\u4ED6\u5206\u6790\u8D44\u6599\u6682\u65E0\u6570\u636E\u3002</p><div class="mini-stats">${metrics.map(([label, value]) => `<div class="mini-stat"><strong>${value}</strong><span>${label}</span></div>`).join("")}</div><p>${escapeHtml(record3.evidence || record3.reason || "")}</p></div></div><nav class="detail-nav" aria-label="\u8BE6\u60C5\u6A21\u5757">${sections.map(([id, label], i) => `<a href="#${id}" data-scroll="${id}" class="${i ? "" : "active"}">${label}</a>`).join("")}</nav>${sections.map(([id, label]) => `<section id="${id}" class="card detail-section"><div class="card-head"><h2>${label}</h2></div><div class="card-body"><p class="muted">\u6682\u65E0${label}\u8D44\u6599\uFF0C\u7B49\u5F85\u6570\u636E\u6E90\u63D0\u4F9B\u3002</p></div></section>`).join("")}`;
+  return `<div class="page-head detail-actions"><div><h1>${title}</h1><p>${escapeHtml(record3.country || "")} / ${escapeHtml(name2)}</p></div><div class="flex">${renderDetailReturns(ui)}</div></div><div class="detail-summary ${creator ? "" : "product-summary"}">${creator ? `<div class="card card-body">${record3.avatar || record3.image ? `<img class="${creator ? "avatar big" : "product-img"}" src="${asset(record3.avatar || record3.image)}" alt="${escapeHtml(name2)}">` : ""}<h2>${escapeHtml(name2)}</h2><p>${escapeHtml(record3.category || "\u6682\u65E0\u5206\u7C7B")}</p></div>` : renderProductGallery(record3, "", new Proxy({}, { get: (_, key) => asset(key) }), "pd-" + record3.id + "gallery")}<div class="card card-body ${creator ? "" : "product-details"}">${creator ? `<h2>${escapeHtml(name2)}</h2>` : renderProductHeading(record3)}<p class="notice">${record3.sample ? "\u7B2C\u4E09\u65B9\u6570\u636E\u793A\u4F8B" : "\u5E97\u94FA\u540C\u6B65\u8D44\u6599"} \xB7 \u4EC5\u5C55\u793A\u5DF2\u53D6\u5F97\u7684\u6570\u636E\uFF0C\u5176\u4ED6\u5206\u6790\u8D44\u6599\u6682\u65E0\u6570\u636E\u3002</p><div class="mini-stats">${metrics.map(([label, value]) => `<div class="mini-stat"><strong>${value}</strong><span>${label}</span></div>`).join("")}</div><p>${escapeHtml(record3.evidence || record3.reason || "")}</p></div></div><nav class="detail-nav" aria-label="\u8BE6\u60C5\u6A21\u5757">${sections.map(([id, label], i) => `<a href="#${id}" data-scroll="${id}" class="${i ? "" : "active"}">${label}</a>`).join("")}</nav>${sections.map(([id, label]) => `<section id="${id}" class="card detail-section"><div class="card-head"><h2>${label}</h2></div><div class="card-body"><p class="muted">\u6682\u65E0${label}\u8D44\u6599\uFF0C\u7B49\u5F85\u6570\u636E\u6E90\u63D0\u4F9B\u3002</p></div></section>`).join("")}`;
 }
 function renderDetailReturns(ui = {}) {
   return `<button class="btn" data-action="back-previous" ${ui.canGoBack ? "" : "disabled"}>\u2190 \u8FD4\u56DE\u4E0A\u4E00\u9875</button><button class="btn" data-action="back">\u8FD4\u56DE\u5217\u8868</button>`;
@@ -15434,7 +15525,7 @@ function present(method, db, p) {
     return views[key] ||= { filters: {}, sort: "", direction: "desc", page: 1, size: 8, collapse: {}, period: "28", dateTo: db.demoDate || "2026-10-17", tab: "" };
   }
   function pageHead(title, sub = "", actions = "") {
-    return `<div class="page-head"><div><h1>${esc2(title)}</h1><p>${sub}</p></div><div class="flex">${actions}</div></div>`;
+    return `<div class="page-head ${/^(product|creator)-detail\//.test(route) ? "detail-actions" : ""}"><div><h1>${esc2(title)}</h1><p>${sub}</p></div><div class="flex">${actions}</div></div>`;
   }
   function section(title, body, tools = "", id = "") {
     return `<section ${id ? `id="${id}"` : ""} class="card detail-section"><div class="card-head"><h2>${title}</h2>${tools}</div><div class="card-body">${body}</div></section>`;
@@ -15568,7 +15659,11 @@ function present(method, db, p) {
     if (isVoid) delete filters.stage;
     const q = queryRows(source, filters, state.sort || "updated", state.direction, state.page, state.size);
     exportCache[filterKey] = q.all.map((d) => ({ "\u5408\u4F5C\u7F16\u53F7": d.id, "\u8FBE\u4EBA": byC(d.creatorId).handle, "\u5546\u54C1": byP(d.productId).name, "\u9636\u6BB5": d.stage, "\u9636\u6BB5\u65F6\u95F4": d.stageAt, "\u6240\u5C5E\u5E97\u94FA": shopName(d.shopId), "\u4F5C\u5E9F\u539F\u56E0": d.reason || "" }));
-    if (!q.rows.some((d) => d.id === ui.selected)) ui.selected = q.rows[0]?.id;
+    if (!q.rows.some((d) => d.id === ui.selected)) {
+      ui.selected = null;
+      ui.panelTab = "details";
+      ui.conversationId = "";
+    }
     const list = `<div class="card"><div class="card-head"><h2>${isVoid ? "\u5DF2\u4F5C\u5E9F\u5408\u4F5C" : isList ? "\u5408\u4F5C\u8BB0\u5F55" : "\u8FBE\u4EBA\u5217\u8868"} <span class="muted">(${q.total})</span></h2>${exportButton(filterKey)}</div><div class="table-wrap"><table><thead><tr><th>\u8FBE\u4EBA / \u5408\u4F5C\u7F16\u53F7</th><th>\u9636\u6BB5</th><th>${sortHead(filterKey, "stageAt", "\u9636\u6BB5\u65F6\u95F4")}</th><th>\u5173\u8054\u5546\u54C1</th><th>\u6240\u5C5E\u5E97\u94FA</th><th>\u4E0B\u4E00\u6B65</th><th>\u5E7F\u544A Code</th></tr></thead><tbody>${q.rows.map((d) => `<tr class="selectable ${ui.selected === d.id ? "selected" : ""}" data-action="row-select" data-id="${d.id}"><td>${person(byC(d.creatorId))}<div class="tiny monospace" style="margin-left:51px">${d.id}</div></td><td>${tag(d.stage)}</td><td class="tiny">${date5(d.stageAt)}</td><td>${product(byP(d.productId))}</td><td data-cell="shop" data-shop-id="${d.shopId}"><span class="shop-name">${esc2(shopName(d.shopId))}</span></td><td>${d.stage === "\u5DF2\u4F5C\u5E9F" ? btn("\u67E5\u770B\u539F\u56E0", "deal-detail", `data-id="${d.id}"`, "small") : d.stage === "\u5DF2\u6388\u6743" ? btn("\u67E5\u770B\u8BE6\u60C5", "deal-detail", `data-id="${d.id}"`, "small") : btn(d.productId ? BUTTONS[STAGES.indexOf(d.stage)] : "\u5173\u8054\u5546\u54C1", d.productId ? "advance" : "associate", `data-id="${d.id}"`, "small soft")}</td><td>${["\u5DF2\u53D1\u5E03", "\u5DF2\u6388\u6743"].includes(d.stage) ? btn(codeLabel(d), "code", `data-id="${d.id}"`, "small") : d.stage === "\u5DF2\u4F5C\u5E9F" ? "\u2014" : '<span class="tiny">\u672A\u6536\u96C6</span>'}</td></tr>`).join("")}</tbody></table></div>${!q.total ? empty() : ""}${pager(filterKey, q)}</div>`;
     if (isList || isVoid) return html2 + list;
     return html2 + `<div class="co-layout"><div>${list}</div><div class="right-panel">${draftPanel(byD(ui.selected))}</div></div>`;

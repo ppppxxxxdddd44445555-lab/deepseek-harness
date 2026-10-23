@@ -1,26 +1,26 @@
-# OLDA 邮件插件补丁层：插入 olda-mail 行 + 默认配置
-# 账号不在此配置（面板内管理）；此处只保留全局设置与新账号默认分类栏模板。
-# 规则语义：同字段数组内是"或"，条件之间是"且"；空规则不匹配任何邮件。
 - insert:
     - id: olda-mail
       name: '@olda/dsh-mail'
       config:
-        smartFolderTemplate:              # 新账号默认自带的分类栏；各账号之后自行增改，互不影响
+        smartFolderTemplate:
           - name: 亚马逊邮件
             match:
-              senderInc: ['@amazon.', 'amazon.com', 'amazon.cn']
-        syncIntervalSeconds: 300          # 0 关闭自动同步（IDLE 在线时轮询自然闲置，掉线兜底）
+              senderInc:
+                - '@amazon.'
+                - amazon.com
+                - amazon.cn
+        syncIntervalSeconds: 300
         pageSize: 20
-        initialSyncCount: 50              # 首同步每文件夹拉最近 50 封
-        maxCachedPerFolder: 2000          # 超出丢弃最旧
-        idleEnabled: true                 # IMAP IDLE 即时推送（每账号一条常驻连接，仅 INBOX）
-        defaultProxy: ''                  # 新账号默认代理（HTTP/HTTPS/SOCKS5）；QQ 自动模式始终直连
-        oauth:                            # OAuth2 应用配置；已有 profile 中的凭证继续沿用
-          callbackPort: 53682             # Microsoft 使用 http://localhost:53682/，桌面应用登记 http://localhost 即可
-          google:                         # Google Cloud Console → Desktop 类型 OAuth Client
-            clientId: ''
-            clientSecret: ''
-          microsoft:                      # Entra Desktop 公共客户端；Outlook 完整邮件委托权限 + offline_access
-            tenant: consumers             # 仅个人账号；组织及个人应用可显式配置 common，仅组织配置 organizations
-            clientId: ''
-            clientSecret: ''              # 保留兼容配置；Microsoft 公共客户端不会发送密钥
+        initialSyncCount: 50
+        maxCachedPerFolder: 2000
+        idleEnabled: true
+        defaultProxy: ''
+        oauth:
+          callbackPort: 53682
+          google:
+            clientId: 68586931584-04ed6397gkf4pufudfu9h33dl9e5q1hd.apps.googleusercontent.com
+            clientSecret: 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
+          microsoft:
+            tenant: consumers
+            clientId: c4c80b58-8c3d-4461-8c0e-944fa48e34b9
+            clientSecret: E3t8Q~luG2HsHSxoKtPRVvFMrthP3-.ORy5QodbB

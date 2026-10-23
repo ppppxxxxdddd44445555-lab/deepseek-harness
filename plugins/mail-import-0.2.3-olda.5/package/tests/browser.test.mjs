@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {accounts,messages,stats} from './fixtures.mjs';
-const req=createRequire(new URL('../../../apps/web/package.json',import.meta.url));
+const req=createRequire(new URL('../../../../apps/web/package.json',import.meta.url));
 const {chromium}=req('playwright');
 const stateFile=process.env.MAIL_TEST_STATE;
 test('mail page keeps account identities, compose ownership, native overlays and narrow-screen actions',{skip:!stateFile,timeout:120000},async()=>{

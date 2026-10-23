@@ -43,3 +43,7 @@ test('the last module remains active at the end and navigation listeners are rel
   s.controller.dispose();s.scroll(0);assert.equal(s.active.at(-1),'c');
  }finally{s.dom.window.close();}
 });
+
+test('anchor navigation leaves space for both the pinned app header and detail action bar',async()=>{
+ const s=await setup();try{const header=s.dom.window.document.createElement('header');header.className='site-header';header.getBoundingClientRect=()=>({height:100});s.root.prepend(header);const actions=s.dom.window.document.createElement('div');actions.className='detail-actions';actions.getBoundingClientRect=()=>({height:60});s.root.querySelector('main').prepend(actions);s.controller.refresh();s.nav.querySelector('[data-scroll="c"]').click();assert.equal(s.request.top,1368);}finally{s.controller.dispose();s.dom.window.close();}
+});

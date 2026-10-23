@@ -1,4 +1,8 @@
 /* OLDA business-page typography, surfaces and controls inherit the active host theme. */
+.olda-cw #app>.site-header.v3-header{position:sticky;top:0;z-index:60}
+.olda-cw .main>.detail-actions{position:sticky;top:var(--cw-header-height,122px);z-index:40;background:var(--olda-bg);padding:12px 0;margin-bottom:16px;border-bottom:1px solid var(--olda-border);flex-wrap:wrap;gap:10px}
+.olda-cw .main>.detail-nav{top:calc(var(--cw-header-height,122px) + var(--cw-actions-height,0px))}
+.olda-cw .detail-actions h1{margin:0}.olda-cw .detail-actions p:empty{display:none}
 .olda-cw {
  --olda-accent:var(--dsw-alias-brand-primary,#b75b3b);
  --olda-accent-hover:var(--dsw-alias-button-primary-hover,#a44e32);

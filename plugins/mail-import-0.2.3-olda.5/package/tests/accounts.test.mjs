@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import vm from 'node:vm';
 import {accountProvider,groupMailAccounts,preferredComposeAccount} from '../src/accounts.mjs';
 import {accounts,stats} from './fixtures.mjs';
-const req=createRequire(new URL('../../../apps/web/package.json',import.meta.url));
+const req=createRequire(new URL('../../../../apps/web/package.json',import.meta.url));
 const React=req('react');
 const {renderToStaticMarkup}=req('react-dom/server');
 test('provider grouping retains multiple accounts and custom domains without rewriting identities',()=>{
@@ -23,7 +23,7 @@ test('new mail uses the selected available account and falls back only when unav
 });
 test('account navigation output keeps folder ownership, zero-hit rules and accessible account actions',()=>{
  let plugin;
- const iconSource=readFileSync(new URL('../../../packages/client/ui-primitives/src/icons/index.tsx',import.meta.url),'utf8');
+ const iconSource=readFileSync(new URL('../../../../packages/client/ui-primitives/src/icons/index.tsx',import.meta.url),'utf8');
  const primitives=new Proxy({Tooltip:({children})=>children},{get(target,key){
   if(key in target)return target[key];
   if(String(key).startsWith('Icon'))assert.ok(iconSource.includes('export const '+key+' '),'Missing host icon '+key);

@@ -28,7 +28,7 @@
     "@local/dsh-data-access": "0.1.3"
   },
   "engines": {
-    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1",
+    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1 || 0.3.0-beta.2",
     "node": "^22.19.0 || >=24.0.0"
   },
   "dsh": {
@@ -50,5 +50,9 @@
     "@local/dsh-data-access": {
       "optional": true
     }
+  },
+  "devDependencies": {
+    "@deepseek-ai/schemastery": "workspace:~",
+    "@local/dsh-data-access": "workspace:*"
   }
 }

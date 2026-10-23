@@ -594,6 +594,9 @@ function validateRecord(s, collection, input, now, { stockSnapshot = false } = {
     if (s.pairs.some((p) => p.id !== r.id && p.storeId === r.storeId && (p.platformId || p.sellerSku || p.sku) === (r.platformId || r.sellerSku || r.sku))) fail("该店铺商品已配对");
   }
   if (collection === "locations") {
+    if (r.code != null && typeof r.code !== "string") fail("仓位编码必须为文本");
+    r.code = String(r.code || "").trim();
+    if (r.code.length > 128) fail("仓位编码不能超过128个字符");
     if (["停用", "锁定"].includes(r.status) && !String(r.reason || "").trim()) fail("停用或锁定仓位必须填写原因");
     if (r.mixedSku != null && typeof r.mixedSku !== "boolean" || r.mixedBatch != null && typeof r.mixedBatch !== "boolean") fail("仓位混放规则无效");
     reference(s, "warehouses", r.warehouseId, "仓库");
@@ -601,7 +604,7 @@ function validateRecord(s, collection, input, now, { stockSnapshot = false } = {
     if (overseas(find(s, "warehouses", r.warehouseId))) fail("海外仓不提供仓位管理");
     if (old && old.warehouseId !== r.warehouseId && locationReferenced(s, old.id)) fail("仓位已关联库存或单据，不能修改所属仓库");
     if (r.capacity != null && r.capacity !== "") r.capacity = num(r.capacity, "最大容量");
-    if (r.code && s.locations.some((l) => l.id !== r.id && l.warehouseId === r.warehouseId && l.code === r.code)) fail("该仓库仓位编码已存在");
+    if (r.code && s.locations.some((l) => l.id !== r.id && l.warehouseId === r.warehouseId && String(l.code || "").trim() === r.code)) fail("该仓库仓位编码已存在");
   }
   if (collection === "channels") {
     if (r.billingMode && !["weight", "volume"].includes(r.billingMode)) fail("渠道计费方式无效");
@@ -15788,6 +15791,7 @@ function settingsValue(value) {
   return Object.fromEntries(Object.keys(defaultSettings).map((k) => [k, s[k]]));
 }
 function createService({ tables, collectorFactory, calculator, parseImport: parseImport2, defaults = {} }) {
+  const instanceId = crypto.randomUUID();
   let writeChain = Promise.resolve(), disposed = false;
   const active = /* @__PURE__ */ new Map(), progress = {};
   const queue = (fn) => {
@@ -15802,7 +15806,7 @@ function createService({ tables, collectorFactory, calculator, parseImport: pars
   const business = () => validateBusiness(tables.business.get("main") || emptyBusiness());
   const cache = () => tables.cache.get("main") || emptyCache();
   const settings = () => settingsValue({ ...defaultSettings, ...defaults, ...tables.settings.get("main") });
-  const read = () => structuredClone({ business: business(), cache: cache(), settings: settings(), sync: progress, runtime: { version: PLUGIN_VERSION, protocol: PROTOCOL_VERSION } });
+  const read = () => structuredClone({ business: business(), cache: cache(), settings: settings(), sync: progress, runtime: { version: PLUGIN_VERSION, protocol: PROTOCOL_VERSION, instanceId } });
   async function commitPacket(packet, store) {
     if (!packet?.complete || !Array.isArray(packet.rows) || !["products", "orders", "fba"].includes(packet.resource) || packet.storeId !== store.id || packet.marketplace !== "US") throw error51("partial-result", "数据采集未完整完成，保留上次缓存");
     const ids = /* @__PURE__ */ new Set();
@@ -15921,6 +15925,7 @@ function createService({ tables, collectorFactory, calculator, parseImport: pars
         return calculator(payload.input || payload, payload.channel || {});
       }
       if (method === "mutate") return queue(async () => {
+        if (payload.expectedInstanceId && payload.expectedInstanceId !== instanceId) throw new BusinessError("revision-conflict", "测试服务已重新加载，请读取最新数据并核对草稿后重试", { instanceId, revision: business().revision });
         if (payload.operation?.type === "settings") {
           if (payload.expectedSettingsRevision !== settings().revision) throw new BusinessError("revision-conflict", "连接设置版本已变化，请刷新后重试", { revision: settings().revision });
           const next2 = settingsValue({ ...settings(), ...payload.operation.settings, revision: settings().revision + 1 });
@@ -17007,6 +17012,7 @@ function createStoreManager({ credentials, credentialKey: credentialKey2, config
 // src/host/index.mjs
 var inject2 = ["storageDomain", "connection", "tools", "credentials"];
 var Config = Schema.object({
+  sharedMock: Schema.boolean().default(false).description("Use the explicitly enabled shared mock owner in the isolated desktop test profile."),
   developmentData: Schema.boolean().default(false).description("Enable the explicitly isolated in-memory development source; requires DSH_DATA_DEVELOPMENT=1."),
   nodePath: Schema.string().default(defaultSettings.nodePath).description("官方 CLI 使用的 Node 程序路径"),
   cliPath: Schema.string().default("").description("ziniao-cli 的 scripts/run.js 绝对路径"),
@@ -17036,6 +17042,10 @@ var settingsSchema = external_exports.object({ schemaVersion: external_exports.l
 var storageSpec = defineDomain({ name: "local_erp", version: 1, tables: { business: domainTable(businessSchema), cache: domainTable(cacheSchema), settings: domainTable(settingsSchema) } });
 async function apply2(ctx, config2 = {}) {
   config2 = Config(config2);
+  if (config2.sharedMock) {
+    ctx.inject(["localProductData"], (bound) => apply(bound));
+    return;
+  }
   for (const key of ["storeTimeoutMs", "storeProposalTtlMs", "storeMaxStores", "storeMaxPageChars", "storeMaxResponseBytes", "storeMaxReceipts", "storeAuthTimeoutMs", "storeAuthPollMs"]) if (!Number.isInteger(config2[key])) throw Error(`${key} must be an integer`);
   const storeConfig = { baseUrl: config2.storeBridgeUrl, timeoutMs: config2.storeTimeoutMs, proposalTtlMs: config2.storeProposalTtlMs, maxStores: config2.storeMaxStores, maxPageChars: config2.storeMaxPageChars, maxResponseBytes: config2.storeMaxResponseBytes, cliPath: config2.storeCliPath, authTimeoutMs: config2.storeAuthTimeoutMs, authPollMs: config2.storeAuthPollMs };
   const storeTransport = createStoreBridge(storeConfig);

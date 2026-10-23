@@ -65,5 +65,9 @@
   "meta": {
     "title": "选品工作台",
     "description": "候选产品、选品方法与美国类目筛选，生成对话草稿。"
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-storage-domain": "workspace:*",
+    "@deepseek-ai/dsh-tools": "workspace:*"
   }
 }

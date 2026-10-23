@@ -14,7 +14,7 @@ test('clean ERP source build preserves existing ERP storage definitions and adap
   try {
     await buildErp(output);
     const baseline = await readMetadataArchive(fileURLToPath(new URL('../../local-dsh-erp-1.0.1-olda.6+dsh.0.3.0-beta.1.tgz', import.meta.url)));
-    const application = createRequire(new URL('../../../apps/cli/package.json', import.meta.url));
+    const application = createRequire(new URL('../package.json', import.meta.url));
     const load = async source => {
       for (const name of ['@deepseek-ai/schemastery', '@deepseek-ai/dsh-storage-domain', '@deepseek-ai/dsh-tools', '@deepseek-ai/dsh-credentials']) {
         source = source.replaceAll(JSON.stringify(name), JSON.stringify(pathToFileURL(application.resolve(name)).href));
