@@ -33,7 +33,7 @@ OLDA AI 侧边栏让用户识别应用、启动新会话、将导航折叠为 56
 
 侧栏和常驻头部的新建会话操作会打开通用 Conversation，即使当前处于插件会话面板。面板内的「新对话」控件保留各自面板。
 
-展开的品牌行把 `sidebar.brand.mark` 与 `sidebar.brand.name` 渲染为两个独立的 single slot；收起轨道则渲染同一个 mark slot。在 Web 和 Windows 桌面端，点击展开态的品牌会新建会话，悬停或聚焦时不显示 tooltip。没有填充时，所有构建 profile 的外壳均渲染已确认的 OLDA 轨道标记和本地化 OLDA AI 名称。品牌行使用 40px 标记与 22px 中粗无衬线产品名称，收起轨道保留 24px 标记。外壳独立于可选外观插件维护暖色的新建会话主按钮样式。New Session 优先使用作用域操作明确指定的 Workspace，否则使用当前 Session 所属 Workspace，再否则使用最近活跃 Workspace；一个 Workspace 都没有时则清空选择，进入空白 New Session 页面。 展开态的新建会话按钮在悬停或键盘聚焦时于右侧以灰色文字显示当前有效绑定。快捷键可见且空间较窄时，居中的图标与文字在快捷键之前渐隐；CSS 为快捷键保留宽度，无需测量按钮。纯图标控件保留使用平台键位样式的 tooltip，侧栏隐藏时常驻的 macOS 头部控件也保持一致。所有控件均提供 `aria-keyshortcuts`。
+展开的品牌行把 `sidebar.brand.mark` 与 `sidebar.brand.name` 渲染为两个独立的 single slot；收起轨道则渲染同一个 mark slot。在 Web 和 Windows 桌面端，点击展开态的品牌会新建会话，悬停或聚焦时不显示 tooltip。没有填充时，所有构建 profile 的外壳均渲染已确认的 OLDA 轨道标记和[共用应用名称](../locale/README.zh.md)。品牌行使用 40px 标记与 22px 中粗无衬线产品名称，收起轨道保留 24px 标记。外壳独立于可选外观插件维护暖色的新建会话主按钮样式。New Session 优先使用作用域操作明确指定的 Workspace，否则使用当前 Session 所属 Workspace，再否则使用最近活跃 Workspace；一个 Workspace 都没有时则清空选择，进入空白 New Session 页面。 展开态的新建会话按钮在悬停或键盘聚焦时于右侧以灰色文字显示当前有效绑定。快捷键可见且空间较窄时，居中的图标与文字在快捷键之前渐隐；CSS 为快捷键保留宽度，无需测量按钮。纯图标控件保留使用平台键位样式的 tooltip，侧栏隐藏时常驻的 macOS 头部控件也保持一致。所有控件均提供 `aria-keyshortcuts`。
 
 ### 全局面板入口
 

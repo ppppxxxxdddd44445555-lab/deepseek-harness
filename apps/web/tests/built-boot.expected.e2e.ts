@@ -23,7 +23,7 @@ it('boots the built plugin graph and renders a fixture session end to end', asyn
   // The sidebar renders from the boot graph: every inject layer activated.
   const tree = await screen.findByRole('tree', { name: 'Sessions' }, { timeout: 10_000 })
   expect(document.querySelector('svg[data-product-brand="olda"]')).not.toBeNull()
-  expect(document.querySelector('[data-slot="sidebar.brand.name"]')?.textContent).toBe('OLDA AI')
+  expect(document.querySelector('[data-slot="sidebar.brand.name"]')?.textContent).toBe('厦门欧乐达')
   expect(screen.queryByText('DSH Local Build')).toBeNull()
   // The compact layout dropped group session counts; the fixture workspace
   // group row renders immediately with its sessions beneath it.

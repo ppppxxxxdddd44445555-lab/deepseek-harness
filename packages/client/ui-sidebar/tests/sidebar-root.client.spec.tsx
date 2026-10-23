@@ -152,7 +152,7 @@ describe('SidebarRoot shell', () => {
         options?.fallback ?? null) as SidebarRootComponentProps['renderSlot']}
     />)
 
-    expect(screen.getByText('OLDA AI')).toBeTruthy()
+    expect(screen.getByText('厦门欧乐达')).toBeTruthy()
     expect(screen.queryByText('1.2.3-rc.4-0123456-dirty')).toBeNull()
     expect(container.querySelector('svg[data-product-brand="olda"]')).not.toBeNull()
   })
