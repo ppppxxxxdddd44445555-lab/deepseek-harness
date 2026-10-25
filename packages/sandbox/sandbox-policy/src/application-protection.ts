@@ -65,7 +65,7 @@ function installationPaths(root: string, dataRoot: string | undefined): string[]
 }
 
 const FILE_TOOLS = ['read', 'read_image', 'write', 'edit', 'glob', 'grep', 'working_directory']
-const COORDINATION_TOOLS = ['subagent', 'subagent_fork', 'send_message', 'interrupt_agent', 'list_agents', 'todo_write', 'ask_user']
+const COORDINATION_TOOLS = ['subagent', 'subagent_fork', 'send_message', 'interrupt_agent', 'list_agents', 'todo_write', 'ask_user_question']
 const MCP_RESOURCE_TOOLS = ['list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource']
 
 /** Deployment-owned authority; model execution has no mutator or escalation operation. */

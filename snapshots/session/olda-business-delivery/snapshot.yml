@@ -1,0 +1,10 @@
+version: 1
+scenario: olda-business-delivery
+profile: headless
+composition: default
+recording: authored
+header:
+  class: olda-business-delivery
+  pin: true
+workspace:
+  final: true

@@ -25,7 +25,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-随产品提供的组合启用 [OLDA.AI 应用保护](../../sandbox/sandbox-policy/README.zh.md#application-protection)；程序维护与任意脚本执行必须使用可信维护流程。经过审核的达人推荐、公共数据读取、技能加载及限定项目范围的工具在注册后可以执行；脚本和插件安装仍被拒绝。替换 `allowedTools` 的部署配置必须显式列出所需业务工具。
+随产品提供的组合启用 [OLDA.AI 应用保护](../../sandbox/sandbox-policy/README.zh.md#application-protection)；程序维护与任意脚本执行必须使用可信维护流程。向用户提问、网页搜索与抓取、文件交付声明，以及经过审核的达人推荐、公共数据读取、技能加载及限定项目范围的工具在注册后可以执行；脚本和插件安装仍被拒绝。替换 `allowedTools` 的部署配置必须显式列出所需业务工具。
 
 你会自动获得 dsh 核心：随发行版交付的 `web`、`headless`、`sdk` 与 `acp` profile 已包含它，自定义 profile 则把它列为第一个组合包。之后一切无需任何额外配置即可工作。
 

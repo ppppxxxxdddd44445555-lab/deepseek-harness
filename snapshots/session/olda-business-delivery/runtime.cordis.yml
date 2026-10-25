@@ -1,0 +1,24 @@
+- id: sandbox-policy
+  config:
+    mode: danger-full-access
+    workspaceRoot: !!js process.cwd()
+    applicationProtection:
+      allowedTools: [present]
+      writableRoots: !!js "[process.cwd() + '/business']"
+      protectedRoots: !!js "[process.cwd() + '/program']"
+- id: approval
+  config:
+    policy: never
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: false
+    personaPrefix: OLDA.AI business assistant.
+# Register the denied shell on every platform; its command must never run.
+- id: tool-bash
+  disabled: false
+- id: tool-pwsh
+  disabled: true
+- insert:
+    - id: tool-present
+      name: '@deepseek-ai/dsh-tool-present'

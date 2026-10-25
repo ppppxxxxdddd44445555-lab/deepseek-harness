@@ -244,6 +244,9 @@
           writableRoots: !!js "[dshHomePath('oldaai-data/workspace')]"
           protectedRoots: !!js "[dshHomePath('profiles'), dshHomePath('cordis.patch.yml'), dshHomePath('.credentials.yaml'), ...(ctx.get('pluginPackages')?.resolution?.entries.map(entry => entry.packageDir) ?? []), ...(ctx.get('pluginPackages')?.resolution?.linkedRoots.map(root => root.realPath) ?? [])]"
           allowedTools:
+            - web_search
+            - web_fetch
+            - present
             - data_query
             - erp_brand_manage
             - creator_recommend
