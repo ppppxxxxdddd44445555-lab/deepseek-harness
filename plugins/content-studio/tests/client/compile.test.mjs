@@ -1,3 +1,4 @@
+import { videoControlCopy } from '../../../olda-skin/src/content-models/video-controls.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -34,6 +35,7 @@ function environment() {
   const scope = { timers: 0, dirty: false, submitted: null, addEventListener() {} };
   const document = { addEventListener() {}, getElementById() { return { addEventListener() {} }; }, querySelector() { return null; }, querySelectorAll() { return []; } };
   return { window: scope, document, bridge: {
+    videoCopy: videoControlCopy.zh,
     initialState(seed) { return { ...structuredClone(seed), context: { region: '全部', platform: '全部', brand: '全部' }, assets: [], tasks: [], assetProducts: [], assetFolders: {}, productSchemaVersion: 2, videoProjects: [] }; },
     markDirty() { scope.dirty = true; return true; },
     effect(callback) { callback(); },
@@ -97,7 +99,7 @@ test('a pending single-image revision does not insert a duplicate card ahead of 
   assert.deepEqual(ids, ['original', 'neighbor']);
 });
 
-test('video creation presents the editable script before a separate storyboard confirmation', () => {
+test('video creation offers direct generation alongside optional storyboard confirmation', () => {
   const { javascript } = compilePrototype(prototype);
   const ctx = vm.createContext({ structuredClone, console, crypto });
   vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
@@ -106,7 +108,7 @@ test('video creation presents the editable script before a separate storyboard c
   let markup = env.window.Views.video();
   assert.match(markup, /aria-label="视频脚本"/);
   assert.match(markup, /确认脚本，生成分镜/);
-  assert.doesNotMatch(markup, /data-action="video-generate"/);
+  assert.match(markup, /data-action="video-generate"/);
   env.window.Studio.state.video.script = '只展示瓶身外观';
   markup = env.window.Views.video();
   assert.match(markup, /只展示瓶身外观/);

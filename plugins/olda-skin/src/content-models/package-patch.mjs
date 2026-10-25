@@ -62,7 +62,8 @@ function createClientPlugin(React) {`);
     const video = state().video ||= {};
     const videoModel=normalizeVideoParameters(video,models());
     renderVideoControls(root,video,videoModel,videoCopy,selector);`);
-  s=replace(s,"{ video: structuredClone(video), mode: video.mode || 'amazon', scenes: structuredClone(state().script || []), scriptOnly }", "{ video: structuredClone(video), mode: video.mode || 'amazon', scenes: structuredClone(state().script || []), scriptOnly, ...(!planning&&video.modelId?{model:video.modelId,provider:models().find(m=>m.id===video.modelId)?.provider}:{}) }");
+  const sceneArgument=s.includes(', scenes, scriptOnly }')?'scenes':'scenes: structuredClone(state().script || [])';
+  s=replace(s,"{ video: structuredClone(video), mode: video.mode || 'amazon', "+sceneArgument+", scriptOnly }", "{ video: structuredClone(video), mode: video.mode || 'amazon', "+sceneArgument+", scriptOnly, ...(!planning&&video.modelId?{model:video.modelId,provider:models().find(m=>m.id===video.modelId)?.provider}:{}) }");
   s=replace(s,"      needModel('image', 'editing');","      const selectedEdit=state().imageStudio?.modelId?models().find(m=>m.id===state().imageStudio.modelId&&m.kind==='image'&&m.configured&&m.capabilities.editing):needModel('image','editing');if(!selectedEdit)throw new Error('所选图片模型不可编辑，请重新选择已配置的编辑模型。');");
   s=replace(s,"submit('image.edit', { assetId: asset.id, prompt },","submit('image.edit', { assetId: asset.id, prompt, model:selectedEdit.id, provider:selectedEdit.provider, imageConfig:{resolution:state().imageStudio?.resolution||selectedEdit.capabilities.sizes[0]} },");
   s=replace(s,"fetcher = globalThis.fetch })", "fetcher = globalThis.fetch, videoCopy })");
@@ -77,6 +78,7 @@ function createClientPlugin(React) {`);
   } else {
   s=replace(s,"    needModel(planning ? video.mode === 'remix' && !scriptOnly ? 'vision' : 'text' : 'video');", "    if(planning)needModel(video.mode==='remix'&&!scriptOnly?'vision':'text');else if(!models().some(model=>model.id===video.modelId&&model.kind==='video'&&model.configured))throw new Error(videoCopy.unconfigured);");
   }
+  s=replace(s,'    contentModels: () => controller.capabilities.models || [],','    contentModels: () => controller.capabilities.models || [],\n    videoCopy,');
   const cssLiteral=[...s.matchAll(/^const prototypeCss = ("[^\r\n]+");\r?$/gm)];
   if(cssLiteral.length!==1)throw new Error('Video control stylesheet anchor differs');
   s=s.replace(cssLiteral[0][0],'const prototypeCss = '+JSON.stringify(JSON.parse(cssLiteral[0][1])+'\n'+videoCss)+';');

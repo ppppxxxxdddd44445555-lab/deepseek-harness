@@ -22,6 +22,7 @@ export function applyCanvasVersion(state, previous, uploaded, overlay) {
 }
 
 export function createActions({ controller, scope, root, realDocument, uploadFile, download, fetcher = globalThis.fetch }) {
+  const modeDrafts = new Map();
   const studio = () => scope.Studio;
   const state = () => controller.state;
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -131,6 +132,23 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     controller.markDirty();
   }
 
+  const videoDraftKeys = ['video', 'script', 'projectImages', 'projectAssets', 'videoVersions'];
+  const videoSnapshot = () => Object.fromEntries(videoDraftKeys.map(key => [key, structuredClone(state()[key] || (key === 'video' ? {} : []))]));
+  const hasVideoDraft = video => Boolean(video.projectId || video.productId || video.productInfo?.trim() || video.request?.trim() || video.script?.trim() || video.refUrl?.trim() || video.refAsset || video.avatarAssetId || video.resultAssetId || state().projectImages?.length || state().projectAssets?.length || state().script?.length);
+  function resetVideoDraft(video, mode) {
+    const settings = Object.fromEntries(['actorMode', 'modelId', 'planModelId', 'ratio', 'resolution', 'duration', 'platform', 'language', 'voice', 'shootingStyle'].filter(key => video[key] !== undefined).map(key => [key, video[key]]));
+    state().video = { ...settings, mode, stage: 'draft', tab: 'script', refSource: '视频链接' };
+    state().script = []; state().projectImages = []; state().projectAssets = []; state().videoVersions = []; state().videoTasksOpen = false;
+  }
+  function loadVideoProject(project) {
+    state().video = { ...(project.video || {}), projectId: project.id, productId: project.productId || project.video?.productId || null, mode: project.mode || 'amazon', stage: project.status === '已完成' ? 'generated' : project.script?.length ? 'planned' : 'draft', tab: 'script', resultAssetId: project.resultAssetId };
+    if (state().video.mode === 'talking') state().video.actorMode ||= 'authorized';
+    state().projectImages = structuredClone(project.projectImages || []);
+    state().projectAssets = structuredClone(project.projectAssets || []);
+    state().videoVersions = structuredClone(project.videoVersions || []);
+    state().script = structuredClone(project.script || []);
+  }
+
   async function submitVideo(planning = false, scriptOnly = false) {
     const video = captureVideo();
     if (video.mode === 'talking') video.actorMode ||= 'auto';
@@ -151,7 +169,9 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     const refs = assetIds(state().projectImages || []);
     if (video.mode === 'remix' && video.refAsset && !refs.includes(video.refAsset)) refs.push(video.refAsset);
     if (video.mode === 'remix' && !video.refAsset && !video.refUrl?.trim()) throw new Error('请选择或上传参考视频。');
-    return submit(planning ? 'video.plan' : 'video.render', { video: structuredClone(video), mode: video.mode || 'amazon', scenes: structuredClone(state().script || []), scriptOnly }, refs, video.productId);
+    const scenes = structuredClone(state().script || []);
+    if (!planning && video.mode === 'talking' && !scenes.length) scenes.push({ text: video.script || '', desc: video.request || video.productInfo || '', duration: video.duration || 5 });
+    return submit(planning ? 'video.plan' : 'video.render', { video: structuredClone(video), mode: video.mode || 'amazon', scenes, scriptOnly }, refs, video.productId);
   }
 
   async function exportSelected(ids) {
@@ -288,6 +308,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     scope.ViewActions['select-provider-model'] = button => action('select-provider-model', button);
     scope.ViewActions['restore-asset-version'] = button => action('restore-asset-version', button);
     scope.ViewActions['new-video'] = () => action('new-video');
+    scope.ViewActions['video-mode'] = button => action('video-mode', button);
     const originalPicker = scope.Views['asset-picker'];
     const productButtons = product => pickerProducts().map((p, index) => {
       const preview = p.cover || p.materials[0]?.[0];
@@ -355,17 +376,28 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     if (name === 'new-content') {
       studio().openModal('新建内容', `<p class="muted" style="margin-bottom:18px">选择一个创作方式，开始制作商品内容。</p><div class="grid two">${scope.H.route('单图与 A+ ' + scope.H.icon('arrow'), 'image-single')}${scope.H.btn('视频创作 ' + scope.H.icon('arrow'), 'new-video')}${scope.H.route('素材与作品 ' + scope.H.icon('arrow'), 'assets')}</div>`); return;
     }
+    if (name === 'video-mode') {
+      const mode = button.dataset.value;
+      if (!['amazon', 'remix', 'talking'].includes(mode)) throw new Error('视频创作模式无效。');
+      const video = captureVideo(), currentMode = video.mode || 'amazon';
+      if (currentMode === mode) return;
+      if (hasVideoDraft(video)) { saveVideoDraft(video); await controller.flush(); }
+      const previousDraft = videoSnapshot();
+      controller.effect(() => modeDrafts.set(currentMode, previousDraft));
+      const target = modeDrafts.get(mode);
+      const project = target?.video.projectId && state().videoProjects?.find(item => item.id === target.video.projectId);
+      if (project) loadVideoProject(project);
+      else if (target) for (const key of videoDraftKeys) state()[key] = structuredClone(target[key]);
+      else resetVideoDraft(video, mode);
+      scope.ViewActions?.['video-editor-reset']?.();
+      controller.markDirty(); studio().render(); return;
+    }
     if (name === 'new-video') {
-      const video = captureVideo();
-      const settings = Object.fromEntries(['mode', 'actorMode', 'modelId', 'planModelId', 'ratio', 'resolution', 'duration', 'platform', 'language', 'voice', 'shootingStyle']
-        .filter(key => video[key] !== undefined).map(key => [key, video[key]]));
-      if (video.projectId || video.productInfo?.trim() || video.request?.trim() || video.script?.trim() || video.refUrl?.trim()
-        || video.refAsset || video.avatarAssetId || video.resultAssetId || state().projectImages?.length || state().script?.length) {
-        saveVideoDraft(video);
-        await controller.flush();
-      }
-      state().video = { ...settings, mode: video.mode || 'amazon', stage: 'draft', tab: 'script', refSource: '视频链接' };
-      state().script = []; state().projectImages = []; state().projectAssets = []; state().videoVersions = []; state().videoTasksOpen = false;
+      const video = captureVideo(), mode = video.mode || 'amazon';
+      if (hasVideoDraft(video)) { saveVideoDraft(video); await controller.flush(); }
+      resetVideoDraft(video, mode);
+      const clearedDraft = videoSnapshot();
+      controller.effect(() => modeDrafts.set(mode, clearedDraft));
       scope.ViewActions?.['video-editor-reset']?.();
       controller.markDirty(); studio().navigate('video'); return;
     }
@@ -426,12 +458,7 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     if (name === 'optimize-script') return submitVideo(true);
     if (name === 'video-project-open') {
       const project = (state().videoProjects || []).find(item => item.id === button.dataset.id); if (!project) throw new Error('视频项目已不存在。');
-      state().video = { ...(project.video || {}), projectId: project.id, productId: project.productId || project.video?.productId || null, mode: project.mode || 'amazon', stage: project.status === '已完成' ? 'generated' : project.script?.length ? 'planned' : 'draft', tab: 'script', resultAssetId: project.resultAssetId };
-      if (state().video.mode === 'talking') state().video.actorMode ||= 'authorized';
-      state().projectImages = structuredClone(project.projectImages || []);
-      state().projectAssets = structuredClone(project.projectAssets || []);
-      state().videoVersions = structuredClone(project.videoVersions || []);
-      state().script = structuredClone(project.script || []); controller.markDirty(); studio().closeModal(); studio().render(); studio().toast('已载入项目：' + project.name); return;
+      loadVideoProject(project); controller.markDirty(); studio().closeModal(); studio().render(); studio().toast('已载入项目：' + project.name); return;
     }
     if (name === 'video-avatar') { state().video ||= {}; state().video.avatar = Number(button.dataset.index); state().video.actorMode = 'authorized'; delete state().video.avatarAssetId; controller.markDirty(); studio().render(); return; }
     if (name === 'video-save-draft') {

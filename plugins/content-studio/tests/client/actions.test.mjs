@@ -391,3 +391,41 @@ test('legacy talking history retains authorized casting while a product upload b
   assert.equal(env.controller.state.video.avatarAssetId, undefined);
   env.controller.dispose();
 });
+
+test('video modes retain independent drafts without moving a project into another mode',async()=>{
+ const env=setup([]),state=env.controller.state;
+ Object.assign(state,{video:{mode:'amazon',productInfo:'商品甲',script:'商品脚本',modelId:'video',planModelId:'writer',ratio:'9:16',duration:5},script:[{text:'甲分镜'}],projectImages:['甲图'],projectAssets:['甲素材'],videoVersions:['甲版本']});
+ const change=mode=>env.controller.transaction(()=>env.actions.action('video-mode',{dataset:{value:mode}}));
+ try{
+  assert.equal((await change('remix')).ok,true);
+  assert.equal(state.video.mode,'remix');assert.equal(state.video.script,undefined);assert.deepEqual(state.projectImages,[]);assert.deepEqual(state.script,[]);
+  assert.equal(state.videoProjects[0].mode,'amazon');assert.equal(state.videoProjects[0].video.script,'商品脚本');
+  state.video.script='复刻脚本';state.video.refAsset='参考视频';state.projectImages=['复刻图'];
+  await change('talking');assert.equal(state.video.script,undefined);assert.equal(state.video.refAsset,undefined);
+  state.video.script='口播脚本';
+  await change('amazon');assert.equal(state.video.script,'商品脚本');assert.deepEqual(state.projectImages,['甲图']);assert.deepEqual(state.script,[{text:'甲分镜'}]);
+  await change('remix');assert.equal(state.video.script,'复刻脚本');assert.equal(state.video.refAsset,'参考视频');
+  await env.controller.transaction(()=>env.actions.action('new-video'));
+  assert.equal(state.video.script,undefined);assert.equal(state.video.refAsset,undefined);assert.deepEqual(state.projectImages,[]);
+  await change('talking');assert.equal(state.video.script,'口播脚本');
+  await change('remix');assert.equal(state.video.script,undefined,'cleared drafts must not resurrect from history');
+ }finally{env.controller.dispose();}
+});
+
+test('a failed mode switch keeps the current script and references',async()=>{
+ const env=setup([],{failSave:true});env.controller.state.video={mode:'amazon',script:'不能丢失'};
+ const before=structuredClone(env.controller.state);
+ try{const result=await env.controller.transaction(()=>env.actions.action('video-mode',{dataset:{value:'remix'}}));assert.equal(result.ok,false);assert.deepEqual(env.controller.state,before);}finally{env.controller.dispose();}
+});
+
+test('video generation submits the current script without requiring an explicit saved project',async()=>{
+ const env=setup([{id:'video',kind:'video',provider:'seedance',configured:true,capabilities:{nativeAudio:true}}]);
+ try{
+  env.controller.state.video={mode:'amazon',modelId:'video',script:'正在编辑的脚本',request:'突出杯子外观',duration:5};env.controller.state.script=[];
+  await env.actions.action('video-generate');
+  assert.equal(env.sent.operation,'submit');assert.equal(env.sent.payload.kind,'video.render');assert.equal(env.sent.payload.params.video.script,'正在编辑的脚本');assert.equal(env.sent.payload.params.video.projectId,undefined);
+  env.controller.state.video.mode='talking';
+  await env.actions.action('video-generate');
+  assert.equal(env.sent.payload.params.scenes.length,1);assert.equal(env.sent.payload.params.scenes[0].text,'正在编辑的脚本');
+ }finally{env.controller.dispose();}
+});

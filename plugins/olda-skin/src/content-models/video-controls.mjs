@@ -1,8 +1,8 @@
 import { selectableModels } from './catalog.mjs';
 /** Localized labels for the video page's model-dependent controls. */
 export const videoControlCopy={
-  zh:{model:'视频模型',chooseModel:'选择视频模型',resolution:'分辨率',duration:'时长（秒）',resolutionLabel:'视频分辨率',durationLabel:'视频生成时长',durationSlider:'视频时长滑块',empty:'暂无视频模型，请在设置 → 模型中添加视频模型或套餐。',unconfigured:'所选视频模型尚未配置，请在模型设置中配置后重试。'},
-  en:{model:'Video model',chooseModel:'Select video model',resolution:'Resolution',duration:'Duration (seconds)',resolutionLabel:'Video resolution',durationLabel:'Video generation duration',durationSlider:'Video duration slider',empty:'No video models. Add a video model or package in Settings → Models.',unconfigured:'Configure the selected video model in model settings, then try again.'},
+  zh:{clearNew:'清空并新建',generateVideo:'生成视频',scriptHint:'草稿自动保存，可直接生成视频，也可先生成分镜。',model:'视频模型',chooseModel:'选择视频模型',resolution:'分辨率',duration:'时长（秒）',resolutionLabel:'视频分辨率',durationLabel:'视频生成时长',durationSlider:'视频时长滑块',empty:'暂无视频模型，请在设置 → 模型中添加视频模型或套餐。',unconfigured:'所选视频模型尚未配置，请在模型设置中配置后重试。'},
+  en:{clearNew:'Clear and start new',generateVideo:'Generate video',scriptHint:'Drafts save automatically. Generate a video directly or create a storyboard first.',model:'Video model',chooseModel:'Select video model',resolution:'Resolution',duration:'Duration (seconds)',resolutionLabel:'Video resolution',durationLabel:'Video generation duration',durationSlider:'Video duration slider',empty:'No video models. Add a video model or package in Settings → Models.',unconfigured:'Configure the selected video model in model settings, then try again.'},
 };
 
 /**

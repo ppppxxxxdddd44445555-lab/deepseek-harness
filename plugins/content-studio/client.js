@@ -400,10 +400,10 @@ window.ViewMounts = window.ViewMounts || {};
   window.ViewActions['video-editor-reset']=()=>{videoEditorExpanded=false;};
   window.ViewActions['video-editor-expand']=()=>{videoEditorExpanded=!videoEditorExpanded;render();document.querySelector('[data-action=video-editor-expand]')?.focus();};
   function planningModelSelector(){return bridge.planningModelSelector?.() || "";}
-  function videoScriptActions(v){return `<div class="v-script-controls">${planningModelSelector()}<div class="bottom-actions">${H.btn('保存草稿','video-save-draft')}${H.btn(v.script?'重写脚本':'生成脚本','video-script-rewrite',false,'aria-label="'+(v.script?'重新生成脚本':'生成脚本')+'"')}${H.btn('生成分镜','video-build-storyboard',true,'aria-label="确认脚本，生成分镜" '+(v.script?.trim()?'':'disabled'))}</div></div>`;}
+  function videoScriptActions(v){return `<div class="v-script-controls">${planningModelSelector()}<div class="bottom-actions">${H.btn(bridge.videoCopy.generateVideo,'video-generate',true)}${H.btn('保存草稿','video-save-draft')}${H.btn(v.script?'重写脚本':'生成脚本','video-script-rewrite',false,'aria-label="'+(v.script?'重新生成脚本':'生成脚本')+'"')}${H.btn('生成分镜','video-build-storyboard',true,'aria-label="确认脚本，生成分镜" '+(v.script?.trim()?'':'disabled'))}</div></div>`;}
   function videoOutput(v){
     const tabs=`<div class="ar-tabs">${[['script','脚本'],['storyboard','分镜'],['result','生成结果']].map(([k,label])=>`<button type="button" data-action="video-right-tab" data-value="${k}" class="${v.tab===k?'active':''}" aria-pressed="${v.tab===k}">${label}</button>`).join('')}</div><div class="v-editor-toolbar">${H.btn(videoEditorExpanded?'收起编辑':'展开编辑','video-editor-expand',false,'aria-expanded="'+videoEditorExpanded+'"')}</div>`;
-    if(v.tab==='script')return tabs+`<section class="v-script-editor"><div class="section-head"><h3>视频脚本</h3></div><p class="small muted">先生成或填写脚本，编辑确认后再生成分镜。</p><textarea aria-label="视频脚本" data-input="video-script-text" rows="10" placeholder="在这里编写脚本，或选择文字模型生成初稿">${escape(v.script||'')}</textarea>${v.planDocument?`<details class="v-skill-document"><summary>创作方案与备选 · ${escape(v.planSkill?.name||'Skill')}</summary><pre>${escape(v.planDocument)}</pre></details>`:''}${videoEditorExpanded?videoScriptActions(v):''}</section>`;
+    if(v.tab==='script')return tabs+`<section class="v-script-editor"><div class="section-head"><h3>视频脚本</h3></div><p class="small muted">${escape(bridge.videoCopy.scriptHint)}</p><textarea aria-label="视频脚本" data-input="video-script-text" rows="10" placeholder="在这里编写脚本，或选择文字模型生成初稿">${escape(v.script||'')}</textarea>${v.planDocument?`<details class="v-skill-document"><summary>创作方案与备选 · ${escape(v.planSkill?.name||'Skill')}</summary><pre>${escape(v.planDocument)}</pre></details>`:''}${videoEditorExpanded?videoScriptActions(v):''}</section>`;
     if(v.tab==='storyboard'){
       if(v.stage!=='planned'&&v.stage!=='generated')return tabs+`<div class="v-guide">${icon('magic')}<strong>等待确认脚本</strong><p>先在「脚本」中生成并确认内容，再生成可编辑分镜。</p></div>`;
       return tabs+`<div class="v-plan"><div class="section-head"><h3>分镜脚本</h3><span class="badge">25 秒 · ${getScenes().length} 个镜头</span></div>${getScenes().map((s,i)=>`<div class="v-shot"><span class="v-shot-index">${i+1}</span><div class="v-shot-media">${(s.image ? H.img(s.image) : '<span class="muted small">分镜画面待生成</span>')}<small>${escape(s.time)}</small></div><label class="field"><span>口播文案</span><textarea rows="4" aria-label="口播文案" data-input="script-text" data-index="${i}">${escape(s.text)}</textarea></label><label class="field"><span>镜头说明</span><textarea rows="7" aria-label="镜头说明" data-input="script-desc" data-index="${i}">${escape(s.desc)}</textarea></label></div>`).join('')}<div class="bottom-actions">${planningModelSelector()}${H.btn(icon('magic')+' 生成另一版','optimize-script')}${H.btn('保存草稿','video-save-draft')}${H.btn('生成视频 '+icon('arrow'),'video-generate',true)}</div></div>`;
@@ -411,7 +411,7 @@ window.ViewMounts = window.ViewMounts || {};
     if(v.stage!=='generated')return tabs+`<div class="v-guide">${icon('video')}<strong>生成视频后</strong><p>完成分镜并生成视频后，可在这里播放、预览与下载成片。</p></div>`;
     return tabs+`<div class="v-result">${videoPreview(images[1],25,'Your everyday companion')}<div class="bottom-actions">${H.btn(icon('download')+' 下载成片','video-download')}${H.btn('导出视频方案','export-video')}${H.route('在素材与作品中查看','assets',true)}</div><p class="small muted">成片已自动保存到「素材与作品」；演示结果尚未接入真实视频生成服务。</p></div>`;
   }
-  function videoTaskList(){const all=videoProjects(),running=all.filter(p=>p.status==='生成中').length;return `<section class="v-project-history"><div class="v-project-toolbar"><button type="button" class="btn v-history-trigger" data-action="video-tasks-toggle" aria-haspopup="dialog">${icon('video')}<span>历史项目</span><span class="v-history-count">${all.length}</span>${icon('chevron')}</button>${running?`<span class="small muted">${running} 个生成中</span>`:''}${H.btn(icon('plus')+' 新建视频','new-video',true)}</div></section>`;}
+  function videoTaskList(){const all=videoProjects(),running=all.filter(p=>p.status==='生成中').length;return `<section class="v-project-history"><div class="v-project-toolbar"><button type="button" class="btn v-history-trigger" data-action="video-tasks-toggle" aria-haspopup="dialog">${icon('video')}<span>历史项目</span><span class="v-history-count">${all.length}</span>${icon('chevron')}</button>${running?`<span class="small muted">${running} 个生成中</span>`:''}${H.btn(icon('plus')+' '+bridge.videoCopy.clearNew,'new-video',true)}</div></section>`;}
   window.Views.video=()=>{const v=videoState();return `<div class="video-studio">
     ${videoTaskList()}
     <div class="video-modes" role="group" aria-label="视频创作模式">${videoModes.map(([id,title,desc])=>`<button type="button" class="video-mode ${v.mode===id?'active':''}" data-action="video-mode" data-value="${id}" aria-pressed="${v.mode===id}"><strong>${title}</strong><small>${desc}</small></button>`).join('')}</div>
@@ -524,7 +524,7 @@ window.ViewMounts = window.ViewMounts || {};
     'video-product-info':el=>{videoState().productInfo=el.value;save();},
     'video-request':el=>{videoState().request=el.value;save();},
     'video-ref-url':el=>{videoState().refUrl=el.value;save();},
-    'video-script-text':el=>{videoState().script=el.value;const next=document.querySelector('[data-action="video-build-storyboard"]');if(next)next.disabled=!el.value.trim();save();},
+    'video-script-text':el=>{const v=videoState();v.script=el.value;v.stage='draft';state.script=[];const next=document.querySelector('[data-action="video-build-storyboard"]');if(next)next.disabled=!el.value.trim();save();},
     'video-seek':updatePlayback,
     'video-subtitle':el=>{state.videoSubtitle=el.value;document.getElementById('video-subtitle').textContent=el.value;save();},
   };
@@ -1714,6 +1714,7 @@ function applyCanvasVersion(state, previous, uploaded, overlay) {
 }
 
 function createActions({ controller, scope, root, realDocument, uploadFile, download, fetcher = globalThis.fetch, videoCopy }) {
+  const modeDrafts = new Map();
   const studio = () => scope.Studio;
   const state = () => controller.state;
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -1829,6 +1830,23 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     controller.markDirty();
   }
 
+  const videoDraftKeys = ['video', 'script', 'projectImages', 'projectAssets', 'videoVersions'];
+  const videoSnapshot = () => Object.fromEntries(videoDraftKeys.map(key => [key, structuredClone(state()[key] || (key === 'video' ? {} : []))]));
+  const hasVideoDraft = video => Boolean(video.projectId || video.productId || video.productInfo?.trim() || video.request?.trim() || video.script?.trim() || video.refUrl?.trim() || video.refAsset || video.avatarAssetId || video.resultAssetId || state().projectImages?.length || state().projectAssets?.length || state().script?.length);
+  function resetVideoDraft(video, mode) {
+    const settings = Object.fromEntries(['actorMode', 'modelId', 'planModelId', 'ratio', 'resolution', 'duration', 'platform', 'language', 'voice', 'shootingStyle'].filter(key => video[key] !== undefined).map(key => [key, video[key]]));
+    state().video = { ...settings, mode, stage: 'draft', tab: 'script', refSource: '视频链接' };
+    state().script = []; state().projectImages = []; state().projectAssets = []; state().videoVersions = []; state().videoTasksOpen = false;
+  }
+  function loadVideoProject(project) {
+    state().video = { ...(project.video || {}), projectId: project.id, productId: project.productId || project.video?.productId || null, mode: project.mode || 'amazon', stage: project.status === '已完成' ? 'generated' : project.script?.length ? 'planned' : 'draft', tab: 'script', resultAssetId: project.resultAssetId };
+    if (state().video.mode === 'talking') state().video.actorMode ||= 'authorized';
+    state().projectImages = structuredClone(project.projectImages || []);
+    state().projectAssets = structuredClone(project.projectAssets || []);
+    state().videoVersions = structuredClone(project.videoVersions || []);
+    state().script = structuredClone(project.script || []);
+  }
+
   async function submitVideo(planning = false, scriptOnly = false) {
     const video = captureVideo();
     if (video.mode === 'talking') video.actorMode ||= 'auto';
@@ -1849,7 +1867,9 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     const refs = assetIds(state().projectImages || []);
     if (video.mode === 'remix' && video.refAsset && !refs.includes(video.refAsset)) refs.push(video.refAsset);
     if (video.mode === 'remix' && !video.refAsset && !video.refUrl?.trim()) throw new Error('请选择或上传参考视频。');
-    return submit(planning ? 'video.plan' : 'video.render', { video: structuredClone(video), mode: video.mode || 'amazon', scenes: structuredClone(state().script || []), scriptOnly, ...(!planning&&video.modelId?{model:video.modelId,provider:models().find(m=>m.id===video.modelId)?.provider}:{}) }, refs, video.productId);
+    const scenes = structuredClone(state().script || []);
+    if (!planning && video.mode === 'talking' && !scenes.length) scenes.push({ text: video.script || '', desc: video.request || video.productInfo || '', duration: video.duration || 5 });
+    return submit(planning ? 'video.plan' : 'video.render', { video: structuredClone(video), mode: video.mode || 'amazon', scenes, scriptOnly, ...(!planning&&video.modelId?{model:video.modelId,provider:models().find(m=>m.id===video.modelId)?.provider}:{}) }, refs, video.productId);
   }
 
   async function exportSelected(ids) {
@@ -1996,6 +2016,7 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     scope.ViewActions['select-provider-model'] = button => action('select-provider-model', button);
     scope.ViewActions['restore-asset-version'] = button => action('restore-asset-version', button);
     scope.ViewActions['new-video'] = () => action('new-video');
+    scope.ViewActions['video-mode'] = button => action('video-mode', button);
     const originalPicker = scope.Views['asset-picker'];
     const productButtons = product => pickerProducts().map((p, index) => {
       const preview = p.cover || p.materials[0]?.[0];
@@ -2061,17 +2082,28 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
       return;
     }
 
+    if (name === 'video-mode') {
+      const mode = button.dataset.value;
+      if (!['amazon', 'remix', 'talking'].includes(mode)) throw new Error('视频创作模式无效。');
+      const video = captureVideo(), currentMode = video.mode || 'amazon';
+      if (currentMode === mode) return;
+      if (hasVideoDraft(video)) { saveVideoDraft(video); await controller.flush(); }
+      const previousDraft = videoSnapshot();
+      controller.effect(() => modeDrafts.set(currentMode, previousDraft));
+      const target = modeDrafts.get(mode);
+      const project = target?.video.projectId && state().videoProjects?.find(item => item.id === target.video.projectId);
+      if (project) loadVideoProject(project);
+      else if (target) for (const key of videoDraftKeys) state()[key] = structuredClone(target[key]);
+      else resetVideoDraft(video, mode);
+      scope.ViewActions?.['video-editor-reset']?.();
+      controller.markDirty(); studio().render(); return;
+    }
     if (name === 'new-video') {
-      const video = captureVideo();
-      const settings = Object.fromEntries(['mode', 'actorMode', 'modelId', 'planModelId', 'ratio', 'resolution', 'duration', 'platform', 'language', 'voice', 'shootingStyle']
-        .filter(key => video[key] !== undefined).map(key => [key, video[key]]));
-      if (video.projectId || video.productInfo?.trim() || video.request?.trim() || video.script?.trim() || video.refUrl?.trim()
-        || video.refAsset || video.avatarAssetId || video.resultAssetId || state().projectImages?.length || state().script?.length) {
-        saveVideoDraft(video);
-        await controller.flush();
-      }
-      state().video = { ...settings, mode: video.mode || 'amazon', stage: 'draft', tab: 'script', refSource: '视频链接' };
-      state().script = []; state().projectImages = []; state().projectAssets = []; state().videoVersions = []; state().videoTasksOpen = false;
+      const video = captureVideo(), mode = video.mode || 'amazon';
+      if (hasVideoDraft(video)) { saveVideoDraft(video); await controller.flush(); }
+      resetVideoDraft(video, mode);
+      const clearedDraft = videoSnapshot();
+      controller.effect(() => modeDrafts.set(mode, clearedDraft));
       scope.ViewActions?.['video-editor-reset']?.();
       controller.markDirty(); studio().navigate('video'); return;
     }
@@ -2131,12 +2163,7 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     if (name === 'optimize-script') return submitVideo(true);
     if (name === 'video-project-open') {
       const project = (state().videoProjects || []).find(item => item.id === button.dataset.id); if (!project) throw new Error('视频项目已不存在。');
-      state().video = { ...(project.video || {}), projectId: project.id, productId: project.productId || project.video?.productId || null, mode: project.mode || 'amazon', stage: project.status === '已完成' ? 'generated' : project.script?.length ? 'planned' : 'draft', tab: 'script', resultAssetId: project.resultAssetId };
-      if (state().video.mode === 'talking') state().video.actorMode ||= 'authorized';
-      state().projectImages = structuredClone(project.projectImages || []);
-      state().projectAssets = structuredClone(project.projectAssets || []);
-      state().videoVersions = structuredClone(project.videoVersions || []);
-      state().script = structuredClone(project.script || []); controller.markDirty(); studio().closeModal(); studio().render(); studio().toast('已载入项目：' + project.name); return;
+      loadVideoProject(project); controller.markDirty(); studio().closeModal(); studio().render(); studio().toast('已载入项目：' + project.name); return;
     }
     if (name === 'video-avatar') { state().video ||= {}; state().video.avatar = Number(button.dataset.index); state().video.actorMode = 'authorized'; delete state().video.avatarAssetId; controller.markDirty(); studio().render(); return; }
     if (name === 'video-save-draft') {
@@ -2509,7 +2536,7 @@ const createStudioSelects=function createStudioSelects(root,view,models,copy,css
     dispose(){close();nativeByKey.clear();root.removeEventListener('click',click);root.removeEventListener('keydown',keydown);root.removeEventListener('scroll',scrolled,true);document.removeEventListener('pointerdown',outside,true);view.removeEventListener('resize',resized);style.remove();},
   };
 };
-async function mountStudio(host, { call, sharedCopy = {}, fetcher = globalThis.fetch.bind(globalThis), videoCopy = {"model":"视频模型","chooseModel":"选择视频模型","resolution":"分辨率","duration":"时长（秒）","resolutionLabel":"视频分辨率","durationLabel":"视频生成时长","durationSlider":"视频时长滑块","empty":"暂无视频模型，请在设置 → 模型中添加视频模型或套餐。","unconfigured":"所选视频模型尚未配置，请在模型设置中配置后重试。"}, signal: parentSignal, selectCopy = {"configured":"已配置","missing":"需配置密钥"} } = {}) {
+async function mountStudio(host, { call, sharedCopy = {}, fetcher = globalThis.fetch.bind(globalThis), videoCopy = {"clearNew":"清空并新建","generateVideo":"生成视频","scriptHint":"草稿自动保存，可直接生成视频，也可先生成分镜。","model":"视频模型","chooseModel":"选择视频模型","resolution":"分辨率","duration":"时长（秒）","resolutionLabel":"视频分辨率","durationLabel":"视频生成时长","durationSlider":"视频时长滑块","empty":"暂无视频模型，请在设置 → 模型中添加视频模型或套餐。","unconfigured":"所选视频模型尚未配置，请在模型设置中配置后重试。"}, signal: parentSignal, selectCopy = {"configured":"已配置","missing":"需配置密钥"} } = {}) {
   if (!host || typeof call !== 'function') throw new Error('内容工作室缺少宿主连接。');
   const realDocument = host.ownerDocument;
   const realWindow = realDocument.defaultView;
@@ -2568,6 +2595,7 @@ async function mountStudio(host, { call, sharedCopy = {}, fetcher = globalThis.f
   const bridge = {
     sharedCopy,
     contentModels: () => controller.capabilities.models || [],
+    videoCopy,
     ...actions,
     enhanceSelects:()=>dropdowns.enhance(),
     initialState(seed) {
@@ -2827,7 +2855,7 @@ function createClientPlugin(React) {
     apply(ctx) {
       const panelId = 'oldaai-content-studio';
       ctx.effect(()=>ctx.locale.register('oldaai.selects',{"zh":{"configured":"已配置","missing":"需配置密钥"},"en":{"configured":"Configured","missing":"API key required"}}),'oldaai.selects.locale');
-      ctx.effect(()=>ctx.locale.register('oldaai.video',{"zh":{"model":"视频模型","chooseModel":"选择视频模型","resolution":"分辨率","duration":"时长（秒）","resolutionLabel":"视频分辨率","durationLabel":"视频生成时长","durationSlider":"视频时长滑块","empty":"暂无视频模型，请在设置 → 模型中添加视频模型或套餐。","unconfigured":"所选视频模型尚未配置，请在模型设置中配置后重试。"},"en":{"model":"Video model","chooseModel":"Select video model","resolution":"Resolution","duration":"Duration (seconds)","resolutionLabel":"Video resolution","durationLabel":"Video generation duration","durationSlider":"Video duration slider","empty":"No video models. Add a video model or package in Settings → Models.","unconfigured":"Configure the selected video model in model settings, then try again."}}),'oldaai.video.locale');
+      ctx.effect(()=>ctx.locale.register('oldaai.video',{"zh":{"clearNew":"清空并新建","generateVideo":"生成视频","scriptHint":"草稿自动保存，可直接生成视频，也可先生成分镜。","model":"视频模型","chooseModel":"选择视频模型","resolution":"分辨率","duration":"时长（秒）","resolutionLabel":"视频分辨率","durationLabel":"视频生成时长","durationSlider":"视频时长滑块","empty":"暂无视频模型，请在设置 → 模型中添加视频模型或套餐。","unconfigured":"所选视频模型尚未配置，请在模型设置中配置后重试。"},"en":{"clearNew":"Clear and start new","generateVideo":"Generate video","scriptHint":"Drafts save automatically. Generate a video directly or create a storyboard first.","model":"Video model","chooseModel":"Select video model","resolution":"Resolution","duration":"Duration (seconds)","resolutionLabel":"Video resolution","durationLabel":"Video generation duration","durationSlider":"Video duration slider","empty":"No video models. Add a video model or package in Settings → Models.","unconfigured":"Configure the selected video model in model settings, then try again."}}),'oldaai.video.locale');
       const PackagePanel=createPackagePanel(React,".olda-package-panel{display:flex;flex-direction:column;gap:12px;color:var(--dsw-alias-label-primary);font-size:13px;min-width:0}\n.olda-package-panel p{margin:0;line-height:1.6}\n.olda-package-panel strong{font-weight:500}\n.olda-package-panel .op-muted,.olda-package-panel small{color:var(--dsw-alias-label-tertiary);font-size:12px}\n.olda-package-panel .op-card{border:.5px solid var(--dsw-alias-settings-card-stroke);background:var(--dsw-alias-settings-card-fill);border-radius:var(--dsw-radius-lg);padding:14px 16px}\n.olda-package-panel .op-head{display:flex;justify-content:space-between;align-items:center;gap:12px}\n.olda-package-panel .op-head small{display:block;margin-top:4px;overflow-wrap:anywhere}\n.olda-package-panel button{font:inherit;color:inherit;background:transparent;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);padding:7px 12px;cursor:pointer}\n.olda-package-panel button:disabled{opacity:.5;cursor:default}\n.olda-package-panel .op-add{border-style:dashed;padding:14px}\n.olda-package-panel .op-editor{display:flex;flex-direction:column;gap:14px;min-width:0}\n.olda-package-panel .op-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}\n.olda-package-panel label{display:flex;flex-direction:column;gap:7px;min-width:0}\n.olda-package-panel label>span{color:var(--dsw-alias-label-secondary);font-size:12px}\n.olda-package-panel input:not([type=checkbox]),.olda-package-panel select{box-sizing:border-box;min-width:0;width:100%;font:inherit;padding:9px 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary)}\n.olda-package-panel input:focus-visible,.olda-package-panel select:focus-visible,.olda-package-panel button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}\n.olda-package-panel .op-models{display:flex;flex-direction:column;gap:0;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);overflow:hidden}\n.olda-package-panel .op-model{display:flex;flex-direction:row;align-items:center;gap:9px;padding:9px 12px;background:var(--dsw-alias-bg-layer-1);border-bottom:1px solid var(--dsw-alias-border-l2)}\n.olda-package-panel .op-model:last-child{border-bottom:0}\n.olda-package-panel .op-model>span{flex:1;overflow-wrap:anywhere;color:var(--dsw-alias-label-primary)}\n.olda-package-panel input[type=checkbox]{accent-color:var(--dsw-alias-brand-primary);flex:none}\n.olda-package-panel .op-footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}\n.olda-package-panel .op-spacer{flex:1}\n.olda-package-panel .op-primary{color:var(--dsw-alias-label-primary-foreground);background:var(--dsw-alias-button-primary-fill);border-color:transparent}\n.olda-package-panel .op-error{color:var(--dsw-alias-state-warn-label);overflow-wrap:anywhere}\n.olda-package-panel .op-delete{border-top:1px solid var(--dsw-alias-border-l2);padding-top:12px}\n.olda-package-panel .op-manual{display:flex;flex-direction:column;gap:10px}\n@media(max-width:700px){.olda-package-panel .op-grid{grid-template-columns:minmax(0,1fr)}.olda-package-panel .op-head{align-items:flex-start}.olda-package-panel .op-card{padding:12px}.olda-package-panel .op-footer button{flex-grow:1}}\n");
       const packageClient=createPackageClient(async(operation,payload)=>{
         const response=await fetch('/api/oldaai/model-packages',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({operation,payload})});
@@ -2855,7 +2883,7 @@ function createClientPlugin(React) {
             if (result?.ok === false) throw new Error(result.error?.message || result.error || '工作室服务调用失败。');
             return result?.ok === true ? result.value : result;
           };
-          mountStudio(ref.current, { call, sharedCopy:{catalog:ctx.locale.bind('oldaai.sharedProducts')('catalog'),notice:ctx.locale.bind('oldaai.sharedProducts')('notice')}, signal: abort.signal, selectCopy:{configured:ctx.locale.bind('oldaai.selects')('configured'),missing:ctx.locale.bind('oldaai.selects')('missing')}, videoCopy:{model:ctx.locale.bind('oldaai.video')('model'),chooseModel:ctx.locale.bind('oldaai.video')('chooseModel'),resolution:ctx.locale.bind('oldaai.video')('resolution'),duration:ctx.locale.bind('oldaai.video')('duration'),resolutionLabel:ctx.locale.bind('oldaai.video')('resolutionLabel'),durationLabel:ctx.locale.bind('oldaai.video')('durationLabel'),durationSlider:ctx.locale.bind('oldaai.video')('durationSlider'),empty:ctx.locale.bind('oldaai.video')('empty'),unconfigured:ctx.locale.bind('oldaai.video')('unconfigured')} }).then(instance => {
+          mountStudio(ref.current, { call, sharedCopy:{catalog:ctx.locale.bind('oldaai.sharedProducts')('catalog'),notice:ctx.locale.bind('oldaai.sharedProducts')('notice')}, signal: abort.signal, selectCopy:{configured:ctx.locale.bind('oldaai.selects')('configured'),missing:ctx.locale.bind('oldaai.selects')('missing')}, videoCopy:{clearNew:ctx.locale.bind('oldaai.video')('clearNew'),generateVideo:ctx.locale.bind('oldaai.video')('generateVideo'),scriptHint:ctx.locale.bind('oldaai.video')('scriptHint'),model:ctx.locale.bind('oldaai.video')('model'),chooseModel:ctx.locale.bind('oldaai.video')('chooseModel'),resolution:ctx.locale.bind('oldaai.video')('resolution'),duration:ctx.locale.bind('oldaai.video')('duration'),resolutionLabel:ctx.locale.bind('oldaai.video')('resolutionLabel'),durationLabel:ctx.locale.bind('oldaai.video')('durationLabel'),durationSlider:ctx.locale.bind('oldaai.video')('durationSlider'),empty:ctx.locale.bind('oldaai.video')('empty'),unconfigured:ctx.locale.bind('oldaai.video')('unconfigured')} }).then(instance => {
             if (ended) instance.dispose(); else mounted = instance;
           }).catch(error => {
             if (!ended && ref.current) {
