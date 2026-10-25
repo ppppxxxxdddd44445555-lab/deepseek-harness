@@ -115,6 +115,10 @@ export interface ConnectionHandle extends ServerContext {
   dispose(): Promise<void>
 }
 
+function resolveProtocolMode(mode: Config['protocolMode']): 'auto' | 'legacy' {
+  return mode ?? 'auto'
+}
+
 /**
  * Start the supervised connection for one MCP server and keep it alive per
  * the reconnect policy.
@@ -125,6 +129,7 @@ export interface ConnectionHandle extends ServerContext {
  * @returns Handle with a `ready` promise for startup-await and a `dispose` for teardown.
  */
 export function startConnection(ctx: Context, config: Config, policy: ResolvedReconnectPolicy): ConnectionHandle {
+  const protocolMode = resolveProtocolMode(config.protocolMode)
   const label = `mcp-client(${config.serverName})`
   const incompleteDisposalMessage = `${label}: transport closure could not be confirmed during disposal — server shutdown may be incomplete`
   const opts: ToolBridgeOptions = {
@@ -259,7 +264,7 @@ export function startConnection(ctx: Context, config: Config, policy: ResolvedRe
       { name: 'dsh-mcp-client', version: '0.0.1' },
       {
         capabilities: {},
-        versionNegotiation: { mode: 'auto' },
+        versionNegotiation: { mode: protocolMode },
         listChanged: {
           tools: {
             autoRefresh: false,

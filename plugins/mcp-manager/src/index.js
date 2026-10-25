@@ -5,6 +5,7 @@ import { listRecommendations, prepareRecommendation } from './recommendations.js
 export const name = NS;
 export const inject = ['settings', 'credentials', 'commands', 'agents', 'tools', 'systemPrompt', 'mcpResources', 'connection', 'webServer'];
 export const Config = z.object({
+  legacyHttpUrls: z.array(z.string()).default(['https://mcp.sellersprite.com/mcp']).volatile().description('直接使用旧版初始化握手的 HTTP MCP 地址；其他地址自动协商协议。'),
   developerMode: z.boolean().default(false).volatile().description('开启后可配置本地 stdio MCP。'),
   connectTimeoutMs: z.number().min(1000).max(120000).default(15000).volatile(),
   toolCallTimeoutMs: z.number().min(1000).max(600000).default(60000).volatile(),

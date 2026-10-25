@@ -114,7 +114,7 @@ export class Manager {
     if (row.credentialSlot && !hit) throw new UserError('凭证已丢失，请重新配置。');
     const values = hit?.payload?.values ?? {};
     const common = { transport: row.transport, serverName: `orld_${row.id}`, failOnStartupError: true, toolCallTimeoutMs: this.config.toolCallTimeoutMs, reconnect: { enabled: true, initialDelayMs: 500, maxDelayMs: 30000, maxAttempts: 5 } };
-    return McpClient.Config(row.transport === 'stdio' ? { ...common, command: row.command, args: row.args, cwd: row.cwd, env: values } : { ...common, url: row.url, headers: values });
+    return McpClient.Config(row.transport === 'stdio' ? { ...common, command: row.command, args: row.args, cwd: row.cwd, env: values } : { ...common, url: row.url, headers: values, protocolMode: this.config.legacyHttpUrls.includes(row.url) ? 'legacy' : 'auto' });
   }
   async mount(agent, row, signal) {
     if (row.transport === 'stdio' && !this.config.developerMode) throw new UserError('stdio 需要开启开发模式。');

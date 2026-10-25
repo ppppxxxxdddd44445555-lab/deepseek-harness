@@ -74,6 +74,8 @@ export interface StdioConfig {
   maxInstructionBytes?: number
   /** Automatic reconnect policy after a lost connection; omission uses the defaults. */
   reconnect?: ReconnectConfig
+  /** Handshake mode; omission negotiates automatically, legacy skips server/discover. */
+  protocolMode?: 'auto' | 'legacy'
 }
 
 /** Config for connecting to an MCP server over Streamable HTTP (SSE). */
@@ -98,6 +100,8 @@ export interface StreamableHttpConfig {
   maxInstructionBytes?: number
   /** Automatic reconnect policy after a lost connection; omission uses the defaults. */
   reconnect?: ReconnectConfig
+  /** Handshake mode; omission negotiates automatically, legacy skips server/discover. */
+  protocolMode?: 'auto' | 'legacy'
 }
 
 /** Configuration for one stdio or Streamable HTTP MCP server. */
@@ -128,6 +132,7 @@ export const Config = z.union([
     failOnStartupError: z.boolean().default(false),
     maxInstructionBytes: z.number().step(1).min(1).default(DEFAULT_MAX_INSTRUCTION_BYTES),
     reconnect: Reconnect,
+    protocolMode: z.union(['auto', 'legacy']).default('auto'),
   }),
   z.object({
     transport: z.const('streamable-http'),
@@ -138,6 +143,7 @@ export const Config = z.union([
     failOnStartupError: z.boolean().default(false),
     maxInstructionBytes: z.number().step(1).min(1).default(DEFAULT_MAX_INSTRUCTION_BYTES),
     reconnect: Reconnect,
+    protocolMode: z.union(['auto', 'legacy']).default('auto'),
   }),
 ]) as z<ConfigInput, Config>
 

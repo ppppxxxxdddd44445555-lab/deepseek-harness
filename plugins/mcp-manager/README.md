@@ -39,7 +39,7 @@ Paste the Key without an authentication prefix. The application adds the require
 <details>
 <summary>Implementation internals</summary>
 
-[cordis.patch.yml](cordis.patch.yml) inserts the `orld-mcp-manager` row. [Research metadata](src/research-connectors.js) supplies the existing card and quick-connect components; [templates](src/recommendation-adapters.js) supply fixed endpoints and authentication headers. Saved server metadata contains no Key; the existing manager stores headers in DSH Credentials. Existing IDs, settings and session selection remain compatible.
+[cordis.patch.yml](cordis.patch.yml) inserts the `orld-mcp-manager` row. [Research metadata](src/research-connectors.js) supplies the existing card and quick-connect components; [templates](src/recommendation-adapters.js) supply fixed endpoints and authentication headers. The `legacyHttpUrls` plugin setting defaults to the SellerSprite MCP URL and starts those HTTP connections with the legacy `initialize` handshake. Other URLs retain automatic negotiation. This setting applies to existing saved connectors without modifying their metadata. Saved server metadata contains no Key; the existing manager stores headers in DSH Credentials. Existing IDs, settings and session selection remain compatible.
 
 The Host sources are recovered from the source map in the checksum-pinned legacy archive listed in [the builtin catalog](../builtin-web.json). `src/client.js` preserves that archive's compiled Client byte for byte; its original JSX sources are unavailable. The build bundles the Host and copies that Client. The legacy archive remains unchanged. Build with `node plugins/mcp-manager/scripts/build.mjs`; test with `node --test plugins/mcp-manager/tests/*.test.mjs` from the repository root.
 
@@ -53,7 +53,7 @@ Only connectors selected in the current session expose tools to the model. Recom
 <a id="known-limitations"></a>
 ## Known Limitations and Deferred Work
 
-The four new templates are checked against provider documentation and tested locally with fake Keys. Real account authentication, business permissions and billable queries require the user's own account verification. Google Trends is served through SerpApi. SSE and OAuth are outside this manager's supported connection types.
+The four research templates are checked against provider documentation and tested locally with fake Keys. SellerSprite authentication and discovery have also been verified against the hosted service with 49 tools. Other providers' authentication, business permissions and billable queries require the user's own account verification. Google Trends is served through SerpApi. SSE and OAuth are outside this manager's supported connection types.
 
 <a id="dev-note"></a>
 ## Dev Note

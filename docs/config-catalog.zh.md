@@ -2277,7 +2277,7 @@ export interface LspLocalServerConfig {
 ## `@deepseek-ai/dsh-mcp-client`
 
 - `inject`: `tools`
-- `source`: [`packages/mcp/mcp-client/src/index.ts:104`](../packages/mcp/mcp-client/src/index.ts)
+- `source`: [`packages/mcp/mcp-client/src/index.ts:108`](../packages/mcp/mcp-client/src/index.ts)
 
 ```ts config-catalog
 /** Configuration for one stdio or Streamable HTTP MCP server. */
@@ -2309,6 +2309,8 @@ export interface StdioConfig {
   maxInstructionBytes?: number
   /** Automatic reconnect policy after a lost connection; omission uses the defaults. */
   reconnect?: ReconnectConfig
+  /** Handshake mode; omission negotiates automatically, legacy skips server/discover. */
+  protocolMode?: 'auto' | 'legacy'
 }
 
 /** Config for connecting to an MCP server over Streamable HTTP (SSE). */
@@ -2333,6 +2335,8 @@ export interface StreamableHttpConfig {
   maxInstructionBytes?: number
   /** Automatic reconnect policy after a lost connection; omission uses the defaults. */
   reconnect?: ReconnectConfig
+  /** Handshake mode; omission negotiates automatically, legacy skips server/discover. */
+  protocolMode?: 'auto' | 'legacy'
 }
 
 /** Automatic reconnect policy for one MCP server connection. */

@@ -439,7 +439,7 @@ var Manager = class {
     if (row.credentialSlot && !hit) throw new UserError("\u51ED\u8BC1\u5DF2\u4E22\u5931\uFF0C\u8BF7\u91CD\u65B0\u914D\u7F6E\u3002");
     const values = hit?.payload?.values ?? {};
     const common = { transport: row.transport, serverName: `orld_${row.id}`, failOnStartupError: true, toolCallTimeoutMs: this.config.toolCallTimeoutMs, reconnect: { enabled: true, initialDelayMs: 500, maxDelayMs: 3e4, maxAttempts: 5 } };
-    return McpClient.Config(row.transport === "stdio" ? { ...common, command: row.command, args: row.args, cwd: row.cwd, env: values } : { ...common, url: row.url, headers: values });
+    return McpClient.Config(row.transport === "stdio" ? { ...common, command: row.command, args: row.args, cwd: row.cwd, env: values } : { ...common, url: row.url, headers: values, protocolMode: this.config.legacyHttpUrls.includes(row.url) ? "legacy" : "auto" });
   }
   async mount(agent, row, signal) {
     if (row.transport === "stdio" && !this.config.developerMode) throw new UserError("stdio \u9700\u8981\u5F00\u542F\u5F00\u53D1\u6A21\u5F0F\u3002");
@@ -908,6 +908,7 @@ async function prepareRecommendation(id, values, developerMode) {
 var name = NS;
 var inject = ["settings", "credentials", "commands", "agents", "tools", "systemPrompt", "mcpResources", "connection", "webServer"];
 var Config2 = z.object({
+  legacyHttpUrls: z.array(z.string()).default(["https://mcp.sellersprite.com/mcp"]).volatile().description("\u76F4\u63A5\u4F7F\u7528\u65E7\u7248\u521D\u59CB\u5316\u63E1\u624B\u7684 HTTP MCP \u5730\u5740\uFF1B\u5176\u4ED6\u5730\u5740\u81EA\u52A8\u534F\u5546\u534F\u8BAE\u3002"),
   developerMode: z.boolean().default(false).volatile().description("\u5F00\u542F\u540E\u53EF\u914D\u7F6E\u672C\u5730 stdio MCP\u3002"),
   connectTimeoutMs: z.number().min(1e3).max(12e4).default(15e3).volatile(),
   toolCallTimeoutMs: z.number().min(1e3).max(6e5).default(6e4).volatile(),
