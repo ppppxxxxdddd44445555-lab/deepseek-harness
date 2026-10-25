@@ -40,6 +40,41 @@ function fixture({ visualFailure, answer, finish = 'stop', selection = { provide
   return { registry, calls, events, get visualCalls() { return visualCalls; }, get writers() { return writers; }, get closedWriters() { return closedWriters; } };
 }
 
+test('storyboard revisions log feedback and reject changes outside the selected shot', async () => {
+  const shots = [{ prompt: '原画面一', narration: '台词一', duration: 2 }, { prompt: '原画面二', narration: '台词二', duration: 3 }];
+  const req = { prompt: '商品', duration: 5, phase: 'storyboard', confirmedScript: '台词一台词二', storyboardRevision: { feedback: '第一个镜头改特写', shotIndex: 0, shots } };
+  const f = fixture({ answer: JSON.stringify({ title: '修改分镜', script: req.confirmedScript, document: '修改说明', shots: [{ ...shots[0], prompt: '产品特写' }, shots[1]] }) });
+  const plan = await f.registry.planVideo(req);
+  assert.equal(plan.script, req.confirmedScript);
+  assert.deepEqual(plan.shots[1], shots[1]);
+  assert.deepEqual(JSON.parse(f.calls[0].request.messages[0].content[0].text).storyboardRevision, req.storyboardRevision);
+  for (const changed of [
+    [{ ...shots[0], narration: '新台词' }, shots[1]],
+    [shots[0], { ...shots[1], prompt: '不该改的画面' }],
+    [{ ...shots[0], duration: 3 }, { ...shots[1], duration: 2 }],
+  ]) {
+    const bad = fixture({ answer: JSON.stringify({ title: '修改', script: req.confirmedScript, document: '修改说明', shots: changed }) });
+    await assert.rejects(bad.registry.planVideo(req), { code: 'invalid-plan-revision' });
+  }
+});
+
+test('invalid storyboard revision input stops before a model request', async () => {
+  const f = fixture();
+  const shots = [{ prompt: '画面', narration: '', duration: 5 }];
+  for (const revision of [{ feedback: '', shots }, { feedback: '修改', shots: [] }, { feedback: '修改', shots, shotIndex: 1 }, { feedback: '修改', shots: [{ ...shots[0], duration: 4 }] }]) {
+    await assert.rejects(f.registry.planVideo({ prompt: '修改', duration: 5, phase: 'storyboard', storyboardRevision: revision }), { code: 'invalid-plan-revision' });
+  }
+  assert.equal(f.calls.length, 0);
+});
+
+test('whole-storyboard feedback can change all visuals while retaining every spoken line', async () => {
+  const shots = [{ prompt: '原画面一', narration: '台词一', duration: 2 }, { prompt: '原画面二', narration: '台词二', duration: 3 }];
+  const edited = shots.map(shot => ({ ...shot, prompt: '手持' + shot.prompt }));
+  const f = fixture({ answer: JSON.stringify({ title: '修改', script: '台词一台词二', document: '手持拍摄', shots: edited }) });
+  const plan = await f.registry.planVideo({ prompt: '商品', duration: 5, phase: 'storyboard', confirmedScript: '拆分前的脚本；当前分镜已手动改过台词', storyboardRevision: { feedback: '统一手持拍摄', shots } });
+  assert.deepEqual(plan.shots, edited);
+});
+
 test('text planning uses the configured host DeepSeek route and logs request and result', async () => {
   const f = fixture();
   assert.deepEqual(f.registry.listModels().filter(model => model.kind === 'text').map(model => model.provider), ['deepseek']);
@@ -154,6 +189,7 @@ test('each video mode receives its supplied Skill and keeps task data separate',
     const result = await f.registry.planVideo({ prompt: 'USER_DATA_SENTINEL', duration: 5, mode, phase: 'script', settings: { language: 'English', ratio: '16:9' } });
     assert.equal(result.skill.id, source);
     assert.match(f.calls[0].request.system, /Skill/);
+    assert.match(f.calls[0].request.system, /不写秒数、时间轴、镜头编号、运镜和逐镜拍摄说明/);
     assert.ok(!f.calls[0].request.system.includes('USER_DATA_SENTINEL'));
     const data = JSON.parse(f.calls[0].request.messages[0].content[0].text);
     assert.equal(data.phase, 'script');

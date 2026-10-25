@@ -1,6 +1,7 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { StudioError } from './storage.mjs';
+import { validateStoryboardRevision, checkStoryboardRevision } from './storyboard-revision.mjs';
 
 const TERMINAL = new Set(['已完成', '部分失败', '失败', '已取消']);
 const KINDS = new Set(['audio.generate', 'image.batch', 'image.edit', 'video.plan', 'video.render', 'video.remix', 'video.avatar']);
@@ -138,7 +139,12 @@ export class TaskEngine {
     const before = this.store.read();
     const state = before.state;
     const params = clone(request.params || {});
-    if (request.kind === 'video.plan' && (params.mode || params.video?.mode) === 'remix') {
+    if (params.storyboardRevision !== undefined) {
+      if (request.kind !== 'video.plan' || params.scriptOnly) throw new StudioError('invalid-plan-revision', '请在分镜中提交修改意见。');
+      const shots = Array.isArray(params.scenes) ? params.scenes.map(scene => ({ prompt: scene.desc, narration: scene.text, duration: scene.duration })) : [];
+      params.storyboardRevision = validateStoryboardRevision({ ...params.storyboardRevision, shots }, Number(params.video?.duration));
+    }
+    if (request.kind === 'video.plan' && !params.storyboardRevision && (params.mode || params.video?.mode) === 'remix') {
       const vision = this.#model('vision', params);
       if (!vision.model) throw new StudioError('vision-not-configured', '请先配置参考视频分析模型。');
       params.visionModelId = vision.model;
@@ -527,8 +533,9 @@ export class TaskEngine {
         settings: { ...((params.mode || video.mode) === 'talking' ? { actorMode: video.actorMode || 'auto' } : {}), modelId: video.modelId, duration: video.duration, ratio: video.ratio, resolution: video.resolution,
           platform: video.platform, language: video.language, voice: video.voice, shootingStyle: video.shootingStyle, audience: video.audience,
           context: clone(task.snapshot.context || {}), modelCapabilities: clone(this.providers.listModels?.().find(model => model.kind === 'video' && model.id === video.modelId)?.capabilities || {}) },
-        materialReferences: task.snapshot.referenceFiles.filter(ref => ref.mime.startsWith('image/')).map((ref, index) => ({ assetId: ref.assetId, label: `图片${index + 1}`, status: 'stored-locally-not-yet-submitted' })) };
-      if ((params.mode || video.mode) === 'remix') {
+        materialReferences: task.snapshot.referenceFiles.filter(ref => ref.mime.startsWith('image/')).map((ref, index) => ({ assetId: ref.assetId, label: `图片${index + 1}`, status: 'stored-locally-not-yet-submitted' })),
+        ...(params.storyboardRevision ? { storyboardRevision: params.storyboardRevision } : {}) };
+      if (!params.storyboardRevision && (params.mode || video.mode) === 'remix') {
         Object.assign(request, this.#model('vision', params));
         const ref = task.snapshot.referenceFiles.find(ref => ref.mime.startsWith('video/') && (!video.refAsset || ref.assetId === video.refAsset));
         if (ref) {
@@ -639,25 +646,36 @@ export class TaskEngine {
   }
   #savePlan(task, result) {
     if (!Array.isArray(result.shots) || !result.shots.length) throw new StudioError('invalid-plan', '未返回可编辑分镜。');
+    const revision = task.snapshot.params.storyboardRevision;
+    checkStoryboardRevision(result.shots, revision);
     let elapsed = 0;
     const script = result.shots.map((shot, index) => {
+      if (revision) return { ...clone(task.snapshot.params.scenes[index]), desc: shot.prompt };
       const start = elapsed; elapsed += Number(shot.duration) || 5;
       return { title: shot.title || `镜头${index + 1}`, time: `${start}–${elapsed}s`, duration: Number(shot.duration) || 5,
         text: shot.narration || '', desc: shot.prompt || '', image: '', origin: 'generated' };
     });
     const snapshot = this.store.read();
+    if (revision) {
+      const project = snapshot.state.videoProjects.find(item => item.id === task.snapshot.videoProjectId);
+      const active = (snapshot.state.video?.projectId || null) === task.snapshot.videoProjectId;
+      const currentScenes = active ? snapshot.state.script : project?.script;
+      const currentScript = active ? snapshot.state.video?.script : project?.video?.script;
+      if (!currentScenes || JSON.stringify(currentScenes) !== JSON.stringify(task.snapshot.params.scenes)
+        || currentScript !== task.snapshot.params.video?.script) throw new StudioError('storyboard-changed', '分镜或脚本已被修改，本次结果未覆盖当前内容，请按最新分镜重新提交意见。');
+    }
     const scriptOnly = task.snapshot.params.scriptOnly;
     const planDetails = { ...(result.document ? { planDocument: result.document } : {}), ...(result.skill ? { planSkill: result.skill } : {}) };
     const editableScript = result.script || script.map(shot => shot.text || shot.desc).filter(Boolean).join('\n');
     if ((snapshot.state.video?.projectId || null) === task.snapshot.videoProjectId) {
-      if (scriptOnly) snapshot.state.video = { ...snapshot.state.video,
-        stage: task.snapshot.params.mode === 'talking' ? snapshot.state.video?.stage || task.snapshot.params.video?.stage || 'draft' : 'scripted',
-        tab: 'script', script: editableScript, ...planDetails };
+      if (scriptOnly) { snapshot.state.script = []; snapshot.state.video = { ...snapshot.state.video,
+        stage: task.snapshot.params.mode === 'talking' ? 'draft' : 'scripted',
+        tab: 'script', script: editableScript, ...planDetails }; }
       else { snapshot.state.script = script; snapshot.state.video = { ...snapshot.state.video, stage: 'planned', tab: 'storyboard', ...planDetails }; }
     }
     const project = snapshot.state.videoProjects.find(item => item.id === task.snapshot.videoProjectId);
     if (project) {
-      if (scriptOnly) project.video = { ...project.video, stage: 'scripted', tab: 'script', script: editableScript, ...planDetails };
+      if (scriptOnly) { project.script = []; project.video = { ...project.video, stage: 'scripted', tab: 'script', script: editableScript, ...planDetails }; }
       else { Object.assign(project, { script, status: '草稿' }); project.video = { ...project.video, ...planDetails }; }
     }
     this.store.write(snapshot.state, snapshot.revision);

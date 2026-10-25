@@ -17,6 +17,45 @@ async function setup(t, providers, options = {}) {
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=', 'base64');
 const image = () => ({ status: 'succeeded', outputs: [{ bytes: png, kind: 'image', mimeType: 'image/png' }] });
 
+test('single-shot feedback preserves script, timing, images and every other shot without visual or media calls', async t => {
+  let request;
+  const scenes = [{ text: '台词一', desc: '原画面一', duration: 2, time: '0–2s', image: 'image-one' }, { text: '台词二', desc: '原画面二', duration: 3, time: '2–5s', image: 'image-two' }];
+  const { store, engine } = await setup(t, { planVideo: async req => {
+    request = req;
+    return { title: '修改', document: '第一个镜头改成特写', shots: [{ prompt: '产品特写', narration: '台词一', duration: 2 }, { prompt: '原画面二', narration: '台词二', duration: 3 }] };
+  } });
+  const before = store.read(), video = { projectId: 'project', mode: 'remix', script: '台词一台词二', duration: 5 };
+  store.write({ ...before.state, video, script: scenes, videoProjects: [{ id: 'project', video, script: scenes }] }, before.revision);
+  const task = engine.submit({ requestId: 'shot-feedback', kind: 'video.plan', params: { video, mode: 'remix', scenes, storyboardRevision: { feedback: '改特写', shotIndex: 0 } } });
+  await engine.waitForIdle();
+  assert.equal(engine.get(task.id).status, '已完成');
+  assert.equal(request.frames, undefined);
+  assert.equal(request.referenceVideo, undefined);
+  assert.equal(request.storyboardRevision.feedback, '改特写');
+  assert.deepEqual(store.read().state.script, [{ ...scenes[0], desc: '产品特写' }, scenes[1]]);
+  assert.equal(store.read().state.video.script, video.script);
+  assert.equal(store.read().state.assets.length, 0);
+});
+
+test('feedback cannot overwrite edits made while the model was running', async t => {
+  let entered, finish;
+  const called = new Promise(resolve => { entered = resolve; });
+  const response = new Promise(resolve => { finish = resolve; });
+  const { store, engine } = await setup(t, { planVideo: async () => { entered(); return response; } });
+  const scenes = [{ text: '台词', desc: '原画面', duration: 5 }], video = { projectId: 'project', mode: 'amazon', script: '台词', duration: 5 };
+  const before = store.read();
+  store.write({ ...before.state, video, script: scenes, videoProjects: [{ id: 'project', video, script: scenes }] }, before.revision);
+  const task = engine.submit({ requestId: 'late-feedback', kind: 'video.plan', params: { video, scenes, storyboardRevision: { feedback: '改特写' } } });
+  await called;
+  const during = store.read();
+  store.write({ ...during.state, script: [{ ...scenes[0], desc: '用户新改的画面' }] }, during.revision);
+  finish({ title: '修改', shots: [{ prompt: '模型的新画面', narration: '台词', duration: 5 }] });
+  await engine.waitForIdle();
+  assert.equal(engine.get(task.id).status, '失败');
+  assert.equal(engine.get(task.id).items[0].error.code, 'storyboard-changed');
+  assert.equal(store.read().state.script[0].desc, '用户新改的画面');
+});
+
 test('the same request ID reuses a task and freezes the product input before later edits', async t => {
   const { store, engine } = await setup(t, { submitImage: async () => image() });
   let s = store.read();
@@ -294,12 +333,16 @@ test('writing a talking script fills the script input without marking a video as
 
 test('writing a product script saves editable text before storyboard generation', async t => {
   const { store, engine } = await setup(t, { planVideo: async () => ({ title: '商品脚本', shots: [{ prompt: '展示外观', narration: '瓶身正面展示', duration: 5 }] }) });
+  const before = store.read();
+  store.write({ ...before.state, script: [{ desc: '旧分镜不能用于新脚本', duration: 5, text: '旧台词' }] }, before.revision);
   const task = engine.submit({ requestId: 'product-script-first', kind: 'video.plan', params: { scriptOnly: true, mode: 'amazon', video: { stage: 'draft', productInfo: '瓶子' } } });
   await engine.waitForIdle();
   assert.equal(engine.get(task.id).status, '已完成');
   assert.equal(store.read().state.video.script, '瓶身正面展示');
   assert.equal(store.read().state.video.stage, 'scripted');
   assert.equal(store.read().state.video.tab, 'script');
+  assert.deepEqual(store.read().state.script, []);
+  assert.deepEqual(store.read().state.videoProjects[0].script, []);
   assert.equal(store.read().state.generated.video, undefined);
 });
 

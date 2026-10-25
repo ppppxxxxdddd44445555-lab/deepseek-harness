@@ -21,7 +21,7 @@ export function applyCanvasVersion(state, previous, uploaded, overlay) {
   return asset;
 }
 
-export function createActions({ controller, scope, root, realDocument, uploadFile, download, fetcher = globalThis.fetch }) {
+export function createActions({ controller, scope, root, realDocument, uploadFile, download, fetcher = globalThis.fetch, videoCopy }) {
   const modeDrafts = new Map();
   const studio = () => scope.Studio;
   const state = () => controller.state;
@@ -149,13 +149,13 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     state().script = structuredClone(project.script || []);
   }
 
-  async function submitVideo(planning = false, scriptOnly = false) {
+  async function submitVideo(planning = false, scriptOnly = false, storyboardRevision) {
     const video = captureVideo();
     if (video.mode === 'talking') video.actorMode ||= 'auto';
     if (!video.productInfo?.trim() && !video.request?.trim() && !video.script?.trim()) throw new Error('请填写产品信息或视频创作要求。');
     needModel(planning ? 'text' : 'video');
     if (planning && video.planModelId && !models().some(model => model.kind === 'text' && model.configured && model.id === video.planModelId)) throw new Error('所选文字模型不可用，请重新选择或检查模型设置。');
-    if (planning && video.mode === 'remix' && !controller.capabilities.referenceVideoAnalysis) throw new Error('尚未配置参考视频分析模型；请配置视觉分析服务并上传本地参考视频。');
+    if (planning && !storyboardRevision && video.mode === 'remix' && !controller.capabilities.referenceVideoAnalysis) throw new Error('尚未配置参考视频分析模型；请配置视觉分析服务并上传本地参考视频。');
     if (!planning && video.mode === 'talking' && (video.actorMode || 'auto') === 'auto') {
       const selected = models().find(model => model.id === video.modelId && model.kind === 'video' && model.configured);
       if (!selected || selected.provider !== 'seedance' || !selected.capabilities?.nativeAudio) throw new Error('AI 自动选角口播需要支持原生声音的 Seedance 2.0 系列或 2.5，请切换视频模型。');
@@ -168,10 +168,10 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     }
     const refs = assetIds(state().projectImages || []);
     if (video.mode === 'remix' && video.refAsset && !refs.includes(video.refAsset)) refs.push(video.refAsset);
-    if (video.mode === 'remix' && !video.refAsset && !video.refUrl?.trim()) throw new Error('请选择或上传参考视频。');
+    if (!storyboardRevision && video.mode === 'remix' && !video.refAsset && !video.refUrl?.trim()) throw new Error('请选择或上传参考视频。');
     const scenes = structuredClone(state().script || []);
     if (!planning && video.mode === 'talking' && !scenes.length) scenes.push({ text: video.script || '', desc: video.request || video.productInfo || '', duration: video.duration || 5 });
-    return submit(planning ? 'video.plan' : 'video.render', { video: structuredClone(video), mode: video.mode || 'amazon', scenes, scriptOnly }, refs, video.productId);
+    return submit(planning ? 'video.plan' : 'video.render', { video: structuredClone(video), mode: video.mode || 'amazon', scenes, scriptOnly, ...(storyboardRevision ? { storyboardRevision } : {}) }, refs, video.productId);
   }
 
   async function exportSelected(ids) {
@@ -304,6 +304,8 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
     scope.ViewActions['video-filter'] = button => action('video-filter', button);
     scope.ViewActions['video-script-rewrite'] = () => action('video-script-rewrite');
     scope.ViewActions['video-build-storyboard'] = () => action('video-build-storyboard');
+    scope.ViewActions['video-revise'] = button => action('video-revise', button);
+    scope.ViewActions['video-revise-submit'] = button => action('video-revise-submit', button);
     scope.ViewActions['composer-model'] = () => action('composer-model');
     scope.ViewActions['select-provider-model'] = button => action('select-provider-model', button);
     scope.ViewActions['restore-asset-version'] = button => action('restore-asset-version', button);
@@ -456,6 +458,21 @@ export function createActions({ controller, scope, root, realDocument, uploadFil
       return submitVideo(true);
     }
     if (name === 'optimize-script') return submitVideo(true);
+    if (name === 'video-revise' || name === 'video-revise-submit') {
+      const index = button.dataset.index === undefined ? undefined : Number(button.dataset.index);
+      if (!state().script?.length || (index !== undefined && (!Number.isInteger(index) || !state().script[index]))) throw new Error(videoCopy.noShot);
+      if (name === 'video-revise') {
+        const title = index === undefined ? videoCopy.reviseAll : videoCopy.reviseShot + ' ' + (index + 1);
+        const body = `<p class="small muted">${escapeHtml(videoCopy.revisionHint)}</p><label class="field"><span>${escapeHtml(videoCopy.feedback)}</span><textarea rows="5" maxlength="3000" data-storyboard-feedback aria-label="${escapeHtml(videoCopy.feedback)}" placeholder="${escapeHtml(videoCopy.feedbackExample)}"></textarea></label><div class="bottom-actions">${scope.H.btn(videoCopy.applyFeedback, 'video-revise-submit', true, index === undefined ? '' : `data-index="${index}"`)}</div>`;
+        controller.effect(() => { studio().openModal(title, body); root.querySelector('[data-storyboard-feedback]')?.focus(); });
+        return;
+      }
+      const feedback = root.querySelector('[data-storyboard-feedback]')?.value.trim();
+      if (!feedback || feedback.length > 3000) throw new Error(videoCopy.feedbackRequired);
+      const result = await submitVideo(true, false, { feedback, ...(index === undefined ? {} : { shotIndex: index }) });
+      controller.effect(() => studio().closeModal());
+      return result;
+    }
     if (name === 'video-project-open') {
       const project = (state().videoProjects || []).find(item => item.id === button.dataset.id); if (!project) throw new Error('视频项目已不存在。');
       loadVideoProject(project); controller.markDirty(); studio().closeModal(); studio().render(); studio().toast('已载入项目：' + project.name); return;

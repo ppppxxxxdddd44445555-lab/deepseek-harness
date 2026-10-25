@@ -2,14 +2,40 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createActions, applyCanvasVersion } from '../../src/client/actions.mjs';
 import { createController } from '../../src/client/controller.mjs';
+import { videoControlCopy } from '../../../olda-skin/src/content-models/video-controls.mjs';
 
 const config = () => ({ productInfo: '真实产品', referenceImages: ['/api/oldaai/file?id=f1'], resolution: '2K', ratio: '1:1', aplusEnabled: false, mainEnabled: true, mainCount: 2, countWhite: 1, countScene: 0, countSelling: 0, countDetail: 0, countCover: 0 });
+
+test('storyboard feedback submits the current scenes without rewriting the script or rendering video', async () => {
+  const env = setup([{ id: 'text', kind: 'text', configured: true }]);
+  env.controller.state.video = { mode: 'amazon', script: '已确认台词', duration: 5 };
+  env.controller.state.script = [{ text: '已确认台词', desc: '正面展示', duration: 5 }];
+  env.actions.root.querySelector = () => ({ value: '改成手持特写' });
+  await env.actions.action('video-revise-submit', { dataset: { index: '0' } });
+  assert.equal(env.sent.payload.kind, 'video.plan');
+  assert.deepEqual(env.sent.payload.params.storyboardRevision, { feedback: '改成手持特写', shotIndex: 0 });
+  assert.equal(env.sent.payload.params.video.script, '已确认台词');
+  assert.deepEqual(env.sent.payload.params.scenes, env.controller.state.script);
+  env.controller.dispose();
+});
+
+test('empty feedback and removed shots cannot start a revision', async () => {
+  const env = setup([{ id: 'text', kind: 'text', configured: true }]);
+  env.controller.state.video = { script: '台词' };
+  env.controller.state.script = [{ text: '台词', desc: '画面', duration: 5 }];
+  env.actions.root.querySelector = () => ({ value: ' ' });
+  await assert.rejects(env.actions.action('video-revise-submit', { dataset: {} }), /修改意见/);
+  env.actions.root.querySelector = () => ({ value: '产品特写' });
+  await assert.rejects(env.actions.action('video-revise-submit', { dataset: { index: '9' } }), /镜头/);
+  assert.equal(env.sent, undefined);
+  env.controller.dispose();
+});
 function setup(models, { failSave = false } = {}) {
   const state = { assets: [{ id: 'asset1', fileId: 'f1', type: '图片', image: '/api/oldaai/file?id=f1' }], tasks: [], assetProducts: [], context: {}, imageStudio: config() };
   let sent;
   const controller = createController({ snapshot: { revision: 1, state, capabilities: { models }, settings: {} }, call: async (operation, payload) => { if (failSave && operation === 'save') throw new Error('保存失败'); sent = { operation, payload }; return { revision: 2, state: controller.state, task: { id: 'real-task', status: '等待中' } }; } });
   const scope = { Studio: { state: controller.state, toast() {}, render() {}, navigate() {}, closeModal() {} } };
-  const actions = createActions({ controller, scope, root: { querySelector: () => null, querySelectorAll: () => [] }, realDocument: {}, uploadFile: async () => { throw new Error('unexpected upload'); }, download() {} });
+  const actions = createActions({ controller, scope, root: { querySelector: () => null, querySelectorAll: () => [] }, realDocument: {}, videoCopy: videoControlCopy.zh, uploadFile: async () => { throw new Error('unexpected upload'); }, download() {} });
   return { controller, actions, get sent() { return sent; } };
 }
 

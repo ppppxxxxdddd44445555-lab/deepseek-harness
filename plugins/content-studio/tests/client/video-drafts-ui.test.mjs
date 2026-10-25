@@ -11,7 +11,7 @@ test('video modes isolate their editors and clear/new does not require a manual 
  await page.setContent('<div id="host" style="height:800px"></div>');await page.evaluate(()=>{let nextId=0;Object.defineProperty(window.crypto,'randomUUID',{value:()=>"test-id-"+(++nextId)});window.__ModuleLoader__={load:entry=>{window.client=entry.factory(()=>({}));}};});await page.addScriptTag({content:source});
  await page.evaluate(async preset=>{
   const model={...preset,id:'pkg:video',configured:true,connectionName:'Test',capabilities:{...preset.capabilities,nativeAudio:true}};
-  window.submissions=[];window.snapshot={revision:1,state:{uiRoute:'video',video:{mode:'amazon',modelId:model.id,duration:5}},capabilities:{models:[model]},settings:{}};
+  window.submissions=[];window.snapshot={revision:1,state:{uiRoute:'video',video:{mode:'amazon',modelId:model.id,duration:5}},capabilities:{models:[model,{id:'text',kind:'text',configured:true}]},settings:{}};
   window.instance=await window.client.mountStudio(document.querySelector('#host'),{call:async(operation,payload)=>{
    if(operation==='save')window.snapshot={...window.snapshot,revision:window.snapshot.revision+1,state:structuredClone(payload.next)};
    if(operation==='submit'){window.submissions.push(structuredClone(payload));return {...structuredClone(window.snapshot),task:{id:'fake-task',status:'等待中'}};}
@@ -31,5 +31,18 @@ test('video modes isolate their editors and clear/new does not require a manual 
  await script.fill('直接生成的新脚本');await root.getByRole('button',{name:'生成视频',exact:true}).click();await page.waitForFunction(()=>window.submissions.length===1);
  assert.equal(await page.evaluate(()=>window.submissions[0].params.video.script),'直接生成的新脚本');
  assert.deepEqual(await page.evaluate(()=>window.submissions[0].params.scenes),[]);
+ await page.evaluate(()=>{const state=window.instance.controller.state;state.video.stage='planned';state.video.planDocument='0–5 秒：分镜专属说明';state.script=[{text:'直接生成的新脚本',desc:'产品正面',duration:5,time:'0–5s'}];});
+ await root.getByRole('button',{name:'分镜',exact:true}).click();
+ await root.getByRole('button',{name:'修改这个镜头',exact:true}).click();
+ await root.getByRole('textbox',{name:'分镜修改意见',exact:true}).fill('改成手持特写');
+ await root.getByRole('button',{name:'按意见修改分镜',exact:true}).click();
+ await page.waitForFunction(()=>window.submissions.length===2);
+ assert.deepEqual(await page.evaluate(()=>window.submissions[1].params.storyboardRevision),{feedback:'改成手持特写',shotIndex:0});
+ assert.equal(await page.evaluate(()=>window.submissions[1].kind),'video.plan');
+ await root.getByRole('button',{name:'给整个分镜提意见',exact:true}).click();
+ await root.getByRole('textbox',{name:'分镜修改意见',exact:true}).fill('全部换成稳定运镜');
+ await root.getByRole('button',{name:'按意见修改分镜',exact:true}).click();
+ await page.waitForFunction(()=>window.submissions.length===3);
+ assert.deepEqual(await page.evaluate(()=>window.submissions[2].params.storyboardRevision),{feedback:'全部换成稳定运镜'});
  await page.evaluate(()=>window.instance.dispose());
 });

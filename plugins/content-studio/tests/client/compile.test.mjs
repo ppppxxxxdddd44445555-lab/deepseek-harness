@@ -140,10 +140,13 @@ test('the full Skill document is expandable text and cannot execute supplied mar
   const ctx = vm.createContext({ structuredClone, console, crypto });
   vm.runInContext(javascript.replace('export function runPrototype', 'function runPrototype') + '\nthis.runPrototype=runPrototype;', ctx);
   const env = environment(); ctx.runPrototype(env);
-  env.window.Studio.state.video = { mode: 'amazon', tab: 'script', script: '已选台词', planSkill: { name: 'Seedance UGC' }, planDocument: '<script>untrusted()</script> 完整方案' };
+  env.window.Studio.state.video = { mode: 'amazon', stage: 'planned', tab: 'script', script: '已选台词', planSkill: { name: 'Seedance UGC' }, planDocument: '<script>untrusted()</script> 完整方案' };
+  assert.doesNotMatch(env.window.Views.video(), /v-skill-document|untrusted/);
+  env.window.Studio.state.video.tab = 'storyboard';
   const markup = env.window.Views.video();
   assert.match(markup, /<details class="v-skill-document">/);
-  assert.match(markup, /创作方案与备选 · Seedance UGC/);
+  assert.match(markup, /分镜方案与修改说明/);
+  assert.match(markup, /data-action="video-revise"/);
   assert.ok(markup.includes('&lt;script&gt;untrusted()&lt;/script&gt;'));
   assert.ok(!markup.includes('<script>untrusted()'));
 });
