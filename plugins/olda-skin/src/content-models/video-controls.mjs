@@ -1,3 +1,4 @@
+import { selectableModels } from './catalog.mjs';
 /** Localized labels for the video page's model-dependent controls. */
 export const videoControlCopy={
   zh:{model:'视频模型',chooseModel:'选择视频模型',resolution:'分辨率',duration:'时长（秒）',resolutionLabel:'视频分辨率',durationLabel:'视频生成时长',durationSlider:'视频时长滑块',empty:'暂无视频模型，请在设置 → 模型中添加视频模型或套餐。',unconfigured:'所选视频模型尚未配置，请在模型设置中配置后重试。'},
@@ -11,7 +12,7 @@ export const videoControlCopy={
  * @returns Selected video descriptor, or undefined when none is available.
  */
 export function normalizeVideoParameters(video,models){
-  const available=models.filter(model=>model.kind==='video');
+  const available=selectableModels(models,'video');
   const model=available.find(model=>model.id===video.modelId)||available.find(model=>model.configured)||available[0];
   if(!model)return;
   video.modelId=model.id;

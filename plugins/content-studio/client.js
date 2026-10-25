@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({id:'@oldaai/dsh-content-studio',factory(require){
 const React=require('react');
 const normalizeComposer = function normalizeComposer(draft, models) {
   const kind = draft.type === '图片生成' ? 'image' : draft.type === '音频生成' ? 'audio' : 'video';
-  const available = models.filter(m=>m.kind===kind && ['seedance','seedream','seed-audio','aliyun'].includes(m.provider));
+  const available = selectableModels(models.filter(m=>['seedance','seedream','seed-audio','aliyun'].includes(m.provider)),kind);
   draft.modelSelections ||= {};
   const selected = available.find(m=>m.id===draft.modelId) || available.find(m=>m.id===draft.modelSelections[kind]) || available.find(m=>m.configured) || available[0];
   if (!selected) return;
@@ -24,6 +24,11 @@ const normalizeComposer = function normalizeComposer(draft, models) {
   if(kind==='video'){bank.duration=Math.min(caps.maxDuration,Math.max(caps.minDuration,Math.round(Number(previous.duration)||5)));draft.mode=caps.referenceImages?draft.mode||'全能参考':'首尾帧';}
   Object.assign(draft,bank);
   return selected;
+};
+const selectableModels = function selectableModels(models, kind) {
+  const available = models.filter(model => model.kind === kind);
+  const configured = available.filter(model => model.configured);
+  return configured.length ? configured : available;
 };
 
 const copy = value => value === undefined ? undefined : structuredClone(value);
@@ -143,9 +148,9 @@ function createController({ snapshot, call, reportError = () => {}, debounceMs =
     },
     async refresh() {
       if (disposed || depth || saving) return;
-      const previous = copy(state);
+      const previous = copy({ state, capabilities, settings });
       await controller.request('refresh');
-      if (!equal(previous, state)) onChange();
+      if (!equal(previous, { state, capabilities, settings })) onChange();
     },
     dispose() {
       clearTimeout(timer);
@@ -1048,7 +1053,7 @@ window.ViewMounts = window.ViewMounts || {};
     if(name==='reference') return (selectedModel().capabilities.referenceImages?['全能参考','首尾帧']:['首尾帧']).map(t=>option('composer-reference',t,t,t===c.mode,t==='全能参考'?'reference':'frames')).join('');
     if(name==='models'){
       const kind=c.type==='图片生成'?'image':c.type==='音频生成'?'audio':'video';
-      return '<p class="composer-menu-title">选择模型</p>'+bridge.contentModels().filter(m=>m.kind===kind).map(m=>'<button type="button" class="composer-option '+(m.id===c.modelId?'selected':'')+'" data-action="select-provider-model" data-id="'+esc(m.id)+'"><span>'+esc(m.name||m.id)+'<small style="display:block">'+esc(m.connectionName||m.provider)+' · '+(m.configured?'已配置':'需配置密钥')+'</small></span></button>').join('');
+      return '<p class="composer-menu-title">选择模型</p>'+selectableModels(bridge.contentModels(),kind).map(m=>'<button type="button" class="composer-option '+(m.id===c.modelId?'selected':'')+'" data-action="select-provider-model" data-id="'+esc(m.id)+'"><span>'+esc(m.name||m.id)+'<small style="display:block">'+esc(m.connectionName||m.provider)+' · '+(m.configured?'已配置':'需配置密钥')+'</small></span></button>').join('');
     }
     if(name==='parameters') return parameterMenu(c);
     if(name==='duration') {
@@ -1809,7 +1814,7 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
     }
     const duration = [...root.querySelectorAll?.('.v-settings .segment button.active') || []].map(element => element.dataset.value).find(value => /^\d+ 秒$/.test(value));
     if (duration) video.duration = Number.parseInt(duration);
-    normalizeVideoParameters(video,models());
+    if(models().some(model=>model.id===video.modelId&&model.configured))normalizeVideoParameters(video,models());
     return video;
   }
 
@@ -2206,10 +2211,12 @@ function createActions({ controller, scope, root, realDocument, uploadFile, down
       modelButton.title=selected?.configured?'切换火山模型':'可选择模型；生成前需配置对应的 API Key';
       const text=modelButton.querySelector('.composer-label');if(text)text.textContent=(selected?.name||selected?.id||'选择模型')+(selected?.connectionName?' · '+selected.connectionName:'');
     }
-    const selector=(kind,value,input,label)=>'<select data-input="'+input+'" aria-label="'+label+'" style="max-width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)"><option value="">'+label+'</option>'+models().filter(m=>m.kind===kind).map(m=>'<option value="'+escapeHtml(m.id)+'" '+(m.id===value?'selected':'')+'>'+escapeHtml(m.name||m.id)+(m.connectionName?' · '+escapeHtml(m.connectionName):'')+(m.configured?'':' · 未配置')+'</option>').join('')+'</select>';
+    const selector=(kind,value,input,label)=>'<select data-input="'+input+'" aria-label="'+label+'" style="max-width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)"><option value="">'+label+'</option>'+selectableModels(models(),kind).map(m=>'<option value="'+escapeHtml(m.id)+'" '+(m.id===value?'selected':'')+'>'+escapeHtml(m.name||m.id)+(m.connectionName?' · '+escapeHtml(m.connectionName):'')+(m.configured?'':' · 未配置')+'</option>').join('')+'</select>';
     const imageModel=root.querySelector('.is-model');
+    const imageChoices=selectableModels(models(),'image');
+    const chosenImage=imageModel?(imageChoices.find(m=>m.id===state().imageStudio?.modelId)||imageChoices[0]):undefined;
+    if(chosenImage){state().imageStudio ||= {};state().imageStudio.modelId=chosenImage.id;if(!chosenImage.capabilities.sizes.includes(state().imageStudio.resolution))state().imageStudio.resolution=chosenImage.capabilities.sizes[0];}
     if(imageModel&&!imageModel.querySelector('[data-input="package-image-model"]'))imageModel.lastElementChild.outerHTML=selector('image',state().imageStudio?.modelId,'package-image-model','选择图片模型');
-    const chosenImage=models().find(m=>m.kind==='image'&&m.id===state().imageStudio?.modelId);
     if(chosenImage){const resolution=root.querySelector('select[data-image-option="resolution"]');if(resolution)resolution.innerHTML=chosenImage.capabilities.sizes.map(v=>'<option '+(v===state().imageStudio.resolution?'selected':'')+'>'+v+'</option>').join('');}
     const video = state().video ||= {};
     const videoModel=normalizeVideoParameters(video,models());
@@ -2680,7 +2687,7 @@ async function mountStudio(host, { call, sharedCopy = {}, fetcher = globalThis.f
 }
 
 const normalizeVideoParameters=function normalizeVideoParameters(video,models){
-  const available=models.filter(model=>model.kind==='video');
+  const available=selectableModels(models,'video');
   const model=available.find(model=>model.id===video.modelId)||available.find(model=>model.configured)||available[0];
   if(!model)return;
   video.modelId=model.id;

@@ -115,9 +115,9 @@ export function createController({ snapshot, call, reportError = () => {}, debou
     },
     async refresh() {
       if (disposed || depth || saving) return;
-      const previous = copy(state);
+      const previous = copy({ state, capabilities, settings });
       await controller.request('refresh');
-      if (!equal(previous, state)) onChange();
+      if (!equal(previous, { state, capabilities, settings })) onChange();
     },
     dispose() {
       clearTimeout(timer);

@@ -22,6 +22,8 @@ The plugin provides local product, brand and media management, with image and vi
 
 Run `node --test tests/*.test.mjs tests/providers/*.test.mjs tests/client/*.test.mjs` from the package directory. Tests use isolated temporary data and simulated provider responses; the source rebuild test compares the maintained client artifact and verifies that source edits change the output. Real accounts and paid generation require separate acceptance. Desktop development loads source through the builtin catalog; restart after Host or composition changes.
 
+Media selectors show configured connections for the current media kind; if none are configured, they retain the setup choices. Separate configured connections remain selectable even when their model names match. Opening a view replaces an unavailable draft selection with an available connection and normalizes its parameters. Model and credential status changes refresh the view without discarding edited text. If a selected video connection becomes unavailable before submission, generation stops instead of choosing a different connection. Configured means a credential is saved, not that provider permissions have been verified.
+
 ## Reference
 
 Seedance 1.0 Pro Fast uses `doubao-seedance-1-0-pro-fast-251015` with 2–12 second videos, 480p/720p/1080p and one optional first-frame image. It supports text-to-video and first-frame image-to-video; multi-image, video/audio references and native audio are not enabled. The same template supports custom Endpoint IDs. The [official catalog](https://docs.volcengine.com/docs/ark/model-list?lang=zh) marks this version for retirement; catalog presence does not verify account access.

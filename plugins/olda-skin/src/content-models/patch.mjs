@@ -1,4 +1,4 @@
-import { modelPresets, normalizeComposer } from './catalog.mjs';
+import { modelPresets, normalizeComposer, selectableModels } from './catalog.mjs';
 import { createVolcengineRegistry } from './providers.mjs';
 
 function exact(source, from, to) {
@@ -17,7 +17,7 @@ function section(source, start, end, replacement) {
  * @returns Patched browser source.
  */
 export function patchContentModels(source) {
-  let s=exact(source,"const React=require('react');","const React=require('react');\nconst normalizeComposer = "+normalizeComposer.toString()+";");
+  let s=exact(source,"const React=require('react');","const React=require('react');\nconst normalizeComposer = "+normalizeComposer.toString()+";\nconst selectableModels = "+selectableModels.toString()+";");
   s=section(s,'  function parameters(', '  function config() {','');
   s=exact(s,"if(c.type==='图片生成')Object.assign(c,imageDimensions(c));else{delete c.width;delete c.height;}","delete c.width;delete c.height;");
   s=exact(s,"    if(c.type==='图片生成')Object.assign(c,imageDimensions(c));",'');

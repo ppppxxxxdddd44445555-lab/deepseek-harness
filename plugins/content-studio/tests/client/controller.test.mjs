@@ -67,3 +67,16 @@ test('a submission flushes edited product data before the host freezes the task 
   assert.equal(controller.state.tasks[0].id, 't1');
   controller.dispose();
 });
+
+test('model capability changes refresh the UI even when studio records are unchanged',async()=>{
+ let notifications=0;
+ const snapshot={...initial(),capabilities:{models:[{id:'model',configured:false}]}};
+ let incoming={...snapshot,capabilities:{models:[{id:'model',configured:true}]}};
+ const controller=createController({snapshot,call:async()=>structuredClone(incoming),onChange:()=>{notifications++;}});
+ try{
+  await controller.refresh();assert.equal(notifications,1);assert.equal(controller.capabilities.models[0].configured,true);
+  await controller.refresh();assert.equal(notifications,1);
+  incoming={...incoming,settings:{seedanceConfigured:true}};
+  await controller.refresh();assert.equal(notifications,2);
+ }finally{controller.dispose();}
+});

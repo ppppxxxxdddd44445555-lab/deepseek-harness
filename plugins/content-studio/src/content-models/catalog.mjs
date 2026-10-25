@@ -11,6 +11,18 @@ export const modelPresets = [
 for (const model of modelPresets.filter(model => model.provider === 'seedance')) model.capabilities.referenceImageLimits = { minSide: 300, maxSide: 6000, minRatio: 0.4, maxRatio: 2.5 };
 
 /**
+ * List configured models for a media kind, retaining setup choices when none are configured.
+ * @param models - Host model descriptors, including independent connections.
+ * @param kind - Requested media kind.
+ * @returns Configured descriptors, or all descriptors of that kind when none are configured.
+ */
+export function selectableModels(models, kind) {
+  const available = models.filter(model => model.kind === kind);
+  const configured = available.filter(model => model.configured);
+  return configured.length ? configured : available;
+}
+
+/**
  * Normalize a composer draft against the selected model without dropping its prompt or references.
  * @param draft - Mutable composer draft, with an independent selection for each media kind.
  * @param models - Host model descriptors.
@@ -18,7 +30,7 @@ for (const model of modelPresets.filter(model => model.provider === 'seedance'))
  */
 export function normalizeComposer(draft, models) {
   const kind = draft.type === '图片生成' ? 'image' : draft.type === '音频生成' ? 'audio' : 'video';
-  const available = models.filter(m=>m.kind===kind && ['seedance','seedream','seed-audio','aliyun'].includes(m.provider));
+  const available = selectableModels(models.filter(m=>['seedance','seedream','seed-audio','aliyun'].includes(m.provider)),kind);
   draft.modelSelections ||= {};
   const selected = available.find(m=>m.id===draft.modelId) || available.find(m=>m.id===draft.modelSelections[kind]) || available.find(m=>m.configured) || available[0];
   if (!selected) return;

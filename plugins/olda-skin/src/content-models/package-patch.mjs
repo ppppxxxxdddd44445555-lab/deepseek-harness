@@ -36,7 +36,7 @@ function createClientPlugin(React) {`);
   s=replace(s,`<button type="button" class="composer-tool composer-model" data-action="composer-model" aria-label="选择火山模型"><span>火山 · \${esc(selectedModel()?.name||'选择模型')}</span>\${ico('down')}</button>`,`\${control('models',selectedModel()?(selectedModel().name+(selectedModel().connectionName?' · '+selectedModel().connectionName:'')):'选择模型','', 'composer-model')}`);
   s=replace(s,"    if(name==='parameters') return parameterMenu(c);",`    if(name==='models'){
       const kind=c.type==='图片生成'?'image':c.type==='音频生成'?'audio':'video';
-      return '<p class="composer-menu-title">选择模型</p>'+bridge.contentModels().filter(m=>m.kind===kind).map(m=>'<button type="button" class="composer-option '+(m.id===c.modelId?'selected':'')+'" data-action="select-provider-model" data-id="'+esc(m.id)+'"><span>'+esc(m.name||m.id)+'<small style="display:block">'+esc(m.connectionName||m.provider)+' · '+(m.configured?'已配置':'需配置密钥')+'</small></span></button>').join('');
+      return '<p class="composer-menu-title">选择模型</p>'+selectableModels(bridge.contentModels(),kind).map(m=>'<button type="button" class="composer-option '+(m.id===c.modelId?'selected':'')+'" data-action="select-provider-model" data-id="'+esc(m.id)+'"><span>'+esc(m.name||m.id)+'<small style="display:block">'+esc(m.connectionName||m.provider)+' · '+(m.configured?'已配置':'需配置密钥')+'</small></span></button>').join('');
     }
     if(name==='parameters') return parameterMenu(c);`);
   s=replace(s,"      modelButton.disabled=false;modelButton.setAttribute('aria-label','选择火山模型');","      modelButton.disabled=false;modelButton.setAttribute('aria-label','选择模型');");
@@ -52,10 +52,12 @@ function createClientPlugin(React) {`);
     const durationInput=(el,event)=>{updateVideoDuration(root,state().video,models(),el,event.type==='change');controller.markDirty();};
     scope.ViewInputHandlers['package-video-duration']=durationInput;
     scope.ViewInputHandlers['package-video-duration-slider']=durationInput;`);
-  s=replace(s,"    const video = state().video || {};",`    const selector=(kind,value,input,label)=>'<select data-input="'+input+'" aria-label="'+label+'" style="max-width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)"><option value="">'+label+'</option>'+models().filter(m=>m.kind===kind).map(m=>'<option value="'+escapeHtml(m.id)+'" '+(m.id===value?'selected':'')+'>'+escapeHtml(m.name||m.id)+(m.connectionName?' · '+escapeHtml(m.connectionName):'')+(m.configured?'':' · 未配置')+'</option>').join('')+'</select>';
+  s=replace(s,"    const video = state().video || {};",`    const selector=(kind,value,input,label)=>'<select data-input="'+input+'" aria-label="'+label+'" style="max-width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)"><option value="">'+label+'</option>'+selectableModels(models(),kind).map(m=>'<option value="'+escapeHtml(m.id)+'" '+(m.id===value?'selected':'')+'>'+escapeHtml(m.name||m.id)+(m.connectionName?' · '+escapeHtml(m.connectionName):'')+(m.configured?'':' · 未配置')+'</option>').join('')+'</select>';
     const imageModel=root.querySelector('.is-model');
+    const imageChoices=selectableModels(models(),'image');
+    const chosenImage=imageModel?(imageChoices.find(m=>m.id===state().imageStudio?.modelId)||imageChoices[0]):undefined;
+    if(chosenImage){state().imageStudio ||= {};state().imageStudio.modelId=chosenImage.id;if(!chosenImage.capabilities.sizes.includes(state().imageStudio.resolution))state().imageStudio.resolution=chosenImage.capabilities.sizes[0];}
     if(imageModel&&!imageModel.querySelector('[data-input="package-image-model"]'))imageModel.lastElementChild.outerHTML=selector('image',state().imageStudio?.modelId,'package-image-model','选择图片模型');
-    const chosenImage=models().find(m=>m.kind==='image'&&m.id===state().imageStudio?.modelId);
     if(chosenImage){const resolution=root.querySelector('select[data-image-option="resolution"]');if(resolution)resolution.innerHTML=chosenImage.capabilities.sizes.map(v=>'<option '+(v===state().imageStudio.resolution?'selected':'')+'>'+v+'</option>').join('');}
     const video = state().video ||= {};
     const videoModel=normalizeVideoParameters(video,models());
@@ -69,7 +71,7 @@ function createClientPlugin(React) {`);
   s=replace(s,"      const panelId = 'oldaai-content-studio';", "      const panelId = 'oldaai-content-studio';\n      ctx.effect(()=>ctx.locale.register('oldaai.video',"+JSON.stringify(videoControlCopy)+"),'oldaai.video.locale');");
   s=replace(s,"mountStudio(ref.current, { call, signal: abort.signal })", "mountStudio(ref.current, { call, signal: abort.signal, videoCopy:{"+Object.keys(videoControlCopy.zh).map(key=>key+":ctx.locale.bind('oldaai.video')('"+key+"')").join(',')+"} })");
   s=replace(s,"el.tagName==='SELECT'||el.type==='checkbox'||el.type==='radio'", "el.tagName==='SELECT'||el.type==='checkbox'||el.type==='radio'||el.dataset.input==='package-video-duration'||el.dataset.input==='package-video-duration-slider'");
-  s=replace(s,"    return video;\n  }", "    normalizeVideoParameters(video,models());\n    return video;\n  }");
+  s=replace(s,"    return video;\n  }", "    if(models().some(model=>model.id===video.modelId&&model.configured))normalizeVideoParameters(video,models());\n    return video;\n  }");
   if(s.includes("    needModel(planning ? 'text' : 'video');")) {
     s=replace(s,"    needModel(planning ? 'text' : 'video');", "    if(planning)needModel('text');else if(!models().some(model=>model.id===video.modelId&&model.kind==='video'&&model.configured))throw new Error(videoCopy.unconfigured);");
   } else {
