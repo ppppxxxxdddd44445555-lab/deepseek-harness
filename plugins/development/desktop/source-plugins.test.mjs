@@ -7,6 +7,7 @@ import { test } from 'node:test'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const sources = {
+  '@orld/dsh-mcp-manager': 'plugins/mcp-manager',
   '@local/dsh-data-access': 'plugins/data-access',
   '@local/dsh-amazon-ads-workbench': 'plugins/amazon-ads-workbench',
   '@local/dsh-listing-agent': 'plugins/listing-agent',

@@ -20,6 +20,7 @@ packages:
   - plugins/content-studio
   - plugins/erp
   - plugins/mail
+  - plugins/mcp-manager
   - plugins/shared-mock-data
   # Private package owning repository-level benchmark dependencies.
   - benchmarks

@@ -1,0 +1,8 @@
+- insert:
+    - id: orld-mcp-manager
+      name: '@orld/dsh-mcp-manager'
+      config:
+        developerMode: false
+        connectTimeoutMs: 15000
+        toolCallTimeoutMs: 60000
+        servers: []

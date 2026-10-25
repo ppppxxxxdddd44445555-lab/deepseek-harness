@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plugins/mcp-manager/README.md
+/:
+  en: 96c281ea782bef25
+  zh: eec73d6814e55ed7
+/orld-dsh-mcp-manager:
+  en: 83bd5e4f0650c8e5
+  zh: 2c6bdd13ab0af88c
+/orld-dsh-mcp-manager/summary:
+  en: b9502187a4635b4e
+  zh: 7af54df7efe6b074
+/orld-dsh-mcp-manager/table-of-contents:
+  en: 87a3c88cef3503c1
+  zh: 317910103054ac7c
+/orld-dsh-mcp-manager/use-this-package:
+  en: aac1a236bb4e2444
+  zh: 7e8488bffa38bfe5
+/orld-dsh-mcp-manager/understand-the-implementation:
+  en: 4fbd65e0910c1699
+  zh: 23110e45e6ad698a
+/orld-dsh-mcp-manager/model-experience:
+  en: d2392f1d40f06223
+  zh: 43144d13449cadf0
+/orld-dsh-mcp-manager/known-limitations-and-deferred-work:
+  en: dcdb383ee354331a
+  zh: 32f98339ccdeabe3
+/orld-dsh-mcp-manager/dev-note:
+  en: 379b28307a84c1ff
+  zh: 3f5c6e9a8a61a5bd

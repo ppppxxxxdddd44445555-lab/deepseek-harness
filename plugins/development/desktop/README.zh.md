@@ -34,7 +34,8 @@ kind: "reference"
 | 源码构建 | 广告 `plugins/amazon-ads-workbench`；Listing `plugins/listing-agent`；市场分析 `plugins/market-analysis`；选品 `plugins/selection-agent` |
 | 源码构建 | 邮件 `plugins/mail`；平台工作台 `plugins/platform-workbench`；达人合作 `plugins/creator-workbench`；业务技能 `plugins/business-skills` |
 | 源码构建 | ERP `plugins/erp`；内容工作室 `plugins/content-studio`；共享数据查询 `plugins/data-access` |
-| 暂留归档 | 案例、免费研究、全局指令、项目中心、提示词优化、技能管理、团队、自动化、MCP 管理及路由等其余归档项：尚未找到可完整重建的对应源码，不自动解包冒充完整源码 |
+| 恢复 Host / 保留 Client | MCP 管理器 `plugins/mcp-manager`；Host 源码从固定归档的 source map 恢复，编译后的 Client 逐字节保留 |
+| 暂留归档 | 案例、免费研究、全局指令、项目中心、提示词优化、技能管理、团队、自动化及路由等其余归档项：尚未找到可完整重建的对应源码，不自动解包冒充完整源码 |
 
 `index.js`、`client.js` 等手写 JavaScript 本身可以是维护源码；并非所有插件都有 `src/`。市场分析保留旧归档中的固定类目数据集，界面和逻辑从 `src/` 构建。未来正式打包也使用同一内置清单，避免测试源码与交付插件来源再次分离；打包仍需另行指令。
 

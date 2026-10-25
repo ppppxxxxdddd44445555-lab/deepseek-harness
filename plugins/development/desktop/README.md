@@ -36,7 +36,8 @@ ERP and Content Studio build from their complete source workspaces at `plugins/e
 | Source | Ads `plugins/amazon-ads-workbench`; Listing `plugins/listing-agent`; market analysis `plugins/market-analysis`; selection `plugins/selection-agent` |
 | Source | Mail `plugins/mail`; platform `plugins/platform-workbench`; creators `plugins/creator-workbench`; business skills `plugins/business-skills` |
 | Source | ERP `plugins/erp`; Content Studio `plugins/content-studio`; shared queries `plugins/data-access` |
-| Archive | Case Center, free research, instructions, projects, prompt optimizer, skills, teams, automation, MCP management, and routing retain their catalog archives until complete source is available. |
+| Recovered Host / preserved Client | MCP manager `plugins/mcp-manager`; Host sources recovered from the pinned archive source map, compiled Client retained byte for byte |
+| Archive | Case Center, free research, instructions, projects, prompt optimizer, skills, teams, automation and routing retain their catalog archives until complete source is available. |
 
 Handwritten `index.js` and `client.js` can be authoring source without `src/`. Market analysis retains its fixed category dataset from an archive while rebuilding UI and logic from `src/`. Retain original archives for comparison and rollback. Packaging still requires a separate instruction.
 

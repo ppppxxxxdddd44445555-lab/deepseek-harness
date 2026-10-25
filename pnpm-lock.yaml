@@ -557,8 +557,8 @@ importers:
         specifier: file:../../plugins/compatible/beta/orld-dsh-automation-1.0.0-olda.2+dsh.0.3.0-beta.3.tgz
         version: file:plugins/compatible/beta/orld-dsh-automation-1.0.0-olda.2+dsh.0.3.0-beta.3.tgz(@deepseek-ai/cordis@vendor+cordis)(@deepseek-ai/dsh-llm@packages+llm+llm)(@deepseek-ai/dsh-session@packages+core+session)(@deepseek-ai/dsh-skill@packages+skill+skill)(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)
       '@orld/dsh-mcp-manager':
-        specifier: file:../../plugins/compatible/beta/orld-dsh-mcp-manager-1.1.1-olda.1+dsh.0.3.0-beta.3.tgz
-        version: file:plugins/compatible/beta/orld-dsh-mcp-manager-1.1.1-olda.1+dsh.0.3.0-beta.3.tgz(@deepseek-ai/dsh-mcp-client@packages+mcp+mcp-client)(@deepseek-ai/schemastery@vendor+schemastery)
+        specifier: workspace:*
+        version: link:../../plugins/mcp-manager
       commander:
         specifier: ^15.0.0
         version: 15.0.0
@@ -15759,6 +15759,31 @@ importers:
         specifier: ^18.2.0
         version: 18.3.1(react@18.3.1)
 
+  plugins/mcp-manager:
+    dependencies:
+      '@deepseek-ai/cordis':
+        specifier: link:../../vendor/cordis
+        version: link:../../vendor/cordis
+      '@deepseek-ai/dsh':
+        specifier: link:../../apps/cli
+        version: link:../../apps/cli
+      '@deepseek-ai/dsh-credentials':
+        specifier: link:../../packages/credentials/credentials
+        version: link:../../packages/credentials/credentials
+      '@deepseek-ai/dsh-mcp-client':
+        specifier: workspace:*
+        version: link:../../packages/mcp/mcp-client
+      '@deepseek-ai/dsh-scope':
+        specifier: link:../../packages/core/scope
+        version: link:../../packages/core/scope
+      '@deepseek-ai/schemastery':
+        specifier: link:../../vendor/schemastery
+        version: link:../../vendor/schemastery
+    devDependencies:
+      esbuild:
+        specifier: 0.28.1
+        version: 0.28.1
+
   plugins/platform-workbench:
     dependencies:
       '@deepseek-ai/schemastery':
@@ -18733,19 +18758,6 @@ packages:
       '@deepseek-ai/dsh-skill':
         optional: true
       '@deepseek-ai/dsh-tools':
-        optional: true
-      '@deepseek-ai/schemastery':
-        optional: true
-
-  '@orld/dsh-mcp-manager@file:plugins/compatible/beta/orld-dsh-mcp-manager-1.1.1-olda.1+dsh.0.3.0-beta.3.tgz':
-    resolution: {integrity: sha512-5TpFsTWTeDIbair4jnVCMdVoKSc52m84eLtg0I5FKulnQn+tNQnPfypJ95snmlWhHSmcqKpdw9BVUNRUxfKBVg==, tarball: file:plugins/compatible/beta/orld-dsh-mcp-manager-1.1.1-olda.1+dsh.0.3.0-beta.3.tgz}
-    version: 1.1.1-olda.1
-    engines: {dsh: 0.2.1-alpha.4 || 0.3.0-beta.1 || 0.3.0-beta.2 || 0.3.0-beta.3, node: '>=22.19.0'}
-    peerDependencies:
-      '@deepseek-ai/dsh-mcp-client': 0.2.1-alpha.4
-      '@deepseek-ai/schemastery': ~3.18.4
-    peerDependenciesMeta:
-      '@deepseek-ai/dsh-mcp-client':
         optional: true
       '@deepseek-ai/schemastery':
         optional: true
@@ -26449,15 +26461,6 @@ snapshots:
       '@deepseek-ai/dsh-session': link:packages/core/session
       '@deepseek-ai/dsh-skill': link:packages/skill/skill
       '@deepseek-ai/dsh-tools': link:packages/core/tools
-      '@deepseek-ai/schemastery': link:vendor/schemastery
-
-  '@orld/dsh-mcp-manager@file:plugins/compatible/beta/orld-dsh-mcp-manager-1.1.1-olda.1+dsh.0.3.0-beta.3.tgz(@deepseek-ai/dsh-mcp-client@packages+mcp+mcp-client)(@deepseek-ai/schemastery@vendor+schemastery)':
-    dependencies:
-      '@deepseek-ai/dsh': link:apps/cli
-      '@deepseek-ai/dsh-credentials': link:packages/credentials/credentials
-      '@deepseek-ai/dsh-scope': link:packages/core/scope
-    optionalDependencies:
-      '@deepseek-ai/dsh-mcp-client': link:packages/mcp/mcp-client
       '@deepseek-ai/schemastery': link:vendor/schemastery
 
   '@oxc-project/types@0.135.0': {}

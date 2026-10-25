@@ -104,7 +104,7 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@orld/dsh-mcp-manager',
-    version: '1.1.1-olda.1+dsh.0.3.0-beta.3',
+    version: '1.1.1-olda.2',
   },
   {
     name: 'ecommerce-agent-router',

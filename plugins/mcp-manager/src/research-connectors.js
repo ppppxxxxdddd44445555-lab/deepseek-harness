@@ -1,0 +1,43 @@
+/** Hosted research connectors; Keys are entered in the existing quick-connect form. */
+export const researchConnectors = [
+ {
+  id: 'sellersprite', serverId: 'sellersprite', name: '卖家精灵',
+  summary: '官方托管 · 亚马逊选品、关键词与竞品分析', provider: '卖家精灵 SellerSprite', icon: 'layers', color: 'amber',
+  status: 'ready', connection: { kind: 'template', templateId: 'sellersprite-http' },
+  description: '连接卖家精灵官方 MCP，查询亚马逊商品、关键词、销量趋势和市场数据。填写开放平台签发的 MCP Secret Key，保存后自动测试连接；可用工具和额度取决于账号权限。',
+  requirements: ['在卖家精灵开放平台申请 MCP Secret Key', '账号拥有所需 MCP 权限与可用额度'],
+  examples: ['分析美国站指定 ASIN 的销量趋势和关键词。', '筛选美国站指定类目的潜力商品，列出数据依据。'],
+  links: [{ label: '官方 MCP 接入文档', url: 'https://open.sellersprite.com/mcp/16' }, { label: '开放平台与密钥管理', url: 'https://open.sellersprite.com/mcp' }],
+  fields: [{ key: 'apiKey', label: 'MCP Secret Key', type: 'password', required: true, placeholder: '填写卖家精灵 MCP Secret Key', help: '填写 Key 本身，无需添加前缀' }],
+ },
+ {
+  id: 'zhenghe', serverId: 'zhenghe', name: '郑和数据',
+  summary: '官方托管 · TikTok 选品、达人与竞店数据', provider: '郑和数据', icon: 'globe', color: 'mint',
+  status: 'ready', connection: { kind: 'template', templateId: 'zhenghe-http' },
+  description: '连接郑和数据官方 MCP，查询 TikTok 商品、达人、店铺、视频和直播数据。填写开放平台的 MCP Key，保存后自动测试连接；可用工具和 Credits 取决于账号权限。',
+  requirements: ['在郑和数据开放平台申请 MCP Key', '账号拥有所需 MCP 权限与可用 Credits'],
+  examples: ['分析美国市场指定类目的商品趋势，注明查询周期。', '比较指定 TikTok 店铺的商品和达人带货表现。'],
+  links: [{ label: '官方开放平台与密钥管理', url: 'https://open.zhenghedata.com/' }, { label: '官方 MCP 配置文档', url: 'https://l1wcdv2qpgq.feishu.cn/docx/Bew4dOlw6oLYFAxvu6ocD8XCnjd' }],
+  fields: [{ key: 'apiKey', label: 'MCP Key', type: 'password', required: true, placeholder: '填写郑和数据 MCP Key', help: '填写 Key 本身，自动添加 Bearer 前缀' }],
+ },
+ {
+  id: 'similarweb', serverId: 'similarweb', name: 'Similarweb',
+  summary: '官方托管 · 网站流量、渠道与竞品分析', provider: 'Similarweb', icon: 'globe', color: 'blue',
+  status: 'ready', connection: { kind: 'template', templateId: 'similarweb-http' },
+  description: '连接 Similarweb 官方 MCP，查询网站流量、访问表现、来源渠道和关键词等数据。填写已激活的 Similarweb API Key，保存后自动测试连接；数据范围和 Credits 取决于订阅权限。',
+  requirements: ['Similarweb 订阅包含 API 访问权限', '准备已激活的 API Key 与可用数据额度'],
+  examples: ['比较两个竞品网站近三个月的流量和来源渠道。', '分析指定网站的主要自然搜索关键词。'],
+  links: [{ label: '官方 MCP 说明', url: 'https://developers.similarweb.com/docs/similarweb-mcp' }, { label: '官方 API Key 接入配置', url: 'https://developers.similarweb.com/docs/copilot-mcp-integration' }],
+  fields: [{ key: 'apiKey', label: 'Similarweb API Key', type: 'password', required: true, placeholder: '填写 Similarweb API Key', help: '填写已激活的 API Key，无需添加前缀' }],
+ },
+ {
+  id: 'google-trends', serverId: 'google-trends', name: '谷歌趋势 Google Trends',
+  summary: '通过 SerpApi · 搜索热度、趋势与相关查询', provider: 'SerpApi（Google Trends 数据）', icon: 'globe', color: 'blue',
+  status: 'ready', connection: { kind: 'template', templateId: 'google-trends-http' },
+  description: '通过 SerpApi 托管 MCP 查询 Google Trends 数据，使用 search 工具的 google_trends 或 google_trends_trending_now 引擎。这里填写 SerpApi API Key，保存后自动测试 MCP 连接。连接测试只检查握手和工具发现；查询时才校验 Key 和查询额度。',
+  requirements: ['在 SerpApi 注册并获取 API Key', '账号拥有可用查询额度；此处使用 SerpApi Key'],
+  examples: ['使用 google_trends 比较美国市场三个关键词过去十二个月的搜索热度。', '使用 google_trends_trending_now 查询美国当前的热门搜索。'],
+  links: [{ label: 'SerpApi 官方 MCP 接入', url: 'https://serpapi.com/integrations/mcp' }, { label: '获取 SerpApi API Key', url: 'https://serpapi.com/manage-api-key' }, { label: 'Google Trends 查询文档', url: 'https://serpapi.com/google-trends-api' }],
+  fields: [{ key: 'apiKey', label: 'SerpApi API Key', type: 'password', required: true, placeholder: '填写 SerpApi API Key', help: '使用 SerpApi 的 Key，自动添加 Bearer 前缀' }],
+ },
+];
