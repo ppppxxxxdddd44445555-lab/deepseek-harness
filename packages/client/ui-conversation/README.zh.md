@@ -62,6 +62,8 @@ Queue 预览启用空白折叠和文档边缘 trim，保留 emoji，并使用 CS
 <a id="shell-and-standard-props"></a>
 ## Shell 与标准 props
 
+嵌入式对话在聊天内容上方显示当前非空 Session 的展示标题。标题随会话选择与重命名更新，在窄列中换行，首条消息发送前不显示。
+
 原生欢迎界面无需外观插件即可渲染 OLDA 标记、本地化应用名称、任务标题与引导文案。首屏输入卡片最大宽度为 1120px，桌面描述区最低高度为 124px，窄屏为 100px；首条消息启动 Session 时继续复用同一个常驻编辑器。
 
 共享图片插槽属性将展示选择与持久化引用分开：`thumbnail` 请求完整缩放的附件列表缩略图，`compact` 请求裁剪的图片方块。每张图片可通过可选的 `label` 提供无障碍展示名称；加载和缓存标识仍使用原始附件引用。`MessageImagesContentInput` 为 root 作用域的 `conversation.images.content` Factory 增加可选的完整 `MessageImageLabels`。消息、工具及 Factory 输入显式携带视图提供的授权 `loadImage` 回调；读取和 URL 缓存仍由资源所有者负责。[ui-attachment](../ui-attachment/README.zh.md) 提供该 Factory，负责渲染与灯箱。

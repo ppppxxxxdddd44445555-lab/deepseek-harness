@@ -219,6 +219,8 @@ export type DirectoryPickingHooks = PropsHooks<DirectoryPickingInjected['hooks']
  */
 export type WorkspaceBrowserInjected = {
   hooks: DirectoryPickingInjected['hooks'] & {
+    /** Registered main panels displaying a conversation instead of a standalone page. */
+    conversationPanels: HostObservable<readonly import('@deepseek-ai/dsh-client-ui-layout/client').MainPanelId[]>
     /**
      * Fixed Host facts, reached through a hook rather than injected as values:
      * the renderer memoizes an entry's inject result for the registration's

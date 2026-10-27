@@ -176,7 +176,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
   )
   private mainReference: SessionReference | undefined
   private readonly layout: ILayout
-  private readonly conversationPanels = new Set<MainPanelId>()
+  /** Registered main panels that display the retained conversation. */
+  readonly conversationPanels = createSnapshotStore<readonly MainPanelId[]>([])
   private readonly routes = createSnapshotStore<ConversationRoutes>(
     { owners: {}, recent: {} }, { persist: { name: 'dsh.workspace.conversation-routes.v1' } },
   )
@@ -214,14 +215,14 @@ class UiWorkspaceService extends Service implements UiWorkspace {
   }
 
   registerConversationPanel(panelId: MainPanelId): () => void {
-    if (this.conversationPanels.has(panelId)) throw new Error(`Conversation panel already registered: ${panelId}`)
+    if (this.conversationPanels.getSnapshot().includes(panelId)) throw new Error(`Conversation panel already registered: ${panelId}`)
     const stop = this.registerNavigation(panelId)
-    this.conversationPanels.add(panelId)
+    this.conversationPanels.set([...this.conversationPanels.getSnapshot(), panelId])
     return () => {
       const current = this.mainReference?.sessionId
       if (current !== undefined && this.ownerOf(current) === panelId) this.clearMain('preserve')
       stop()
-      this.conversationPanels.delete(panelId)
+      this.conversationPanels.set(this.conversationPanels.getSnapshot().filter(id => id !== panelId))
     }
   }
 
@@ -237,7 +238,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
 
   private currentOwner(): MainPanelId | null {
     const panel = this.layout.panelInfo.getSnapshot().activePanelId
-    return panel !== null && this.conversationPanels.has(panel) ? panel : null
+    return panel !== null && this.conversationPanels.getSnapshot().includes(panel) ? panel : null
   }
 
   private ownerOf(sessionId: SessionId): MainPanelId | null {
@@ -384,7 +385,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     this.lifetime.signal.throwIfAborted()
     const id = typeof target === 'string' ? target : target.parentSessionId
     const owner = this.ownerOf(id)
-    if (owner !== null && !this.conversationPanels.has(owner)) {
+    if (owner !== null && !this.conversationPanels.getSnapshot().includes(owner)) {
       this.notify({ kind: 'createFailed', message: this.ctx.locale.bind('workspace')('conversation.panelUnavailable') })
       return
     }
@@ -560,7 +561,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
         const savedId = this.selection.getSnapshot().sessionId
         const saved = savedId === undefined ? undefined : sessions.byId[savedId]
         if (panel.activePanelId !== null && !panel.navigating
-          && !this.conversationPanels.has(panel.activePanelId) && saved !== undefined && !saved.blank) {
+          && !this.conversationPanels.getSnapshot().includes(panel.activePanelId) && saved !== undefined && !saved.blank) {
           this.replaceMain(saved.id, this.lifetime.signal, 'preserve')
         }
         return
@@ -663,7 +664,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
   ): void {
     signal.throwIfAborted()
     const owner = this.ownerOf(typeof target === 'string' ? target : target.parentSessionId)
-    if (owner !== null && !this.conversationPanels.has(owner)) {
+    if (owner !== null && !this.conversationPanels.getSnapshot().includes(owner)) {
       this.notify({ kind: 'createFailed', message: this.ctx.locale.bind('workspace')('conversation.panelUnavailable') })
       this.layout.cancelNavigation(signal)
       return

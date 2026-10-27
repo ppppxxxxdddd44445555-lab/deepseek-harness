@@ -121,6 +121,7 @@ function mount(overrides: Partial<WorkspaceBrowserProps> = {}) {
     useSessionStatus: hook(noPendingInteraction),
     useSessionRetainInfo: () => undefined,
     usePanelInfo, useResource,
+    useConversationPanels: hook([]),
     useWorkspaces: hook(workspaceState([])),
     ...allowAllAccess,
     useStore: bindSnapshotSelector(store),
@@ -152,6 +153,31 @@ function rerender(b: ReturnType<typeof mount>, overrides: Partial<WorkspaceBrows
 }
 
 describe('WorkspaceBrowser', () => {
+  it.each(['workspace', 'flat', 'search'] as const)('tracks the open chat inside a conversation panel in %s history', (mode) => {
+    const preferences = createWorkspaceViewStore().create()
+    preferences.actions.setGroupBy(mode === 'workspace' ? 'workspace' : 'flat')
+    preferences.actions.setGroupExpanded('alpha', true)
+    const rows = [summary('history-a', 1), summary('history-b', 2)]
+    const b = mount({
+      usePanelInfo: hook({ activePanelId: 'listing-agent' as MainPanelId }),
+      useConversationPanels: hook(['listing-agent' as MainPanelId]),
+      useSessions: hook(sessionState(rows, { main: sid('history-a') })),
+      useWorkspaces: hook(workspaceState([workspace('alpha', ['history-a', 'history-b'])])),
+    })
+    if (mode === 'search') {
+      fireEvent.click(screen.getByRole('button', { name: '搜索会话' }))
+      fireEvent.change(screen.getByPlaceholderText('搜索会话名称'), { target: { value: 'history' } })
+    }
+    const selected = (id: string) => screen.getByText(id).closest('[role="treeitem"]')?.getAttribute('aria-selected')
+    expect(selected('history-a')).toBe('true')
+    expect(selected('history-b')).toBe('false')
+    rerender(b, { useSessions: hook(sessionState(rows, { main: sid('history-b') })) })
+    expect(selected('history-a')).toBe('false')
+    expect(selected('history-b')).toBe('true')
+    rerender(b, { usePanelInfo: hook({ activePanelId: 'settings' as MainPanelId }) })
+    expect(selected('history-b')).toBe('false')
+  })
+
   it.each(['workspace', 'flat', 'ungrouped'] as const)('keeps %s recency independent of arrival order and saved manual positions', (mode) => {
     localStorage.clear()
     const preferences = createWorkspaceViewStore().create()

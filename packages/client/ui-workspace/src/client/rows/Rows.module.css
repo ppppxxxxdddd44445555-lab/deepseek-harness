@@ -16,8 +16,11 @@
   background: var(--dsw-alias-interactive-bg-hover);
 }
 
-.sessionRow.selected {
-  background: var(--dsw-alias-interactive-bg-hover);
+.sessionRow.selected,
+.searchResultRow.selected {
+  background: var(--dsw-alias-bg-multi-select);
+  box-shadow: inset 3px 0 var(--dsw-alias-brand-primary);
+  font-weight: 500;
 }
 
 .searchResultRow {
@@ -37,10 +40,6 @@
 }
 
 .searchResultRow:hover {
-  background: var(--dsw-alias-interactive-bg-hover);
-}
-
-.searchResultRow.selected {
   background: var(--dsw-alias-interactive-bg-hover);
 }
 

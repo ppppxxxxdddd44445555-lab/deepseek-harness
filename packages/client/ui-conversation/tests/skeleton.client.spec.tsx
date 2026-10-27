@@ -140,6 +140,7 @@ function mount(
     composerBlock?: { reason: string }
     /** Mutable view ledger used by registration-order regressions. */
     viewTabs?: ViewTab[]
+    contentVariant?: ConversationContentInputProps['variant']
   } = {},
 ) {
   const sessionId = 'sessionId' in options ? options.sessionId : SID
@@ -356,7 +357,8 @@ function mount(
     )) as ConversationContentProps['useFactorySlot']
     return (
       <FactoryViewsTestContext.Provider value={common}>
-        <ConversationContent {...({ ...common, ...runtimeProps, ...input, useFactorySlot })} />
+        <ConversationContent {...({ ...common, ...runtimeProps, ...input, useFactorySlot })}
+          variant={options.contentVariant ?? input.variant} />
       </FactoryViewsTestContext.Provider>
     )
   }) as ConversationSlotProps['renderFactorySlot']
@@ -379,7 +381,7 @@ function mount(
   const props: ConversationSlotProps = { ...runtimeProps, renderSlot, renderFactorySlot }
   const view = render(<ConversationMainPanel {...props} />)
   return {
-    view, store, wiring, sink, retargetWorkspace, session, conversation, slotCalls, lineageOwners, seatOwners, open,
+    view, store, wiring, sink, retargetWorkspace, session, sessions, conversation, slotCalls, lineageOwners, seatOwners, open,
     pickerOwner: () => pickerOwner,
     rerender: () => { view.rerender(<ConversationMainPanel {...props} />) },
   }
@@ -415,6 +417,17 @@ describe('Hero chrome', () => {
 })
 
 describe('ConversationRoot resident composer', () => {
+  it('shows the current chat title above an embedded conversation and follows renames', () => {
+    const b = mount(sessionSnapshotOf(), undefined, undefined, { contentVariant: 'embedded' })
+    const heading = () => b.view.container.querySelector('[data-conversation-content] > header')
+    expect(heading()?.textContent).toBe('Child')
+    act(() => {
+      const current = b.sessions.getSnapshot()
+      b.sessions.set({ ...current, byId: { ...current.byId, [SID]: { ...current.byId[SID]!, displayTitle: 'Renamed chat' } } })
+    })
+    expect(heading()?.textContent).toBe('Renamed chat')
+  })
+
   it('keeps global header navigation without selecting a Session', () => {
     const b = mount(sessionSnapshotOf(), [], undefined, { sessionId: undefined })
     expect(b.view.container.querySelector('header')).not.toBeNull()

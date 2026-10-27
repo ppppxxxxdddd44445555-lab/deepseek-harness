@@ -12,6 +12,7 @@
     "packages/client/ui-settings-models/src/provider-presets.ts"
   ],
   "include": [
+    "apps/web/tests/history-selection.e2e.ts",
     "apps/web/tests/collapse-timing.e2e.ts",
     "apps/web/tests/notice-wake-tail.e2e.ts",
     "apps/web/tests/fold-blank-matrix.e2e.ts",

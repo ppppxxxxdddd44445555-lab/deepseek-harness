@@ -1,0 +1,3 @@
+- insert:
+    - id: fixture-history-panels
+      name: '@fixture/history-panels'

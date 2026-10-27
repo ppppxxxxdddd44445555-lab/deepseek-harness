@@ -61,8 +61,6 @@
 .dsa-root .dsa-agent-header{padding:24px 25px 0}
 .dsa-root .dsa-agent-header h2{font-size:24px;line-height:1.4;font-weight:500;letter-spacing:-.3px;margin:0}
 .dsa-root .dsa-agent-header p{color:var(--dsa-sub);font-size:12px;margin:5px 0 0}
-.dsa-root .dsa-session-label{display:flex;align-items:center;gap:8px;margin:18px 24px 8px;padding:10px 12px;font-size:12px;color:var(--dsa-sub);min-width:0;border:1px solid var(--dsa-line);border-radius:var(--dsw-radius-sm);background:var(--dsa-panel)}
-.dsa-root .dsa-session-label>span:first-of-type{flex:none}.dsa-root .dsa-session-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dsa-root .dsa-session-title:before{content:"·";padding-right:8px}
 .dsa-root .dsa-native-conversation{display:flex;flex-direction:column;flex:1;min-height:0;position:relative;min-width:0}
 .dsa-root .dsa-research-views{flex:1 0 auto;display:flex;flex-direction:column;min-height:160px}
 .dsa-root .dsa-research-welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:35px 25px;text-align:center;color:var(--dsa-sub);min-height:180px}
@@ -115,7 +113,6 @@
  .dsa-root .dsa-app-header{align-items:flex-start}
  .dsa-root .dsa-header-context{flex-basis:100%}
  .dsa-root .dsa-agent-header{padding:18px 16px 0}
- .dsa-root .dsa-session-label{margin:14px 16px 8px}
  .dsa-workbench .dsa-shortcuts{margin:0 12px 10px;gap:6px}
  .dsa-workbench .dsa-dock{margin:0 12px;padding-bottom:12px}
  .dsa-workbench .dsa-dock>.dsa-button{padding:6px}

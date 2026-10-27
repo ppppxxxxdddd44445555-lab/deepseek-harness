@@ -1,0 +1,4 @@
+- tree "Sessions":
+  - treeitem "{{workspace}}" [expanded]
+  - treeitem "Market research {{age}}"
+  - treeitem "Listing keyword research for a portable travel bowl with product specifications {{age}}" [selected]

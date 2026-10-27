@@ -157,8 +157,6 @@ export function createClient(React, modules) {
           observer.observe(element);
           return()=>observer.disconnect();
         },[]);
-        const summary=props.useSessions(s=>props.sessionId?s.byId[props.sessionId]:undefined);
-        const sessionTitle=session?.blank?t('新会话'):summary?.displayTitle||summary?.title||t('请选择工作区');
         const hero=props.sessionId===undefined;
         const parentPending=session?.subagent?.address.mode==='continuable'&&session.subagent.parentAvailable===undefined;
         const phase=!hero&&(!session||session.openState==='loading'||parentPending)?'settling':hero?'hero':'active';
@@ -177,7 +175,6 @@ export function createClient(React, modules) {
           h('main',{ref:workspace,className:'dsa-workspace'+(expanded?' dsa-expanded':'')+' dsa-mobile-'+view,style:{'--dsa-agent-width':visibleWidth+'%'}},
             h('aside',{className:'dsa-agent-panel','data-region':'research',hidden:expanded},
               h('div',{className:'dsa-agent-header'},h('h2',null,t('选品助手')),h('p',null,t('从调研线索，找到值得进一步评估的产品'))),
-              h('div',{className:'dsa-session-label'},glyph('box'),h('span',null,t('当前调研会话')),h('span',{className:'dsa-session-title',title:sessionTitle},sessionTitle)),
               h('div',{className:'dsa-native-conversation'},
                 h(WorkbenchContext.Provider,{value:true},
                   props.renderFactorySlot('conversation.content',{variant:'embedded',phase,hero},{slots:contentSlots})))),

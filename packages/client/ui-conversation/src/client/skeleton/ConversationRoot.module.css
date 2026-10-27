@@ -398,6 +398,17 @@ button.crumb:hover {
   --dsh-composer-dock-inset: 8px;
 }
 
+.embeddedTitle {
+  flex: none;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--dsw-alias-border-l3);
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
 .scrollBody {
   display: flex;
   flex: 1;
