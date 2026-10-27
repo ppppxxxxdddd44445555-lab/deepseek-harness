@@ -164,6 +164,8 @@ The package enforces one separation: presentational React atoms with zero Cordis
 
 ### Streaming markdown
 
+Code cards expose their language hint through `data-code-language` on the `.md-code-block` wrapper during streaming and after settlement. Owners can scope presentation rules to a specific fence language without changing the source text or ordinary code cards.
+
 While a reply streams, `MarkdownText` parses incrementally: all but the trailing two blocks freeze as cached React elements and only the source tail re-parses per chunk, so per-chunk work tracks the tail instead of the whole reply. A final unclosed top-level fence keeps its parsed code node and sends only the last completed line plus the current partial line through the same GFM grammar; a closing fence or ambiguous parse returns to the ordinary tail path. Highlighting likewise resumes from saved Shiki grammar state and publishes only newly completed lines plus the mutable tail. `CodeBlock` seals completed lines into fixed-size React groups, reuses earlier groups, and retains the whole highlighted tree across settlement when code and language are unchanged. The settled full parse still resolves references that crossed the freeze boundary.
 
 ### Geometry and overflow

@@ -4,6 +4,8 @@ English | [中文](README.zh.md)
 
 Each plugin uses its own native Sessions. The shared sidebar keeps ordinary chat titles, and opening history restores this plugin. New chats stay in the current plugin. Routing is saved in this browser; previous unowned chats remain ordinary conversations.
 
+The left conversation hides `dsh-market-analysis` result code blocks, including while streaming and when reopening history. Readable report text and ordinary code blocks remain visible. The original result stays in the Session and continues to populate Research materials on the right.
+
 Version `0.4.12` targets DSH `0.2.1-alpha.4`. The plugin uses the native conversation editor for analysis requests, with market, competitor, review, compliance and keyword templates.
 
 All five templates support 23 Amazon marketplaces with matching domains and currencies. Offline category trees cover the US, UK, Germany, Canada and the UAE. UK, German and Canadian source trees have incomplete branches, which are labelled in the selector; UAE coverage matches its public source. The existing tree, search, multiselect, parent coverage and selection fields are retained; changing marketplace clears incompatible categories. For marketplaces without a catalog, users can enter category names, links or IDs, one per line (up to 20 lines, 500 characters each). These unverified entries are saved separately from snapshot category records, included in research drafts and restored with tasks. Changing marketplace clears both category inputs.

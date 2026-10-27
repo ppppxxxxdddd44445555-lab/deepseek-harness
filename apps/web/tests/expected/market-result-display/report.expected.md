@@ -1,0 +1,46 @@
+- text: "Research travel bowls. <dsh-market-analysis-request>{\"version\":2,\"analysisId\":\"market-display\",\"brief\":{\"query\":\"Travel bowls\",\"type\":\"market\",\"region\":\"US\"}}</dsh-market-analysis-request> {{clock}}"
+- button "Copy"
+- status: Completed
+- button "Completed in {{duration}}" [disabled]
+- heading "Travel bowl research" [level=2]
+- paragraph: Readable analysis remains visible.
+- text: json
+- button "Wrap lines" [pressed]
+- button "Copy"
+- code: "{\"example\":\"ordinary JSON\"}"
+- button "Copy"
+- button "Branch into a new conversation"
+- text: {{clock}}
+
+- heading "Research materials" [level=2]
+- button "Expand research materials"
+- strong: "0"
+- text: Followed subjects
+- strong: "1"
+- text: Research tasks
+- strong: "1"
+- text: Completed reports
+- tablist "Market analysis":
+  - tab "Analysis results" [selected]
+  - tab "Followed subjects"
+  - tab "Task history 1"
+- text: View analysis report
+- combobox "View analysis report":
+  - option "Latest task" [selected]
+  - option "Market insights · {{completedAt}} · -request"
+- region "Analysis results":
+  - heading "Analysis results" [level=2]
+  - text: Analysis complete
+  - button "Collapse report" [expanded]
+  - paragraph: Market insights · {{completedAt}} · Analysis complete
+  - paragraph: Demand evidence needs verification.
+  - group: Confirmed research scope and supplied material
+  - paragraph: This historical report has no structured verification metadata. Check its data; the original report is unchanged.
+  - group: Source comparison
+  - paragraph: No verifiable deduplicated sales basis was provided. No aggregate sales lower bound is displayed.
+  - paragraph: Select subjects to continue researching, then follow them.
+  - checkbox "Travel bowl US · Market insights Verify product demand before following."
+  - strong: Travel bowl
+  - text: US · Market insights Verify product demand before following. View followed subjects in the Followed subjects tab
+  - button "Follow selected subjects" [disabled]
+- text: 0 followed subjects Bookmarks and task index stay on this device. Reports live in OLDA AI sessions.

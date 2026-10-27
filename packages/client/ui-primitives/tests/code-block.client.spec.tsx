@@ -93,6 +93,18 @@ describe('highlightToHtml', () => {
 })
 
 describe('CodeBlock', () => {
+  it('keeps the language available to owner styling while streaming and after settlement', () => {
+    const view = render(<CodeBlock code="{" lang="dsh-market-analysis" streaming />)
+    const block = view.container.querySelector('.md-code-block')
+    expect(block?.getAttribute('data-code-language')).toBe('dsh-market-analysis')
+    view.rerender(<CodeBlock code={'{"items":[]}'} lang="dsh-market-analysis" />)
+    expect(view.container.querySelector('.md-code-block')).toBe(block)
+    expect(block?.getAttribute('data-code-language')).toBe('dsh-market-analysis')
+    expect(block?.textContent).toContain('{"items":[]}')
+    view.rerender(<CodeBlock code="ordinary" />)
+    expect(block?.hasAttribute('data-code-language')).toBe(false)
+  })
+
   it('reports the stable source-content wrapper to its owner', () => {
     const contentRef = vi.fn<(node: HTMLDivElement | null) => void>()
     const view = render(<CodeBlock code="plain text" contentRef={contentRef} />)

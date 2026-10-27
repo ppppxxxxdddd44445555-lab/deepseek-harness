@@ -19,6 +19,9 @@
   background: var(--ma-bg);
 }
 .ma-page [hidden] { display: none !important; }
+/* Protocol results feed Research materials; the transcript retains their source. */
+.ma-native-views [data-code-language="dsh-market-analysis"],
+.ma-native-views pre:has(> code.language-dsh-market-analysis) { display: none; }
 .ma-page :focus-visible { outline-color: var(--ma-accent); outline-width: 2px; }
 .ma-page input, .ma-page textarea, .ma-page select { color-scheme: inherit; }
 .ma-page * { scrollbar-width: thin; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }
