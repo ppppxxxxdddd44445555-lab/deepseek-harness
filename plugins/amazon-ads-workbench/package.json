@@ -6,7 +6,7 @@
   "description": "亚马逊广告工作台：SP接入与广告管理、下载中心、临时AI侧聊。真实账户需授权。",
   "engines": {
     "node": ">=22",
-    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1 || 0.3.0-beta.2 || 0.3.0-beta.3"
+    "dsh": "0.2.1-alpha.4 || 0.3.0-beta.1 || 0.3.0-beta.2 || 0.3.0-beta.3 || 0.3.0-beta.4"
   },
   "icon": "./icon.svg",
   "files": [

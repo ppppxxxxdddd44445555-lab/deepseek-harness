@@ -31,7 +31,7 @@ export const zh = {
   'collapse': '收起',
   'expand': '展开',
   'back': '返回',
-  'brand.name': 'OLDA AI',
+  'brand.name': '厦门欧乐达',
   'workspace.defaultName': '默认工作区',
   'unknown': '未知',
   'none': '无',

@@ -44,7 +44,7 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@local/dsh-case-center',
-    version: '0.1.1-olda.3+dsh.0.3.0-beta.3',
+    version: '0.1.1-olda.3+dsh.0.3.0-beta.4',
   },
   {
     name: '@local/dsh-erp',
@@ -52,11 +52,11 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@local/dsh-free-research',
-    version: '0.1.0+dsh.0.3.0-beta.3',
+    version: '0.1.0+dsh.0.3.0-beta.4',
   },
   {
     name: '@local/dsh-global-instructions',
-    version: '0.2.0-olda.1+dsh.0.3.0-beta.3',
+    version: '0.2.0-olda.1+dsh.0.3.0-beta.4',
   },
   {
     name: '@local/dsh-listing-agent',
@@ -72,11 +72,11 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@local/dsh-project-center',
-    version: '0.1.3-olda.2+dsh.0.3.0-beta.3',
+    version: '0.1.3-olda.2+dsh.0.3.0-beta.4',
   },
   {
     name: '@local/dsh-prompt-optimizer',
-    version: '1.0.0-olda.1.native.1+dsh.0.3.0-beta.3',
+    version: '1.0.0-olda.1.native.1+dsh.0.3.0-beta.4',
   },
   {
     name: '@local/dsh-selection-agent',
@@ -84,11 +84,11 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@local/dsh-skill-manager',
-    version: '1.0.0-olda.2+dsh.0.3.0-beta.3',
+    version: '1.0.0-olda.2+dsh.0.3.0-beta.4',
   },
   {
     name: '@nanmicoder/dsh-agent-teams',
-    version: '0.1.23-olda.native.1+dsh.0.3.0-beta.3',
+    version: '0.1.23-olda.native.1+dsh.0.3.0-beta.4',
   },
   {
     name: '@oldaai/dsh-content-studio',
@@ -96,11 +96,11 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: '@orld/dsh-agent-team',
-    version: '1.0.0-olda.2+dsh.0.3.0-beta.3',
+    version: '1.0.0-olda.2+dsh.0.3.0-beta.4',
   },
   {
     name: '@orld/dsh-automation',
-    version: '1.0.0-olda.2+dsh.0.3.0-beta.3',
+    version: '1.0.0-olda.2+dsh.0.3.0-beta.4',
   },
   {
     name: '@orld/dsh-mcp-manager',
@@ -108,7 +108,7 @@ export const BUILTIN_WEB_PACKAGES = [
   },
   {
     name: 'ecommerce-agent-router',
-    version: '0.4.2+dsh.0.3.0-beta.3',
+    version: '0.4.2+dsh.0.3.0-beta.4',
   },
   {
     name: '@olda/dsh-creator-workbench',
